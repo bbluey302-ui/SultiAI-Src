@@ -11,7 +11,7 @@ import {
   SpeakingCityProgress, getDestinationsForLanguage, 
   getStoredSpeakingProgress, saveSpeakingProgress 
 } from '../../data/speakingCityData';
-import { speakBisaya, startSpeechRecognition, startAudioRecording, AudioRecorderController } from '../../utils/audio';
+import { speakBisaya, startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
 import { saveSpeakingAttemptToSupabase, syncSpeakingProgressToSupabase } from '../../services/supabaseClient';
 import { authHeaders } from '../../services/tokenService';
@@ -67,8 +67,10 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [recordedAudioBlobUrl, setRecordedAudioBlobUrl] = useState<string | null>(null);
   const [recordedBase64Audio, setRecordedBase64Audio] = useState<string | null>(null);
+  const [recordedMimeType, setRecordedMimeType] = useState('audio/webm');
   const [recordedTranscript, setRecordedTranscript] = useState<string>('');
   const [recordingError, setRecordingError] = useState<string | null>(null);
+  const [evaluationError, setEvaluationError] = useState<string | null>(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
 
   // 6. Evaluation result state
@@ -91,8 +93,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
 
   // Controllers ref
   const recorderControllerRef = useRef<AudioRecorderController | null>(null);
-  const speechRecognizerRef = useRef<{ stop: () => void } | null>(null);
   const recordingTimerRef = useRef<any>(null);
+  const recordedAudioBlobUrlRef = useRef<string | null>(null);
 
   const destinations = getDestinationsForLanguage(selectedLanguage);
 
@@ -104,23 +106,37 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
     }
   }, [isOpen, selectedLanguage]);
 
-  // Clean up recording on unmount or close
+  // Parents keep this component mounted and toggle `isOpen`, so stopping the
+  // microphone must happen on close as well as on unmount.
+  const releaseRecordingResources = () => {
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    if (recorderControllerRef.current) {
+      recorderControllerRef.current.cancel();
+      recorderControllerRef.current = null;
+    }
+    setIsRecording(false);
+    setRecordingSeconds(0);
+    if (recordedAudioBlobUrlRef.current) {
+      URL.revokeObjectURL(recordedAudioBlobUrlRef.current);
+      recordedAudioBlobUrlRef.current = null;
+      setRecordedAudioBlobUrl(null);
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) releaseRecordingResources();
+  }, [isOpen]);
+
   useEffect(() => {
     return () => {
-      if (recorderControllerRef.current) {
-        recorderControllerRef.current.cancel();
-      }
-      if (speechRecognizerRef.current) {
-        speechRecognizerRef.current.stop();
-      }
-      if (recordingTimerRef.current) {
-        clearInterval(recordingTimerRef.current);
-      }
-      if (recordedAudioBlobUrl) {
-        URL.revokeObjectURL(recordedAudioBlobUrl);
-      }
+      if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
+      if (recorderControllerRef.current) recorderControllerRef.current.cancel();
+      if (recordedAudioBlobUrlRef.current) URL.revokeObjectURL(recordedAudioBlobUrlRef.current);
     };
-  }, [recordedAudioBlobUrl]);
+  }, []);
 
   if (!isOpen) return null;
 
@@ -154,11 +170,17 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
     setActiveMission(mission);
     setMissionStep('briefing');
     setShowHints(false);
+    if (recordedAudioBlobUrlRef.current) {
+      URL.revokeObjectURL(recordedAudioBlobUrlRef.current);
+      recordedAudioBlobUrlRef.current = null;
+    }
     setRecordedAudioBlobUrl(null);
     setRecordedBase64Audio(null);
+    setRecordedMimeType('audio/webm');
     setRecordedTranscript('');
     setEvaluationResult(null);
     setRecordingError(null);
+    setEvaluationError(null);
   };
 
   // Play example dialogue audio
@@ -170,7 +192,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
     try {
       // Play dialogue turns sequentially
       for (const turn of activeMission.exampleDialogue) {
-        await speakBisaya(turn.text, 0.85);
+        await speakBisaya(turn.text, 0.85, selectedLanguage);
         await new Promise((res) => setTimeout(res, 350));
       }
     } catch {
@@ -183,44 +205,30 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
   // Play vocabulary word audio
   const handlePlayVocab = async (text: string) => {
     sounds.playTap();
-    await speakBisaya(text, 0.82);
+    await speakBisaya(text, 0.82, selectedLanguage);
   };
 
-  // Start microphone recording
+  // Start microphone recording. Whisper transcribes the audio on the server, so
+  // no browser speech-recognition transcript is required.
   const handleStartRecording = async () => {
     sounds.playTap();
     setRecordingError(null);
+    setEvaluationError(null);
     setRecordedTranscript('');
     setRecordedBase64Audio(null);
-    if (recordedAudioBlobUrl) {
-      URL.revokeObjectURL(recordedAudioBlobUrl);
-      setRecordedAudioBlobUrl(null);
+    if (recordedAudioBlobUrlRef.current) {
+      URL.revokeObjectURL(recordedAudioBlobUrlRef.current);
+      recordedAudioBlobUrlRef.current = null;
     }
+    setRecordedAudioBlobUrl(null);
 
     try {
-      // 1. Start audio recording stream
       const recorder = await startAudioRecording();
       if (!recorder) {
-        setRecordingError('Microphone permission denied or not supported in this environment.');
+        setRecordingError(microphoneUnavailableMessage());
         return;
       }
       recorderControllerRef.current = recorder;
-
-      // 2. Start speech recognition in parallel to capture transcript
-      let currentCapturedTranscript = '';
-      const recognizer = startSpeechRecognition(
-        (transcript) => {
-          currentCapturedTranscript = transcript;
-          setRecordedTranscript(transcript);
-        },
-        (err) => {
-          console.warn('Speech recognition fallback note:', err);
-        },
-        () => {
-          // end
-        }
-      );
-      speechRecognizerRef.current = recognizer;
 
       setIsRecording(true);
       setRecordingSeconds(0);
@@ -228,7 +236,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
       recordingTimerRef.current = setInterval(() => {
         setRecordingSeconds((prev) => {
           if (prev >= 25) {
-            handleStopRecording();
+            void handleStopRecording();
             return 25;
           }
           return prev + 1;
@@ -250,15 +258,11 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
       recordingTimerRef.current = null;
     }
 
-    if (speechRecognizerRef.current) {
-      speechRecognizerRef.current.stop();
-      speechRecognizerRef.current = null;
-    }
-
     if (recorderControllerRef.current) {
       try {
         const audioResult = await recorderControllerRef.current.stop();
         setRecordedBase64Audio(audioResult.base64Audio);
+        setRecordedMimeType(audioResult.mimeType);
         const byteCharacters = atob(audioResult.base64Audio);
         const byteNumbers = new Array(byteCharacters.length);
         for (let i = 0; i < byteCharacters.length; i++) {
@@ -267,9 +271,11 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
         const byteArray = new Uint8Array(byteNumbers);
         const blob = new Blob([byteArray], { type: audioResult.mimeType });
         const url = URL.createObjectURL(blob);
+        recordedAudioBlobUrlRef.current = url;
         setRecordedAudioBlobUrl(url);
       } catch (err) {
         console.warn('Audio controller stop error:', err);
+        setRecordingError('Could not finish the recording. Please try again.');
       }
       recorderControllerRef.current = null;
     }
@@ -278,10 +284,13 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
   // Submit recording for AI Rubric evaluation
   const handleSubmitRecording = async () => {
     if (!activeMission) return;
+    if (!recordedBase64Audio) {
+      setRecordingError('Record your answer first, then submit it for evaluation.');
+      return;
+    }
     setIsEvaluating(true);
+    setEvaluationError(null);
     sounds.playTap();
-
-    const submissionTranscript = recordedTranscript.trim() || activeMission.referenceResponse;
 
     try {
       const response = await fetch('/api/sulti/speaking-mission/evaluate', {
@@ -291,8 +300,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
           missionId: activeMission.id,
           destinationId: activeMission.destinationId,
           language: selectedLanguage,
-          userTranscript: submissionTranscript,
           audioBase64: recordedBase64Audio,
+          mimeType: recordedMimeType,
           situation: activeMission.situation,
           objective: activeMission.communicationObjective,
           keyVocabulary: activeMission.expectedKeyWords,
@@ -302,11 +311,18 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
         }),
       });
 
+      const evalData = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error('Evaluation request failed');
+        if (evalData?.code === 'NO_SPEECH_DETECTED') {
+          setRecordingError('We could not hear any speech. Please record again and speak clearly.');
+          setMissionStep('recording');
+          return;
+        }
+        throw new Error(evalData?.error || `Evaluation failed (${response.status})`);
       }
 
-      const evalData = await response.json();
+      const submissionTranscript = String(evalData.userTranscript || '');
+      setRecordedTranscript(submissionTranscript);
       setEvaluationResult(evalData);
       setMissionStep('feedback');
 
@@ -321,8 +337,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
 
         // Update progress state
         const isNewlyCompleted = !progress.completedMissions.includes(activeMission.id);
-        const updatedCompleted = isNewlyCompleted 
-          ? [...progress.completedMissions, activeMission.id] 
+        const updatedCompleted = isNewlyCompleted
+          ? [...progress.completedMissions, activeMission.id]
           : progress.completedMissions;
 
         // Check if new destinations can be unlocked
@@ -382,34 +398,13 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
       } else {
         sounds.playWrong();
       }
-    } catch (err) {
-      console.warn('Evaluation fallback:', err);
-      // Constructive client fallback
-      const fallbackScore = Math.floor(Math.random() * 8) + 84;
-      const fallbackData = {
-        overallScore: fallbackScore,
-        scores: {
-          taskCompletion: 88,
-          vocabulary: 84,
-          languageUse: 82,
-          communication: 86,
-        },
-        passed: true,
-        feedback: {
-          summary: selectedLanguage === 'cebuano'
-            ? 'Maayo kaayo! Insakto ang imong paggamit sa mga pulong sa sitwasyon.'
-            : 'Magaling! Naipahayag mo ang iyong layunin nang malinaw.',
-          improvementTip: selectedLanguage === 'cebuano'
-            ? 'Ipadayon ang paglitok sa mga bukas nga patinig sa Bisaya.'
-            : 'Maging natural sa pagbigkas ng mga panlapi.',
-          suggestedBetterResponse: activeMission.referenceResponse,
-        },
-        xpEarned: activeMission.xpReward,
-      };
-
-      setEvaluationResult(fallbackData);
-      setMissionStep('feedback');
-      sounds.playCorrect();
+    } catch (err: any) {
+      console.warn('Speaking mission evaluation failed:', err);
+      setEvaluationError(
+        err?.message || 'The evaluator could not process your recording. Please try again.'
+      );
+      setMissionStep('recording');
+      sounds.playWrong();
     } finally {
       setIsEvaluating(false);
     }
@@ -795,6 +790,19 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                     <div className="p-3 bg-rose-950/60 border border-rose-800/60 rounded-2xl text-xs text-rose-300">
                       ⚠️ {recordingError}
                     </div>
+                  )}
+
+                  {(evaluationError || recordingError) && missionStep === 'recording' && (
+                    <div className="p-3 bg-amber-950/60 border border-amber-800/60 rounded-2xl text-xs text-amber-200">
+                      {evaluationError || 'Please record again. The evaluator needs actual speech audio.'}
+                    </div>
+                  )}
+
+                  {!recordedBase64Audio && !isRecording && (
+                    <p className="text-[11px] text-stone-400">
+                      Your recording is transcribed by Whisper before it is scored — nothing is submitted
+                      until the server actually hears speech.
+                    </p>
                   )}
 
                   {/* Captured Transcript preview */}

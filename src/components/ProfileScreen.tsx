@@ -6,7 +6,7 @@ import {
   Activity, ArrowUpRight, Sun, Moon, Monitor, Edit3, Camera,
   Sliders, Bell, Lock, HelpCircle, LogOut, ArrowRight, Compass,
   Laptop, Download, MessageSquare, Zap, RefreshCw, KeyRound,
-  Trash2, AlertTriangle, ExternalLink, Upload
+  Trash2, AlertTriangle, ExternalLink, Upload, Bookmark, Languages
 } from 'lucide-react';
 import { UserProfile, TargetDialect, MajorLanguageId, LearnerBadgeState } from '../types';
 import { buildCurrentWeek, LearnerActivityMonth } from '../services/activityService';
@@ -30,9 +30,12 @@ import { PrivacyDataModal } from './profile/PrivacyDataModal';
 import { SubscriptionUsageModal } from './profile/SubscriptionUsageModal';
 import { HelpSupportModal } from './profile/HelpSupportModal';
 import { LogoutConfirmModal } from './profile/LogoutConfirmModal';
+import { SavedPhrasesModal } from './profile/SavedPhrasesModal';
+import { TranslateModal } from './profile/TranslateModal';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
 import { sendPasswordResetEmail } from '../services/authRedirect';
 import { addNotification } from '../utils/notificationService';
+import { UserAvatar } from './shared/UserAvatar';
 
 interface ProfileScreenProps {
   profile: UserProfile;
@@ -125,22 +128,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         throw new Error(`Sync failed with HTTP ${res.status}`);
       }
 
-      // 2. Also sync to profiles table directly if Supabase client is active
+      // 2. Also sync to profiles table directly if Supabase client is active.
+      // PostgREST returns errors in `error`, so check it explicitly.
       if (supabase && profile.id) {
-        try {
-          await supabase.from('profiles').upsert([
-            {
-              id: profile.id,
-              full_name: profile.name,
-              avatar_url: profile.avatar,
-              target_dialect: profile.targetDialect,
-              daily_goal_minutes: profile.dailyGoalMinutes,
-              updated_at: new Date().toISOString(),
-            },
-          ]);
-        } catch {
-          // ignore client direct table warning
-        }
+        const { error: profileSyncError } = await supabase.from('profiles').upsert([
+          {
+            id: profile.id,
+            full_name: profile.name,
+            avatar_url: profile.avatar,
+            target_dialect: profile.targetDialect,
+            daily_goal_minutes: profile.dailyGoalMinutes,
+            updated_at: new Date().toISOString(),
+          },
+        ]);
+        if (profileSyncError) throw profileSyncError;
       }
 
       setLastSyncedTime('Just now');
@@ -157,7 +158,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       setTimeout(() => setSyncFeedback(null), 3000);
     } catch (err) {
-      setSyncFeedback('Saved locally (Offline)');
+      setSyncFeedback('Saved locally; cloud sync failed');
       setTimeout(() => setSyncFeedback(null), 3000);
     } finally {
       setIsSyncing(false);
@@ -253,11 +254,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             }}
             title="Tap to upload or change your profile photo"
           >
-            <img
+            <UserAvatar
               src={profile.avatar}
-              alt={profile.name}
-              referrerPolicy="no-referrer"
-              className="w-20 h-20 rounded-full object-cover border-4 border-teal-500 dark:border-[#00B8A9] shadow-lg group-hover:opacity-90 transition-opacity"
+              name={profile.name}
+              alt={`${profile.name}'s profile photo`}
+              loading="eager"
+              className="w-20 h-20 rounded-full border-4 border-teal-500 dark:border-[#00B8A9] shadow-lg group-hover:opacity-90 transition-opacity"
+              fallbackClassName="text-2xl"
             />
             <button
               type="button"
@@ -475,6 +478,48 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   </div>
                 </div>
               </button>
+
+              {/* Action 3: Saved Phrases */}
+              <button
+                onClick={() => {
+                  sounds.playTap();
+                  setActiveModal('saved_phrases');
+                }}
+                className="p-3 bg-white dark:bg-[#11222D] rounded-2xl border border-stone-200/80 dark:border-white/10 hover:border-teal-500/40 shadow-xs flex items-center gap-2.5 text-left transition-all cursor-pointer group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                  <Bookmark className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-display font-black text-xs text-stone-900 dark:text-white truncate group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                    Saved Phrases
+                  </div>
+                  <div className="text-[10px] text-stone-500 dark:text-stone-400 truncate">
+                    Your personal phrasebook
+                  </div>
+                </div>
+              </button>
+
+              {/* Action 4: Translate */}
+              <button
+                onClick={() => {
+                  sounds.playTap();
+                  setActiveModal('translate');
+                }}
+                className="p-3 bg-white dark:bg-[#11222D] rounded-2xl border border-stone-200/80 dark:border-white/10 hover:border-teal-500/40 shadow-xs flex items-center gap-2.5 text-left transition-all cursor-pointer group"
+              >
+                <div className="w-8 h-8 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                  <Languages className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-display font-black text-xs text-stone-900 dark:text-white truncate group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                    Translate
+                  </div>
+                  <div className="text-[10px] text-stone-500 dark:text-stone-400 truncate">
+                    Bisaya · Filipino · English
+                  </div>
+                </div>
+              </button>
             </div>
           </div>
 
@@ -651,11 +696,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         : 'bg-stone-50 dark:bg-stone-800/40 border-stone-200/70 dark:border-white/5 hover:border-teal-500/40'
                     }`}
                   >
-                    <img
+                    <UserAvatar
                       src={av.url}
+                      name={av.name}
                       alt={av.name}
-                      referrerPolicy="no-referrer"
-                      className="w-11 h-11 rounded-full object-cover border-2 border-white dark:border-stone-800"
+                      className="w-11 h-11 rounded-full border-2 border-white dark:border-stone-800"
+                      fallbackClassName="text-base"
                     />
                     <span className="text-[9.5px] font-bold text-stone-800 dark:text-stone-200 truncate w-full text-center">
                       {av.name}
@@ -1250,6 +1296,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         <HelpSupportModal
           onClose={() => setActiveModal(null)}
         />
+      )}
+
+      {/* Saved Phrases Modal */}
+      {activeModal === 'saved_phrases' && (
+        <SavedPhrasesModal onClose={() => setActiveModal(null)} />
+      )}
+
+      {/* Translation Modal */}
+      {activeModal === 'translate' && (
+        <TranslateModal onClose={() => setActiveModal(null)} />
       )}
 
       {/* Logout Confirmation Dialog */}

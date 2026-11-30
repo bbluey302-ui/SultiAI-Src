@@ -1,31 +1,43 @@
 // Web Speech API and Audio synthesis utilities for Bisaya speech practice
 // Uses ElevenLabs TTS server-side for natural-sounding audio, falls back to Web Speech API
-export async function speakBisaya(text: string, rate: number = 0.88): Promise<void> {
-  // Try ElevenLabs TTS first for natural-sounding audio
+import { authHeaders } from '../services/tokenService';
+
+export async function speakBisaya(
+  text: string,
+  rate: number = 0.88,
+  language: 'cebuano' | 'filipino' | 'english' = 'cebuano'
+): Promise<void> {
+  // Try ElevenLabs TTS first for natural-sounding audio. The endpoint requires a
+  // verified Supabase session, so the bearer token must be attached.
   try {
     const res = await fetch('/api/sulti/tts', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        ...(await authHeaders()),
       },
       body: JSON.stringify({
         text,
         agentId: 'jen',
-        language: 'english',
+        language,
       }),
     });
-    if (!res.ok) throw new Error('ElevenLabs TTS failed');
+    if (!res.ok) throw new Error(`ElevenLabs TTS failed (${res.status})`);
     const blob = await res.blob();
-    // Create a temporary audio URL and play it
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
-    audio.onended = () => {
-      URL.revokeObjectURL(url);
-    };
-    audio.onerror = () => {
-      URL.revokeObjectURL(url);
-    };
-    audio.play();
+    await new Promise<void>((resolve) => {
+      const finish = () => {
+        URL.revokeObjectURL(url);
+        resolve();
+      };
+      audio.onended = finish;
+      audio.onerror = finish;
+      const played = audio.play();
+      if (played && typeof played.catch === 'function') {
+        played.catch(finish);
+      }
+    });
     return;
   } catch (e) {
     console.warn('ElevenLabs TTS failed, falling back to Web Speech API:', e);
@@ -42,13 +54,12 @@ export async function speakBisaya(text: string, rate: number = 0.88): Promise<vo
   const utterance = new SpeechSynthesisUtterance(text);
   // Find Filipino / Asian / English voices
   const voices = window.speechSynthesis.getVoices();
-  const preferredVoice = voices.find(v =>
-    v.lang.includes('fil') ||
-    v.lang.includes('tl') ||
-    v.lang.includes('id') ||
-    v.lang.includes('ms') ||
-    v.lang.includes('en-PH')
-  ) || voices.find(v => v.lang.includes('en-US')) || voices[0];
+  const preferredVoice =
+    (language === 'english'
+      ? voices.find((v) => v.lang.includes('en-PH')) || voices.find((v) => v.lang.includes('en-US'))
+      : voices.find((v) => v.lang.includes('fil') || v.lang.includes('tl') || v.lang.includes('en-PH'))) ||
+    voices.find((v) => v.lang.includes('id') || v.lang.includes('ms')) ||
+    voices[0];
 
   if (preferredVoice) {
     utterance.voice = preferredVoice;
@@ -75,6 +86,20 @@ export interface SpeechRecognitionResult {
 export interface AudioRecorderController {
   stop: () => Promise<{ base64Audio: string; mimeType: string }>;
   cancel: () => void;
+}
+
+/** Learner-facing explanation when the browser cannot open the microphone. */
+export function microphoneUnavailableMessage(): string {
+  if (typeof window !== 'undefined' && !window.isSecureContext) {
+    return 'Microphone access needs a secure connection. Open the app over HTTPS (or localhost), then try again.';
+  }
+  if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+    return 'This browser does not support microphone recording. Please use an updated Chrome, Edge, Safari, or Firefox browser.';
+  }
+  if (typeof MediaRecorder === 'undefined') {
+    return 'This browser cannot record audio. Please update your browser and try again.';
+  }
+  return 'Microphone access was blocked. Allow microphone permission in your browser settings, then try again.';
 }
 
 export async function startAudioRecording(): Promise<AudioRecorderController | null> {

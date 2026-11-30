@@ -1,14 +1,21 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Heart, MessageCircle, Flag, Plus, Send, AlertTriangle, 
   CheckCircle, Sparkles, Volume2, Search, Filter, ShieldCheck, 
-  HelpCircle, MessageSquare
+  HelpCircle, MessageSquare, Loader2
 } from 'lucide-react';
 import { CommunityPost, CommunityComment } from '../types';
-import { INITIAL_COMMUNITY_POSTS } from '../data/curriculumData';
 import { speakBisaya } from '../utils/audio';
 import { sounds } from '../utils/soundEffects';
-import { ASSETS } from '../assets/images';
+import { UserAvatar } from './shared/UserAvatar';
+import {
+  LearnerContentError,
+  addCommunityComment,
+  createCommunityPost,
+  listCommunityPosts,
+  reportCommunityPost,
+  toggleCommunityLike,
+} from '../services/learnerContentService';
 
 interface CommunityScreenProps {
   /** Signed-in learner's display name — new posts/comments are authored by them */
@@ -21,8 +28,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   userName = 'You',
   userAvatar,
 }) => {
-  const authorName = `${userName} (You)`;
-  const [posts, setPosts] = useState<CommunityPost[]>(INITIAL_COMMUNITY_POSTS);
+  const authorName = userName;
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedPost, setSelectedPost] = useState<CommunityPost | null>(null);
   const [newCommentText, setNewCommentText] = useState('');
   const [showNewPostModal, setShowNewPostModal] = useState(false);
@@ -37,23 +48,49 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   const [reportSuccess, setReportSuccess] = useState(false);
   const [playingPostId, setPlayingPostId] = useState<string | null>(null);
 
-  // Toggle Like with sound
-  const handleToggleLike = (postId: string) => {
+  const loadPosts = async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      setPosts(await listCommunityPosts());
+    } catch (error: any) {
+      const message =
+        error instanceof LearnerContentError && error.code === 'MIGRATION_REQUIRED'
+          ? error.message
+          : error?.message || 'Could not load the community feed.';
+      setLoadError(message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadPosts();
+  }, []);
+
+  const replacePost = (postId: string, updater: (post: CommunityPost) => CommunityPost) => {
+    setPosts((prev) => prev.map((post) => (post.id === postId ? updater(post) : post)));
+    setSelectedPost((prev) => (prev && prev.id === postId ? updater(prev) : prev));
+  };
+
+  // Toggle Like — persisted, then reconciled with the server's real count.
+  const handleToggleLike = async (postId: string) => {
     sounds.playTap();
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id === postId) {
-          const nextLiked = !p.likedByMe;
-          if (nextLiked) sounds.playCorrect();
-          return {
-            ...p,
-            likedByMe: nextLiked,
-            likes: nextLiked ? p.likes + 1 : p.likes - 1,
-          };
-        }
-        return p;
-      })
-    );
+    setActionError(null);
+    replacePost(postId, (post) => ({
+      ...post,
+      likedByMe: !post.likedByMe,
+      likes: Math.max(0, post.likes + (post.likedByMe ? -1 : 1)),
+    }));
+
+    try {
+      const result = await toggleCommunityLike(postId);
+      replacePost(postId, (post) => ({ ...post, likedByMe: result.liked, likes: result.likes }));
+      if (result.liked) sounds.playCorrect();
+    } catch (error: any) {
+      setActionError(error?.message || 'Could not save your reaction.');
+      void loadPosts();
+    }
   };
 
   // Play audio for post
@@ -65,79 +102,72 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   };
 
   // Add Comment
-  const handleAddComment = (postId: string) => {
-    if (!newCommentText.trim()) return;
+  const handleAddComment = async (postId: string) => {
+    const text = newCommentText.trim();
+    if (!text || isSubmitting) return;
     sounds.playTap();
+    setIsSubmitting(true);
+    setActionError(null);
 
-    const newComment: CommunityComment = {
-      id: 'c_' + Date.now(),
-      authorName,
-      authorRole: 'Non-Native Learner',
-      text: newCommentText.trim(),
-      timestamp: 'Just now',
-      likes: 0,
-    };
-
-    setPosts((prev) =>
-      prev.map((p) => {
-        if (p.id === postId) {
-          return {
-            ...p,
-            comments: [...p.comments, newComment],
-          };
-        }
-        return p;
-      })
-    );
-
-    if (selectedPost && selectedPost.id === postId) {
-      setSelectedPost({
-        ...selectedPost,
-        comments: [...selectedPost.comments, newComment],
-      });
+    try {
+      const newComment: CommunityComment = await addCommunityComment(postId, text, authorName);
+      replacePost(postId, (post) => ({ ...post, comments: [...post.comments, newComment] }));
+      setNewCommentText('');
+    } catch (error: any) {
+      setActionError(error?.message || 'Could not post your reply.');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    setNewCommentText('');
   };
 
   // Create New Post
-  const handleCreatePost = (e: React.FormEvent) => {
+  const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newPostTitle.trim() || !newPostBisaya.trim()) return;
+    if (!newPostTitle.trim() || !newPostBisaya.trim() || isSubmitting) return;
 
-    sounds.playFanfare();
-    const newPost: CommunityPost = {
-      id: 'post_' + Date.now(),
-      authorName,
-      authorAvatar: userAvatar || ASSETS.logo,
-      authorTag: 'Active Learner',
-      category: newPostCategory,
-      title: newPostTitle.trim(),
-      contentBisaya: newPostBisaya.trim(),
-      contentEnglish: newPostEnglish.trim() || 'Translation provided by learner.',
-      likes: 1,
-      likedByMe: true,
-      comments: [],
-      timestamp: 'Just now',
-    };
+    setIsSubmitting(true);
+    setActionError(null);
+    try {
+      const newPost = await createCommunityPost({
+        authorName,
+        authorAvatar: userAvatar,
+        category: newPostCategory,
+        title: newPostTitle.trim(),
+        contentBisaya: newPostBisaya.trim(),
+        contentEnglish: newPostEnglish.trim() || 'Translation not provided yet.',
+      });
 
-    setPosts([newPost, ...posts]);
-    setShowNewPostModal(false);
-    setNewPostTitle('');
-    setNewPostBisaya('');
-    setNewPostEnglish('');
+      sounds.playFanfare();
+      setPosts((prev) => [newPost, ...prev]);
+      setShowNewPostModal(false);
+      setNewPostTitle('');
+      setNewPostBisaya('');
+      setNewPostEnglish('');
+    } catch (error: any) {
+      setActionError(error?.message || 'Could not publish your post.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Report post
-  const handleConfirmReport = () => {
-    if (reportModalPostId) {
-      sounds.playTap();
+  const handleConfirmReport = async () => {
+    if (!reportModalPostId || isSubmitting) return;
+    sounds.playTap();
+    setIsSubmitting(true);
+    setActionError(null);
+    try {
+      await reportCommunityPost(reportModalPostId, 'Reported from the community feed');
       setReportedPostIds((prev) => [...prev, reportModalPostId]);
       setReportSuccess(true);
       setTimeout(() => {
         setReportSuccess(false);
         setReportModalPostId(null);
       }, 1500);
+    } catch (error: any) {
+      setActionError(error?.message || 'Could not submit the report.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -188,6 +218,33 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
         />
       </div>
 
+      {/* Server state: the feed is loaded from Supabase, never seeded locally. */}
+      {actionError && (
+        <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/50 text-[11px] text-rose-700 dark:text-rose-300 font-semibold">
+          {actionError}
+        </div>
+      )}
+
+      {isLoading && (
+        <div className="flex items-center justify-center gap-2 py-10 text-xs text-stone-500 dark:text-stone-400 font-semibold">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          Loading community discussions…
+        </div>
+      )}
+
+      {!isLoading && loadError && (
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-800 dark:text-amber-200 space-y-2">
+          <div className="font-bold">The community feed could not be loaded.</div>
+          <p className="text-[11px] leading-relaxed">{loadError}</p>
+          <button
+            onClick={() => void loadPosts()}
+            className="px-3 py-2 rounded-xl bg-amber-600 text-white font-bold text-[11px]"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Posts Feed */}
       <div className="space-y-3.5">
         {filteredPosts.map((post) => {
@@ -204,11 +261,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               {/* Author Row */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <img
+                  <UserAvatar
                     src={post.authorAvatar}
-                    alt={post.authorName}
-                    referrerPolicy="no-referrer"
-                    className="w-9 h-9 rounded-full object-cover border-2 border-stone-200 dark:border-stone-700 shadow-sm"
+                    name={post.authorName}
+                    alt={`${post.authorName}'s profile photo`}
+                    className="w-9 h-9 rounded-full border-2 border-stone-200 dark:border-stone-700 shadow-sm"
+                    fallbackClassName="text-xs"
                   />
                   <div>
                     <div className="text-xs font-black text-stone-900 dark:text-white font-display">
@@ -326,9 +384,10 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     />
                     <button
                       onClick={() => handleAddComment(post.id)}
-                      className="min-h-[42px] px-3.5 bg-teal-600 hover:bg-teal-500 text-white rounded-2xl text-xs font-black flex items-center justify-center btn-3d-teal shadow-sm cursor-pointer"
+                      disabled={isSubmitting || !newCommentText.trim()}
+                      className="min-h-[42px] px-3.5 bg-teal-600 hover:bg-teal-500 text-white rounded-2xl text-xs font-black flex items-center justify-center btn-3d-teal shadow-sm cursor-pointer disabled:opacity-50"
                     >
-                      <Send className="w-3.5 h-3.5" />
+                      {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                     </button>
                   </div>
                 </div>
@@ -336,6 +395,14 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
             </div>
           );
         })}
+
+        {!isLoading && !loadError && filteredPosts.length === 0 && (
+          <div className="py-10 text-center text-xs text-stone-500 dark:text-stone-400">
+            {posts.length === 0
+              ? 'No community posts yet. Start the first discussion!'
+              : 'No posts match this search or category.'}
+          </div>
+        )}
       </div>
 
       {/* New Post Modal */}
@@ -421,9 +488,10 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs btn-3d-teal shadow-md"
+                  disabled={isSubmitting}
+                  className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs btn-3d-teal shadow-md disabled:opacity-50"
                 >
-                  Publish Post
+                  {isSubmitting ? 'Publishing…' : 'Publish Post'}
                 </button>
               </div>
             </form>
@@ -461,10 +529,11 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   Cancel
                 </button>
                 <button
-                  onClick={handleConfirmReport}
-                  className="py-2.5 px-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold btn-3d-rose"
+                  onClick={() => void handleConfirmReport()}
+                  disabled={isSubmitting}
+                  className="py-2.5 px-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold btn-3d-rose disabled:opacity-50"
                 >
-                  Confirm Report
+                  {isSubmitting ? 'Sending…' : 'Confirm Report'}
                 </button>
               </div>
             )}

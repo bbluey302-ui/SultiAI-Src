@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -22,9 +23,27 @@ import {
 } from '../server/nlp/embeddings';
 
 const MODEL_AVAILABLE = isLocalBertAvailable();
-const modelSkip = MODEL_AVAILABLE
-  ? false
-  : 'local BERT model not exported; run `npm run nlp:export-bert`';
+
+/**
+ * The exported ONNX graph is valid, but some Node runtimes cannot load the
+ * native onnxruntime-node binding (for example Node 26 with the napi-v6 build).
+ * Those environments still exercise the hosted-embedding path, so skip only the
+ * tests that require an in-process ONNX session.
+ */
+function detectLocalRuntimeIssue(): string | null {
+  try {
+    const localRequire = createRequire(import.meta.url);
+    const ort = localRequire('onnxruntime-node');
+    return ort?.InferenceSession ? null : 'onnxruntime-node did not expose InferenceSession';
+  } catch (error) {
+    const message = error instanceof Error ? error.message.split('\n')[0] : String(error);
+    return `local ONNX runtime unavailable: ${message}`;
+  }
+}
+
+const runtimeIssue = detectLocalRuntimeIssue();
+const modelSkip = runtimeIssue ||
+  (MODEL_AVAILABLE ? false : 'local BERT model not exported; run `npm run nlp:export-bert`');
 
 function cosine(a: number[], b: number[]): number {
   let dot = 0;

@@ -104,6 +104,7 @@ Conversational Confidence
 * [Cloud + Local Architecture](#-cloud--local-hybrid-architecture)
 * [Original vs Revised Stack](#-original-vs-revised-technology-stack)
 * [Key Benefits](#-key-benefits)
+* [Capstone Evaluation Form](#-capstone-evaluation-form)
 * [Manuscript Revision Checklist](#-manuscript-revision-checklist)
 * [Setup Guide](#-setup-guide)
 * [Testing](#-testing)
@@ -113,6 +114,14 @@ Conversational Confidence
 * [Adviser](#-adviser)
 * [License](#-license)
 * [Contact](#-contact)
+
+---
+
+# 📋 Capstone Evaluation Form
+
+The ready-to-submit evaluation instrument is [`SULTIAI_EVALUATION_FORM.md`](./SULTIAI_EVALUATION_FORM.md). It follows the supplied institutional format: consent, respondent details, ISO/IEC 25010 Functional Suitability items (FC1–3, FCR1–3, FA1–3), UTAUT acceptance items (PE1–3, EE1–3, FAC1–3, SI1–4, BI1–3), sources, and five open questions.
+
+For dry runs only, [`SULTIAI_MOCK_SURVEY_RESPONSES.md`](./SULTIAI_MOCK_SURVEY_RESPONSES.md), [`SULTIAI_MOCK_SURVEY_RESPONSES.csv`](./SULTIAI_MOCK_SURVEY_RESPONSES.csv), and [`SULTIAI_MOCK_SURVEY_RESPONSES.xlsx`](./SULTIAI_MOCK_SURVEY_RESPONSES.xlsx) contain **100 clearly labelled mock responses** with an organic latent-variable rating spread. Regenerate all three with `npm run mock:survey`. Do not submit them as actual collected data. The **Mock vs Actual Data Policy** in the Markdown file and the XLSX README sheet states the intended use: analysis-pipeline testing only, never reported as findings or merged with actual responses. A one-page summary is in [`SULTIAI_MOCK_DATA_POLICY.md`](./SULTIAI_MOCK_DATA_POLICY.md). Validate with `npm run validate:survey -- SULTIAI_MOCK_SURVEY_RESPONSES.csv --mode=mock`; use `--mode=actual` for real data, which rejects any MOCK row.
 
 ---
 
@@ -1040,6 +1049,14 @@ Potential future recommendations:
 ---
 
 # 🚀 Setup Guide
+
+> **Database schema required:** If the Community Hub reports that `learner_community_posts` is missing, run `npm run db:check` to confirm the missing tables, then paste [`supabase/APPLY_MIGRATIONS_NOW.sql`](./supabase/APPLY_MIGRATIONS_NOW.sql) into the Supabase SQL Editor and run it once. The file is safe to re-run and creates the UUID-keyed saved-phrases and community tables used by the authenticated app.
+
+> **Session persistence:** The web app restores the Supabase session from `localStorage` on every boot (refresh, closed/reopened tab). Do not set `persistSession: false` on the main client in `src/services/supabaseClient.ts`; only the secondary email-link client uses that. Access tokens expire after 1 hour by default and are refreshed automatically while the refresh token is valid (adjust JWT expiry in Supabase → Authentication → Settings).
+
+> **Screen persistence:** The active main tab (Home / Learn / SULTI AI / Community / Profile) is kept in the URL as `?tab=learn` and mirrored to `localStorage`, so refreshing restores the same screen. Signing out clears it and returns to Home.
+
+> **Pre-survey capability check:** Run `npm run db:check` (all five `learner_*` tables must report `OK`), open `/api/health` (expect `persistentContent: true` and speech providers enabled), and open `/api/sulti/nlp-status` (public-safe; no sign-in required) to record the active NLP engine for the evaluation evidence bundle.
 
 ## Requirements
 

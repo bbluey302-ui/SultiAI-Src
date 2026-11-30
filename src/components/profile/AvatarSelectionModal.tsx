@@ -5,6 +5,7 @@ import { sounds } from '../../utils/soundEffects';
 import { addNotification } from '../../utils/notificationService';
 import { supabase } from '../../services/supabaseClient';
 import { prepareAvatarImage, uploadAvatarToSupabase } from '../../utils/imageUpload';
+import { UserAvatar } from '../shared/UserAvatar';
 
 interface AvatarSelectionModalProps {
   currentAvatar: string;
@@ -138,10 +139,13 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
         <div className="p-4 bg-gradient-to-b from-teal-50/40 to-transparent dark:from-teal-950/20 dark:to-transparent flex items-center gap-4 border-b border-stone-100 dark:border-white/5">
           <div className="relative">
             {selectedUrl ? (
-              <img
+              <UserAvatar
                 src={selectedUrl}
+                name={selectedPreset?.name || 'Your Profile Photo'}
                 alt="Selected Preview"
-                className="w-16 h-16 rounded-full object-cover border-4 border-teal-500 shadow-md"
+                loading="eager"
+                className="w-16 h-16 rounded-full border-4 border-teal-500 shadow-md"
+                fallbackClassName="text-xl"
               />
             ) : (
               <div className="w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-800 border-4 border-teal-500 shadow-md flex items-center justify-center text-stone-400">
@@ -227,10 +231,12 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
                 }`}
               >
                 <div className="relative">
-                  <img
+                  <UserAvatar
                     src={avatar.url}
+                    name={avatar.name}
                     alt={avatar.name}
-                    className="w-14 h-14 rounded-full object-cover border-2 border-stone-200 dark:border-white/10 group-hover:scale-105 transition-transform"
+                    className="w-14 h-14 rounded-full border-2 border-stone-200 dark:border-white/10 group-hover:scale-105 transition-transform"
+                    fallbackClassName="text-base"
                   />
                   {isSelected && (
                     <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-teal-500 text-stone-950 flex items-center justify-center text-[11px] font-black shadow-xs">

@@ -21,6 +21,7 @@ import { getAiPreferences } from '../../services/aiPreferences';
 import {
   speakBisaya,
   createVoiceLoopRecorder,
+  microphoneUnavailableMessage,
   VoiceLoopRecorder,
 } from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
@@ -847,7 +848,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
       }
       if (!loop) {
         micErrorRef.current =
-          'Microphone access was blocked. Allow the mic, or type your reply below.';
+          `${microphoneUnavailableMessage()} You can type your reply below.`;
         setMicError(micErrorRef.current);
         setPhase('listening');
         setStatusText('Microphone unavailable — type your reply');

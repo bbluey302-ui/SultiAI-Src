@@ -1,14 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { NavTab, Navigation } from './components/Navigation';
 import { TopHeader } from './components/TopHeader';
-import { HomeScreen } from './components/HomeScreen';
-import { LearnScreen } from './components/LearnScreen';
-import { SultiScreen } from './components/SultiScreen';
-import { CommunityScreen } from './components/CommunityScreen';
-import { ProfileScreen } from './components/ProfileScreen';
-import { LessonPlayer } from './components/LessonPlayer';
-import { CapstoneAuditModal } from './components/CapstoneAuditModal';
-import { DialectModal } from './components/DialectModal';
 import { 
   UserProfile, Lesson, TargetDialect, Module, DayActivity,
   LearnerProgressSnapshot, LearnerCertificateState, LessonCompletionResult,
@@ -36,8 +28,32 @@ import {
   fetchLearnerProgress,
 } from './services/learnerProgressService';
 import { AUTH_CALLBACK_PATH } from './services/authRedirect';
+import {
+  clearTabState,
+  getTabFromUrl,
+  readInitialTab,
+  storeTab,
+  writeTabToUrl,
+} from './services/navigationState';
 import { AdminAuthProvider } from '../admin/components/AdminAuthContext';
-import { AdminDashboard } from '../admin/components/AdminDashboard';
+
+// Heavy screens load on demand so the first paint stays small on mobile data.
+const HomeScreen = lazy(() => import('./components/HomeScreen').then((m) => ({ default: m.HomeScreen })));
+const LearnScreen = lazy(() => import('./components/LearnScreen').then((m) => ({ default: m.LearnScreen })));
+const SultiScreen = lazy(() => import('./components/SultiScreen').then((m) => ({ default: m.SultiScreen })));
+const CommunityScreen = lazy(() => import('./components/CommunityScreen').then((m) => ({ default: m.CommunityScreen })));
+const ProfileScreen = lazy(() => import('./components/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const LessonPlayer = lazy(() => import('./components/LessonPlayer').then((m) => ({ default: m.LessonPlayer })));
+const CapstoneAuditModal = lazy(() => import('./components/CapstoneAuditModal').then((m) => ({ default: m.CapstoneAuditModal })));
+const DialectModal = lazy(() => import('./components/DialectModal').then((m) => ({ default: m.DialectModal })));
+const AdminDashboard = lazy(() => import('../admin/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+
+const ScreenLoader: React.FC<{ label?: string }> = ({ label = 'Loading…' }) => (
+  <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-muted">
+    <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+    <span className="text-xs font-medium">{label}</span>
+  </div>
+);
 
 /**
  * A brand-new learner profile. Used for the initial state and whenever a
@@ -124,7 +140,7 @@ const bumpDailyActivity = (
 };
 
 export default function App() {
-  const [currentTab, setCurrentTab] = useState<NavTab>('home');
+  const [currentTab, setCurrentTab] = useState<NavTab>(readInitialTab);
   const [modules, setModules] = useState<Module[]>(INITIAL_MODULES);
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
@@ -141,6 +157,31 @@ export default function App() {
   // Real Supabase auth state (restored from JWT on boot)
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
+
+  // Navigation state lives in the URL + localStorage, so a refresh restores
+  // the screen the learner was actually on instead of snapping back to Home.
+  const navigateToTab = (tab: NavTab) => {
+    if (tab === currentTab) return;
+    setCurrentTab(tab);
+    storeTab(tab);
+    writeTabToUrl(tab, 'push');
+  };
+
+  // Back/Forward buttons should move between tabs too.
+  useEffect(() => {
+    const handlePopState = () => {
+      const tab = getTabFromUrl() ?? 'home';
+      setCurrentTab(tab);
+      storeTab(tab);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // Supabase's auth callback rewrites the URL; align it with the restored tab.
+  useEffect(() => {
+    if (authReady) writeTabToUrl(currentTab, 'replace');
+  }, [authReady]);
 
   // Persistent User Profile State
   const [profile, setProfile] = useState<UserProfile>(() => {
@@ -181,6 +222,19 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('sultiai_user_profile', JSON.stringify(profile));
   }, [profile]);
+
+  // First login: the header can render a moment before the OAuth photo lands on
+  // the session (Google metadata is resolved server-side after the redirect).
+  // Backfill it as soon as Supabase reports one so the cached profile never
+  // stays stuck on an empty avatar.
+  useEffect(() => {
+    const userId = authSession?.user?.id;
+    const freshAvatar = authSession?.user?.avatarUrl?.trim();
+    if (!userId || !freshAvatar) return;
+    setProfile((prev) =>
+      prev.id === userId && !prev.avatar ? { ...prev, avatar: freshAvatar } : prev
+    );
+  }, [authSession?.user?.id, authSession?.user?.avatarUrl]);
 
   const applyActivitySummary = (summary: LearnerActivitySummary) => {
     setActivitySummary(summary);
@@ -535,6 +589,8 @@ export default function App() {
     localStorage.removeItem('sultiai_ai_voice_sessions');
 
     // No guest/demo fallback: signed out means signed out.
+    clearTabState();
+    setCurrentTab('home');
     setProfile(createFreshProfile());
     setAuthSession(null);
     setActivitySummary(null);
@@ -605,9 +661,11 @@ export default function App() {
       >
         {showAdminConsole ? (
           <AdminAuthProvider>
-            <AdminDashboard
-              onSwitchToMobileApp={() => setShowAdminConsole(false)}
-            />
+            <Suspense fallback={<ScreenLoader label="Loading admin console…" />}>
+              <AdminDashboard
+                onSwitchToMobileApp={() => setShowAdminConsole(false)}
+              />
+            </Suspense>
           </AdminAuthProvider>
         ) : !authReady ? (
           /* Restoring the real Supabase session (JWT) before deciding */
@@ -640,19 +698,20 @@ export default function App() {
               userAvatar={profile.avatar}
               showHeroGreeting={currentTab === 'home'}
               onNavigateAction={(actionType) => {
-                if (actionType === 'learn') setCurrentTab('learn');
-                else if (actionType === 'profile') setCurrentTab('profile');
+                if (actionType === 'learn') navigateToTab('learn');
+                else if (actionType === 'profile') navigateToTab('profile');
               }}
               onOpenLogin={() => {
                 // Avatar tap goes to the profile (switch/sign-out lives there)
-                setCurrentTab('profile');
+                navigateToTab('profile');
               }}
               isLoggedIn={Boolean(authSession)}
             />
 
             {/* Main Viewport Content */}
             <main className="flex-1 w-full max-w-md mx-auto">
-              {currentTab === 'home' && (
+              <Suspense fallback={<ScreenLoader label="Loading screen…" />}>
+                {currentTab === 'home' && (
                 <HomeScreen
                   profile={profile}
                   weeklyActivity={profile.weeklyActivity || buildCurrentWeek(profile.dailyGoalMinutes)}
@@ -661,10 +720,10 @@ export default function App() {
                   onStartLesson={handleStartLesson}
                   onOpenSulti={(prompt?: string) => {
                     setSultiPrefillPrompt(prompt);
-                    setCurrentTab('sulti');
+                    navigateToTab('sulti');
                   }}
-                  onGoToLearn={() => setCurrentTab('learn')}
-                  onGoToProfile={() => setCurrentTab('profile')}
+                  onGoToLearn={() => navigateToTab('learn')}
+                  onGoToProfile={() => navigateToTab('profile')}
                   onUseStreakFreeze={handleUseStreakFreeze}
                   onOpenDialectModal={() => setShowDialectModal(true)}
                   onAwardReward={handleAwardVoiceReward}
@@ -680,9 +739,9 @@ export default function App() {
                   onAddPracticeMinutes={handleAddPracticeMinutes}
                   onOpenSulti={(prompt?: string) => {
                     setSultiPrefillPrompt(prompt);
-                    setCurrentTab('sulti');
+                    navigateToTab('sulti');
                   }}
-                  onGoToProfile={() => setCurrentTab('profile')}
+                  onGoToProfile={() => navigateToTab('profile')}
                   badgeStates={learnerProgress?.badges || []}
                   certificate={learnerProgress?.certificate || null}
                   onClaimCertificate={handleClaimCertificate}
@@ -712,46 +771,49 @@ export default function App() {
                   onUpdateDailyGoal={handleUpdateDailyGoal}
                   onOpenAuditModal={() => setShowAuditModal(true)}
                   onUpdateProfile={handleUpdateProfile}
-                  onNavigateToLearn={() => setCurrentTab('learn')}
+                  onNavigateToLearn={() => navigateToTab('learn')}
                   onOpenSultiChat={(prompt) => {
                     setSultiPrefillPrompt(prompt);
-                    setCurrentTab('sulti');
+                    navigateToTab('sulti');
                   }}
                   onLogout={handleLogout}
                   onOpenLogin={handleLogout}
                   badgeStates={learnerProgress?.badges || []}
                 />
               )}
+              </Suspense>
             </main>
 
             {/* Fixed Bottom Tab Navigation */}
             <Navigation
               currentTab={currentTab}
-              onTabChange={(tab) => setCurrentTab(tab)}
+              onTabChange={navigateToTab}
             />
 
-            {/* Interactive Lesson Player Modal */}
-            {activeLesson && (
-              <LessonPlayer
-                lesson={activeLesson}
-                onClose={() => setActiveLesson(null)}
-                onComplete={handleCompleteLesson}
-              />
-            )}
+            <Suspense fallback={null}>
+              {/* Interactive Lesson Player Modal */}
+              {activeLesson && (
+                <LessonPlayer
+                  lesson={activeLesson}
+                  onClose={() => setActiveLesson(null)}
+                  onComplete={handleCompleteLesson}
+                />
+              )}
 
-            {/* Capstone Project Blueprint & Audit Modal */}
-            {showAuditModal && (
-              <CapstoneAuditModal onClose={() => setShowAuditModal(false)} />
-            )}
+              {/* Capstone Project Blueprint & Audit Modal */}
+              {showAuditModal && (
+                <CapstoneAuditModal onClose={() => setShowAuditModal(false)} />
+              )}
 
-            {/* Regional Dialect Selector Modal */}
-            {showDialectModal && (
-              <DialectModal
-                currentDialect={profile.targetDialect}
-                onSelect={handleUpdateDialect}
-                onClose={() => setShowDialectModal(false)}
-              />
-            )}
+              {/* Regional Dialect Selector Modal */}
+              {showDialectModal && (
+                <DialectModal
+                  currentDialect={profile.targetDialect}
+                  onSelect={handleUpdateDialect}
+                  onClose={() => setShowDialectModal(false)}
+                />
+              )}
+            </Suspense>
           </div>
         )}
       </AuthProvider>

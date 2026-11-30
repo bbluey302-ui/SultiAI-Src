@@ -35,6 +35,13 @@ function numberParam(value: string | undefined, label: string): number {
   return n;
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function uuidParam(value: string | undefined, label: string): string {
+  if (!value || !UUID_PATTERN.test(value)) throw new HttpError(400, `Invalid ${label}.`);
+  return value;
+}
+
 async function readJson(request: Request): Promise<Record<string, unknown>> {
   try {
     const body = await request.json();
@@ -126,18 +133,18 @@ async function dispatch(
     if (second === 'posts' && method === 'GET') return db.listPosts();
     if (second === 'reports' && method === 'GET') return db.listReports();
     if (second === 'posts' && method === 'PATCH' && !segments[3]) {
-      return db.toggleFeatured(numberParam(third, 'post id'));
+      return db.toggleFeatured(uuidParam(third, 'post id'));
     }
     if (second === 'posts' && segments[3] === 'visibility' && method === 'PATCH') {
       const body = await readJson(request);
-      return db.setPostHidden(numberParam(third, 'post id'), Boolean(body.hidden));
+      return db.setPostHidden(uuidParam(third, 'post id'), Boolean(body.hidden));
     }
     if (second === 'posts' && method === 'DELETE' && !segments[3]) {
-      return db.deletePost(numberParam(third, 'post id'));
+      return db.deletePost(uuidParam(third, 'post id'));
     }
     if (second === 'reports' && method === 'PATCH') {
       const body = await readJson(request);
-      return db.updateReportStatus(numberParam(third, 'report id'), body.status as ReportStatus);
+      return db.updateReportStatus(uuidParam(third, 'report id'), body.status as ReportStatus);
     }
   }
 

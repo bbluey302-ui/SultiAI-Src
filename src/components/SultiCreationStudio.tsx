@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { sounds } from '../utils/soundEffects';
 import { TargetDialect } from '../types';
-import { startAudioRecording, AudioRecorderController } from '../utils/audio';
+import { startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../utils/audio';
 import { saveGeneratedMediaToSupabase, fetchGeneratedMedia, GeneratedMediaRecord, isSupabaseConfigured } from '../services/supabaseClient';
 import { authHeaders } from '../services/tokenService';
 
@@ -243,7 +243,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
 
     const controller = await startAudioRecording();
     if (!controller) {
-      alert('Could not access microphone. Please ensure microphone permissions are granted.');
+      alert(microphoneUnavailableMessage());
       return;
     }
 

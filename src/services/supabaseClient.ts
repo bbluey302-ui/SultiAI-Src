@@ -10,11 +10,12 @@ export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
-        // Keep storage enabled for PKCE code verifier so /auth/callback can
-        // exchange ?code= in the same browser that started the OAuth flow.
-        // "Auto-login on reload" is prevented in AuthContext instead.
+        // Persist the real Supabase session in localStorage so a refresh or a
+        // closed/reopened tab restores the signed-in learner. The same storage
+        // holds the PKCE verifier used by /auth/callback.
         persistSession: true,
         autoRefreshToken: true,
+        storage: typeof window !== 'undefined' ? window.localStorage : undefined,
         // PKCE gives us `?code=` callbacks, which are exchanged explicitly by
         // services/authRedirect.ts. Auto-detection is off so the exchange
         // happens in exactly one place instead of racing on boot.

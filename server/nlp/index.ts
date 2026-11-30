@@ -19,6 +19,8 @@ import {
   classifyWithEmbeddings,
   getEmbeddingBackend,
   getEmbeddingBackends,
+  getLastEmbeddingBackend,
+  warmEmbeddingBackends,
   type EmbeddingBackend,
   type RemoteIntentResult,
 } from './embeddings';
@@ -35,7 +37,9 @@ export {
   INTENTS,
   getEmbeddingBackend,
   getEmbeddingBackends,
+  getLastEmbeddingBackend,
   getLocalBertStatus,
+  warmEmbeddingBackends,
   warmLocalBert,
 };
 export type { IntentId, LocalNlpResult, EmbeddingBackend, LocalBertStatus };
@@ -74,6 +78,8 @@ export interface NlpStatus {
   activeEngine: string;
   /** Engine that actually produced the most recent result. */
   lastEngine: string;
+  /** Hosted/local embedding backend that answered at least once, if any. */
+  lastEmbeddingBackend: EmbeddingBackend | null;
   offlineFallback: boolean;
   intents: number;
   localClassifier: string;
@@ -206,10 +212,9 @@ function settleWithin<T>(task: Promise<T>, timeoutMs: number): Promise<T | null>
 
 /**
  * Fast path for `/api/sulti/chat` and the voice agent. Tries the local ONNX
- * encoder first, but never waits longer than BERT_CHAT_TIMEOUT_MS (default 700).
- * The model/centroid build continues in the background after a timeout, so a
- * later turn uses BERT. Hosted encoders are not used here unless explicitly
- * enabled with BERT_CHAT_REMOTE_FALLBACK=true.
+ * encoder first. When local BERT could not load (for example an unsupported
+ * Node/ONNX runtime), the real hosted embedding backends are used instead —
+ * the offline TF-IDF result is only kept when no transformer can answer.
  */
 export async function analyzeForChat(
   text: string,
@@ -221,9 +226,23 @@ export async function analyzeForChat(
   const chatEnabled = (process.env.BERT_CHAT_ENABLED || 'true').trim().toLowerCase() !== 'false';
   if (!chatEnabled) return localResult(local, startedAt);
 
-  const timeoutMs =
-    options.timeoutMs ?? (Number(process.env.BERT_CHAT_TIMEOUT_MS) || 700);
-  const localOnly = (process.env.BERT_CHAT_REMOTE_FALLBACK || 'false').trim().toLowerCase() !== 'true';
+  const localStatus = getLocalBertStatus();
+  const localLoaded = localStatus.loaded;
+  const remoteFallbackSetting = (process.env.BERT_CHAT_REMOTE_FALLBACK || '').trim().toLowerCase();
+  const allowRemoteDespiteExplicitFalse =
+    (process.env.BERT_CHAT_REMOTE_WHEN_LOCAL_UNAVAILABLE || 'true').trim().toLowerCase() !== 'false';
+
+  // `true` always allows hosted encoders; `false` keeps local-only while a local
+  // encoder works, but still allows a hosted encoder when the local runtime is
+  // genuinely unavailable (missing model or a failed ONNX load). Set
+  // BERT_CHAT_REMOTE_WHEN_LOCAL_UNAVAILABLE=false to keep strict local-only mode.
+  const strictLocalOnly = remoteFallbackSetting === 'false' && !allowRemoteDespiteExplicitFalse;
+  const localOnly =
+    strictLocalOnly || (remoteFallbackSetting !== 'true' && localLoaded);
+
+  const localTimeout = Number(process.env.BERT_CHAT_TIMEOUT_MS) || 700;
+  const remoteTimeout = Number(process.env.BERT_REMOTE_CHAT_TIMEOUT_MS) || Math.max(localTimeout, 30000);
+  const timeoutMs = options.timeoutMs ?? (localLoaded ? localTimeout : remoteTimeout);
 
   const remote = await settleWithin(
     classifyWithEmbeddings(text, { timeoutMs, localOnly }),
@@ -265,24 +284,38 @@ export function getNlpStatus(): NlpStatus {
   const localBert = getLocalBertStatus();
   const backends = getEmbeddingBackends();
   const remoteConfigured = backends.some((backend) => backend.id !== 'local_bert');
-  const activeEngine = localBert.loaded ? 'bert+local' : 'local-tfidf';
+  const lastEmbeddingBackend = getLastEmbeddingBackend();
+  const remoteActive = Boolean(lastEmbeddingBackend) && !localBert.loaded;
+  const activeEngine = localBert.loaded
+    ? 'bert+local'
+    : remoteActive
+      ? engineName('hybrid', lastEmbeddingBackend!.id)
+      : 'local-tfidf';
 
   return {
     localBert,
     backends,
     activeEngine,
     lastEngine,
-    offlineFallback: true,
+    lastEmbeddingBackend,
+    offlineFallback: !localBert.loaded && !remoteActive,
     intents: INTENTS.length,
     localClassifier: 'sulti-nlp-intent-v1 (tfidf + rules)',
     remoteConfigured,
     classifierMethod: localBert.loaded
       ? 'frozen-bert-mean-pooling-cosine (not fine-tuned)'
-      : 'tfidf-cosine (offline)',
+      : lastEmbeddingBackend
+        ? 'transformer-embedding-centroid-cosine (not fine-tuned)'
+        : 'tfidf-cosine (offline)',
     note: localBert.loaded
       ? 'Real local BERT weights are loaded. Intent classification is similarity-based, not fine-tuned.'
-      : localBert.available
-        ? 'Local BERT files are present but the encoder is not loaded yet. It loads on the first /api/sulti/bert-analyze call or during warmup.'
-        : 'Local BERT files are not installed. The offline TF-IDF/rule classifier is active; hosted encoders are optional.',
+      : lastEmbeddingBackend
+        ? `Local BERT runtime is unavailable; transformer embeddings are provided by ${lastEmbeddingBackend.label} (${lastEmbeddingBackend.model}). Similarity-based, not fine-tuned.`
+        : localBert.available
+          ? `Local BERT files are present but the encoder could not load${localBert.error ? `: ${localBert.error}` : ''}. ` +
+            (remoteConfigured
+              ? 'No hosted encoder answered yet; TF-IDF/rules are in use temporarily.'
+              : 'No hosted encoder is configured; TF-IDF/rules are in use.')
+          : 'Local BERT files are not installed. The offline TF-IDF/rule classifier is active; hosted encoders are optional.',
   };
 }

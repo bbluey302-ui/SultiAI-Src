@@ -5,6 +5,7 @@ import { sounds } from '../../utils/soundEffects';
 import { addNotification } from '../../utils/notificationService';
 import { supabase } from '../../services/supabaseClient';
 import { authHeaders } from '../../services/tokenService';
+import { UserAvatar } from '../shared/UserAvatar';
 
 interface EditProfileModalProps {
   profile: UserProfile;
@@ -52,22 +53,22 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         targetDialect,
       };
 
-      // Sync to Supabase profiles table if available
+      // Sync to Supabase profiles table if available. PostgREST reports RLS and
+      // constraint failures in `error` instead of throwing.
       if (supabase && profile.id) {
-        try {
-          await supabase.from('profiles').update({
-            full_name: trimmed,
-            daily_goal_minutes: dailyGoalMinutes,
-            target_dialect: targetDialect,
-            updated_at: new Date().toISOString(),
-          }).eq('id', profile.id);
-        } catch (dbErr) {
-          console.warn('Supabase profile update warning:', dbErr);
-        }
+        const { error: dbError } = await supabase.from('profiles').update({
+          full_name: trimmed,
+          daily_goal_minutes: dailyGoalMinutes,
+          target_dialect: targetDialect,
+          updated_at: new Date().toISOString(),
+        }).eq('id', profile.id);
+        if (dbError) throw dbError;
       }
 
-      // Also trigger the authenticated backend sync with safe preferences only.
-      void authHeaders().then((headers) => fetch('/api/learner/sync', {
+      // Mirror the safe preferences through the authenticated backend before
+      // reporting success.
+      const headers = await authHeaders();
+      const syncResponse = await fetch('/api/learner/sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({
@@ -75,7 +76,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
           targetDialect,
           dailyGoalMinutes,
         }),
-      })).catch(() => {});
+      });
+      if (!syncResponse.ok) {
+        throw new Error(`Profile saved locally, but cloud sync failed (HTTP ${syncResponse.status}).`);
+      }
 
       onSave(updates);
 
@@ -146,10 +150,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               sounds.playTap();
               onOpenAvatarPicker();
             }}>
-              <img
+              <UserAvatar
                 src={profile.avatar}
-                alt={profile.name}
-                className="w-20 h-20 rounded-full object-cover border-4 border-teal-500 shadow-md group-hover:opacity-90 transition-opacity"
+                name={profile.name}
+                alt={`${profile.name}'s profile photo`}
+                className="w-20 h-20 rounded-full border-4 border-teal-500 shadow-md group-hover:opacity-90 transition-opacity"
+                fallbackClassName="text-2xl"
               />
               <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Camera className="w-6 h-6 text-white" />

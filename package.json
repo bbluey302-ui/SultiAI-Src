@@ -21,6 +21,9 @@
     "test:bert": "node --import tsx --test tests/bert-local.test.ts",
     "test:nlp:all": "node --import tsx --test tests/bert-nlp.test.ts tests/bert-local.test.ts",
     "nlp:export-bert": "python server/scripts/export-bert-onnx.py",
+    "db:check": "node scripts/check-schema.mjs",
+    "mock:survey": "node scripts/generate-mock-survey.mjs",
+    "validate:survey": "node scripts/validate-survey-data.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "check:secrets:staged": "node scripts/check-secrets.mjs --staged"
   },

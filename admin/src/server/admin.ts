@@ -880,166 +880,207 @@ async function requireLesson(id: number): Promise<LessonModule> {
 // Community
 // ---------------------------------------------------------------------------
 
-interface PostRow {
-  post_id: number;
-  user_id: number;
+// The learner app writes to the UUID-keyed `learner_*` tables, not the legacy
+// INTEGER `community_posts` table. Moderation must read the same tables the
+// learners see, otherwise hidden posts and reports never reach the console.
+
+interface LearnerPostRow {
+  post_id: string;
+  user_id: string | null;
+  author_name: string | null;
   title: string | null;
-  content: string | null;
+  content_bisaya: string | null;
+  content_english: string | null;
   category: string | null;
-  likes_count: number | null;
-  bookmarks_count: number | null;
-  is_featured: number | null;
-  is_hidden: number | null;
+  is_seed: boolean | null;
+  hidden: boolean | null;
   created_at: string;
-  users: { fullname: string } | { fullname: string }[] | null;
 }
 
-function mapPost(row: PostRow, comments: number, reports: number): CommunityPost {
-  const author = one(row.users);
+const LEARNER_POST_SELECT =
+  'post_id, user_id, author_name, title, content_bisaya, content_english, category, is_seed, hidden, created_at';
+
+function mapPost(row: LearnerPostRow, likes: number, comments: number, reports: number): CommunityPost {
   return {
-    id: row.post_id,
-    author: { id: row.user_id, name: author?.fullname ?? 'Unknown' },
+    id: String(row.post_id),
+    author: { id: String(row.user_id ?? ''), name: row.author_name || 'Learner' },
     title: row.title ?? '',
-    content: row.content ?? '',
-    category: row.category ?? 'general',
-    likes: toNumber(row.likes_count),
-    bookmarks: toNumber(row.bookmarks_count),
+    content: [row.content_bisaya, row.content_english].filter(Boolean).join('\n'),
+    category: row.category ?? 'Expression',
+    likes,
+    bookmarks: 0,
     comments,
     reports,
-    featured: row.is_featured === 1,
-    hidden: row.is_hidden === 1,
+    featured: Boolean(row.is_seed),
+    hidden: Boolean(row.hidden),
     createdAt: row.created_at,
   };
 }
 
+function countByPost(rows: { post_id: string }[] | null): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const row of rows ?? []) {
+    const key = String(row.post_id);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return counts;
+}
+
 export async function listPosts(): Promise<CommunityPost[]> {
-  const [postsRes, commentsRes, reportsRes] = await Promise.all([
+  const [postsRes, likesRes, commentsRes, reportsRes] = await Promise.all([
     svc()
-      .from('community_posts')
-      .select(
-        'post_id, user_id, title, content, category, likes_count, bookmarks_count, is_featured, is_hidden, created_at, users(fullname)'
-      )
-      .order('created_at', { ascending: false }),
-    svc().from('comments').select('post_id'),
-    svc().from('community_reports').select('post_id'),
+      .from('learner_community_posts')
+      .select(LEARNER_POST_SELECT)
+      .order('created_at', { ascending: false })
+      .limit(500),
+    svc().from('learner_community_likes').select('post_id').limit(1000),
+    svc().from('learner_community_comments').select('post_id').limit(1000),
+    svc().from('learner_community_reports').select('post_id').limit(1000),
   ]);
   if (postsRes.error) throw new Error(postsRes.error.message);
+  if (likesRes.error) throw new Error(likesRes.error.message);
+  if (commentsRes.error) throw new Error(commentsRes.error.message);
+  if (reportsRes.error) throw new Error(reportsRes.error.message);
 
-  const comments = new Map<number, number>();
-  for (const row of (commentsRes.data ?? []) as { post_id: number }[]) {
-    comments.set(row.post_id, (comments.get(row.post_id) ?? 0) + 1);
-  }
-  const reports = new Map<number, number>();
-  for (const row of (reportsRes.data ?? []) as { post_id: number }[]) {
-    reports.set(row.post_id, (reports.get(row.post_id) ?? 0) + 1);
-  }
+  const likes = countByPost(likesRes.data as { post_id: string }[] | null);
+  const comments = countByPost(commentsRes.data as { post_id: string }[] | null);
+  const reports = countByPost(reportsRes.data as { post_id: string }[] | null);
 
-  return ((postsRes.data ?? []) as unknown as PostRow[]).map((row) =>
-    mapPost(row, comments.get(row.post_id) ?? 0, reports.get(row.post_id) ?? 0)
+  return ((postsRes.data ?? []) as unknown as LearnerPostRow[]).map((row) =>
+    mapPost(
+      row,
+      likes.get(String(row.post_id)) ?? 0,
+      comments.get(String(row.post_id)) ?? 0,
+      reports.get(String(row.post_id)) ?? 0
+    )
   );
 }
 
-async function loadPost(id: number): Promise<CommunityPost> {
+async function loadPost(id: string): Promise<CommunityPost> {
   const { data, error } = await svc()
-    .from('community_posts')
-    .select(
-      'post_id, user_id, title, content, category, likes_count, bookmarks_count, is_featured, is_hidden, created_at, users(fullname)'
-    )
+    .from('learner_community_posts')
+    .select(LEARNER_POST_SELECT)
     .eq('post_id', id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new HttpError(404, `Post ${id} was not found.`);
 
-  const [comments, reports] = await Promise.all([
-    countWhere('comments', 'post_id', id),
-    countWhere('community_reports', 'post_id', id),
+  const [likes, comments, reports] = await Promise.all([
+    countWhere('learner_community_likes', 'post_id', id),
+    countWhere('learner_community_comments', 'post_id', id),
+    countWhere('learner_community_reports', 'post_id', id),
   ]);
-  return mapPost(data as unknown as PostRow, comments, reports);
+  return mapPost(data as unknown as LearnerPostRow, likes, comments, reports);
 }
 
-export async function toggleFeatured(id: number): Promise<CommunityPost> {
+export async function toggleFeatured(id: string): Promise<CommunityPost> {
   const { data, error } = await svc()
-    .from('community_posts')
-    .select('is_featured')
+    .from('learner_community_posts')
+    .select('is_seed')
     .eq('post_id', id)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new HttpError(404, `Post ${id} was not found.`);
 
   const { error: updateError } = await svc()
-    .from('community_posts')
-    .update({ is_featured: data.is_featured === 1 ? 0 : 1 })
+    .from('learner_community_posts')
+    .update({ is_seed: !Boolean(data.is_seed) })
     .eq('post_id', id);
   if (updateError) throw new Error(updateError.message);
   return loadPost(id);
 }
 
-export async function setPostHidden(id: number, hidden: boolean): Promise<CommunityPost> {
+export async function setPostHidden(id: string, hidden: boolean): Promise<CommunityPost> {
   const { error } = await svc()
-    .from('community_posts')
-    .update({ is_hidden: hidden ? 1 : 0 })
+    .from('learner_community_posts')
+    .update({ hidden })
     .eq('post_id', id);
   if (error) throw new Error(error.message);
   return loadPost(id);
 }
 
-export async function deletePost(id: number): Promise<void> {
-  const { error } = await svc().from('community_posts').delete().eq('post_id', id);
+export async function deletePost(id: string): Promise<void> {
+  const { error } = await svc().from('learner_community_posts').delete().eq('post_id', id);
   if (error) throw new Error(error.message);
 }
 
-interface ReportRow {
-  report_id: number;
-  post_id: number;
-  reporter_id: number | null;
+interface LearnerReportRow {
+  report_id: string;
+  post_id: string;
+  user_id: string;
   reason: string | null;
   status: string | null;
   created_at: string;
-  users: { fullname: string } | { fullname: string }[] | null;
 }
 
-function mapReport(row: ReportRow): CommunityReport {
-  const reporter = one(row.users);
-  return {
-    id: row.report_id,
-    postId: row.post_id,
-    reportedBy: { id: row.reporter_id ?? 0, name: reporter?.fullname ?? 'Unknown' },
-    reason: row.reason ?? '',
-    status: (row.status as ReportStatus) ?? 'open',
-    createdAt: row.created_at,
-  };
+const LEARNER_REPORT_SELECT =
+  'report_id, post_id, user_id, reason, status, created_at';
+
+async function reporterNames(userIds: string[]): Promise<Map<string, string>> {
+  const names = new Map<string, string>();
+  const unique = [...new Set(userIds.filter(Boolean))];
+  if (unique.length === 0) return names;
+
+  const { data, error } = await svc()
+    .from('users')
+    .select('fullname, supabase_id, auth_uuid')
+    .or(`supabase_id.in.(${unique.join(',')}),auth_uuid.in.(${unique.join(',')})`);
+  if (!error) {
+    for (const row of data ?? []) {
+      const id = String(row.auth_uuid || row.supabase_id || '');
+      if (id) names.set(id, String(row.fullname || 'Learner'));
+    }
+  }
+  return names;
 }
 
-const REPORT_SELECT =
-  'report_id, post_id, reporter_id, reason, status, created_at, users(fullname)';
+async function mapReports(rows: LearnerReportRow[]): Promise<CommunityReport[]> {
+  const names = await reporterNames(rows.map((row) => String(row.user_id || '')));
+  return rows.map((row) => {
+    const userId = String(row.user_id || '');
+    return {
+      id: String(row.report_id),
+      postId: String(row.post_id),
+      reportedBy: { id: userId, name: names.get(userId) || `Learner ${userId.slice(0, 8)}` },
+      reason: row.reason || '',
+      status: ((row.status as ReportStatus) || 'open'),
+      createdAt: row.created_at,
+    };
+  });
+}
 
 export async function listReports(): Promise<CommunityReport[]> {
   const { data, error } = await svc()
-    .from('community_reports')
-    .select(REPORT_SELECT)
-    .order('created_at', { ascending: false });
+    .from('learner_community_reports')
+    .select(LEARNER_REPORT_SELECT)
+    .order('created_at', { ascending: false })
+    .limit(500);
   if (error) throw new Error(error.message);
-  return ((data ?? []) as unknown as ReportRow[]).map(mapReport);
+  return mapReports((data ?? []) as unknown as LearnerReportRow[]);
 }
 
 export async function updateReportStatus(
-  id: number,
+  id: string,
   status: ReportStatus
 ): Promise<CommunityReport> {
   if (!['open', 'resolved', 'dismissed'].includes(status)) {
     throw new HttpError(400, `Unknown report status "${status}".`);
   }
-  const { error } = await svc().from('community_reports').update({ status }).eq('report_id', id);
+  const { error } = await svc()
+    .from('learner_community_reports')
+    .update({ status })
+    .eq('report_id', id);
   if (error) throw new Error(error.message);
 
   const { data, error: readError } = await svc()
-    .from('community_reports')
-    .select(REPORT_SELECT)
+    .from('learner_community_reports')
+    .select(LEARNER_REPORT_SELECT)
     .eq('report_id', id)
     .maybeSingle();
   if (readError) throw new Error(readError.message);
   if (!data) throw new HttpError(404, `Report ${id} was not found.`);
-  return mapReport(data as unknown as ReportRow);
+  const [mapped] = await mapReports([data as unknown as LearnerReportRow]);
+  return mapped;
 }
 
 // ---------------------------------------------------------------------------

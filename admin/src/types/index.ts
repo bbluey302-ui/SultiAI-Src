@@ -237,8 +237,8 @@ export interface LessonCompletion {
 }
 
 export interface CommunityPost {
-  id: number;
-  author: { id: number; name: string };
+  id: string;
+  author: { id: string; name: string };
   title: string;
   content: string;
   category: string;
@@ -246,15 +246,16 @@ export interface CommunityPost {
   bookmarks: number;
   comments: number;
   reports: number;
+  /** Curated starter content (`is_seed` on the learner content table). */
   featured: boolean;
   hidden: boolean;
   createdAt: string;
 }
 
 export interface CommunityComment {
-  id: number;
-  postId: number;
-  author: { id: number; name: string };
+  id: string;
+  postId: string;
+  author: { id: string; name: string };
   comment: string;
   createdAt: string;
 }
@@ -266,9 +267,9 @@ export interface CommunityPostDetail extends CommunityPost {
 }
 
 export interface CommunityReport {
-  id: number;
-  postId: number;
-  reportedBy: { id: number; name: string };
+  id: string;
+  postId: string;
+  reportedBy: { id: string; name: string };
   reason: string;
   status: ReportStatus;
   createdAt: string;

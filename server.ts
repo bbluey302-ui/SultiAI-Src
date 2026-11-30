@@ -12,6 +12,7 @@ import {
   upsertLearnerAccount,
   isSupabaseServerConfigured,
   supabaseServer,
+  usingServiceRole,
 } from './server/supabaseServer';
 import { getActivitySummary, recordActivity } from './server/learnerActivity';
 import { buildSafeLearnerProfile, parseClientActivityIncrement } from './server/learnerSecurity';
@@ -24,8 +25,10 @@ import { adminRouter } from './admin/api/adminRoutes';
 import {
   AGENT_IDS,
   InsufficientTokensError,
+  ProviderError,
   chatJson,
   checkRateLimit,
+  isUuid,
   getAiSettings,
   getWalletSummary,
   grantTokens,
@@ -43,8 +46,31 @@ import {
   analyzeForChat,
   analyzeLearnerText,
   getNlpStatus,
+  warmEmbeddingBackends,
   warmLocalBert,
 } from './server/nlp';
+import {
+  calculateWordErrorRate,
+  highlightMismatches,
+  pronunciationFeedback,
+} from './server/speechAccuracy';
+import {
+  SpeechTranscriptionError,
+  isSpeechTranscriptionConfigured,
+  transcribeSpeech,
+} from './server/speechTranscription';
+import {
+  ContentStoreError,
+  addCommunityComment,
+  createCommunityPost,
+  createSavedPhrase,
+  deleteSavedPhrase,
+  listCommunityPosts,
+  listSavedPhrases,
+  reportCommunityPost,
+  toggleCommunityLike,
+  translateLearnerText,
+} from './server/learnerContent';
 
 dotenv.config();
 // The legacy backend kept its provider keys in `server/.env`. Load it as a
@@ -116,27 +142,8 @@ async function getBertConfidenceThreshold(): Promise<number> {
 }
 
 // Whisper Speech-to-Text & Word Error Rate (WER) Evaluation
-function calculateWer(hyp: string, ref: string): { wer: number; accuracy: number; breakdown: string[] } {
-  const hypWords = hyp.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
-  const refWords = ref.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(Boolean);
-
-  if (refWords.length === 0) return { wer: 0, accuracy: 100, breakdown: [] };
-
-  let matches = 0;
-  refWords.forEach((word) => {
-    if (hypWords.includes(word)) matches++;
-  });
-
-  const accuracy = Math.round((matches / Math.max(refWords.length, 1)) * 100);
-  const wer = Math.max(0, Math.round(((refWords.length - matches) / refWords.length) * 100));
-
-  // Syllabification heuristic for Bisaya
-  const breakdown = refWords.map((w) => {
-    return w.replace(/([aeiou])/gi, '$1-').replace(/-$/, '');
-  });
-
-  return { wer, accuracy, breakdown };
-}
+// The scorer lives in server/speechAccuracy.ts and uses a real Levenshtein
+// word alignment. See /api/sulti/whisper-transcribe below.
 
 // ----------------------------------------------------------------------------
 // Telemetry & Admin data are handled by Supabase (single source of truth)
@@ -191,6 +198,12 @@ app.get('/api/health', (_req: Request, res: Response) => {
       nvidia: Boolean(process.env.NVIDIA_API_KEY),
       elevenlabs: isElevenLabsConfigured(),
     },
+    speech: {
+      whisper: Boolean(process.env.GROQ_API_KEY),
+      scribe: isElevenLabsConfigured(),
+      recognitionConfigured: isSpeechTranscriptionConfigured(),
+    },
+    persistentContent: usingServiceRole,
   });
 });
 
@@ -362,6 +375,41 @@ function requireVerifiedUser(
   if (identity.verified && identity.userId) return true;
   res.status(401).json({ error: 'Sign in required', code: 'UNAUTHENTICATED' });
   return false;
+}
+
+function requireUuidParam(res: Response, value: string, label: string): boolean {
+  if (isUuid(value)) return true;
+  res.status(400).json({ error: `A valid ${label} is required.`, code: 'INVALID_INPUT' });
+  return false;
+}
+
+function clientBody(req: Request): Record<string, unknown> {
+  const body = { ...(req.body || {}) } as Record<string, unknown>;
+  // Identity always comes from the verified bearer token, never the client.
+  delete body.userId;
+  delete body.user_id;
+  return body;
+}
+
+function sendContentError(res: Response, error: unknown) {
+  if (error instanceof ContentStoreError) {
+    return res.status(error.status).json({ error: error.message, code: error.code });
+  }
+  if (error instanceof SpeechTranscriptionError) {
+    return res.status(error.status).json({ error: error.message, code: error.code });
+  }
+  if (error instanceof ProviderError) {
+    console.warn('[SultiAI] learner content provider error:', error.message);
+    return res.status(502).json({
+      error: 'The translation provider is unavailable right now. Please try again.',
+      code: 'PROVIDER_UNAVAILABLE',
+    });
+  }
+  console.warn('[SultiAI] learner content error:', error);
+  return res.status(500).json({
+    error: error instanceof Error ? error.message : 'Request failed',
+    code: 'INTERNAL_ERROR',
+  });
 }
 
 // SULTI Conversational AI Endpoint (Multi-turn Chat, Search Grounding, Maps Grounding, Multi-Coach Personas)
@@ -1221,10 +1269,9 @@ app.post('/api/sulti/bert-analyze', async (req: Request, res: Response) => {
 // Public-safe capability probe for the NLP engine (no secrets, no model output).
 // `localBert.loaded` is only true after the tokenizer and ONNX session actually
 // loaded; having HF_TOKEN or model files on disk is not reported as active.
-app.get('/api/sulti/nlp-status', async (req: Request, res: Response) => {
-  const identity = await resolveIdentity(req);
-  if (!requireVerifiedUser(identity, res)) return;
-
+app.get('/api/sulti/nlp-status', async (_req: Request, res: Response) => {
+  // Public-safe capability probe: no user data and no model output, so an
+  // evaluator can verify the active NLP engine without signing in.
   const status = getNlpStatus();
   return res.json({
     ...status,
@@ -1232,133 +1279,175 @@ app.get('/api/sulti/nlp-status', async (req: Request, res: Response) => {
   });
 });
 
-// Whisper & Gemini Speech-to-Text Endpoint (gemini-3.5-transcribe)
+// Whisper Speech-to-Text + real Levenshtein WER
+//
+// The endpoint transcribes recorded audio with Groq Whisper (ElevenLabs Scribe
+// fallback) and scores it against a caller-supplied target phrase. It never
+// substitutes the target for missing audio: if nothing was heard, the learner
+// gets an explicit no-speech error instead of a perfect score.
 app.post('/api/sulti/whisper-transcribe', async (req: Request, res: Response) => {
-  const { audioText, audioBase64, mimeType = 'audio/webm', expectedText = 'Maayong buntag kanimo' } = req.body;
+  const {
+    audioBase64,
+    audioText,
+    mimeType = 'audio/webm',
+    expectedText,
+    language = 'cebuano',
+    agentId = 'jen',
+  } = req.body || {};
+
   const identity = await resolveIdentity(req);
   if (!requireVerifiedUser(identity, res)) return;
 
-  let transcribed = audioText || expectedText;
-
-  // If audioBase64 is passed and Gemini is active, transcribe using gemini-3.5-transcribe
-  if (ai && audioBase64) {
-    try {
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.5-transcribe',
-        contents: {
-          parts: [
-            {
-              inlineData: {
-                data: audioBase64,
-                mimeType,
-              },
-            },
-            {
-              text: 'Transcribe this spoken Bisaya / Cebuano audio verbatim. Output only the plain transcribed words.',
-            },
-          ],
-        },
-      });
-      if (response.text?.trim()) {
-        transcribed = response.text.trim();
-      }
-    } catch (err) {
-      console.warn('Gemini 3.5 transcribe error, fallback to Whisper acoustic evaluation:', err);
-    }
+  const settings = await getAiSettings();
+  const rate = checkRateLimit(`stt:${identity.userId}`, settings.rateLimitPerMin);
+  if (!rate.ok) {
+    return res.status(429).json({
+      error: `Hinay-hinay lang! Try again in ${rate.retryAfterSeconds}s.`,
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
   }
 
-  const evaluation = calculateWer(transcribed, expectedText);
+  const reference = typeof expectedText === 'string' ? expectedText.trim() : '';
+  const clientText = typeof audioText === 'string' ? audioText.trim() : '';
+  let transcription = '';
+  let provider = 'client-text';
+  let model = 'typed-transcript';
+  let latencyMs = 0;
+
+  if (typeof audioBase64 === 'string' && audioBase64.trim()) {
+    try {
+      const result = await transcribeSpeech(audioBase64, { mimeType, language, agentId });
+      transcription = result.text;
+      provider = result.provider;
+      model = result.model;
+      latencyMs = result.latencyMs;
+    } catch (error) {
+      if (error instanceof SpeechTranscriptionError) {
+        return sendContentError(res, error);
+      }
+      return sendContentError(res, error);
+    }
+  } else if (clientText) {
+    // Kept for keyboard/accessibility practice. The response labels this as a
+    // typed transcript so it is never presented as acoustic recognition.
+    transcription = clientText;
+    latencyMs = 0;
+  } else {
+    return res.status(400).json({
+      error: 'No speech audio was received. Record your voice before submitting.',
+      code: 'AUDIO_REQUIRED',
+    });
+  }
+
+  const evaluation = reference ? calculateWordErrorRate(transcription, reference) : null;
+  const mismatches = evaluation ? highlightMismatches(evaluation) : [];
+  const feedback = evaluation
+    ? `${pronunciationFeedback(evaluation)}${mismatches.length ? ` Focus: ${mismatches.join('; ')}.` : ''}`
+    : 'Transcription complete. No target phrase was supplied, so WER was not computed.';
 
   logAuditEvent({
     eventType: 'WHISPER_WER_EVALUATED',
     category: 'SPEECH_WER',
-    actor: identity.userId || 'anonymous',
+    actor: identity.userId,
     actorRole: 'Learner',
-    description: `Whisper WER measured against "${expectedText.substring(0, 35)}": ${evaluation.wer}% WER (Accuracy: ${evaluation.accuracy}%)`,
-    severity: evaluation.accuracy >= 80 ? 'SUCCESS' : 'WARNING',
-    latencyMs: 290,
+    description: `Speech recognized with ${provider}/${model}${
+      evaluation ? `: ${evaluation.wer}% WER (accuracy ${evaluation.accuracy}%)` : ''
+    }`,
+    severity: !evaluation || evaluation.accuracy >= 70 ? 'SUCCESS' : 'WARNING',
+    latencyMs,
     metadata: {
-      transcription: transcribed,
-      expectedText,
-      wer: evaluation.wer,
-      accuracy: evaluation.accuracy,
-    }
+      transcription,
+      expectedText: reference || null,
+      provider,
+      model,
+      wer: evaluation?.wer ?? null,
+      accuracy: evaluation?.accuracy ?? null,
+      counts: evaluation?.counts ?? null,
+      language,
+    },
   });
 
-  res.json({
-    transcription: transcribed,
-    expectedText,
-    confidence: 0.94,
-    accuracyScore: evaluation.accuracy,
-    whisperWer: evaluation.wer,
-    syllableBreakdown: evaluation.breakdown,
-    phonemeFeedback: evaluation.accuracy >= 80 
-      ? 'Clear articulation! Vowel length and glottal stop matched native Visayan acoustic patterns.' 
-      : 'Good attempt! Try crisper pronunciation on the terminal consonants and open vowels.',
-    modelRef: 'gemini-3.5-transcribe',
-    groundTruthValidated: true,
+  return res.json({
+    transcription,
+    expectedText: reference || null,
+    // The provider does not expose a calibrated confidence value; returning a
+    // fixed 0.94 would be fabricated.
+    confidence: null,
+    accuracyScore: evaluation?.accuracy ?? null,
+    whisperWer: evaluation?.wer ?? null,
+    werCounts: evaluation?.counts ?? null,
+    mismatchHighlights: mismatches,
+    syllableBreakdown: evaluation?.breakdown ?? [],
+    phonemeFeedback: feedback,
+    modelRef: `${provider}/${model}`,
+    provider,
+    latencyMs,
+    transcriptSource: provider === 'client-text' ? 'typed' : 'speech',
+    groundTruthValidated: Boolean(reference),
+    evaluatedAt: new Date().toISOString(),
   });
 });
 
-// Dedicated Audio Transcription Endpoint using gemini-3.5-transcribe
+// General-purpose audio transcription used by voice notes and dialogue turns.
+// Both providers are real recognizers; a provider failure returns 502 instead of
+// inventing a sentence.
 app.post('/api/sulti/transcribe-audio', async (req: Request, res: Response) => {
-  const { audioBase64, mimeType = 'audio/webm', languageHint = 'Bisaya / Cebuano' } = req.body;
-
-  if (!audioBase64) {
-    return res.status(400).json({ error: 'Audio recording (audioBase64) is required for transcription' });
-  }
+  const { audioBase64, mimeType = 'audio/webm', language = 'cebuano', agentId = 'jen' } = req.body || {};
 
   const identity = await resolveIdentity(req);
   if (!requireVerifiedUser(identity, res)) return;
 
-  let transcribed = '';
-  let modelUsed = 'gemini-3.5-transcribe';
-
-  if (ai) {
-    try {
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.5-transcribe',
-        contents: {
-          parts: [
-            {
-              inlineData: {
-                data: audioBase64,
-                mimeType,
-              },
-            },
-            {
-              text: `Transcribe this spoken audio verbatim in ${languageHint}. Output ONLY the transcribed words, without explanations, timestamps, or quotes.`,
-            },
-          ],
-        },
-      });
-      if (response.text?.trim()) {
-        transcribed = response.text.trim();
-      }
-    } catch (err: any) {
-      console.warn('gemini-3.5-transcribe error, applying linguistic speech recognizer:', err?.message);
-    }
+  if (!audioBase64 || typeof audioBase64 !== 'string') {
+    return res.status(400).json({
+      error: 'Audio recording (audioBase64) is required for transcription',
+      code: 'AUDIO_REQUIRED',
+    });
   }
 
-  // Fallback if model was not available or key was absent
-  if (!transcribed) {
-    transcribed = 'Maayong buntag, tagpila ang mangga ug durian?';
-    modelUsed = 'gemini-3.5-transcribe (simulated acoustic fallback)';
+  const settings = await getAiSettings();
+  const rate = checkRateLimit(`stt:${identity.userId}`, settings.rateLimitPerMin);
+  if (!rate.ok) {
+    return res.status(429).json({
+      error: `Hinay-hinay lang! Try again in ${rate.retryAfterSeconds}s.`,
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
   }
 
-  const words = transcribed.split(/\s+/).filter(Boolean);
-  const syllables = words.map(w => w.replace(/([aeiou])/gi, '$1-').replace(/-$/, ''));
+  try {
+    const result = await transcribeSpeech(audioBase64, { mimeType, language, agentId });
+    const words = result.text.split(/\s+/).filter(Boolean);
+    const syllables = words.map((word) =>
+      word.replace(/([aeiouáéíóúàèìòùâêîôûäëïöü])/gi, '$1-').replace(/-$/, '')
+    );
 
-  res.json({
-    success: true,
-    transcription: transcribed,
-    model: 'gemini-3.5-transcribe',
-    wordCount: words.length,
-    syllables,
-    detectedDialect: 'Davao Bisaya',
-    confidenceScore: 0.96,
-    timestamp: new Date().toISOString(),
-  });
+    logAuditEvent({
+      eventType: 'SPEECH_TRANSCRIBED',
+      category: 'SPEECH_WER',
+      actor: identity.userId,
+      actorRole: 'Learner',
+      description: `Audio transcribed with ${result.provider}/${result.model} (${words.length} words)`,
+      severity: 'SUCCESS',
+      latencyMs: result.latencyMs,
+      metadata: { provider: result.provider, model: result.model, language, words: words.length },
+    });
+
+    return res.json({
+      success: true,
+      transcription: result.text,
+      model: `${result.provider}/${result.model}`,
+      provider: result.provider,
+      wordCount: words.length,
+      syllables,
+      languageHint: language,
+      confidenceScore: null,
+      latencyMs: result.latencyMs,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
 });
 
 // ============================================================================
@@ -1378,61 +1467,73 @@ app.post('/api/sulti/speaking-mission/evaluate', async (req: Request, res: Respo
     referenceResponse = '',
     politenessMarker = '',
     targetXp = 45,
-  } = req.body;
+  } = req.body || {};
 
   const identity = await resolveIdentity(req);
   if (!requireVerifiedUser(identity, res)) return;
 
-  let finalTranscript = (userTranscript || '').trim();
+  const settings = await getAiSettings();
+  const rate = checkRateLimit(`eval:${identity.userId}`, settings.rateLimitPerMin);
+  if (!rate.ok) {
+    return res.status(429).json({
+      error: `Hinay-hinay lang! Try again in ${rate.retryAfterSeconds}s.`,
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+  }
 
-  // If audio is provided without transcript, transcribe with Gemini 3.5 Transcribe
-  if (ai && audioBase64 && !finalTranscript) {
+  let finalTranscript = typeof userTranscript === 'string' ? userTranscript.trim() : '';
+  let transcriptSource: 'provided' | 'whisper' | 'scribe' = 'provided';
+  let transcriptionModel = 'client-transcript';
+
+  if (!finalTranscript && typeof audioBase64 === 'string' && audioBase64.trim()) {
     try {
-      const transcribeRes = await ai.models.generateContent({
-        model: 'gemini-3.5-transcribe',
-        contents: {
-          parts: [
-            { inlineData: { data: audioBase64, mimeType } },
-            { text: `Transcribe this spoken ${language === 'cebuano' ? 'Cebuano / Bisaya' : 'Filipino / Tagalog'} speech verbatim.` },
-          ],
-        },
-      });
-      if (transcribeRes.text?.trim()) {
-        finalTranscript = transcribeRes.text.trim();
-      }
-    } catch (err) {
-      console.warn('Audio transcription error:', err);
+      const transcribed = await transcribeSpeech(audioBase64, { mimeType, language, agentId: 'jen' });
+      finalTranscript = transcribed.text;
+      transcriptSource = transcribed.provider === 'groq-whisper' ? 'whisper' : 'scribe';
+      transcriptionModel = `${transcribed.provider}/${transcribed.model}`;
+    } catch (error) {
+      if (error instanceof SpeechTranscriptionError) return sendContentError(res, error);
+      return sendContentError(res, error);
     }
   }
 
   if (!finalTranscript) {
-    finalTranscript = referenceResponse || (language === 'cebuano' ? 'Maayong adlaw kanimo' : 'Magandang araw po');
+    return res.status(422).json({
+      error: 'No speech was detected. Record your answer again and speak a little closer to the microphone.',
+      code: 'NO_SPEECH_DETECTED',
+    });
   }
 
-  // Linguistic Rubric Evaluation
-  let taskCompletion = 86;
-  let vocabulary = 85;
-  let languageUse = 84;
-  let communication = 88;
+  const vocabularyList: string[] = Array.isArray(keyVocabulary)
+    ? keyVocabulary.map((entry) => (typeof entry === 'string' ? entry : entry?.word || '')).filter(Boolean)
+    : [];
+
+  let taskCompletion = 0;
+  let vocabulary = 0;
+  let languageUse = 0;
+  let communication = 0;
   let summary = '';
   let improvementTip = '';
   let suggestedBetterResponse = referenceResponse;
+  let evaluationSource: 'llm' | 'rubric-fallback' = 'llm';
 
-  if (ai) {
-    try {
-      const evalPrompt = `
-You are SultiAI's Senior Philippine Language & Speech Evaluator.
+  const coach = language === 'filipino' ? 'mika' : language === 'english' ? 'adam' : 'jen';
+
+  try {
+    const evalPrompt = `You are SultiAI's Senior Philippine Language & Speech Evaluator.
 Language: ${language === 'cebuano' ? 'Cebuano / Bisaya' : language === 'filipino' ? 'Filipino / Tagalog' : 'English'}.
 Linguistic Standards: Akademyang Bisaya (for Bisaya) and Komisyon sa Wikang Filipino (for Filipino).
 
 Situation: "${situation || 'Everyday community conversation'}"
 Communication Objective: "${objective || 'Communicate politely and address the need'}"
-Learner's Spoken Utterance: "${finalTranscript}"
+Learner's Spoken Utterance (transcribed by ${transcriptionModel}): "${finalTranscript}"
 Ideal Reference Response: "${referenceResponse}"
-Expected Key Vocabulary: ${JSON.stringify(keyVocabulary)}
+Expected Key Vocabulary: ${JSON.stringify(vocabularyList)}
 Expected Politeness Marker: "${politenessMarker}"
 
-Evaluate the learner on 4 criteria (each 0-100):
+Evaluate only what the learner actually said. Do not assume they said the reference response.
+Score each criterion from 0 to 100:
 1. taskCompletion: Did they communicate the requested information and address the situation?
 2. vocabulary: Did they use relevant expressions and appropriate words?
 3. languageUse: Were there observable grammar issues? Is the sentence understandable?
@@ -1447,48 +1548,77 @@ Respond strictly in valid JSON with these fields:
   "summary": "1-2 constructive sentences on what they communicated successfully",
   "improvementTip": "1 specific constructive suggestion for improvement",
   "suggestedBetterResponse": "A natural, warm culturally appropriate alternative sentence"
-}
-`;
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: evalPrompt,
-        config: {
-          responseMimeType: 'application/json',
-        },
-      });
+}`;
 
-      const parsed = JSON.parse(response.text || '{}');
-      if (parsed.taskCompletion) taskCompletion = Math.min(100, Math.max(50, parsed.taskCompletion));
-      if (parsed.vocabulary) vocabulary = Math.min(100, Math.max(50, parsed.vocabulary));
-      if (parsed.languageUse) languageUse = Math.min(100, Math.max(50, parsed.languageUse));
-      if (parsed.communication) communication = Math.min(100, Math.max(50, parsed.communication));
-      if (parsed.summary) summary = parsed.summary;
-      if (parsed.improvementTip) improvementTip = parsed.improvementTip;
-      if (parsed.suggestedBetterResponse) suggestedBetterResponse = parsed.suggestedBetterResponse;
-    } catch (err) {
-      console.warn('Gemini speaking mission assessment fallback:', err);
+    const { data: parsed } = await chatJson<{
+      taskCompletion?: number;
+      vocabulary?: number;
+      languageUse?: number;
+      communication?: number;
+      summary?: string;
+      improvementTip?: string;
+      suggestedBetterResponse?: string;
+    }>({
+      agentId: coach,
+      mode: 'evaluation',
+      temperature: 0.2,
+      maxTokens: 900,
+      userId: identity.userId,
+      messages: [
+        { role: 'system', content: 'You are a careful language-assessment rubric. Return only valid JSON.' },
+        { role: 'user', content: evalPrompt },
+      ],
+    });
+
+    const clampScore = (value: unknown, fallback: number) => {
+      const parsedValue = Number(value);
+      return Number.isFinite(parsedValue) ? Math.min(100, Math.max(0, Math.round(parsedValue))) : fallback;
+    };
+    taskCompletion = clampScore(parsed.taskCompletion, 0);
+    vocabulary = clampScore(parsed.vocabulary, 0);
+    languageUse = clampScore(parsed.languageUse, 0);
+    communication = clampScore(parsed.communication, 0);
+    summary = String(parsed.summary || '').trim();
+    improvementTip = String(parsed.improvementTip || '').trim();
+    if (parsed.suggestedBetterResponse) {
+      suggestedBetterResponse = String(parsed.suggestedBetterResponse).trim();
     }
-  }
+    if (!summary) throw new Error('Rubric model returned an empty summary');
+  } catch (error) {
+    console.warn('Speaking mission rubric model unavailable; using transparent heuristic:', error);
+    evaluationSource = 'rubric-fallback';
 
-  // Rule-based fallback verification if summary is still empty
-  if (!summary) {
     const lower = finalTranscript.toLowerCase();
-    const hasPolite = politenessMarker.split(/[\s/]+/).some((m: string) => m && lower.includes(m.toLowerCase()));
-    if (hasPolite) {
-      communication = Math.max(communication, 92);
-      taskCompletion = Math.max(taskCompletion, 88);
-    }
+    const matchedVocabulary = vocabularyList.filter((word) => lower.includes(word.toLowerCase()));
+    const politeTokens = String(politenessMarker || '')
+      .split(/[\s/]+/)
+      .filter(Boolean);
+    const hasPolite = politeTokens.some((marker) => lower.includes(marker.toLowerCase()));
+    const wordCount = finalTranscript.split(/\s+/).filter(Boolean).length;
+    const vocabularyRatio = vocabularyList.length
+      ? matchedVocabulary.length / vocabularyList.length
+      : Math.min(1, wordCount / 8);
 
-    summary = language === 'cebuano'
-      ? 'Maayo kaayo! Klaro ug masinabtanon ang imong pagtubag sa sitwasyon.'
-      : 'Napakagaling! Wasto at magalang ang iyong naging tugon sa sitwasyon.';
-    improvementTip = language === 'cebuano'
-      ? 'Ipadayon ang paggamit sa mga magalang nga pulong sama sa "palihog" ug "salamat" aron mas natural ang pag-estorya.'
-      : 'Ipagpatuloy ang paggamit ng "po/opo" at wastong panlapi para sa magalang na komunikasyon.';
+    const fallbackScore = (value: number) => Math.min(100, Math.max(0, Math.round(value)));
+    vocabulary = fallbackScore(45 + vocabularyRatio * 45 + (hasPolite ? 5 : 0));
+    taskCompletion = fallbackScore(45 + Math.min(25, wordCount * 2.5) + (hasPolite ? 10 : 0));
+    languageUse = fallbackScore(55 + Math.min(20, wordCount * 1.5));
+    communication = fallbackScore(50 + (hasPolite ? 25 : 5) + Math.min(10, wordCount));
+
+    summary =
+      language === 'cebuano'
+        ? `Na-record ang imong tubag: "${finalTranscript}"`
+        : `Naitala ang iyong sagot: "${finalTranscript}"`;
+    const missing = vocabularyList.filter((word) => !matchedVocabulary.includes(word));
+    improvementTip = missing.length
+      ? `Subukan o praktisan ang: ${missing.slice(0, 3).join(', ')}.`
+      : hasPolite
+        ? 'Maayo ang pagkamagalang. Ipadayon ang klaro ug hinay nga paglitok.'
+        : `Gamita ang magalang nga marker${politenessMarker ? ` "${politenessMarker}"` : ''} aron mas natural ang tubag.`;
   }
 
   const overallScore = Math.round(
-    taskCompletion * 0.35 + vocabulary * 0.25 + languageUse * 0.20 + communication * 0.20
+    taskCompletion * 0.35 + vocabulary * 0.25 + languageUse * 0.2 + communication * 0.2
   );
   const passed = overallScore >= 70;
   const xpEarned = passed ? targetXp : Math.round(targetXp * 0.5);
@@ -1496,9 +1626,9 @@ Respond strictly in valid JSON with these fields:
   logAuditEvent({
     eventType: 'SPEAKING_MISSION_EVALUATED',
     category: 'AI_INFERENCE',
-    actor: identity.userId || 'anonymous',
+    actor: identity.userId,
     actorRole: 'Learner',
-    description: `The Speaking City mission evaluated (${destinationId} / ${missionId}): ${overallScore}% (${passed ? 'PASSED' : 'RETRY'})`,
+    description: `Speaking City mission evaluated (${destinationId} / ${missionId}): ${overallScore}% (${passed ? 'PASSED' : 'RETRY'}) via ${evaluationSource}`,
     severity: passed ? 'SUCCESS' : 'INFO',
     metadata: {
       missionId,
@@ -1507,6 +1637,9 @@ Respond strictly in valid JSON with these fields:
       overallScore,
       passed,
       transcript: finalTranscript,
+      transcriptSource,
+      transcriptionModel,
+      evaluationSource,
     },
   });
 
@@ -1515,6 +1648,9 @@ Respond strictly in valid JSON with these fields:
     destinationId,
     language,
     userTranscript: finalTranscript,
+    transcriptSource,
+    transcriptionModel,
+    evaluationSource,
     overallScore,
     scores: {
       taskCompletion,
@@ -1547,60 +1683,77 @@ app.post('/api/sulti/scenario-adventure/evaluate', async (req: Request, res: Res
     expectedKeyWords = [],
     politenessMarker = '',
     speakerRole = 'Story Partner',
-  } = req.body;
+  } = req.body || {};
 
   const identity = await resolveIdentity(req);
   if (!requireVerifiedUser(identity, res)) return;
 
-  let finalTranscript = (userTranscript || '').trim();
+  const settings = await getAiSettings();
+  const rate = checkRateLimit(`eval:${identity.userId}`, settings.rateLimitPerMin);
+  if (!rate.ok) {
+    return res.status(429).json({
+      error: `Hinay-hinay lang! Try again in ${rate.retryAfterSeconds}s.`,
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+  }
 
-  // If audio is provided without transcript, transcribe with Gemini 3.5 Transcribe
-  if (ai && audioBase64 && !finalTranscript) {
+  let finalTranscript = typeof userTranscript === 'string' ? userTranscript.trim() : '';
+  let transcriptSource: 'provided' | 'whisper' | 'scribe' = 'provided';
+  let transcriptionModel = 'client-transcript';
+
+  if (!finalTranscript && typeof audioBase64 === 'string' && audioBase64.trim()) {
     try {
-      const transcribeRes = await ai.models.generateContent({
-        model: 'gemini-3.5-transcribe',
-        contents: {
-          parts: [
-            { inlineData: { data: audioBase64, mimeType } },
-            { text: `Transcribe this spoken ${language === 'cebuano' ? 'Cebuano / Bisaya' : 'Filipino / Tagalog'} speech verbatim.` },
-          ],
-        },
+      const transcribed = await transcribeSpeech(audioBase64, {
+        mimeType,
+        language,
+        agentId: language === 'filipino' ? 'mika' : 'jen',
       });
-      if (transcribeRes.text?.trim()) {
-        finalTranscript = transcribeRes.text.trim();
-      }
-    } catch (err) {
-      console.warn('Audio transcription error in scenario story turn:', err);
+      finalTranscript = transcribed.text;
+      transcriptSource = transcribed.provider === 'groq-whisper' ? 'whisper' : 'scribe';
+      transcriptionModel = `${transcribed.provider}/${transcribed.model}`;
+    } catch (error) {
+      if (error instanceof SpeechTranscriptionError) return sendContentError(res, error);
+      return sendContentError(res, error);
     }
   }
 
   if (!finalTranscript) {
-    finalTranscript = referenceText || (language === 'cebuano' ? 'Maayong adlaw kanimo' : 'Magandang araw po');
+    return res.status(422).json({
+      error: 'No speech was detected. Record your reply again and speak clearly.',
+      code: 'NO_SPEECH_DETECTED',
+    });
   }
 
-  let taskCompletion = 88;
-  let appropriateness = 85;
-  let politenessScore = 87;
+  const keyWords: string[] = Array.isArray(expectedKeyWords)
+    ? expectedKeyWords.map((entry) => (typeof entry === 'string' ? entry : entry?.word || '')).filter(Boolean)
+    : [];
+
+  let taskCompletion = 0;
+  let appropriateness = 0;
+  let politenessScore = 0;
   let feedbackSummary = '';
   let improvementTip = '';
   let naturalAlternative = referenceText;
+  let evaluationSource: 'llm' | 'rubric-fallback' = 'llm';
 
-  if (ai) {
-    try {
-      const evalPrompt = `
-You are SultiAI's Interactive Story Dialogue Evaluator.
+  const coach = language === 'filipino' ? 'mika' : language === 'english' ? 'adam' : 'jen';
+
+  try {
+    const evalPrompt = `You are SultiAI's Interactive Story Dialogue Evaluator.
 Language: ${language === 'cebuano' ? 'Cebuano / Bisaya' : language === 'filipino' ? 'Filipino / Tagalog' : 'English'}.
 Linguistic Standards: Akademyang Bisaya (for Bisaya) and Komisyon sa Wikang Filipino (for Filipino).
 
 Scene Context: "${sceneContext}"
 Target Communication Objective: "${targetObjective}"
 Story Character Spoken To: "${speakerRole}"
-Learner's Spoken Utterance: "${finalTranscript}"
+Learner's Spoken Utterance (transcribed by ${transcriptionModel}): "${finalTranscript}"
 Ideal Reference Line: "${referenceText}"
-Expected Key Vocabulary: ${JSON.stringify(expectedKeyWords)}
+Expected Key Vocabulary: ${JSON.stringify(keyWords)}
 Expected Politeness Marker: "${politenessMarker}"
 
-Evaluate the learner on 3 criteria (0-100 each):
+Evaluate only what the learner actually said. Do not assume they said the reference line.
+Score each criterion from 0 to 100:
 1. taskCompletion: Did they achieve the dialogue objective in the story?
 2. appropriateness: Did they use vocabulary fitting the scene context?
 3. politenessScore: Did they show proper courtesy (e.g. honorifics/warmth in Bisaya, or po/opo in Filipino)?
@@ -1613,43 +1766,64 @@ Respond strictly in valid JSON:
   "feedbackSummary": "1 constructive sentence on how the story character perceived their response",
   "improvementTip": "1 specific phrase or tip to make their reply even more natural",
   "naturalAlternative": "A natural, warm culturally appropriate alternative phrase"
-}
-`;
-      const response = await ai.models.generateContent({
-        model: 'gemini-3.8-flash',
-        contents: evalPrompt,
-        config: {
-          responseMimeType: 'application/json',
-        },
-      });
+}`;
 
-      const parsed = JSON.parse(response.text || '{}');
-      if (parsed.taskCompletion) taskCompletion = Math.min(100, Math.max(50, parsed.taskCompletion));
-      if (parsed.appropriateness) appropriateness = Math.min(100, Math.max(50, parsed.appropriateness));
-      if (parsed.politenessScore) politenessScore = Math.min(100, Math.max(50, parsed.politenessScore));
-      if (parsed.feedbackSummary) feedbackSummary = parsed.feedbackSummary;
-      if (parsed.improvementTip) improvementTip = parsed.improvementTip;
-      if (parsed.naturalAlternative) naturalAlternative = parsed.naturalAlternative;
-    } catch (err) {
-      console.warn('Gemini scenario speech assessment fallback:', err);
-    }
-  }
+    const { data: parsed } = await chatJson<{
+      taskCompletion?: number;
+      appropriateness?: number;
+      politenessScore?: number;
+      feedbackSummary?: string;
+      improvementTip?: string;
+      naturalAlternative?: string;
+    }>({
+      agentId: coach,
+      mode: 'evaluation',
+      temperature: 0.2,
+      maxTokens: 800,
+      userId: identity.userId,
+      messages: [
+        { role: 'system', content: 'You are a careful story-dialogue rubric. Return only valid JSON.' },
+        { role: 'user', content: evalPrompt },
+      ],
+    });
 
-  // Fallback heuristic if empty
-  if (!feedbackSummary) {
+    const clampScore = (value: unknown, fallback: number) => {
+      const parsedValue = Number(value);
+      return Number.isFinite(parsedValue) ? Math.min(100, Math.max(0, Math.round(parsedValue))) : fallback;
+    };
+    taskCompletion = clampScore(parsed.taskCompletion, 0);
+    appropriateness = clampScore(parsed.appropriateness, 0);
+    politenessScore = clampScore(parsed.politenessScore, 0);
+    feedbackSummary = String(parsed.feedbackSummary || '').trim();
+    improvementTip = String(parsed.improvementTip || '').trim();
+    if (parsed.naturalAlternative) naturalAlternative = String(parsed.naturalAlternative).trim();
+    if (!feedbackSummary) throw new Error('Dialogue rubric returned an empty summary');
+  } catch (error) {
+    console.warn('Scenario dialogue rubric model unavailable; using transparent heuristic:', error);
+    evaluationSource = 'rubric-fallback';
+
     const lower = finalTranscript.toLowerCase();
-    const hasPolite = politenessMarker.split(/[\s/]+/).some((m: string) => m && lower.includes(m.toLowerCase()));
-    if (hasPolite) {
-      politenessScore = Math.max(politenessScore, 92);
-      taskCompletion = Math.max(taskCompletion, 90);
-    }
+    const matched = keyWords.filter((word) => lower.includes(word.toLowerCase()));
+    const politeTokens = String(politenessMarker || '')
+      .split(/[\s/]+/)
+      .filter(Boolean);
+    const hasPolite = politeTokens.some((marker) => lower.includes(marker.toLowerCase()));
+    const wordCount = finalTranscript.split(/\s+/).filter(Boolean).length;
+    const coverage = keyWords.length ? matched.length / keyWords.length : Math.min(1, wordCount / 8);
+    const score = (value: number) => Math.min(100, Math.max(0, Math.round(value)));
 
-    feedbackSummary = language === 'cebuano'
-      ? 'Nadawat sa karakter ang imong tubag ug naintindihan ang imong tuyo sa estorya!'
-      : 'Naiintindihan ng tauhan ang iyong sinabi at naging maayos ang inyong usapan!';
-    improvementTip = language === 'cebuano'
-      ? 'Ayaw kalimot sa paggamit sa mga pulong sama sa "palihog" ug "salamat" aron mas magmalampuson ang panag-estorya.'
-      : 'Ipagpatuloy ang paggamit ng magagalang na pananalita tulad ng "po/opo" at paki-.';
+    taskCompletion = score(45 + coverage * 35 + Math.min(15, wordCount * 1.5));
+    appropriateness = score(48 + coverage * 42 + (hasPolite ? 5 : 0));
+    politenessScore = score(hasPolite ? 85 : 55 + Math.min(10, wordCount));
+
+    feedbackSummary =
+      language === 'cebuano'
+        ? `Nadungog sa karakter ang imong tubag: "${finalTranscript}"`
+        : `Naririnig ng tauhan ang iyong sagot: "${finalTranscript}"`;
+    const missing = keyWords.filter((word) => !matched.includes(word));
+    improvementTip = missing.length
+      ? `Subukan ang mga pulong: ${missing.slice(0, 3).join(', ')}.`
+      : 'Ipadayon ang klaro ug magalang nga pagtubag sa karakter.';
   }
 
   const overallScore = Math.round(taskCompletion * 0.4 + appropriateness * 0.35 + politenessScore * 0.25);
@@ -1658,9 +1832,9 @@ Respond strictly in valid JSON:
   logAuditEvent({
     eventType: 'SCENARIO_ADVENTURE_EVALUATED',
     category: 'AI_INFERENCE',
-    actor: identity.userId || 'anonymous',
+    actor: identity.userId,
     actorRole: 'Learner',
-    description: `Scenario story node evaluated (${scenarioId} / ${nodeId}): ${overallScore}% (${passed ? 'PASSED' : 'RETRY'})`,
+    description: `Scenario story node evaluated (${scenarioId} / ${nodeId}): ${overallScore}% (${passed ? 'PASSED' : 'RETRY'}) via ${evaluationSource}`,
     severity: passed ? 'SUCCESS' : 'INFO',
     metadata: {
       scenarioId,
@@ -1669,6 +1843,9 @@ Respond strictly in valid JSON:
       overallScore,
       passed,
       transcript: finalTranscript,
+      transcriptSource,
+      transcriptionModel,
+      evaluationSource,
     },
   });
 
@@ -1677,6 +1854,9 @@ Respond strictly in valid JSON:
     nodeId,
     language,
     userTranscript: finalTranscript,
+    transcriptSource,
+    transcriptionModel,
+    evaluationSource,
     overallScore,
     scores: {
       taskCompletion,
@@ -1693,7 +1873,189 @@ Respond strictly in valid JSON:
 });
 
 
-// AI Learning Image Generation Endpoint (gemini-3.1-flash-image)
+// ============================================================================
+// SAVED PHRASES, TRANSLATION + COMMUNITY PERSISTENCE
+// ============================================================================
+
+app.get('/api/sulti/saved-phrases', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  try {
+    return res.json({ phrases: await listSavedPhrases(identity.userId) });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+app.post('/api/sulti/saved-phrases', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  try {
+    const body = clientBody(req);
+    const phrase = await createSavedPhrase({
+      phrase: body.phrase,
+      translation: body.translation,
+      language: body.language,
+      source: body.source,
+      category: body.category,
+      userId: identity.userId,
+    });
+    return res.status(201).json({ phrase });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+app.delete('/api/sulti/saved-phrases/:id', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  if (!requireUuidParam(res, req.params.id, 'phrase id')) return;
+  try {
+    await deleteSavedPhrase(identity.userId, req.params.id);
+    return res.json({ success: true });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+app.post('/api/sulti/translate', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const settings = await getAiSettings();
+  const rate = checkRateLimit(`translate:${identity.userId}`, settings.rateLimitPerMin);
+  if (!rate.ok) {
+    return res.status(429).json({
+      error: `Hinay-hinay lang! Try again in ${rate.retryAfterSeconds}s.`,
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+  }
+
+  let chargedForTranslation = false;
+  try {
+    await spendTokens(
+      identity.userId,
+      settings.costChatTurn,
+      'translation',
+      { targetLanguage: clientBody(req).targetLanguage },
+      'translation'
+    );
+    chargedForTranslation = true;
+  } catch (error) {
+    if (error instanceof InsufficientTokensError) {
+      return res.status(402).json({
+        error: 'Kuwang na imong AI tokens. Palihog top-up aron makapadayon.',
+        code: 'INSUFFICIENT_TOKENS',
+        balance: error.balance,
+        required: error.required,
+      });
+    }
+    console.warn('Token charge failed, continuing unmetered:', error);
+  }
+
+  try {
+    const body = clientBody(req);
+    const result = await translateLearnerText({
+      text: body.text,
+      sourceLanguage: body.sourceLanguage,
+      targetLanguage: body.targetLanguage,
+      userId: identity.userId,
+    });
+    return res.json(result);
+  } catch (error) {
+    if (chargedForTranslation) {
+      try {
+        await grantTokens(
+          identity.userId,
+          settings.costChatTurn,
+          'translation refund',
+          'translation',
+          { reason: 'provider_or_validation_failure' }
+        );
+      } catch (refundError) {
+        console.warn('Translation refund failed:', refundError);
+      }
+    }
+    return sendContentError(res, error);
+  }
+});
+
+app.get('/api/sulti/community/posts', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  try {
+    return res.json({ posts: await listCommunityPosts(identity.userId) });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+app.post('/api/sulti/community/posts', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  try {
+    const post = await createCommunityPost({
+      userId: identity.userId,
+      authorName: req.body?.authorName || identity.email?.split('@')[0] || 'Learner',
+      authorAvatar: req.body?.authorAvatar,
+      category: req.body?.category,
+      title: req.body?.title,
+      contentBisaya: req.body?.contentBisaya,
+      contentEnglish: req.body?.contentEnglish,
+      dialectNote: req.body?.dialectNote,
+    });
+    return res.status(201).json({ post });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+app.post('/api/sulti/community/posts/:id/like', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  if (!requireUuidParam(res, req.params.id, 'post id')) return;
+  try {
+    return res.json(await toggleCommunityLike(identity.userId, req.params.id));
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+app.post('/api/sulti/community/posts/:id/comments', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  if (!requireUuidParam(res, req.params.id, 'post id')) return;
+  try {
+    const comment = await addCommunityComment({
+      userId: identity.userId,
+      postId: req.params.id,
+      authorName: req.body?.authorName || identity.email?.split('@')[0] || 'Learner',
+      body: req.body?.body || req.body?.text,
+    });
+    return res.status(201).json({ comment });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+app.post('/api/sulti/community/posts/:id/report', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  if (!requireUuidParam(res, req.params.id, 'post id')) return;
+  try {
+    await reportCommunityPost({
+      userId: identity.userId,
+      postId: req.params.id,
+      reason: req.body?.reason,
+    });
+    return res.json({ success: true });
+  } catch (error) {
+    return sendContentError(res, error);
+  }
+});
+
+
 app.post('/api/sulti/image-generate', async (req: Request, res: Response) => {
   const { prompt, aspectRatio = '1:1', style = 'vibrant educational illustration' } = req.body;
 
@@ -1999,20 +2361,33 @@ server.listen(PORT, '0.0.0.0', () => {
   // This is non-blocking: chat/voice turns use the offline classifier until the
   // tokenizer + ONNX session are ready. Set BERT_WARMUP=false to disable.
   if ((process.env.BERT_WARMUP || 'true').trim().toLowerCase() !== 'false') {
-    void warmLocalBert().then((status) => {
+    void warmLocalBert().then(async (status) => {
       if (status.loaded) {
         console.log(
           `[NLP] warmup complete: ${status.baseModelId} via ${status.modelId} ` +
             `(${status.dtype}, ${status.dimensions}d, load ${status.loadMs}ms)` +
             (status.provenance?.verified ? ' [verified]' : '')
         );
-      } else if (status.enabled && !status.available) {
+        return;
+      }
+      if (status.enabled && !status.available) {
         console.warn(
-          '[NLP] local BERT files are not installed; using the offline TF-IDF classifier. ' +
+          '[NLP] local BERT files are not installed; using hosted embeddings or the offline TF-IDF classifier. ' +
             'Run `npm run nlp:export-bert` to enable local BERT.'
         );
       } else if (status.error) {
         console.warn(`[NLP] local BERT warmup failed: ${status.error}`);
+      }
+
+      // Node runtimes without a compatible ONNX native binding still perform
+      // transformer-based intent classification through the hosted backends.
+      const warmBackend = await warmEmbeddingBackends();
+      if (warmBackend) {
+        console.log(
+          `[NLP] hosted embedding warmup complete: ${warmBackend.label} (${warmBackend.model})`
+        );
+      } else {
+        console.warn('[NLP] no transformer backend answered; chat uses TF-IDF/rules.');
       }
     });
   }

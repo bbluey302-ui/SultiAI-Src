@@ -9,7 +9,8 @@ import {
   voiceboxSynthesize,
 } from './voiceboxService';
 
-export { CHARACTER_VOICES, CharacterVoice };
+export { CHARACTER_VOICES };
+export type { CharacterVoice };
 
 const TTS_CACHE_DIR = path.join(process.cwd(), 'audio-cache');
 const TTS_CACHE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;

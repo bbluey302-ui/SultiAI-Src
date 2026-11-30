@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Flame, ShieldCheck, Gem, Volume2, Globe, ChevronRight, 
-  Award, Sun, Moon, Sparkles, Sliders, Bell, User, LogIn 
+  Award, Sun, Moon, Sparkles, Sliders, Bell, LogIn 
 } from 'lucide-react';
 import { TargetDialect, NotificationCategory } from '../types';
 import { sounds } from '../utils/soundEffects';
@@ -19,6 +19,7 @@ import {
   subscribeNotifications 
 } from '../utils/notificationService';
 import { NotificationModal } from './NotificationModal';
+import { UserAvatar } from './shared/UserAvatar';
 
 interface TopHeaderProps {
   streak: number;
@@ -247,13 +248,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               title={isLoggedIn ? `Account: ${userName}. Tap to view profile or switch account.` : 'Sign In to SultiAI'}
               aria-label={isLoggedIn ? `Open profile for ${userName}` : 'Sign in to SultiAI'}
             >
-              {userAvatar ? (
-                <img src={userAvatar} alt={userName} className="w-full h-full object-cover" />
-              ) : isLoggedIn ? (
-                <User className="w-4 h-4 text-brand" />
-              ) : (
-                <LogIn className="w-4 h-4 text-brand" />
-              )}
+              <UserAvatar
+                src={userAvatar}
+                name={userName}
+                alt=""
+                className="w-full h-full"
+                fallbackClassName="text-base"
+                loading="eager"
+                fallback={
+                  isLoggedIn ? undefined : <LogIn className="w-4 h-4 text-brand" />
+                }
+              />
             </button>
           </div>
         </div>

@@ -54,6 +54,19 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const AUTH_STORAGE_KEY = 'sultiai_auth_session';
 
+/** Pick the best avatar URL Supabase exposes for a user (OAuth or email). */
+function getAvatarUrl(user: any): string | undefined {
+  const metadata = user?.user_metadata || {};
+  const identityAvatar = (user?.identities || [])
+    .map((identity: any) => identity?.identity_data?.avatar_url)
+    .find((url: unknown) => typeof url === 'string' && url.trim());
+
+  const candidate = metadata.avatar_url || metadata.picture || identityAvatar;
+  if (typeof candidate !== 'string') return undefined;
+  const trimmed = candidate.trim();
+  return trimmed || undefined;
+}
+
 /** Map a Supabase session onto the app's AuthSession shape. */
 function toAuthSession(supaSession: { user: any; access_token: string }): AuthSession {
   const u = supaSession.user;
@@ -62,7 +75,7 @@ function toAuthSession(supaSession: { user: any; access_token: string }): AuthSe
       id: u.id,
       email: u.email || '',
       name: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Learner',
-      avatarUrl: u.user_metadata?.avatar_url || u.user_metadata?.picture,
+      avatarUrl: getAvatarUrl(u),
       provider: (u.app_metadata?.provider === 'google' ? 'google' : 'email') as 'google' | 'email',
       createdAt: u.created_at || new Date().toISOString(),
     },
@@ -123,28 +136,13 @@ export const AuthProvider: React.FC<{
     // Complete a pending OAuth / email-link callback first (PKCE code
     // exchange), then restore the session persisted by Supabase.
     (async () => {
-      const isCallback = window.location.pathname === '/auth/callback' ||
-        window.location.search.includes('code=') ||
-        window.location.search.includes('error=') ||
-        window.location.hash.includes('access_token=');
-
       const redirectResult = await completeAuthRedirect();
       if (cancelled) return;
       if (redirectResult.error) setAuthError(redirectResult.error);
 
-      // If this isn't an auth callback, force sign-out so reloads don't auto-login.
-      // We still keep persistSession true so PKCE code verifier can be read on callback.
-      if (!isCallback && !redirectResult.handled) {
-        try {
-          await supabase.auth.signOut();
-        } catch {
-          // ignore
-        }
-        if (cancelled) return;
-        setSession(null);
-        return;
-      }
-
+      // Restore the session Supabase persisted in localStorage. signOut() is
+      // only called by the explicit logout / password-recovery flows below —
+      // never on a normal reload, which must keep the learner signed in.
       const { data } = await supabase.auth.getSession();
       if (cancelled) return;
       if (data.session?.user) {
@@ -184,7 +182,12 @@ export const AuthProvider: React.FC<{
       });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, supaSession) => {
-      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && supaSession?.user) {
+      if (
+        (event === 'SIGNED_IN' ||
+          event === 'TOKEN_REFRESHED' ||
+          event === 'USER_UPDATED') &&
+        supaSession?.user
+      ) {
         setSession(toAuthSession(supaSession));
         setAuthError(null);
       } else if (event === 'SIGNED_OUT') {
@@ -249,7 +252,7 @@ export const AuthProvider: React.FC<{
               id: data.user.id,
               email: data.user.email || cleanEmail,
               name: data.user.user_metadata?.full_name || cleanEmail.split('@')[0],
-              avatarUrl: data.user.user_metadata?.avatar_url,
+              avatarUrl: getAvatarUrl(data.user),
               provider: 'email',
               createdAt: data.user.created_at,
             },

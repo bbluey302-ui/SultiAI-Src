@@ -38,7 +38,7 @@ export default function AdminCommunityPage() {
 
   async function handleFeature(p: CommunityPost) {
     const updated = await api.toggleFeatured(p.id);
-    toast.push('success', updated.featured ? 'Post featured.' : 'Post unfeatured.');
+    toast.push('success', updated.featured ? 'Post marked as curated.' : 'Post no longer curated.');
     posts.reload();
   }
 
@@ -245,7 +245,7 @@ function PostsTable({
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="flex flex-col items-start gap-1">
-                    {p.featured && <StatusBadge status="verified" label="Featured" />}
+                    {p.featured && <StatusBadge status="verified" label="Curated" />}
                     {p.hidden && <StatusBadge status="banned" label="Hidden" />}
                     {!p.featured && !p.hidden && <StatusBadge status="visible" label="Visible" />}
                   </div>
@@ -261,7 +261,7 @@ function PostsTable({
                           : 'bg-warning-soft text-warning ring-1 ring-warning/25 ring-inset hover:bg-warning-fill hover:text-on-brand'
                       }`}
                     >
-                      {p.featured ? 'Unfeature' : 'Feature'}
+                      {p.featured ? 'Uncurate' : 'Curate'}
                     </button>
                     <button
                       type="button"

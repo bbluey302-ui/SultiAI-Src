@@ -25,6 +25,7 @@ import path from 'node:path';
 import { INTENTS, INTENT_EXEMPLARS, tokenize, type IntentId } from './intentEngine';
 import {
   embedWithLocalBert,
+  getLocalBertStatus,
   getLocalModelDir,
   isLocalBertAvailable,
   LOCAL_BERT_MODEL_ID,
@@ -145,31 +146,34 @@ function dot(a: number[], b: number[]): number {
 }
 
 async function postJson(url: string, body: unknown, headers: Record<string, string>): Promise<any | null> {
-  const controller = new AbortController();
-  const timeoutMs = Number(process.env.BERT_EMBED_TIMEOUT_MS) || 9000;
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
-    if (!response.ok) {
-      if (process.env.NODE_ENV !== 'test') {
-        console.warn(`[NLP] embedding request failed (${response.status})`);
+  const attempts = Math.max(1, Number(process.env.BERT_EMBED_MAX_ATTEMPTS) || 2);
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    const controller = new AbortController();
+    const timeoutMs = Number(process.env.BERT_EMBED_TIMEOUT_MS) || 9000;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        if (process.env.NODE_ENV !== 'test') {
+          console.warn(`[NLP] embedding request failed (${response.status}), attempt ${attempt}/${attempts}`);
+        }
+        continue;
       }
-      return null;
+      return await response.json();
+    } catch (error: any) {
+      if (process.env.NODE_ENV !== 'test' && error?.name !== 'AbortError') {
+        console.warn('[NLP] embedding request error:', error?.message || error);
+      }
+    } finally {
+      clearTimeout(timer);
     }
-    return await response.json();
-  } catch (error: any) {
-    if (process.env.NODE_ENV !== 'test' && error?.name !== 'AbortError') {
-      console.warn('[NLP] embedding request error:', error?.message || error);
-    }
-    return null;
-  } finally {
-    clearTimeout(timer);
   }
+  return null;
 }
 
 async function embedRemoteBatch(
@@ -218,6 +222,9 @@ async function embedRemoteBatch(
     },
     { Authorization: `Bearer ${key}` }
   );
+  if (process.env.BERT_DEBUG === 'true') {
+    console.log(`[NLP] NVIDIA embedding batch: requested ${texts.length}, received ${json?.data?.length ?? 'none'}`);
+  }
   if (!json || !Array.isArray(json.data)) return null;
   if (json.data.length !== texts.length) return null;
 
@@ -280,9 +287,16 @@ async function embedAllFor(
     chunks.push(texts.slice(i, i + BATCH_SIZE));
   }
 
-  const results = await Promise.all(chunks.map((chunk) => embedBatchFor(config, chunk, kind, timeoutMs)));
-  if (results.some((vectors) => !vectors)) return null;
-  return results.flatMap((vectors) => vectors as number[][]);
+  // Hosted embedding APIs reject or throttle simultaneous large batches when a
+  // cold cache builds all 80 exemplars. Keep them sequential; the result is
+  // cached to disk afterwards, so this only happens once per backend/model.
+  const vectors: number[][] = [];
+  for (const chunk of chunks) {
+    const batch = await embedBatchFor(config, chunk, kind, timeoutMs);
+    if (!batch) return null;
+    vectors.push(...batch);
+  }
+  return vectors;
 }
 
 function centroidKey(config: EmbeddingBackend): string {
@@ -297,12 +311,13 @@ function centroidKey(config: EmbeddingBackend): string {
   return `v1:${config.id}:${config.model}:${localConfig}:${exemplarSignature}`;
 }
 
-function centroidCacheFile(): string {
-  return path.join(getLocalModelDir(), 'nlp-centroids-v1.json');
+function centroidCacheFile(config: EmbeddingBackend): string {
+  const name = config.id === 'local_bert' ? 'nlp-centroids-v1.json' : `nlp-centroids-${config.id}-v1.json`;
+  return path.join(getLocalModelDir(), name);
 }
 
-function readCentroidFile(key: string): CentroidData | null {
-  const file = centroidCacheFile();
+function readCentroidFile(config: EmbeddingBackend, key: string): CentroidData | null {
+  const file = centroidCacheFile(config);
   if (!existsSync(file)) return null;
   try {
     const parsed = JSON.parse(readFileSync(file, 'utf8'));
@@ -327,16 +342,15 @@ function readCentroidFile(key: string): CentroidData | null {
 }
 
 async function writeCentroidFile(config: EmbeddingBackend, key: string, data: CentroidData): Promise<void> {
-  if (config.id !== 'local_bert') return;
   try {
-    const file = centroidCacheFile();
+    const file = centroidCacheFile(config);
     await mkdir(path.dirname(file), { recursive: true });
     const payload = {
       version: 1,
       key,
       model: config.model,
-      dtype: (process.env.BERT_DTYPE || 'fp32').trim(),
-      maxLength: Number(process.env.BERT_MAX_LENGTH) || 128,
+      dtype: config.id === 'local_bert' ? (process.env.BERT_DTYPE || 'fp32').trim() : 'remote',
+      maxLength: config.id === 'local_bert' ? Number(process.env.BERT_MAX_LENGTH) || 128 : null,
       createdAt: new Date().toISOString(),
       centroids: Object.fromEntries(data.centroids),
       exemplars: Object.fromEntries(data.exemplars),
@@ -356,6 +370,9 @@ async function buildCentroids(config: EmbeddingBackend): Promise<CentroidData | 
   const key = centroidKey(config);
   const texts = EXEMPLAR_TEXTS.map((example) => example.text);
   const vectors = await embedAllFor(config, texts, 'passage', Number(process.env.BERT_ANALYZE_TIMEOUT_MS) || undefined);
+  if (process.env.BERT_DEBUG === 'true') {
+    console.log(`[NLP] centroid build: ${config.id}, vectors ${vectors?.length ?? 0}/${texts.length}`);
+  }
   if (!vectors || vectors.length !== texts.length) return null;
 
   const dimensions = vectors[0]?.length || 0;
@@ -390,12 +407,10 @@ async function ensureCentroids(config: EmbeddingBackend): Promise<CentroidData |
   const key = centroidKey(config);
   if (centroidCache && centroidCache.key === key) return centroidCache;
 
-  if (config.id === 'local_bert') {
-    const persisted = readCentroidFile(key);
-    if (persisted) {
-      centroidCache = persisted;
-      return persisted;
-    }
+  const persisted = readCentroidFile(config, key);
+  if (persisted) {
+    centroidCache = persisted;
+    return persisted;
   }
 
   if (centroidPromise?.key === key) return centroidPromise.promise;
@@ -408,6 +423,11 @@ async function ensureCentroids(config: EmbeddingBackend): Promise<CentroidData |
 }
 
 const resultCache = new Map<string, { at: number; result: RemoteIntentResult }>();
+let lastSuccessfulBackend: EmbeddingBackend | null = null;
+
+export function getLastEmbeddingBackend(): EmbeddingBackend | null {
+  return lastSuccessfulBackend;
+}
 
 function resultCacheKey(config: EmbeddingBackend, normalized: string): string {
   return `${config.id}:${config.model}:${normalized}`;
@@ -481,9 +501,31 @@ export async function classifyWithEmbeddings(
       if (oldest) resultCache.delete(oldest[0]);
     }
     resultCache.set(cacheKey, { at: Date.now(), result });
+    lastSuccessfulBackend = config;
     return result;
   }
 
+  return null;
+}
+
+/**
+ * Build the exemplar centroids for the first working backend. Used at startup so
+ * a hosted encoder is ready before the first learner message, instead of making
+ * that message pay the one-time embedding cost.
+ */
+export async function warmEmbeddingBackends(): Promise<EmbeddingBackend | null> {
+  const localStatus = getLocalBertStatus();
+  for (const config of getEmbeddingBackends()) {
+    // Do not spend the warmup window retrying an encoder whose native runtime
+    // already failed to load. Hosted backends can still provide real embeddings.
+    if (config.id === 'local_bert' && !localStatus.loaded && localStatus.error) continue;
+    const centroids = await ensureCentroids(config);
+    if (!centroids) continue;
+    const probe = await embedBatchFor(config, ['Maayong buntag'], 'query');
+    if (!probe?.[0]) continue;
+    lastSuccessfulBackend = config;
+    return config;
+  }
   return null;
 }
 

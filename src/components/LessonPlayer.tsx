@@ -1,10 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   X, Volume2, Mic, CheckCircle, AlertCircle, ArrowRight, 
   RotateCcw, Award, Heart, Sparkles, Check, Snail, AlertTriangle 
 } from 'lucide-react';
 import { Lesson, Activity, LessonCompletionResult } from '../types';
-import { speakBisaya, startSpeechRecognition } from '../utils/audio';
+import { speakBisaya, startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../utils/audio';
 import { sounds } from '../utils/soundEffects';
 import { authHeaders } from '../services/tokenService';
 
@@ -39,6 +39,16 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     error?: string;
   }>({ status: 'idle' });
   const saveInFlight = useRef(false);
+  const recorderControllerRef = useRef<AudioRecorderController | null>(null);
+  const autoStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isRecordingRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (autoStopTimerRef.current) clearTimeout(autoStopTimerRef.current);
+      recorderControllerRef.current?.cancel();
+    };
+  }, []);
 
   // Safely construct fallback activities if lesson.activities is undefined or empty
   const defaultFallback: Activity = {
@@ -159,75 +169,109 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     }
   };
 
-  // Pronunciation Drill recording
-  const handleSpeechFailure = () => {
+  // Pronunciation Drill recording. The browser only captures audio; Whisper on
+  // the server produces the transcript, so a silent microphone can never be
+  // scored as if the learner had spoken.
+  const handleSpeechFailure = (message?: string) => {
     setIsRecording(false);
+    isRecordingRef.current = false;
     setIsCheckingSpeech(false);
     setSpeechResult(null);
-    setSpeechError("We couldn't hear you, try again.");
+    setSpeechError(message || "We couldn't hear you. Record again and speak clearly.");
     sounds.playWrong();
   };
 
-  const handleStartSpeech = () => {
-    if (!currentActivity) return;
+  const stopSpeechRecording = async () => {
+    if (!isRecordingRef.current || !recorderControllerRef.current) return;
+    if (autoStopTimerRef.current) {
+      clearTimeout(autoStopTimerRef.current);
+      autoStopTimerRef.current = null;
+    }
+
+    const controller = recorderControllerRef.current;
+    recorderControllerRef.current = null;
+    isRecordingRef.current = false;
+    setIsRecording(false);
+    setIsCheckingSpeech(true);
+    setSpeechError(null);
+
+    try {
+      const audio = await controller.stop();
+      const targetPhrase = currentActivity?.promptBisaya || currentActivity?.prompt || 'Maayong buntag';
+      const res = await fetch('/api/sulti/whisper-transcribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+        body: JSON.stringify({
+          audioBase64: audio.base64Audio,
+          mimeType: audio.mimeType,
+          expectedText: targetPhrase,
+          language: 'cebuano',
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data?.code === 'EMPTY_TRANSCRIPT' || data?.code === 'NO_AUDIO') {
+          throw new Error('No speech was detected. Move closer to the microphone and try again.');
+        }
+        throw new Error(data?.error || `Speech evaluation failed (${res.status})`);
+      }
+
+      const accuracyScore = Number(data.accuracyScore);
+      if (!Number.isFinite(accuracyScore)) throw new Error('Speech evaluation returned no score');
+
+      setSpeechResult({
+        text: String(data.transcription || ''),
+        wer: Number(data.whisperWer) || 0,
+        score: accuracyScore,
+      });
+      const isGood = accuracyScore >= 70;
+      if (isGood) {
+        sounds.playCorrect();
+      } else {
+        sounds.playWrong();
+      }
+      setFeedback({
+        isCorrect: isGood,
+        message: `${data.phonemeFeedback} (Whisper WER: ${data.whisperWer}%)`,
+      });
+      setScores((prev) => [...prev, accuracyScore]);
+    } catch (error: any) {
+      console.warn('Speech evaluation unavailable:', error);
+      handleSpeechFailure(error?.message);
+    } finally {
+      setIsCheckingSpeech(false);
+    }
+  };
+
+  const handleStartSpeech = async () => {
+    if (!currentActivity || isCheckingSpeech) return;
+    if (isRecordingRef.current) {
+      await stopSpeechRecording();
+      return;
+    }
+
     sounds.playMicBeep();
-    setIsRecording(true);
     setIsCheckingSpeech(false);
     setSpeechResult(null);
     setSpeechError(null);
 
-    const targetPhrase = currentActivity.promptBisaya || currentActivity.prompt || 'Maayong buntag';
-    startSpeechRecognition(
-      async (transcript) => {
-        setIsRecording(false);
-        setIsCheckingSpeech(true);
-
-        try {
-          const res = await fetch('/api/sulti/whisper-transcribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
-            body: JSON.stringify({
-              audioText: transcript,
-              expectedText: targetPhrase,
-            }),
-          });
-          if (!res.ok) throw new Error(`Speech evaluation failed (${res.status})`);
-
-          const data = await res.json();
-          const accuracyScore = Number(data.accuracyScore);
-          if (!Number.isFinite(accuracyScore)) throw new Error('Speech evaluation returned no score');
-
-          setSpeechResult({
-            text: transcript,
-            wer: data.whisperWer,
-            score: accuracyScore,
-          });
-          const isGood = accuracyScore >= 70;
-          if (isGood) {
-            sounds.playCorrect();
-          } else {
-            sounds.playWrong();
-          }
-          setFeedback({
-            isCorrect: isGood,
-            message: `${data.phonemeFeedback} (Whisper WER: ${data.whisperWer}%)`,
-          });
-          setScores((prev) => [...prev, accuracyScore]);
-        } catch (error) {
-          console.warn('Speech evaluation unavailable:', error);
-          handleSpeechFailure();
-        } finally {
-          setIsCheckingSpeech(false);
-        }
-      },
-      (err) => {
-        console.warn('Speech recognition failed:', err);
-        handleSpeechFailure();
-      },
-      () => {
-        setIsRecording(false);
+    try {
+      const recorder = await startAudioRecording();
+      if (!recorder) {
+        handleSpeechFailure(`${microphoneUnavailableMessage()} The drill cannot be scored without audio.`);
+        return;
       }
-    );
+      recorderControllerRef.current = recorder;
+      isRecordingRef.current = true;
+      setIsRecording(true);
+      // Safety cap: stop and score after 15 seconds instead of recording forever.
+      autoStopTimerRef.current = setTimeout(() => {
+        void stopSpeechRecording();
+      }, 15000);
+    } catch (error: any) {
+      handleSpeechFailure(error?.message || 'Could not start the microphone.');
+    }
   };
 
   const saveCompletion = async (avgScore: number | null) => {
@@ -581,7 +625,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             <div className="pt-2">
               <button
                 onClick={handleStartSpeech}
-                disabled={isRecording || isCheckingSpeech}
+                disabled={isCheckingSpeech}
                 className={`w-20 h-20 rounded-full mx-auto flex items-center justify-center transition-all shadow-xl cursor-pointer ${
                   isRecording
                     ? 'bg-rose-600 animate-pulse text-white scale-110 shadow-rose-600/50'
@@ -589,7 +633,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     ? 'bg-stone-700 text-stone-400'
                     : 'bg-teal-500 hover:bg-teal-400 active:scale-95 text-stone-950 btn-3d-teal shadow-teal-500/30'
                 }`}
-                title="Tap to speak"
+                title={isRecording ? 'Tap to stop and score' : 'Tap to speak'}
               >
                 <Mic className="w-8 h-8" />
               </button>
@@ -605,7 +649,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               )}
 
               <div className="text-xs text-stone-400 mt-2 font-medium">
-                {isRecording ? 'Listening to Bisaya speech...' : isCheckingSpeech ? 'Whisper ASR scoring...' : 'Tap mic and pronounce phrase'}
+                {isRecording ? 'Recording… tap again to score' : isCheckingSpeech ? 'Whisper ASR scoring…' : 'Tap mic and pronounce phrase'}
               </div>
             </div>
 

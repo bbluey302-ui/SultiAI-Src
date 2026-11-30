@@ -10,7 +10,7 @@ import {
   SceneChoice, ScenarioAdventureProgress, SCENARIO_CATEGORIES,
   getScenariosForLanguage, getStoredScenarioProgress, saveScenarioProgress
 } from '../../data/scenarioAdventureData';
-import { speakBisaya, startSpeechRecognition, startAudioRecording, AudioRecorderController } from '../../utils/audio';
+import { speakBisaya, startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
 import { saveScenarioAttemptToSupabase, syncScenarioProgressToSupabase } from '../../services/supabaseClient';
 import { authHeaders } from '../../services/tokenService';
@@ -70,16 +70,22 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   const [choiceFeedback, setChoiceFeedback] = useState<string | null>(null);
   const [selectedBlankOption, setSelectedBlankOption] = useState<string | null>(null);
   const [blankFeedback, setBlankFeedback] = useState<{ isCorrect: boolean; explanation: string } | null>(null);
+  // Scores that were actually observed at checkpoints. The completion score is
+  // their average, so the story does not report a fabricated 92% when nothing
+  // was measured.
+  const [nodeScores, setNodeScores] = useState<Record<string, number>>({});
 
   // 7. Speaking node state
   const [isRecording, setIsRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [recordedTranscript, setRecordedTranscript] = useState('');
   const [recordedBase64Audio, setRecordedBase64Audio] = useState<string | null>(null);
+  const [recordedMimeType, setRecordedMimeType] = useState('audio/webm');
   const [recordingError, setRecordingError] = useState<string | null>(null);
   const [isEvaluatingSpeech, setIsEvaluatingSpeech] = useState(false);
   const [speakingEvalResult, setSpeakingEvalResult] = useState<{
     overallScore: number;
+    passed: boolean;
     feedbackSummary: string;
     improvementTip: string;
     suggestedAlternative: string;
@@ -87,7 +93,6 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
 
   // Audio controllers ref
   const recorderControllerRef = useRef<AudioRecorderController | null>(null);
-  const speechRecognizerRef = useRef<any>(null);
   const recordingTimerRef = useRef<any>(null);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
 
@@ -97,11 +102,30 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setProgress(p);
   }, [selectedLanguage]);
 
+  // Stop an active recording when the modal is hidden. Parents often keep this
+  // component mounted and only toggle `isOpen`, so an unmount-only cleanup is
+  // not enough to release the microphone.
+  const cancelActiveRecording = () => {
+    if (recordingTimerRef.current) {
+      clearInterval(recordingTimerRef.current);
+      recordingTimerRef.current = null;
+    }
+    if (recorderControllerRef.current) {
+      recorderControllerRef.current.cancel();
+      recorderControllerRef.current = null;
+    }
+    setIsRecording(false);
+    setRecordingSeconds(0);
+  };
+
+  useEffect(() => {
+    if (!isOpen) cancelActiveRecording();
+  }, [isOpen]);
+
   // Clean up timers on unmount
   useEffect(() => {
     return () => {
       if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
-      if (speechRecognizerRef.current) speechRecognizerRef.current.stop();
       if (recorderControllerRef.current) recorderControllerRef.current.cancel();
     };
   }, []);
@@ -135,8 +159,12 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setChoiceFeedback(null);
     setSelectedBlankOption(null);
     setBlankFeedback(null);
+    setNodeScores({});
     setSpeakingEvalResult(null);
     setRecordedTranscript('');
+    setRecordedBase64Audio(null);
+    setRecordedMimeType('audio/webm');
+    setRecordingError(null);
     setCurrentScreen('briefing');
   };
 
@@ -154,7 +182,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setIsPlayingAudio(true);
     sounds.playTap();
     try {
-      await speakBisaya(text, 0.88);
+      await speakBisaya(text, 0.88, selectedLanguage);
     } catch {
       // ignore
     } finally {
@@ -178,6 +206,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     sounds.playTap();
     if (!activeScenario) return;
     setPathChoicesHistory(prev => [...prev, { nodeId: currentNodeId, choiceText: choice.text }]);
+    setNodeScores(prev => ({ ...prev, [currentNodeId]: choice.isOptimal ? 100 : 65 }));
     setSelectedChoiceId(null);
     setChoiceFeedback(null);
 
@@ -186,7 +215,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
       setCurrentNodeId(choice.nextNodeId);
       setVisitedNodes(prev => [...prev, choice.nextNodeId]);
       if (nextNode.isEnding) {
-        handleTriggerEnding(nextNode);
+        handleTriggerEnding(nextNode, choice.isOptimal ? 100 : 65);
       }
     }
   };
@@ -202,6 +231,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
       explanation: currentNode.fillBlank.explanation,
     });
     if (isCorrect) {
+      setNodeScores(prev => ({ ...prev, [currentNodeId]: 100 }));
       sounds.playCorrect();
     }
   };
@@ -217,7 +247,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setVisitedNodes(prev => [...prev, nextId]);
     const nextNode = activeScenario.nodes[nextId];
     if (nextNode?.isEnding) {
-      handleTriggerEnding(nextNode);
+      handleTriggerEnding(nextNode, 100);
     }
   };
 
@@ -234,7 +264,8 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     }
   };
 
-  // Start speaking recording
+  // Start speaking recording. The server transcribes with Whisper, so the
+  // browser's speech-recognition transcript is not used for scoring.
   const handleStartRecording = async () => {
     sounds.playTap();
     setRecordingError(null);
@@ -245,17 +276,10 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     try {
       const recorder = await startAudioRecording();
       if (!recorder) {
-        setRecordingError('Microphone permission denied or not supported.');
+        setRecordingError(microphoneUnavailableMessage());
         return;
       }
       recorderControllerRef.current = recorder;
-
-      const recognizer = startSpeechRecognition(
-        (transcript) => setRecordedTranscript(transcript),
-        (err) => console.warn('Speech recognition warning:', err),
-        () => {}
-      );
-      speechRecognizerRef.current = recognizer;
 
       setIsRecording(true);
       setRecordingSeconds(0);
@@ -263,7 +287,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
       recordingTimerRef.current = setInterval(() => {
         setRecordingSeconds((prev) => {
           if (prev >= 20) {
-            handleStopRecording();
+            void handleStopRecording();
             return 20;
           }
           return prev + 1;
@@ -285,17 +309,14 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
       recordingTimerRef.current = null;
     }
 
-    if (speechRecognizerRef.current) {
-      speechRecognizerRef.current.stop();
-      speechRecognizerRef.current = null;
-    }
-
     if (recorderControllerRef.current) {
       try {
         const audioResult = await recorderControllerRef.current.stop();
         setRecordedBase64Audio(audioResult.base64Audio);
+        setRecordedMimeType(audioResult.mimeType);
       } catch (err) {
         console.warn('Audio controller error:', err);
+        setRecordingError('Could not finish the recording. Please try again.');
       }
       recorderControllerRef.current = null;
     }
@@ -304,10 +325,13 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   // Submit speaking response
   const handleSubmitSpokenResponse = async () => {
     if (!activeScenario || !currentNode?.speakingPrompt) return;
+    if (!recordedBase64Audio) {
+      setRecordingError('Record your response first, then submit it for evaluation.');
+      return;
+    }
     setIsEvaluatingSpeech(true);
+    setRecordingError(null);
     sounds.playTap();
-
-    const submissionText = recordedTranscript.trim() || currentNode.speakingPrompt.referenceText;
 
     try {
       const response = await fetch('/api/sulti/scenario-adventure/evaluate', {
@@ -317,8 +341,8 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
           scenarioId: activeScenario.id,
           nodeId: currentNodeId,
           language: selectedLanguage,
-          userTranscript: submissionText,
           audioBase64: recordedBase64Audio,
+          mimeType: recordedMimeType,
           sceneContext: activeScenario.situation,
           targetObjective: currentNode.speakingPrompt.targetObjective,
           referenceText: currentNode.speakingPrompt.referenceText,
@@ -328,27 +352,37 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
         }),
       });
 
-      if (!response.ok) throw new Error('Evaluation request error');
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (data?.code === 'NO_SPEECH_DETECTED') {
+          setRecordingError('We could not hear any speech. Please record again and speak clearly.');
+          return;
+        }
+        throw new Error(data?.error || `Evaluation failed (${response.status})`);
+      }
 
-      const data = await response.json();
+      setRecordedTranscript(String(data.userTranscript || ''));
+      const spokenScore = Number(data.overallScore) || 0;
+      setNodeScores(prev => ({ ...prev, [currentNodeId]: spokenScore }));
       setSpeakingEvalResult({
-        overallScore: data.overallScore,
-        feedbackSummary: data.feedback?.summary || 'Naiintindihan ang iyong sagot!',
-        improvementTip: data.feedback?.improvementTip || 'Magpatuloy sa magalang na pananalita.',
+        overallScore: spokenScore,
+        passed: Boolean(data.passed),
+        feedbackSummary: data.feedback?.summary || '',
+        improvementTip: data.feedback?.improvementTip || '',
         suggestedAlternative: data.feedback?.suggestedAlternative || currentNode.speakingPrompt.referenceText,
       });
 
       if (data.passed) {
         sounds.playCorrect();
+      } else {
+        sounds.playWrong();
       }
-    } catch {
-      // Fallback
-      setSpeakingEvalResult({
-        overallScore: 88,
-        feedbackSummary: 'Nadawat sa karakter ang imong tubag ug nagpadayon ang estorya!',
-        improvementTip: 'Ipadayon ang paggamit sa mga magalang nga pulong sa pakig-estorya.',
-        suggestedAlternative: currentNode.speakingPrompt.referenceText,
-      });
+    } catch (err: any) {
+      console.warn('Scenario speaking evaluation failed:', err);
+      setRecordingError(
+        err?.message || 'The evaluator could not process your recording. Please try again.'
+      );
+      sounds.playWrong();
     } finally {
       setIsEvaluatingSpeech(false);
     }
@@ -357,8 +391,10 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   // Advance after speaking evaluation
   const handleAdvanceSpeaking = () => {
     sounds.playTap();
-    if (!activeScenario || !currentNode?.speakingPrompt) return;
+    if (!activeScenario || !currentNode?.speakingPrompt || !speakingEvalResult?.passed) return;
     const nextId = currentNode.speakingPrompt.nextNodeId;
+    const score = speakingEvalResult.overallScore;
+    const passed = speakingEvalResult.passed;
     setSpeakingEvalResult(null);
     setRecordedTranscript('');
     setRecordedBase64Audio(null);
@@ -366,13 +402,36 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setVisitedNodes(prev => [...prev, nextId]);
     const nextNode = activeScenario.nodes[nextId];
     if (nextNode?.isEnding) {
-      handleTriggerEnding(nextNode);
+      handleTriggerEnding(nextNode, score, passed);
     }
   };
 
+  // Retry a speaking checkpoint without Changing the scene or re-recording manually.
+  const handleRetrySpeaking = () => {
+    sounds.playTap();
+    setSpeakingEvalResult(null);
+    setRecordedTranscript('');
+    setRecordedBase64Audio(null);
+    setRecordedMimeType('audio/webm');
+    setRecordingError(null);
+    cancelActiveRecording();
+  };
+
   // Scenario completion / ending triggered
-  const handleTriggerEnding = (endingNode: SceneNode) => {
+  const handleTriggerEnding = (
+    endingNode: SceneNode,
+    latestScore?: number,
+    speakingPassed = true
+  ) => {
     if (!activeScenario) return;
+    const scoreByNode: Record<string, number> = { ...nodeScores };
+    if (typeof latestScore === 'number' && currentNodeId) {
+      scoreByNode[currentNodeId] = latestScore;
+    }
+    const measuredScores = Object.values(scoreByNode).filter((value) => Number.isFinite(value));
+    const overallScore = measuredScores.length
+      ? Math.round(measuredScores.reduce((sum, value) => sum + value, 0) / measuredScores.length)
+      : 0;
     setCurrentScreen('completion');
     sounds.playCelebration();
     confetti({
@@ -407,7 +466,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
       unlockedCategories: currentCats,
       totalScenarioXp: progress.totalScenarioXp + (isNewlyCompleted ? earnedXp : 10),
       totalAttempts: progress.totalAttempts + 1,
-      highestScore: Math.max(progress.highestScore, 92),
+      highestScore: Math.max(progress.highestScore, overallScore),
       currentScenarioId: activeScenario.id,
     };
 
@@ -432,21 +491,21 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
         language: selectedLanguage,
         endingId: endingNode.id,
         completedObjectives: endingNode.endingData?.objectivesAchieved || activeScenario.communicationObjectives,
-        overallScore: 92,
+        overallScore,
         speechTranscript: recordedTranscript || undefined,
         evaluationFeedback: speakingEvalResult ? {
           summary: speakingEvalResult.feedbackSummary,
           improvementTip: speakingEvalResult.improvementTip,
           suggestedAlternative: speakingEvalResult.suggestedAlternative,
         } : undefined,
-        passed: true,
+        passed: speakingPassed,
         xpEarned: earnedXp,
       },
       resolvedUserId
     );
 
     if (onAwardReward) {
-      onAwardReward(earnedXp, activeScenario.gemsReward, 92);
+      onAwardReward(earnedXp, activeScenario.gemsReward, overallScore);
     }
   };
 
@@ -461,7 +520,13 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setChoiceFeedback(null);
     setSelectedBlankOption(null);
     setBlankFeedback(null);
+    setNodeScores({});
     setSpeakingEvalResult(null);
+    setRecordedTranscript('');
+    setRecordedBase64Audio(null);
+    setRecordedMimeType('audio/webm');
+    setRecordingError(null);
+    cancelActiveRecording();
     setCurrentScreen('story');
   };
 
@@ -1080,21 +1145,33 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
 
                     {/* AI Feedback Display */}
                     {speakingEvalResult && (
-                      <div className="p-3 bg-teal-950/40 border border-teal-700/50 rounded-xl space-y-2 text-xs">
+                      <div className={`p-3 rounded-xl space-y-2 text-xs ${
+                        speakingEvalResult.passed
+                          ? 'bg-teal-950/40 border border-teal-700/50'
+                          : 'bg-amber-950/40 border border-amber-700/50'
+                      }`}>
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-teal-300">Score: {speakingEvalResult.overallScore}%</span>
-                          <span className="text-[10px] font-mono text-teal-400">PASSED ✓</span>
+                          <span className={`font-bold ${speakingEvalResult.passed ? 'text-teal-300' : 'text-amber-300'}`}>
+                            Score: {speakingEvalResult.overallScore}%
+                          </span>
+                          <span className={`text-[10px] font-mono ${speakingEvalResult.passed ? 'text-teal-400' : 'text-amber-400'}`}>
+                            {speakingEvalResult.passed ? 'PASSED ✓' : 'NEEDS PRACTICE'}
+                          </span>
                         </div>
                         <p className="text-stone-200">{speakingEvalResult.feedbackSummary}</p>
                         <p className="text-teal-200/90 text-[11px]">
                           <strong>💡 Tip: </strong>{speakingEvalResult.improvementTip}
                         </p>
                         <button
-                          onClick={handleAdvanceSpeaking}
-                          className="w-full py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md mt-2"
+                          onClick={speakingEvalResult.passed ? handleAdvanceSpeaking : handleRetrySpeaking}
+                          className={`w-full py-2.5 text-white rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md mt-2 ${
+                            speakingEvalResult.passed
+                              ? 'bg-teal-600 hover:bg-teal-500'
+                              : 'bg-amber-600 hover:bg-amber-500'
+                          }`}
                         >
-                          <span>Continue Story</span>
-                          <ArrowRight className="w-4 h-4" />
+                          <span>{speakingEvalResult.passed ? 'Continue Story' : 'Try Again'}</span>
+                          {speakingEvalResult.passed && <ArrowRight className="w-4 h-4" />}
                         </button>
                       </div>
                     )}

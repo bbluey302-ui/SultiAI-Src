@@ -13,6 +13,8 @@ export type ProfileActiveModal =
   | 'privacy'
   | 'subscription'
   | 'help_support'
+  | 'saved_phrases'
+  | 'translate'
   | 'logout_confirm';
 
 export interface SultiAvatar {

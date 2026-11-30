@@ -118,18 +118,19 @@ export const api = {
 
   listPosts: (): Promise<CommunityPost[]> => http('GET', '/api/admin/community/posts'),
 
-  toggleFeatured: (id: number): Promise<CommunityPost> =>
-    http('PATCH', `/api/admin/community/posts/${id}`, { toggleFeatured: true }),
+  toggleFeatured: (id: string): Promise<CommunityPost> =>
+    http('PATCH', `/api/admin/community/posts/${encodeURIComponent(id)}`, { toggleFeatured: true }),
 
-  setPostHidden: (id: number, hidden: boolean): Promise<CommunityPost> =>
-    http('PATCH', `/api/admin/community/posts/${id}/visibility`, { hidden }),
+  setPostHidden: (id: string, hidden: boolean): Promise<CommunityPost> =>
+    http('PATCH', `/api/admin/community/posts/${encodeURIComponent(id)}/visibility`, { hidden }),
 
-  deletePost: (id: number): Promise<void> => http('DELETE', `/api/admin/community/posts/${id}`),
+  deletePost: (id: string): Promise<void> =>
+    http('DELETE', `/api/admin/community/posts/${encodeURIComponent(id)}`),
 
   listReports: (): Promise<CommunityReport[]> => http('GET', '/api/admin/community/reports'),
 
-  updateReportStatus: (id: number, status: ReportStatus): Promise<CommunityReport> =>
-    http('PATCH', `/api/admin/community/reports/${id}`, { status }),
+  updateReportStatus: (id: string, status: ReportStatus): Promise<CommunityReport> =>
+    http('PATCH', `/api/admin/community/reports/${encodeURIComponent(id)}`, { status }),
 
   getAiUsage: (): Promise<AiUsageStats> => http('GET', '/api/admin/ai/usage'),
 
