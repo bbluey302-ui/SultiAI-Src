@@ -191,8 +191,8 @@ export default function MonitorPage() {
                     key={u.user_id}
                     className="border-b border-line transition-colors last:border-0 hover:bg-surface-2/50"
                   >
-                    <td className="px-5 py-3.5 font-mono text-xs text-ink-faint">#{u.user_id}</td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5 font-mono text-xs text-ink-faint">#{u.user_id}</td>
+                    <td className="px-4 py-2.5">
                       <div className="flex items-center gap-3">
                         <Avatar name={u.fullname} />
                         <span className="min-w-0">
@@ -206,16 +206,16 @@ export default function MonitorPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-xs text-ink-soft">
+                    <td className="px-4 py-2.5 text-xs text-ink-soft">
                       {u.preferred_lang ?? '—'}
                       <span className="mx-1.5 text-ink-faint">→</span>
                       <span className="text-brand-ink">{u.learning_lang ?? '—'}</span>
                     </td>
-                    <td className="px-5 py-3.5 text-sm text-ink-soft">{u.country ?? '—'}</td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5 text-sm text-ink-soft">{u.country ?? '—'}</td>
+                    <td className="px-4 py-2.5">
                       <RoleBadge role={u.role} />
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5">
                       <div className="flex flex-wrap gap-1.5">
                         {u.is_verified === 1 && <StatusBadge status="verified" />}
                         {u.is_native_speaker === 1 && (
@@ -226,7 +226,7 @@ export default function MonitorPage() {
                         )}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 font-mono text-xs whitespace-nowrap text-ink-faint">
+                    <td className="px-4 py-2.5 font-mono text-xs whitespace-nowrap text-ink-faint">
                       {formatDate(u.created_at)}
                     </td>
                   </tr>

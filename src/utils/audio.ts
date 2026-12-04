@@ -1,12 +1,61 @@
 // Web Speech API and Audio synthesis utilities for Bisaya speech practice
 // Uses ElevenLabs TTS server-side for natural-sounding audio, falls back to Web Speech API
 import { authHeaders } from '../services/tokenService';
+import { normalizeBisayaForSpeech } from './bisayaSpeech';
+
+let activePlayback: HTMLAudioElement | null = null;
+
+/** Stops any in-flight TTS playback (ElevenLabs audio or Web Speech fallback). */
+export function stopBisayaPlayback(): void {
+  if (activePlayback) {
+    try {
+      activePlayback.pause();
+    } catch {
+      // ignore
+    }
+    activePlayback = null;
+  }
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch {
+    // ignore
+  }
+}
+
+/**
+ * Plays a static audio clip (e.g. a pre-rendered community phrase). Shares
+ * `activePlayback` with TTS so clips and speech can never overlap.
+ */
+export async function playAudioUrl(url: string): Promise<void> {
+  stopBisayaPlayback();
+  const audio = new Audio(url);
+  activePlayback = audio;
+  return new Promise<void>((resolve) => {
+    const finish = () => {
+      if (activePlayback === audio) activePlayback = null;
+      resolve();
+    };
+    audio.onended = finish;
+    audio.onerror = finish;
+    const played = audio.play();
+    if (played && typeof played.catch === 'function') {
+      played.catch(finish);
+    }
+  });
+}
 
 export async function speakBisaya(
   text: string,
   rate: number = 0.88,
-  language: 'cebuano' | 'filipino' | 'english' = 'cebuano'
+  language: string = 'cebuano',
+  agentId: 'adam' | 'jen' | 'kevin' | 'mika' | 'gentech' = 'jen'
 ): Promise<void> {
+  stopBisayaPlayback();
+
+  // ElevenLabs multilingual TTS pronounces Bisaya correctly with the raw
+  // text, so it stays the primary path for every language.
   // Try ElevenLabs TTS first for natural-sounding audio. The endpoint requires a
   // verified Supabase session, so the bearer token must be attached.
   try {
@@ -18,7 +67,7 @@ export async function speakBisaya(
       },
       body: JSON.stringify({
         text,
-        agentId: 'jen',
+        agentId,
         language,
       }),
     });
@@ -26,13 +75,16 @@ export async function speakBisaya(
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const audio = new Audio(url);
+    activePlayback = audio;
     await new Promise<void>((resolve) => {
       const finish = () => {
+        if (activePlayback === audio) activePlayback = null;
         URL.revokeObjectURL(url);
         resolve();
       };
       audio.onended = finish;
       audio.onerror = finish;
+      audio.onpause = finish;
       const played = audio.play();
       if (played && typeof played.catch === 'function') {
         played.catch(finish);
@@ -43,36 +95,85 @@ export async function speakBisaya(
     console.warn('ElevenLabs TTS failed, falling back to Web Speech API:', e);
   }
 
-  // Fall back to Web Speech API
+  return speakViaWebSpeech(text, language, rate);
+}
+
+/**
+ * Web Speech API playback with a Philippine-locale voice. Exported behavior is
+ * shared by speakBisaya's fallback and its Filipino-first path.
+ */
+async function speakViaWebSpeech(
+  text: string,
+  language: string,
+  rate: number
+): Promise<void> {
   if (!('speechSynthesis' in window)) {
     console.warn('Speech synthesis not supported in this browser');
     return;
   }
 
-  window.speechSynthesis.cancel(); // Cancel any ongoing speech
+  stopBisayaPlayback(); // Cancel any ongoing speech
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  // Find Filipino / Asian / English voices
-  const voices = window.speechSynthesis.getVoices();
-  const preferredVoice =
-    (language === 'english'
-      ? voices.find((v) => v.lang.includes('en-PH')) || voices.find((v) => v.lang.includes('en-US'))
-      : voices.find((v) => v.lang.includes('fil') || v.lang.includes('tl') || v.lang.includes('en-PH'))) ||
-    voices.find((v) => v.lang.includes('id') || v.lang.includes('ms')) ||
-    voices[0];
+  const utterance = new SpeechSynthesisUtterance(normalizeBisayaForSpeech(text, language));
+
+  // Cebuano/Bisaya has no dedicated browser voice; Filipino (fil-PH / tl-PH)
+  // is the closest natural match and keeps the accent regional instead of
+  // whatever en-US voice the browser would otherwise default to.
+  const isEnglish = language.toLowerCase() === 'english';
+  utterance.lang = isEnglish ? 'en-PH' : 'fil-PH';
+  utterance.rate = rate; // Support normal or slower audio for learners
+  utterance.pitch = 1.0;
+
+  const voices = await getSpeechVoices();
+  const langOf = (v: SpeechSynthesisVoice) => v.lang.toLowerCase();
+  const preferredVoice = isEnglish
+    ? voices.find((v) => langOf(v) === 'en-ph' || langOf(v).startsWith('en-ph')) ||
+      voices.find((v) => langOf(v).startsWith('en'))
+    : voices.find((v) => langOf(v) === 'fil-ph') ||
+      voices.find((v) => langOf(v) === 'tl-ph') ||
+      voices.find((v) => langOf(v).startsWith('fil') || langOf(v).startsWith('tl')) ||
+      voices.find((v) => langOf(v) === 'en-ph' || langOf(v).startsWith('en-ph'));
 
   if (preferredVoice) {
     utterance.voice = preferredVoice;
+    // Keep utterance.lang aligned with the chosen voice so engines that
+    // ignore `voice` still land on a Philippine locale.
+    utterance.lang = preferredVoice.lang || utterance.lang;
   }
-
-  utterance.rate = rate; // Support normal or slower audio for learners
-  utterance.pitch = 1.0;
 
   // Speak and wait for completion
   return new Promise<void>((resolve) => {
     utterance.onend = () => resolve();
     utterance.onerror = () => resolve();
     window.speechSynthesis.speak(utterance);
+  });
+}
+
+/**
+ * `getVoices()` is empty until the engine finishes loading its voice list.
+ * Wait for `voiceschanged` once so the Filipino voice isn't missed on the
+ * first playback after page load.
+ */
+function getSpeechVoices(): Promise<SpeechSynthesisVoice[]> {
+  return new Promise((resolve) => {
+    const synth = window.speechSynthesis;
+    const available = synth.getVoices();
+    if (available.length > 0) {
+      resolve(available);
+      return;
+    }
+    let settled = false;
+    const done = (voices: SpeechSynthesisVoice[]) => {
+      if (settled) return;
+      settled = true;
+      synth.onvoiceschanged = null;
+      resolve(voices.length ? voices : synth.getVoices());
+    };
+    const onChanged = () => done(synth.getVoices());
+    // SpeechSynthesis is not a consistent EventTarget across browsers.
+    synth.onvoiceschanged = onChanged;
+    // Some browsers never fire voiceschanged; don't hang playback forever.
+    window.setTimeout(() => done(synth.getVoices()), 400);
   });
 }
 
@@ -276,11 +377,18 @@ export async function createVoiceLoopRecorder(): Promise<VoiceLoopRecorder | nul
     }
   };
 
+  // Calling `stopTurn` twice while `MediaRecorder.stop()` is settling used to
+  // overwrite the first `onstop` handler and leave the first promise pending
+  // forever. Return the same in-flight promise instead so pause/stop and the
+  // automatic turn finisher can safely race.
+  let stopInFlight: Promise<{ base64Audio: string; mimeType: string } | null> | null = null;
+
   const stopTurn = (): Promise<{ base64Audio: string; mimeType: string } | null> => {
+    if (stopInFlight) return stopInFlight;
     const current = recorder;
     if (!current) return Promise.resolve(null);
 
-    return new Promise((resolve) => {
+    const promise = new Promise<{ base64Audio: string; mimeType: string } | null>((resolve) => {
       const finish = () => {
         recorder = null;
         const captured = chunks;
@@ -311,6 +419,12 @@ export async function createVoiceLoopRecorder(): Promise<VoiceLoopRecorder | nul
         finish();
       }
     });
+
+    stopInFlight = promise;
+    void promise.finally(() => {
+      if (stopInFlight === promise) stopInFlight = null;
+    });
+    return promise;
   };
 
   const dispose = () => {
@@ -382,4 +496,4 @@ export function startSpeechRecognition(
     onError(err.message || 'Microphone access denied');
     return null;
   }
-}
+}

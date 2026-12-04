@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { TargetDialect } from '../types';
 import { 
   AiConversation, AiChatMessage, AiVoiceSession, 
@@ -14,12 +15,18 @@ import { SultiChatAgentHub } from './sulti/SultiChatAgentHub';
 import { SultiChatWorkspace } from './sulti/SultiChatWorkspace';
 import { SultiVoiceAgentHub } from './sulti/SultiVoiceAgentHub';
 import { SultiVoiceSessionModal } from './sulti/SultiVoiceSessionModal';
+import { LiveTranslationPanel } from './liveTranslation/LiveTranslationPanel';
+import { TextTranslatorPanel } from './sulti/TextTranslatorPanel';
 import { SultiCreationStudio } from './SultiCreationStudio';
 import { TokenStoreModal } from './sulti/TokenStoreModal';
 import {
   TokenWalletSummary,
   fetchWalletSummary,
 } from '../services/tokenService';
+import type {
+  LiveSourceLanguage,
+  LiveTranslationLanguage,
+} from '../services/liveTranslationService';
 import { resolveCoach } from '../services/customAgentsService';
 import { sounds } from '../utils/soundEffects';
 import { useLearningLanguage } from '../hooks/useLearningLanguage';
@@ -35,9 +42,18 @@ interface SultiScreenProps {
   onActivityPerformed?: () => void;
   initialPrompt?: string;
   initialVoiceMode?: boolean;
+  initialViewMode?: SultiViewMode;
+  hubResetNonce?: number;
 }
 
-export type SultiViewMode = 'hub' | 'chat_hub' | 'chat_workspace' | 'voice_hub' | 'studio';
+export type SultiViewMode =
+  | 'hub'
+  | 'chat_hub'
+  | 'chat_workspace'
+  | 'voice_hub'
+  | 'live_translation'
+  | 'text_translator'
+  | 'studio';
 
 export const SultiScreen: React.FC<SultiScreenProps> = ({
   userId,
@@ -47,8 +63,24 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   onActivityPerformed,
   initialPrompt,
   initialVoiceMode = false,
+  initialViewMode,
+  hubResetNonce = 0,
 }) => {
-  const [viewMode, setViewMode] = useState<SultiViewMode>(initialVoiceMode ? 'voice_hub' : 'hub');
+  const [viewMode, setViewMode] = useState<SultiViewMode>(
+    initialViewMode ?? (initialVoiceMode ? 'voice_hub' : 'hub')
+  );
+
+  useEffect(() => {
+    if (initialViewMode) {
+      setViewMode(initialViewMode);
+    }
+  }, [initialViewMode]);
+
+  useEffect(() => {
+    if (hubResetNonce > 0) {
+      setViewMode('hub');
+    }
+  }, [hubResetNonce]);
   const [targetLanguage, setTargetLanguage] = useLearningLanguage();
   
   // Conversations and Messages State
@@ -58,6 +90,8 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   
   // Voice Sessions State
   const [voiceSessions, setVoiceSessions] = useState<AiVoiceSession[]>([]);
+  // Hub activity is fetched once; stats and recent sessions show skeletons until then.
+  const [hubLoading, setHubLoading] = useState(Boolean(userId));
   const [activeVoiceSessionConfig, setActiveVoiceSessionConfig] = useState<{
     coachId: AiCoachId;
     targetLanguage: MajorAiLanguage;
@@ -69,6 +103,18 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   const [walletSummary, setWalletSummary] = useState<TokenWalletSummary | null>(null);
   const [walletLoading, setWalletLoading] = useState(true);
   const [tokenStoreOpen, setTokenStoreOpen] = useState(false);
+
+  // Live Translation keeps the learner's selected direction when they return
+  // to the hub and reopen the translator.
+  const [translationPair, setTranslationPair] = useState<{
+    source: LiveSourceLanguage;
+    target: LiveTranslationLanguage;
+  }>({ source: 'english', target: 'cebuano' });
+  const handleTranslationPairChange = useCallback(
+    (pair: { source: LiveSourceLanguage; target: LiveTranslationLanguage }) =>
+      setTranslationPair(pair),
+    []
+  );
 
   const refreshWallet = async () => {
     if (!userId) {
@@ -114,9 +160,11 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     if (!userId) {
       setConversations([]);
       setVoiceSessions([]);
+      setHubLoading(false);
       return;
     }
     let mounted = true;
+    setHubLoading(true);
     const loadData = async () => {
       try {
         const [convos, vSessions] = await Promise.all([
@@ -129,6 +177,8 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
         }
       } catch (err) {
         console.warn('Error loading AI Hub data:', err);
+      } finally {
+        if (mounted) setHubLoading(false);
       }
     };
     loadData();
@@ -326,29 +376,29 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
 
   const isWorkspace = viewMode === 'chat_workspace';
 
+  const contentShell =
+    'sulti-container pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-6))]';
+
   return (
-    <div
-      className={
-        isWorkspace
-          ? 'mx-auto w-full max-w-none px-0 pb-0 sm:max-w-2xl sm:px-3'
-          : 'select-none mx-auto max-w-md space-y-4 px-4 pb-[calc(7rem+env(safe-area-inset-bottom))]'
-      }
-    >
+    <div className={isWorkspace ? 'mx-auto w-full max-w-none px-0 pb-0 sm:max-w-2xl sm:px-3' : 'w-full'}>
       {/* ======================================================================= */}
       {/* VIEW 1: CREATION STUDIO                                                 */}
       {/* ======================================================================= */}
       {viewMode === 'studio' && (
-        <SultiCreationStudio
-          targetDialect={targetDialect}
-          onInsufficientTokens={() => {
-            setTokenStoreOpen(true);
-            void refreshWallet();
-          }}
-        />
+        <div className={contentShell}>
+          <SultiCreationStudio
+            targetDialect={targetDialect}
+            onInsufficientTokens={() => {
+              setTokenStoreOpen(true);
+              void refreshWallet();
+            }}
+          />
+        </div>
       )}
 
       {/* ======================================================================= */}
       {/* VIEW 2: SULTI HUB LANDING (Main Landing Page)                           */}
+      {/* Full-width so the hero gradient can bleed to the viewport edges.        */}
       {/* ======================================================================= */}
       {viewMode === 'hub' && (
         <SultiHubLanding
@@ -357,9 +407,12 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
           onSelectLanguage={(lang) => setTargetLanguage(lang)}
           onNavigateToChat={() => setViewMode('chat_hub')}
           onNavigateToVoice={() => setViewMode('voice_hub')}
+          onNavigateToTranslation={() => setViewMode('live_translation')}
+          onNavigateToTextTranslator={() => setViewMode('text_translator')}
           onOpenConversation={handleOpenConversation}
           recentConversations={conversations}
           recentVoiceSessions={voiceSessions}
+          loadingRecent={hubLoading}
           tokenBalance={walletSummary ? walletSummary.wallet.balance : undefined}
           tokenPlan={
             walletSummary?.plan && walletSummary.plan.id !== 'free'
@@ -378,16 +431,18 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       {/* VIEW 3: DEDICATED CHAT AGENT HUB                                        */}
       {/* ======================================================================= */}
       {viewMode === 'chat_hub' && (
-        <SultiChatAgentHub
-          conversations={conversations}
-          targetLanguage={targetLanguage}
-          onBackToHub={() => setViewMode('hub')}
-          onOpenConversation={handleOpenConversation}
-          onStartNewConversation={handleStartNewConversation}
-          onRenameConversation={handleRenameConversation}
-          onArchiveConversation={handleArchiveConversation}
-          onDeleteConversation={handleDeleteConversation}
-        />
+        <div className={contentShell}>
+          <SultiChatAgentHub
+            conversations={conversations}
+            targetLanguage={targetLanguage}
+            onBackToHub={() => setViewMode('hub')}
+            onOpenConversation={handleOpenConversation}
+            onStartNewConversation={handleStartNewConversation}
+            onRenameConversation={handleRenameConversation}
+            onArchiveConversation={handleArchiveConversation}
+            onDeleteConversation={handleDeleteConversation}
+          />
+        </div>
       )}
 
       {/* ======================================================================= */}
@@ -409,14 +464,55 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       {/* VIEW 5: DEDICATED VOICE AGENT HUB                                       */}
       {/* ======================================================================= */}
       {viewMode === 'voice_hub' && (
-        <SultiVoiceAgentHub
-          currentLanguage={targetLanguage}
-          recentSessions={voiceSessions}
-          onBackToHub={() => setViewMode('hub')}
-          onStartVoiceSession={(config) => {
-            setActiveVoiceSessionConfig(config);
-          }}
-        />
+        <div className={contentShell}>
+          <SultiVoiceAgentHub
+            currentLanguage={targetLanguage}
+            recentSessions={voiceSessions}
+            onBackToHub={() => setViewMode('hub')}
+            onStartVoiceSession={(config) => {
+              setActiveVoiceSessionConfig(config);
+            }}
+          />
+        </div>
+      )}
+
+      {/* ======================================================================= */}
+      {/* VIEW 6: LIVE TRANSLATION                                               */}
+      {/* ======================================================================= */}
+      {viewMode === 'live_translation' && (
+        <div className={`${contentShell} space-y-3`}>
+          <button
+            type="button"
+            onClick={() => setViewMode('hub')}
+            className="press flex min-h-11 items-center gap-2 rounded-[var(--radius-12)] border border-line bg-surface px-3 text-xs font-bold text-ink"
+          >
+            <ArrowLeft className="h-4 w-4 text-brand" aria-hidden />
+            Back to Sulti hub
+          </button>
+          <LiveTranslationPanel
+            embedded
+            initialSourceLanguage={translationPair.source}
+            initialTargetLanguage={translationPair.target}
+            onLanguagePairChange={handleTranslationPairChange}
+          />
+        </div>
+      )}
+
+      {/* ======================================================================= */}
+      {/* VIEW 7: TEXT TRANSLATOR                                                 */}
+      {/* ======================================================================= */}
+      {viewMode === 'text_translator' && (
+        <div className={`${contentShell} space-y-3`}>
+          <button
+            type="button"
+            onClick={() => setViewMode('hub')}
+            className="press flex min-h-11 items-center gap-2 rounded-[var(--radius-12)] border border-line bg-surface px-3 text-xs font-bold text-ink"
+          >
+            <ArrowLeft className="h-4 w-4 text-brand" aria-hidden />
+            Back to Sulti hub
+          </button>
+          <TextTranslatorPanel />
+        </div>
       )}
 
       {/* ======================================================================= */}

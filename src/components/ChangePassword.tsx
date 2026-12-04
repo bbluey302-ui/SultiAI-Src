@@ -33,7 +33,7 @@ export const ChangePassword: React.FC<{ onDone?: () => void }> = ({ onDone }) =>
   if (status === 'done') return <div className="p-4 text-teal-600 font-bold">{msg}</div>;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3">
+    <form method="post" onSubmit={handleSubmit} className="space-y-3">
       <div className="relative"><Lock className="w-4 h-4 absolute left-3 top-2.5 text-stone-400" /><input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="New password" className="w-full pl-9 pr-3 py-2 rounded-xl bg-stone-100 dark:bg-[#11222D] border border-stone-200 dark:border-white/10 text-sm" /></div>
       <div className="relative"><Lock className="w-4 h-4 absolute left-3 top-2.5 text-stone-400" /><input type="password" value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Confirm" className="w-full pl-9 pr-3 py-2 rounded-xl bg-stone-100 dark:bg-[#11222D] border border-stone-200 dark:border-white/10 text-sm" /></div>
       {status === 'error' && <div className="text-red-500 text-xs font-bold flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {msg}</div>}

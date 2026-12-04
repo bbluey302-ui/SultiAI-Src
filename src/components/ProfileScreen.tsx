@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   User, Award, Flame, BookOpen, Mic, CheckCircle2, Shield, 
   Settings, ChevronRight, BarChart2, Gem, Heart, 
@@ -25,6 +25,7 @@ import { LearningPreferencesModal } from './profile/LearningPreferencesModal';
 import { LearningProgressModal } from './profile/LearningProgressModal';
 import { AiActivityModal } from './profile/AiActivityModal';
 import { NotificationSettingsModal } from './profile/NotificationSettingsModal';
+import { WearableSettingsModal } from './profile/WearableSettingsModal';
 import { AccountSecurityModal } from './profile/AccountSecurityModal';
 import { PrivacyDataModal } from './profile/PrivacyDataModal';
 import { SubscriptionUsageModal } from './profile/SubscriptionUsageModal';
@@ -67,6 +68,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 }) => {
   const { themeMode, setThemeMode } = useTheme();
   const [activeModal, setActiveModal] = useState<ProfileActiveModal>(null);
+  const [showWearableSettings, setShowWearableSettings] = useState(false);
   const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
   const [voiceProgress] = useState(getStoredVoiceProgress);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -1173,6 +1175,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 type="button"
                 onClick={() => {
                   sounds.playTap();
+                  setShowWearableSettings(true);
+                }}
+                className="w-full py-2.5 px-4 bg-teal-50 dark:bg-teal-950/50 hover:bg-teal-100/70 dark:hover:bg-teal-900/50 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-500/30 rounded-2xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer mb-2"
+              >
+                <span>Wearable Control Center</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playTap();
                   setActiveModal('security');
                 }}
                 className="w-full py-2.5 px-4 bg-transparent hover:bg-rose-100/50 dark:hover:bg-rose-900/30 text-rose-700 dark:text-rose-400 rounded-2xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
@@ -1262,6 +1275,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           onClose={() => setActiveModal(null)}
         />
       )}
+
+      {/* Wearable Settings Modal */}
+      <WearableSettingsModal
+        open={showWearableSettings}
+        onClose={() => setShowWearableSettings(false)}
+      />
 
       {/* Account & Security Modal */}
       {activeModal === 'security' && (

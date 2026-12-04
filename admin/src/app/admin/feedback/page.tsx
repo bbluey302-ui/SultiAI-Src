@@ -45,7 +45,7 @@ export default function AdminFeedbackPage() {
   const openCount = all.filter((f) => !f.resolved).length;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Learner voice"
         title="Feedback"
@@ -104,7 +104,7 @@ export default function AdminFeedbackPage() {
           />
         </Card>
       ) : (
-        <Stagger className="grid gap-4 md:grid-cols-2" step={0.05}>
+        <Stagger className="grid gap-3 md:grid-cols-2" step={0.05}>
           {items.map((f, i) => {
             const scores = [f.functionality, f.usability, f.reliability];
             const avg = scores.reduce((sum, n) => sum + n, 0) / scores.length;

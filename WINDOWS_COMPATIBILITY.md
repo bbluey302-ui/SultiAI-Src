@@ -265,6 +265,92 @@ For Windows-specific issues:
 - Linux deployment: See `DEPLOYMENT.md`
 - General issues: Check server logs and health endpoint
 
+## Local BERT / ONNX Runtime on Windows 11 (x64)
+
+### Symptom
+
+The server starts, but the local multilingual BERT encoder fails with:
+
+```text
+[NLP] local BERT unavailable (fp32): The specified module could not be found.
+...\node_modules\onnxruntime-node\bin\napi-v6\win32\x64\onnxruntime_binding.node
+```
+
+Hosted NVIDIA embeddings still initialize because they do not use the native
+ONNX binding.
+
+### Root cause
+
+This is **not** a Node.js ABI problem and not npm package corruption.
+`onnxruntime-node@1.30.0` ships a N-API v6 binding that works with Node 26
+(NAPI 10). The Windows `onnxruntime.dll` imports newer split Microsoft Visual
+C++ runtime DLLs:
+
+- `MSVCP140_1.dll`
+- `MSVCP140_ATOMIC_WAIT.dll`
+
+A machine with only an older VC++ runtime (for example `msvcp140.dll`
+14.13.x) has neither file. Windows then fails to load the `.node` binding with
+`ERROR_MOD_NOT_FOUND` (126) before ONNX Runtime or N-API code runs.
+
+### Fix (recommended: machine-wide)
+
+Install the current Microsoft Visual C++ 2015-2022 Redistributable (x64):
+
+```powershell
+# Download the official installer
+Invoke-WebRequest `
+  -Uri 'https://aka.ms/vs/17/release/vc_redist.x64.exe' `
+  -OutFile "$env:TEMP\vc_redist.x64.exe"
+
+# Run it (approve the UAC prompt)
+Start-Process "$env:TEMP\vc_redist.x64.exe" `
+  -ArgumentList '/install', '/quiet', '/norestart' `
+  -Verb RunAs -Wait
+```
+
+Restart `npm run dev` afterwards. Verify the native module directly:
+
+```powershell
+node -e "console.log(require('onnxruntime-node').env.versions)"
+# expected: { common: '1.30.0', node: '1.30.0' }
+```
+
+### App-local fallback (no administrator rights)
+
+If a machine-wide install is not possible, deploy the same Microsoft-signed
+runtime next to the ONNX binding. The required files are in the official
+redistributable's `vcRuntimeMinimum_amd64\cab1.cab` payload. After extracting
+them, copy the x64 DLLs into:
+
+```text
+node_modules\onnxruntime-node\bin\napi-v6\win32\x64\
+```
+
+The minimum set is `msvcp140.dll`, `msvcp140_1.dll`,
+`msvcp140_atomic_wait.dll`, `vcruntime140.dll`, and `vcruntime140_1.dll`
+(version 14.44.35211.0 or newer). This survives `npm run dev`, but a future
+`npm install` may remove the copies; reinstall the machine-wide redistributable
+for a permanent fix.
+
+### Diagnostics
+
+Startup now reports each stage separately:
+
+```text
+[NLP] Local BERT initialization started
+[NLP] ONNX Runtime version: 1.30.0 (onnxruntime-common 1.30.0)
+[NLP] Local model directory: ...\models\bert\sulti-bert-base-multilingual-cased
+[NLP] Tokenizer loaded: SUCCESS
+[NLP] ONNX session initialized: SUCCESS
+[NLP] BERT inference test: SUCCESS (last_hidden_state 1x8x768, ...ms)
+[NLP] Actual NLP provider: local BERT (...)
+[NLP] NVIDIA embeddings: SUCCESS (nvidia/nemotron-3.5-embed-1b)
+```
+
+If the runtime is still missing, the log names the exact DLLs and links to the
+official redistributable. No API keys or tokens are logged.
+
 ## Conclusion
 
 The integration is **complete and functional**. The server infrastructure, backend proxy, and frontend UI are all working correctly. The only limitation is the Windows compatibility issue with SeamlessM4T, which is resolved by using WSL2 or a Linux GPU server for actual AI functionality.

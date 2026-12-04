@@ -32,6 +32,7 @@
 
 import { createHash } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 export type LocalBertDtype = 'fp32' | 'q8' | 'fp16';
@@ -101,6 +102,108 @@ const EXPECTED_TOKENIZER_VOCAB_SHA256 =
 
 const DEFAULT_BASE_MODEL_ID = 'google-bert/bert-base-multilingual-cased';
 const DEFAULT_LOCAL_MODEL_ID = 'sulti-bert-base-multilingual-cased';
+
+// onnxruntime.dll imports these split VC++ runtime DLLs on Windows. Older
+// Visual C++ redistributables only provide msvcp140.dll/vcruntime140.dll, so
+// LoadLibrary fails with "The specified module could not be found" before
+// Node's N-API layer is even reached.
+const WINDOWS_ONNX_RUNTIME_DLLS = [
+  'msvcp140.dll',
+  'msvcp140_1.dll',
+  'msvcp140_atomic_wait.dll',
+  'vcruntime140.dll',
+  'vcruntime140_1.dll',
+];
+
+export interface OnnxRuntimeStatus {
+  available: boolean;
+  version: string | null;
+  commonVersion: string | null;
+  bindingPath: string;
+  error: string | null;
+  missingWindowsRuntime: string[];
+  guidance: string | null;
+}
+
+let onnxRuntimeStatusCache: OnnxRuntimeStatus | null = null;
+
+function onnxRuntimeBindingPath(): string {
+  return path.join(
+    process.cwd(),
+    'node_modules',
+    'onnxruntime-node',
+    'bin',
+    'napi-v6',
+    process.platform,
+    process.arch,
+    'onnxruntime_binding.node'
+  );
+}
+
+function findMissingWindowsRuntimeDlls(): string[] {
+  if (process.platform !== 'win32') return [];
+  const roots = [
+    path.dirname(onnxRuntimeBindingPath()),
+    path.join(process.env.SystemRoot || 'C:\\Windows', 'System32'),
+  ];
+  return WINDOWS_ONNX_RUNTIME_DLLS.filter(
+    (dll) => !roots.some((root) => existsSync(path.join(root, dll)))
+  );
+}
+
+function onnxRuntimeGuidance(missing: string[]): string | null {
+  if (process.platform !== 'win32') return null;
+  if (missing.length > 0) {
+    return (
+      `Missing Microsoft Visual C++ x64 runtime component(s): ${missing.join(', ')}. ` +
+      'Install the Microsoft Visual C++ 2015-2022 Redistributable (x64) from ' +
+      'https://aka.ms/vs/17/release/vc_redist.x64.exe, then restart the server. ' +
+      'These DLLs are native dependencies of onnxruntime.dll, not npm packages.'
+    );
+  }
+  return (
+    'The Microsoft VC++ runtime files are present but the ONNX binding still failed. ' +
+    'Reinstall the native package (`npm install onnxruntime-node@1.30.0 --no-save`) or the ' +
+    'Microsoft Visual C++ 2015-2022 Redistributable (x64): https://aka.ms/vs/17/release/vc_redist.x64.exe'
+  );
+}
+
+/**
+ * Load only the ONNX Runtime native module (no model) so startup can report
+ * whether the failure is the native binding or the model/tokenizer.
+ */
+export function getOnnxRuntimeStatus(): OnnxRuntimeStatus {
+  if (onnxRuntimeStatusCache?.available) return onnxRuntimeStatusCache;
+  const bindingPath = onnxRuntimeBindingPath();
+  try {
+    const ort: any = createRequire(import.meta.url)('onnxruntime-node');
+    const versions = ort?.env?.versions || {};
+    const status: OnnxRuntimeStatus = {
+      available: true,
+      version: versions.node ? String(versions.node) : null,
+      commonVersion: versions.common ? String(versions.common) : null,
+      bindingPath,
+      error: null,
+      missingWindowsRuntime: [],
+      guidance: null,
+    };
+    onnxRuntimeStatusCache = status;
+    return status;
+  } catch (error: unknown) {
+    // Do not cache failures: a user can install the VC++ runtime while this
+    // process is running, and the next load attempt should see it.
+    const missing = findMissingWindowsRuntimeDlls();
+    return {
+      available: false,
+      version: null,
+      commonVersion: null,
+      bindingPath,
+      error: describeError(error),
+      missingWindowsRuntime: missing,
+      guidance: onnxRuntimeGuidance(missing),
+    };
+  }
+}
 
 let loaded: LoadedBert | null = null;
 let loadPromise: Promise<LoadedBert> | null = null;
@@ -365,11 +468,36 @@ export async function loadLocalBert(force = false): Promise<LoadedBert> {
   }
 
   const modelDir = getLocalModelDir();
+  console.log('[NLP] Local BERT initialization started');
+  const ortStatus = getOnnxRuntimeStatus();
+  console.log(
+    `[NLP] ONNX Runtime version: ${
+      ortStatus.available
+        ? `${ortStatus.version || 'unknown'} (onnxruntime-common ${ortStatus.commonVersion || 'unknown'})`
+        : 'UNAVAILABLE'
+    }`
+  );
+  console.log(`[NLP] Local model directory: ${modelDir}`);
+
+  if (!ortStatus.available) {
+    const message =
+      `ONNX Runtime native binding failed to load: ${ortStatus.error}` +
+      (ortStatus.guidance ? ` ${ortStatus.guidance}` : '');
+    lastFailureAt = Date.now();
+    lastError = message;
+    console.warn('[NLP] Tokenizer loaded: FAILED (ONNX Runtime unavailable)');
+    console.warn('[NLP] ONNX session initialized: FAILED');
+    console.warn(`[NLP] BERT inference test: FAILED: ${message}`);
+    console.warn(`[NLP] local BERT unavailable: ${message}`);
+    throw new Error(message);
+  }
+
   try {
     assertLocalModelFiles(modelDir);
   } catch (error: unknown) {
     lastFailureAt = Date.now();
     lastError = describeError(error);
+    console.warn(`[NLP] Tokenizer loaded: FAILED: ${lastError}`);
     throw error;
   }
   const dtype = resolveDtype(modelDir);
@@ -397,39 +525,66 @@ export async function loadLocalBert(force = false): Promise<LoadedBert> {
     const localModelId = absoluteModelId ? path.basename(configuredModelId) : configuredModelId;
 
     const loadTimeout = envNumber('BERT_LOAD_TIMEOUT_MS', 120_000);
-    const tokenizer: any = await withTimeout(
-      AutoTokenizer.from_pretrained(localModelId),
-      loadTimeout,
-      'BERT tokenizer load'
-    );
-    const model: any = await withTimeout(
-      BertModel.from_pretrained(localModelId, { dtype: dtype.effective }),
-      loadTimeout,
-      'BERT model load'
-    );
-
-    // Warm the session and confirm the graph really returns last_hidden_state.
-    const warmEncoded = await tokenizer(['Maayong buntag'], {
-      padding: true,
-      truncation: true,
-      max_length: 16,
-    });
-    const warmOutput: any = await withTimeout(
-      model(warmEncoded),
-      envNumber('BERT_INFERENCE_TIMEOUT_MS', 15_000),
-      'BERT warmup inference'
-    );
-    const hidden = warmOutput?.last_hidden_state;
-    if (!hidden || !Array.isArray(hidden.dims) || hidden.dims.length !== 3) {
-      throw new Error(
-        'The loaded ONNX graph did not return last_hidden_state [batch, sequence, hidden]. ' +
-          'This usually means the MLM-head export is installed instead of the base encoder export.'
+    let tokenizer: any;
+    try {
+      tokenizer = await withTimeout(
+        AutoTokenizer.from_pretrained(localModelId),
+        loadTimeout,
+        'BERT tokenizer load'
       );
+      console.log('[NLP] Tokenizer loaded: SUCCESS');
+    } catch (error: unknown) {
+      console.warn(`[NLP] Tokenizer loaded: FAILED: ${describeError(error)}`);
+      throw error;
     }
 
-    const dimensions = Number(hidden.dims[2]) || 0;
-    if (dimensions !== 768) {
-      throw new Error(`Unexpected BERT hidden size: ${dimensions} (expected 768).`);
+    let model: any;
+    try {
+      model = await withTimeout(
+        BertModel.from_pretrained(localModelId, { dtype: dtype.effective }),
+        loadTimeout,
+        'BERT model load'
+      );
+      console.log('[NLP] ONNX session initialized: SUCCESS');
+    } catch (error: unknown) {
+      console.warn(`[NLP] ONNX session initialized: FAILED: ${describeError(error)}`);
+      throw error;
+    }
+
+    // Warm the session and confirm the graph really returns last_hidden_state.
+    const inferenceStarted = performance.now();
+    let hidden: any;
+    let dimensions = 0;
+    try {
+      const warmEncoded = await tokenizer(['Maayong buntag'], {
+        padding: true,
+        truncation: true,
+        max_length: 16,
+      });
+      const warmOutput: any = await withTimeout(
+        model(warmEncoded),
+        envNumber('BERT_INFERENCE_TIMEOUT_MS', 15_000),
+        'BERT warmup inference'
+      );
+      hidden = warmOutput?.last_hidden_state;
+      if (!hidden || !Array.isArray(hidden.dims) || hidden.dims.length !== 3) {
+        throw new Error(
+          'The loaded ONNX graph did not return last_hidden_state [batch, sequence, hidden]. ' +
+            'This usually means the MLM-head export is installed instead of the base encoder export.'
+        );
+      }
+
+      dimensions = Number(hidden.dims[2]) || 0;
+      if (dimensions !== 768) {
+        throw new Error(`Unexpected BERT hidden size: ${dimensions} (expected 768).`);
+      }
+      console.log(
+        `[NLP] BERT inference test: SUCCESS (last_hidden_state ${hidden.dims.join('x')}, ` +
+          `${Math.round(performance.now() - inferenceStarted)}ms)`
+      );
+    } catch (error: unknown) {
+      console.warn(`[NLP] BERT inference test: FAILED: ${describeError(error)}`);
+      throw error;
     }
 
     const onnxSha256 = await hashPromise;
@@ -457,6 +612,9 @@ export async function loadLocalBert(force = false): Promise<LoadedBert> {
     console.log(
       `[NLP] local BERT ready: ${getLocalModelId()} (${dtype.effective}, ${dimensions}-d) in ${loadMs}ms` +
         (provenance?.verified ? ' [provenance verified]' : ' [provenance warning]')
+    );
+    console.log(
+      `[NLP] Actual NLP provider: local BERT (${getLocalModelId()}, ${dtype.effective}, ${dimensions}-d)`
     );
     return result;
   })();

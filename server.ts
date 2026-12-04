@@ -1,9 +1,10 @@
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import dotenv from 'dotenv';
 import path from 'path';
 import fs from 'fs';
 import http from 'http';
+import https from 'https';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, Modality, type LiveServerMessage } from '@google/genai';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -21,7 +22,6 @@ import {
   lessonCompleteHandler,
   progressHandler,
 } from './server/lessonComplete';
-import { adminRouter } from './admin/api/adminRoutes';
 import {
   AGENT_IDS,
   InsufficientTokensError,
@@ -46,6 +46,7 @@ import {
   analyzeForChat,
   analyzeLearnerText,
   getNlpStatus,
+  probeNvidiaEmbeddings,
   warmEmbeddingBackends,
   warmLocalBert,
 } from './server/nlp';
@@ -68,6 +69,7 @@ import {
   listCommunityPosts,
   listSavedPhrases,
   reportCommunityPost,
+  suggestLiveReply,
   toggleCommunityLike,
   translateLearnerText,
 } from './server/learnerContent';
@@ -81,12 +83,56 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+
 const PORT = Number(process.env.PORT) || 3000;
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+const SECURITY_CSP = [
+  "default-src 'self'",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob: https: http:",
+  "media-src 'self' data: blob: https: http:",
+  "connect-src 'self' https: wss: ws:",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+].join('; ');
+
+const SENSITIVE_PUBLIC_PATH =
+  /(^|\/)(\.env(?:[./].*)?|\.git(?:\/|$)|\.sql(?:$|[/?#])|\.bak(?:$|[/?#])|package\.json$|composer\.json$)/i;
+
+app.use((req: Request, res: Response, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  // camera/geolocation stay off; microphone is needed by Sulti voice/speech features.
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
+  res.setHeader('Content-Security-Policy', SECURITY_CSP);
+  // HSTS is served in production; Render terminates TLS at the edge.
+  if (IS_PRODUCTION) {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
+
+  const requestPath = decodeURIComponent(req.path || '/');
+  if (SENSITIVE_PUBLIC_PATH.test(requestPath)) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+
+  next();
+});
 
 app.use(express.json({ limit: '50mb' }));
 
-// Mount the admin router so both learner & admin APIs are available on port 3000
-app.use('/api/admin', adminRouter);
+// NOTE: /api/admin is proxied to the standalone SultiAI Admin app (Next.js)
+// further below. The only admin endpoint that stays on this server is
+// POST /api/admin/reset-password (registered later, before the proxy).
 
 // Initialize Google GenAI
 const apiKey = process.env.GEMINI_API_KEY;
@@ -423,7 +469,8 @@ app.post('/api/sulti/chat', async (req: Request, res: Response) => {
     agentId = 'jen',
     agentName,
     agentPersona,
-    targetLanguage = 'cebuano' 
+    targetLanguage = 'cebuano',
+    responseLength = 'short',
   } = req.body;
 
   if (!message || typeof message !== 'string') {
@@ -631,6 +678,11 @@ Question: "${message}"`,
         coachPersonaDirective = `You are "${customCoachName || 'a learner-created Sulti AI coach'}", a personalised Philippine language coach created by this learner. Persona and teaching style: ${customCoachPersona}`;
       }
 
+      const replyLengthDirective =
+        responseLength === 'balanced'
+          ? 'Keep replyBisaya to 2-3 compact sentences (watch-friendly, under about 280 characters) and replyEnglish equally compact.'
+          : 'Keep replyBisaya to 1-2 very short sentences (watch-friendly, under about 160 characters) and replyEnglish equally short.';
+
       const prompt = `
 ${coachPersonaDirective}
 
@@ -640,6 +692,7 @@ Linguistic Grounding & Authority:
 - Maintain distinct linguistic integrity: do NOT mix Tagalog honorifics ("po/opo") into Bisaya conversations.
 - In Bisaya, politeness is expressed through warm vocal tone and markers like "palihog", "salamat", and friendly modal particles ("bitaw", "gud", "man", "lagi", "ba").
 - Bilingual coaching rule: ALWAYS give replyBisaya in ${targetLanguage || 'cebuano'}, then replyEnglish with its meaning, and list 2-4 important words/phrases in breakdown so a beginner understands the line. Do not answer in English only unless the target language is English.
+- Surface format: this reply is rendered on a small smartwatch screen. ${replyLengthDirective} Put the most useful line first; skip long preambles and long bullet lists.
 
 Learner Context:
 - Current learner level: ${userLevel} (non-native speaker / second language learner).
@@ -1918,6 +1971,485 @@ app.delete('/api/sulti/saved-phrases/:id', async (req: Request, res: Response) =
   }
 });
 
+// WEARABLE PREFERENCES & PAIRED DEVICE SESSIONS (synced per authenticated user)
+const WEARABLE_THEMES = ['dark', 'light', 'system', 'ocean', 'sunset', 'forest', 'neon', 'amoled'] as const;
+const WEARABLE_AVATARS = ['orb', 'face', 'robot', 'cat', 'wave', 'minimal'] as const;
+const WEARABLE_ACCENTS = ['turquoise', 'purple', 'orange', 'pink', 'blue', 'green'] as const;
+const WEARABLE_CLOCKS = [
+  'digital',
+  'analog',
+  'minimal',
+  'roman',
+  'neon',
+  'ring',
+  'auto',
+  'hidden',
+] as const;
+const WEARABLE_VOICES = ['adam', 'jen', 'kevin', 'mika', 'gentech'] as const;
+const WEARABLE_EXTENDED_COLUMNS =
+  'watch_theme, default_mode, source_language, target_language, preferred_voice, avatar, orb_accent, orb_motion, clock_style, time_format, voice_playback, response_length, show_date, show_greeting, timezone, auto_theme, auto_clock_interval, quick_phrases, recent_translations, updated_at';
+const WEARABLE_CORE_COLUMNS =
+  'watch_theme, default_mode, source_language, target_language, preferred_voice, updated_at';
+
+const DEFAULT_WEARABLE_PREFS = {
+  watchTheme: 'system',
+  defaultMode: 'talk_to_ai',
+  sourceLanguage: 'english',
+  targetLanguage: 'cebuano',
+  preferredVoice: 'adam',
+  avatar: 'orb',
+  orbAccent: 'turquoise',
+  orbMotion: 'full',
+  clockStyle: 'digital',
+  timeFormat: '12h',
+  voicePlayback: true,
+  responseLength: 'short',
+  showDate: false,
+  showGreeting: true,
+  timezone: 'Asia/Manila',
+  autoTheme: false,
+  autoClockInterval: 30,
+  quickPhrases: ['Maayong buntag!', 'Palihog tabang.', 'Tagpila ni?'],
+  recentTranslations: [] as Record<string, unknown>[],
+};
+
+// In-memory per-user cache for extended wearable UI fields. It is only a
+// resilience fallback for deployments that have not run the additive SQL
+// migration yet; Supabase remains the source of truth.
+const wearablePrefsCache = new Map<string, Record<string, unknown>>();
+
+const isMissingTableError = (err: { code?: string; message?: string } | null | undefined) => {
+  if (!err) return false;
+  return (
+    err.code === '42P01' ||
+    err.code === 'PGRST205' ||
+    Boolean(err.message && err.message.toLowerCase().includes('does not exist'))
+  );
+};
+
+const isMissingColumnError = (err: { code?: string; message?: string } | null | undefined) => {
+  if (!err) return false;
+  return (
+    err.code === '42703' ||
+    err.code === 'PGRST204' ||
+    Boolean(
+      err.message &&
+        err.message.toLowerCase().includes('column') &&
+        err.message.toLowerCase().includes('does not exist')
+    )
+  );
+};
+
+const isMissingWearableSchemaError = (err: { code?: string; message?: string } | null | undefined) =>
+  isMissingTableError(err) || isMissingColumnError(err);
+
+const wearableString = (
+  value: unknown,
+  allowed: readonly string[],
+  fallback: string
+): string => {
+  const candidate = typeof value === 'string' ? value.trim().slice(0, 64) : '';
+  return allowed.includes(candidate) ? candidate : fallback;
+};
+
+const wearableLanguage = (value: unknown, fallback: string): string => {
+  const candidate = typeof value === 'string' ? value.trim().slice(0, 32) : '';
+  return candidate || fallback;
+};
+
+const isValidWearableTimezone = (value: unknown): value is string => {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: value }).format(new Date());
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const sanitizeWearableQuickPhrases = (value: unknown, fallback: string[]): string[] => {
+  if (!Array.isArray(value)) return fallback;
+  const seen = new Set<string>();
+  return value
+    .map((item) => (typeof item === 'string' ? item.trim().slice(0, 80) : ''))
+    .filter((item) => {
+      if (!item || seen.has(item.toLowerCase())) return false;
+      seen.add(item.toLowerCase());
+      return true;
+    })
+    .slice(0, 6);
+};
+
+const sanitizeWearableRecentTranslations = (
+  value: unknown,
+  fallback: Record<string, unknown>[]
+): Record<string, unknown>[] => {
+  if (!Array.isArray(value)) return fallback;
+  return value
+    .map((raw) => {
+      if (!raw || typeof raw !== 'object') return null;
+      const item = raw as Record<string, unknown>;
+      const sourceText = typeof item.sourceText === 'string' ? item.sourceText.trim().slice(0, 180) : '';
+      const translatedText =
+        typeof item.translatedText === 'string' ? item.translatedText.trim().slice(0, 180) : '';
+      if (!sourceText || !translatedText) return null;
+      return {
+        id:
+          typeof item.id === 'string' && item.id.trim()
+            ? item.id.trim().slice(0, 80)
+            : `tr_${Date.now().toString(36)}`,
+        sourceText,
+        translatedText,
+        sourceLanguage:
+          typeof item.sourceLanguage === 'string' ? item.sourceLanguage.trim().slice(0, 32) : 'auto',
+        targetLanguage:
+          typeof item.targetLanguage === 'string'
+            ? item.targetLanguage.trim().slice(0, 32)
+            : DEFAULT_WEARABLE_PREFS.targetLanguage,
+        createdAt:
+          typeof item.createdAt === 'string'
+            ? item.createdAt.trim().slice(0, 40)
+            : new Date().toISOString(),
+      };
+    })
+    .filter(Boolean)
+    .slice(0, 5) as Record<string, unknown>[];
+};
+
+const wearablePreferencesFromRow = (
+  row: Record<string, any> | null | undefined,
+  cached?: Record<string, unknown>
+): Record<string, unknown> => {
+  const dbPrefs = row
+    ? {
+        watchTheme: row.watch_theme,
+        defaultMode: row.default_mode,
+        sourceLanguage: row.source_language,
+        targetLanguage: row.target_language,
+        preferredVoice: row.preferred_voice,
+        avatar: row.avatar ?? DEFAULT_WEARABLE_PREFS.avatar,
+        orbAccent: row.orb_accent ?? DEFAULT_WEARABLE_PREFS.orbAccent,
+        orbMotion: row.orb_motion ?? DEFAULT_WEARABLE_PREFS.orbMotion,
+        clockStyle: row.clock_style ?? DEFAULT_WEARABLE_PREFS.clockStyle,
+        timeFormat: row.time_format ?? DEFAULT_WEARABLE_PREFS.timeFormat,
+        voicePlayback: row.voice_playback ?? DEFAULT_WEARABLE_PREFS.voicePlayback,
+        responseLength: row.response_length ?? DEFAULT_WEARABLE_PREFS.responseLength,
+        showDate: row.show_date ?? DEFAULT_WEARABLE_PREFS.showDate,
+        showGreeting: row.show_greeting ?? DEFAULT_WEARABLE_PREFS.showGreeting,
+        timezone: row.timezone ?? DEFAULT_WEARABLE_PREFS.timezone,
+        autoTheme: row.auto_theme ?? DEFAULT_WEARABLE_PREFS.autoTheme,
+        autoClockInterval: row.auto_clock_interval ?? DEFAULT_WEARABLE_PREFS.autoClockInterval,
+        quickPhrases: row.quick_phrases ?? DEFAULT_WEARABLE_PREFS.quickPhrases,
+        recentTranslations:
+          row.recent_translations ?? DEFAULT_WEARABLE_PREFS.recentTranslations,
+        updatedAt: row.updated_at,
+      }
+    : {};
+
+  const cachedUpdated = Date.parse(String(cached?.updatedAt || '')) || 0;
+  const dbUpdated = Date.parse(String(dbPrefs.updatedAt || '')) || 0;
+  const useCache = Boolean(cached && cachedUpdated > dbUpdated);
+
+  return {
+    ...DEFAULT_WEARABLE_PREFS,
+    ...dbPrefs,
+    ...(useCache ? cached : {}),
+  };
+};
+
+app.get('/api/sulti/wearable/preferences', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const cached = wearablePrefsCache.get(identity.userId);
+
+  if (!supabaseServer) {
+    return res.json({ preferences: wearablePreferencesFromRow(null, cached) });
+  }
+
+  const primary = await supabaseServer
+    .from('wearable_preferences')
+    .select(WEARABLE_EXTENDED_COLUMNS)
+    .eq('user_id', identity.userId)
+    .maybeSingle();
+  let data: Record<string, any> | null = primary.data as Record<string, any> | null;
+  let error = primary.error;
+
+  if (error && isMissingWearableSchemaError(error)) {
+    const fallback = await supabaseServer
+      .from('wearable_preferences')
+      .select(WEARABLE_CORE_COLUMNS)
+      .eq('user_id', identity.userId)
+      .maybeSingle();
+    data = fallback.data as Record<string, any> | null;
+    error = fallback.error;
+  }
+
+  if (error) {
+    console.warn('[wearable/preferences GET]', error.code, error.message);
+    if (isMissingWearableSchemaError(error)) {
+      return res.json({ preferences: wearablePreferencesFromRow(null, cached) });
+    }
+    return res.status(500).json({ error: 'Failed to load wearable preferences.' });
+  }
+
+  return res.json({
+    preferences: wearablePreferencesFromRow(data, cached),
+  });
+});
+
+app.put('/api/sulti/wearable/preferences', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const body = clientBody(req);
+  const current = wearablePrefsCache.get(identity.userId) || DEFAULT_WEARABLE_PREFS;
+
+  const watchTheme = wearableString(body.watchTheme, WEARABLE_THEMES, String(current.watchTheme));
+  const defaultMode = wearableString(body.defaultMode, ['talk_to_ai', 'talk_and_translate'], String(current.defaultMode));
+  const sourceLanguage = wearableLanguage(body.sourceLanguage, String(current.sourceLanguage));
+  const targetLanguage = wearableLanguage(body.targetLanguage, String(current.targetLanguage));
+  const preferredVoice = wearableString(body.preferredVoice, WEARABLE_VOICES, String(current.preferredVoice));
+  const avatar = wearableString(body.avatar, WEARABLE_AVATARS, String(current.avatar));
+  const orbAccent = wearableString(body.orbAccent, WEARABLE_ACCENTS, String(current.orbAccent));
+  const orbMotion = wearableString(body.orbMotion, ['full', 'calm'], String(current.orbMotion));
+  const clockStyle = wearableString(body.clockStyle, WEARABLE_CLOCKS, String(current.clockStyle));
+  const timeFormat = body.timeFormat === '24h' ? '24h' : '12h';
+  const responseLength = body.responseLength === 'balanced' ? 'balanced' : 'short';
+  const autoClockInterval =
+    body.autoClockInterval === 15 || body.autoClockInterval === 60
+      ? body.autoClockInterval
+      : 30;
+  const timezone = isValidWearableTimezone(body.timezone)
+    ? body.timezone
+    : String(current.timezone || DEFAULT_WEARABLE_PREFS.timezone);
+  const quickPhrases = sanitizeWearableQuickPhrases(
+    body.quickPhrases,
+    (current.quickPhrases as string[]) || DEFAULT_WEARABLE_PREFS.quickPhrases
+  );
+  const recentTranslations = sanitizeWearableRecentTranslations(
+    body.recentTranslations,
+    (current.recentTranslations as Record<string, unknown>[]) ||
+      DEFAULT_WEARABLE_PREFS.recentTranslations
+  );
+
+  const mergedExtended = {
+    watchTheme,
+    defaultMode,
+    sourceLanguage,
+    targetLanguage,
+    preferredVoice,
+    avatar,
+    orbAccent,
+    orbMotion,
+    clockStyle,
+    timeFormat,
+    voicePlayback: body.voicePlayback !== false,
+    responseLength,
+    showDate: Boolean(body.showDate),
+    showGreeting: body.showGreeting !== false,
+    timezone,
+    autoTheme: Boolean(body.autoTheme),
+    autoClockInterval,
+    quickPhrases,
+    recentTranslations,
+    updatedAt: new Date().toISOString(),
+  };
+  wearablePrefsCache.set(identity.userId, mergedExtended);
+
+  if (!supabaseServer) {
+    return res.json({ preferences: mergedExtended });
+  }
+
+  const dbSafeTheme = ['dark', 'light', 'system'].includes(watchTheme) ? watchTheme : 'dark';
+  const coreRow = {
+    user_id: identity.userId,
+    watch_theme: watchTheme,
+    default_mode: defaultMode,
+    source_language: sourceLanguage,
+    target_language: targetLanguage,
+    preferred_voice: preferredVoice,
+    updated_at: mergedExtended.updatedAt,
+  };
+  const extendedRow = {
+    ...coreRow,
+    avatar,
+    orb_accent: orbAccent,
+    orb_motion: orbMotion,
+    clock_style: clockStyle,
+    time_format: timeFormat,
+    voice_playback: mergedExtended.voicePlayback,
+    response_length: responseLength,
+    show_date: mergedExtended.showDate,
+    show_greeting: mergedExtended.showGreeting,
+    timezone,
+    auto_theme: mergedExtended.autoTheme,
+    auto_clock_interval: autoClockInterval,
+    quick_phrases: quickPhrases,
+    recent_translations: recentTranslations,
+  };
+
+  const upsertSafeRow = async (theme: string) => {
+    const safeRow = { ...coreRow, watch_theme: theme };
+    const result = await supabaseServer!
+      .from('wearable_preferences')
+      .upsert(safeRow, { onConflict: 'user_id' })
+      .select(WEARABLE_CORE_COLUMNS)
+      .single();
+    return result.error;
+  };
+
+  let { error } = await supabaseServer
+    .from('wearable_preferences')
+    .upsert(extendedRow, { onConflict: 'user_id' })
+    .select(WEARABLE_CORE_COLUMNS)
+    .single();
+
+  if (error) {
+    console.warn('[wearable/preferences PUT]', error.code, error.message);
+    if (error.code === '23514') {
+      // Fallback if the remote SQL still has the old 3-theme check constraint.
+      const safeError = await upsertSafeRow(dbSafeTheme);
+      if (safeError) {
+        console.warn('[wearable/preferences PUT fallback]', safeError.code, safeError.message);
+        return res.status(500).json({ error: 'Failed to save wearable preferences.' });
+      }
+      return res.json({ preferences: mergedExtended });
+    }
+    if (isMissingWearableSchemaError(error)) {
+      // Additive migration not applied yet. Keep the full blob in memory and
+      // persist the core columns so this deployment still syncs what it can.
+      const safeError = await upsertSafeRow(watchTheme);
+      if (safeError) {
+        console.warn('[wearable/preferences PUT core]', safeError.code, safeError.message);
+        if (isMissingWearableSchemaError(safeError)) {
+          return res.json({ preferences: mergedExtended });
+        }
+        return res.status(500).json({ error: 'Failed to save wearable preferences.' });
+      }
+      return res.json({ preferences: mergedExtended });
+    }
+    return res.status(500).json({ error: 'Failed to save wearable preferences.' });
+  }
+
+  return res.json({ preferences: mergedExtended });
+});
+
+app.get('/api/sulti/wearable/devices', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  if (!supabaseServer) {
+    return res.json({ devices: [] });
+  }
+
+  const { data, error } = await supabaseServer
+    .from('wearable_devices')
+    .select('id, device_key, device_label, is_simulated, revoked_at, last_seen_at, created_at')
+    .eq('user_id', identity.userId)
+    .order('last_seen_at', { ascending: false });
+
+  if (error) {
+    console.warn('[wearable/devices GET]', error.code, error.message);
+    if (isMissingTableError(error)) {
+      return res.json({ devices: [] });
+    }
+    return res.status(500).json({ error: 'Failed to load paired wearable devices.' });
+  }
+
+  return res.json({ devices: data || [] });
+});
+
+app.post('/api/sulti/wearable/devices', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const body = clientBody(req);
+  const deviceKey = String(body.deviceKey || '').trim().slice(0, 120);
+  const deviceLabel = String(body.deviceLabel || 'Smartwatch Browser').trim().slice(0, 80);
+  const isSimulated = Boolean(body.isSimulated);
+
+  if (!deviceKey) {
+    return res.status(400).json({ error: 'deviceKey is required.' });
+  }
+
+  if (!supabaseServer) {
+    return res.json({
+      device: {
+        device_key: deviceKey,
+        device_label: deviceLabel,
+        is_simulated: isSimulated,
+        revoked_at: null,
+        last_seen_at: new Date().toISOString(),
+      },
+    });
+  }
+
+  const { data, error } = await supabaseServer
+    .from('wearable_devices')
+    .upsert(
+      {
+        user_id: identity.userId,
+        device_key: deviceKey,
+        device_label: deviceLabel,
+        is_simulated: isSimulated,
+        revoked_at: null,
+        last_seen_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,device_key' }
+    )
+    .select('id, device_key, device_label, is_simulated, revoked_at, last_seen_at, created_at')
+    .single();
+
+  if (error) {
+    console.warn('[wearable/devices POST]', error.code, error.message);
+    if (isMissingTableError(error)) {
+      return res.json({
+        device: {
+          device_key: deviceKey,
+          device_label: deviceLabel,
+          is_simulated: isSimulated,
+          revoked_at: null,
+          last_seen_at: new Date().toISOString(),
+        },
+      });
+    }
+    return res.status(500).json({ error: 'Failed to register wearable device.' });
+  }
+
+  return res.json({ device: data });
+});
+
+app.delete('/api/sulti/wearable/devices/:deviceKey', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const deviceKey = String(req.params.deviceKey || '').trim();
+  if (!deviceKey) {
+    return res.status(400).json({ error: 'deviceKey is required.' });
+  }
+
+  if (!supabaseServer) {
+    return res.json({ revoked: true, deviceKey });
+  }
+
+  const { error } = await supabaseServer
+    .from('wearable_devices')
+    .update({ revoked_at: new Date().toISOString() })
+    .eq('user_id', identity.userId)
+    .eq('device_key', deviceKey);
+
+  if (error) {
+    console.warn('[wearable/devices DELETE]', error.code, error.message);
+    if (isMissingTableError(error)) {
+      return res.json({ revoked: true, deviceKey });
+    }
+    return res.status(500).json({ error: 'Failed to revoke wearable device.' });
+  }
+
+  return res.json({ revoked: true, deviceKey });
+});
+
 app.post('/api/sulti/translate', async (req: Request, res: Response) => {
   const identity = await resolveIdentity(req);
   if (!requireVerifiedUser(identity, res)) return;
@@ -1960,6 +2492,7 @@ app.post('/api/sulti/translate', async (req: Request, res: Response) => {
       text: body.text,
       sourceLanguage: body.sourceLanguage,
       targetLanguage: body.targetLanguage,
+      includeLearningDetails: Boolean(body.includeLearningDetails),
       userId: identity.userId,
     });
     return res.json(result);
@@ -1975,6 +2508,74 @@ app.post('/api/sulti/translate', async (req: Request, res: Response) => {
         );
       } catch (refundError) {
         console.warn('Translation refund failed:', refundError);
+      }
+    }
+    return sendContentError(res, error);
+  }
+});
+
+// Optional conversational aid for Live Translation: suggest what the listener
+// can say next in the target language. Kept separate from translation so a
+// failed suggestion never hides or corrupts the translated turn.
+app.post('/api/sulti/live-translation/suggest', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const settings = await getAiSettings();
+  const rate = checkRateLimit(`live-suggest:${identity.userId}`, settings.rateLimitPerMin);
+  if (!rate.ok) {
+    return res.status(429).json({
+      error: `Hinay-hinay lang! Try again in ${rate.retryAfterSeconds}s.`,
+      code: 'RATE_LIMITED',
+      retryAfterSeconds: rate.retryAfterSeconds,
+    });
+  }
+
+  let chargedForSuggestion = false;
+  try {
+    await spendTokens(
+      identity.userId,
+      settings.costChatTurn,
+      'live reply suggestion',
+      { targetLanguage: clientBody(req).targetLanguage },
+      'suggestion'
+    );
+    chargedForSuggestion = true;
+  } catch (error) {
+    if (error instanceof InsufficientTokensError) {
+      return res.status(402).json({
+        error: 'Kuwang na imong AI tokens. Palihog top-up aron makapadayon.',
+        code: 'INSUFFICIENT_TOKENS',
+        balance: error.balance,
+        required: error.required,
+      });
+    }
+    console.warn('Suggestion token charge failed, continuing unmetered:', error);
+  }
+
+  try {
+    const body = clientBody(req);
+    const suggestion = await suggestLiveReply({
+      userId: identity.userId,
+      original: body.original,
+      translation: body.translation,
+      sourceLanguage: body.sourceLanguage,
+      targetLanguage: body.targetLanguage,
+      history: body.history,
+    });
+    return res.json(suggestion);
+  } catch (error) {
+    if (chargedForSuggestion) {
+      try {
+        await grantTokens(
+          identity.userId,
+          settings.costChatTurn,
+          'live reply suggestion refund',
+          'suggestion',
+          { reason: 'provider_or_validation_failure' }
+        );
+      } catch (refundError) {
+        console.warn('Suggestion refund failed:', refundError);
       }
     }
     return sendContentError(res, error);
@@ -2266,11 +2867,110 @@ app.get('/api/supabase/rls-migration', (_req: Request, res: Response) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// SultiAI Admin Console reverse proxy
+// The admin app (admin/src, Next.js) runs as a separate process. We proxy
+// /admin, /admin/*, /api/admin/* and /_next/* to it so the console is served
+// at /admin on this same origin — in dev (localhost:3000) and in production.
+// POST /api/admin/reset-password is registered earlier in this file and is
+// still handled by Express before this proxy ever sees the request.
+// ---------------------------------------------------------------------------
+const ADMIN_CONSOLE_URL = (process.env.ADMIN_CONSOLE_URL || 'http://localhost:3002').replace(/\/+$/, '');
+const adminConsoleUrl = new URL(ADMIN_CONSOLE_URL);
+const ADMIN_PROXY_PATTERN = /^\/(admin(?:\/|$)|api\/admin(?:\/|$)|_next(?:\/|$))/;
+
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (!ADMIN_PROXY_PATTERN.test(req.path)) return next();
+
+  const target = new URL(req.originalUrl || req.url, adminConsoleUrl.origin);
+  const transport = adminConsoleUrl.protocol === 'https:' ? https : http;
+  const proxyReq = transport.request(
+    {
+      protocol: adminConsoleUrl.protocol,
+      hostname: adminConsoleUrl.hostname,
+      port: adminConsoleUrl.port || (adminConsoleUrl.protocol === 'https:' ? 443 : 80),
+      method: req.method,
+      path: `${target.pathname}${target.search}`,
+      headers: { ...req.headers, host: adminConsoleUrl.host },
+    },
+    (proxyRes) => {
+      const headers = { ...proxyRes.headers };
+      const STRIPPED_HEADERS = [
+        'content-security-policy',
+        'x-frame-options',
+        'x-content-type-options',
+        'referrer-policy',
+        'permissions-policy',
+        'strict-transport-security',
+      ];
+      // The learner app's global security-header middleware runs before this
+      // proxy and its values are already set on `res` — removeHeader is required
+      // (deleting from `headers` alone would not unset them). The learner CSP has
+      // no `unsafe-eval`, which breaks Next.js dev-mode React.
+      for (const key of STRIPPED_HEADERS) {
+        res.removeHeader(key);
+        for (const upstreamKey of Object.keys(headers)) {
+          if (upstreamKey.toLowerCase() === key) delete headers[upstreamKey];
+        }
+      }
+      // Keep redirects same-origin so the browser never lands on :3002.
+      if (headers.location) {
+        headers.location = String(headers.location).replace(
+          adminConsoleUrl.origin,
+          `${req.protocol}://${req.get('host')}`
+        );
+      }
+      res.writeHead(proxyRes.statusCode || 502, headers);
+      proxyRes.pipe(res);
+    }
+  );
+
+  proxyReq.on('error', (err: any) => {
+    console.error('[admin-proxy] upstream error:', err?.message);
+    if (!res.headersSent) {
+      res.status(502).json({ error: 'Admin console is unreachable. Is the admin app running?' });
+    } else {
+      res.end();
+    }
+  });
+
+  // express.json() already consumed JSON bodies for /api/admin POSTs —
+  // re-serialize them instead of piping the (now empty) request stream.
+  if (req.body && typeof req.body === 'object' && Object.keys(req.body).length > 0) {
+    const payload = JSON.stringify(req.body);
+    proxyReq.setHeader('content-length', Buffer.byteLength(payload));
+    // An empty `transfer-encoding` header value is rejected by Node's HTTP
+    // parser upstream (bare 400). Remove it outright instead.
+    proxyReq.removeHeader('transfer-encoding');
+    proxyReq.write(payload);
+    proxyReq.end();
+  } else {
+    req.pipe(proxyReq);
+  }
+});
+
+console.log(`[admin-proxy] /admin + /api/admin/* -> ${ADMIN_CONSOLE_URL}`);
+
 // Serve frontend in production or integrate with Vite dev server
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, 'dist')));
-  app.get('*', (_req: Request, res: Response) => {
-    res.sendFile(path.join(__dirname, 'dist', 'index.html'));
+  const distDir = path.join(__dirname, 'dist');
+
+  app.use(
+    express.static(distDir, {
+      dotfiles: 'deny',
+      index: false,
+    })
+  );
+
+  app.get('*', (req: Request, res: Response) => {
+    const requestPath = decodeURIComponent(req.path || '/');
+    if (SENSITIVE_PUBLIC_PATH.test(requestPath)) {
+      return res.status(404).json({ error: 'Not found' });
+    }
+    if (requestPath.startsWith('/api/')) {
+      return res.status(404).json({ error: 'Not found' });
+    }
+    res.sendFile(path.join(distDir, 'index.html'));
   });
 } else {
   import('vite').then(async ({ createServer }) => {
@@ -2286,8 +2986,57 @@ if (process.env.NODE_ENV === 'production') {
 // Create HTTP server to attach both Express and WebSocket Server
 const server = http.createServer(app);
 
-// WebSocket Server for Gemini Live Real-Time Voice (/live)
-const wss = new WebSocketServer({ server, path: '/live' });
+// Single WebSocket upgrade router:
+//   /live      -> learner Gemini Live voice server (wss, noServer mode)
+//   /_next/*   -> admin app (Next.js) dev HMR, proxied to ADMIN_CONSOLE_URL
+// Anything else is rejected.
+server.on('upgrade', (req, socket, head) => {
+  const pathname = (req.url || '').split('?')[0];
+
+  if (pathname === '/live') {
+    wss.handleUpgrade(req, socket, head, (client) => {
+      wss.emit('connection', client, req);
+    });
+    return;
+  }
+
+  if (!pathname.startsWith('/_next/')) {
+    socket.destroy();
+    return;
+  }
+
+  const target = new URL(req.url || '/', adminConsoleUrl.origin);
+  const transport = adminConsoleUrl.protocol === 'https:' ? https : http;
+  const proxyReq = transport.request({
+    protocol: adminConsoleUrl.protocol,
+    hostname: adminConsoleUrl.hostname,
+    port: adminConsoleUrl.port || (adminConsoleUrl.protocol === 'https:' ? 443 : 80),
+    method: req.method || 'GET',
+    path: `${target.pathname}${target.search}`,
+    headers: { ...req.headers, host: adminConsoleUrl.host },
+  });
+
+  proxyReq.on('upgrade', (proxyRes, proxySocket, proxyHead) => {
+    const statusLine = `HTTP/1.1 ${proxyRes.statusCode || 101} ${proxyRes.statusMessage || 'Switching Protocols'}`;
+    const headerLines = Object.entries(proxyRes.headers).map(
+      ([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : value}`
+    );
+    socket.write(`${statusLine}\r\n${headerLines.join('\r\n')}\r\n\r\n`);
+    if (proxyHead && proxyHead.length) socket.write(proxyHead);
+    proxySocket.pipe(socket);
+    socket.pipe(proxySocket);
+  });
+
+  proxyReq.on('error', () => socket.destroy());
+  proxyReq.on('response', () => socket.destroy());
+  proxyReq.end();
+});
+
+// WebSocket Server for Gemini Live Real-Time Voice (/live). Runs in noServer
+// mode so a single 'upgrade' router below can dispatch /live to it and proxy
+// the admin app's /_next/* dev-HMR sockets — ws's built-in path filter would
+// otherwise abort every non-/live upgrade with a 400.
+const wss = new WebSocketServer({ noServer: true });
 
 wss.on('connection', async (clientWs: WebSocket) => {
   console.log('WebSocket client connected for Live Voice interaction');
@@ -2362,14 +3111,32 @@ server.listen(PORT, '0.0.0.0', () => {
   // tokenizer + ONNX session are ready. Set BERT_WARMUP=false to disable.
   if ((process.env.BERT_WARMUP || 'true').trim().toLowerCase() !== 'false') {
     void warmLocalBert().then(async (status) => {
+      const logNvidiaStatus = async () => {
+        const probe = await probeNvidiaEmbeddings();
+        if (!probe.configured) {
+          console.log(
+            '[NLP] NVIDIA embeddings: DISABLED (NVIDIA_API_KEY absent or BERT_NVIDIA_ENABLED=false)'
+          );
+        } else if (probe.ok) {
+          console.log(`[NLP] NVIDIA embeddings: SUCCESS (${probe.model})`);
+        } else {
+          console.warn(
+            `[NLP] NVIDIA embeddings: FAILED (${probe.model || 'unknown'}` +
+              `${probe.error ? `: ${probe.error}` : ''})`
+          );
+        }
+      };
+
       if (status.loaded) {
         console.log(
           `[NLP] warmup complete: ${status.baseModelId} via ${status.modelId} ` +
             `(${status.dtype}, ${status.dimensions}d, load ${status.loadMs}ms)` +
             (status.provenance?.verified ? ' [verified]' : '')
         );
+        await logNvidiaStatus();
         return;
       }
+
       if (status.enabled && !status.available) {
         console.warn(
           '[NLP] local BERT files are not installed; using hosted embeddings or the offline TF-IDF classifier. ' +
@@ -2384,11 +3151,12 @@ server.listen(PORT, '0.0.0.0', () => {
       const warmBackend = await warmEmbeddingBackends();
       if (warmBackend) {
         console.log(
-          `[NLP] hosted embedding warmup complete: ${warmBackend.label} (${warmBackend.model})`
+          `[NLP] Actual NLP provider: ${warmBackend.label} (${warmBackend.model})`
         );
       } else {
-        console.warn('[NLP] no transformer backend answered; chat uses TF-IDF/rules.');
+        console.warn('[NLP] Actual NLP provider: offline TF-IDF/rules');
       }
+      await logNvidiaStatus();
     });
   }
 });

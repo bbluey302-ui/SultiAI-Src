@@ -19,6 +19,7 @@ import {
 import { ThemeProvider } from './context/ThemeContext';
 import { AuthProvider, AuthSession } from './context/AuthContext';
 import { LoginScreen } from './components/LoginScreen';
+import { consumeWearableAuthReturn } from './services/wearableAuthReturn';
 import { addNotification } from './utils/notificationService';
 import { supabase } from './services/supabaseClient';
 import { authHeaders } from './services/tokenService';
@@ -35,7 +36,6 @@ import {
   storeTab,
   writeTabToUrl,
 } from './services/navigationState';
-import { AdminAuthProvider } from '../admin/components/AdminAuthContext';
 
 // Heavy screens load on demand so the first paint stays small on mobile data.
 const HomeScreen = lazy(() => import('./components/HomeScreen').then((m) => ({ default: m.HomeScreen })));
@@ -44,9 +44,21 @@ const SultiScreen = lazy(() => import('./components/SultiScreen').then((m) => ({
 const CommunityScreen = lazy(() => import('./components/CommunityScreen').then((m) => ({ default: m.CommunityScreen })));
 const ProfileScreen = lazy(() => import('./components/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
 const LessonPlayer = lazy(() => import('./components/LessonPlayer').then((m) => ({ default: m.LessonPlayer })));
+const LiveTranslationScreen = lazy(() =>
+  import('./components/liveTranslation/LiveTranslationScreen').then((m) => ({
+    default: m.LiveTranslationScreen,
+  }))
+);
 const CapstoneAuditModal = lazy(() => import('./components/CapstoneAuditModal').then((m) => ({ default: m.CapstoneAuditModal })));
 const DialectModal = lazy(() => import('./components/DialectModal').then((m) => ({ default: m.DialectModal })));
-const AdminDashboard = lazy(() => import('../admin/components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const WearableSettingsModal = lazy(() =>
+  import('./components/profile/WearableSettingsModal').then((m) => ({ default: m.WearableSettingsModal }))
+);
+import { classifyDevice } from './utils/deviceDetection';
+const WearableApp = lazy(() => import('./components/wearable/WearableApp').then((m) => ({ default: m.WearableApp })));
+const WearableSignIn = lazy(() =>
+  import('./components/wearable/WearableSignIn').then((m) => ({ default: m.WearableSignIn }))
+);
 
 const ScreenLoader: React.FC<{ label?: string }> = ({ label = 'Loading…' }) => (
   <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 text-muted">
@@ -145,18 +157,69 @@ export default function App() {
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [showDialectModal, setShowDialectModal] = useState(false);
+  const [showLiveTranslation, setShowLiveTranslation] = useState(false);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
-  const [showAdminConsole, setShowAdminConsole] = useState(() => {
+  const [sultiInitialViewMode, setSultiInitialViewMode] = useState<'hub' | 'chat_hub' | 'text_translator'>('hub');
+  const [sultiHubResetNonce, setSultiHubResetNonce] = useState(0);
+  const [showWearableControlCenter, setShowWearableControlCenter] = useState(false);
+  const [showWearableRoute, setShowWearableRoute] = useState(() => {
     if (typeof window !== 'undefined') {
-      const urlParams = new URLSearchParams(window.location.search);
-      return urlParams.has('admin') || window.location.pathname.startsWith('/admin');
+      return window.location.pathname.startsWith('/wearable');
     }
     return false;
   });
+  const [isSimulatedWearable, setIsSimulatedWearable] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return new URLSearchParams(window.location.search).get('simulated') === '1';
+  });
+  const hasEvaluatedWearableRouteRef = useRef(false);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setShowWearableRoute(window.location.pathname.startsWith('/wearable'));
+      setIsSimulatedWearable(
+        new URLSearchParams(window.location.search).get('simulated') === '1'
+      );
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Real Supabase auth state (restored from JWT on boot)
   const [authSession, setAuthSession] = useState<AuthSession | null>(null);
   const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    if (!authReady) return;
+    if (!authSession) {
+      hasEvaluatedWearableRouteRef.current = false;
+      return;
+    }
+    // A direct /wearable load is already an explicit choice. Arm the guard
+    // before returning so Exit/Unpair does not immediately bounce back in.
+    if (showWearableRoute) {
+      hasEvaluatedWearableRouteRef.current = true;
+      return;
+    }
+    if (hasEvaluatedWearableRouteRef.current) return;
+    hasEvaluatedWearableRouteRef.current = true;
+    if (isSimulatedWearable) return;
+    const classification = classifyDevice();
+    if (classification.deviceClass === 'wearable') {
+      window.history.pushState({}, '', '/wearable');
+      setShowWearableRoute(true);
+    }
+  }, [authReady, authSession, showWearableRoute, isSimulatedWearable]);
+
+  // Google OAuth always returns to `/` via /auth/callback. When the flow was
+  // started from the wearable sign-in screen, route back to /wearable.
+  useEffect(() => {
+    if (!authReady || !authSession || showWearableRoute) return;
+    if (consumeWearableAuthReturn()) {
+      window.history.pushState({}, '', '/wearable');
+      setShowWearableRoute(true);
+    }
+  }, [authReady, authSession, showWearableRoute]);
 
   // Navigation state lives in the URL + localStorage, so a refresh restores
   // the screen the learner was actually on instead of snapping back to Home.
@@ -659,14 +722,28 @@ export default function App() {
           }
         }}
       >
-        {showAdminConsole ? (
-          <AdminAuthProvider>
-            <Suspense fallback={<ScreenLoader label="Loading admin console…" />}>
-              <AdminDashboard
-                onSwitchToMobileApp={() => setShowAdminConsole(false)}
-              />
-            </Suspense>
-          </AdminAuthProvider>
+        {showWearableRoute && authReady ? (
+          authSession ? (
+          <Suspense fallback={<ScreenLoader label="Loading wearable view…" />}>
+            <WearableApp
+              userName={profile.name}
+              isSimulated={isSimulatedWearable}
+              onExitWearable={() => {
+                window.history.pushState({}, '', '/');
+                setShowWearableRoute(false);
+                setIsSimulatedWearable(false);
+              }}
+              onWearableLogout={() => {
+                // Unpair keeps the account signed in and stays on /wearable;
+                // WearableApp swaps to its pair screen internally.
+              }}
+            />
+          </Suspense>
+          ) : (
+          <Suspense fallback={<ScreenLoader label="Loading sign-in…" />}>
+            <WearableSignIn />
+          </Suspense>
+          )
         ) : !authReady ? (
           /* Restoring the real Supabase session (JWT) before deciding */
           <div className="min-h-screen bg-[#0A121D] text-white flex flex-col items-center justify-center gap-3">
@@ -682,7 +759,7 @@ export default function App() {
         ) : !authSession ? (
           <LoginScreen />
         ) : (
-          <div className="min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white transition-colors duration-200">
+          <div className="min-h-screen w-full overflow-x-clip bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white transition-colors duration-200">
             {/* Top Mobile App Bar */}
             <TopHeader
               streak={profile.streakDays}
@@ -692,7 +769,6 @@ export default function App() {
               dialect={profile.targetDialect}
               onOpenDialectModal={() => setShowDialectModal(true)}
               onOpenAuditModal={() => setShowAuditModal(true)}
-              onOpenAdminConsole={() => setShowAdminConsole(true)}
               onRefillHearts={handleRefillHearts}
               userName={profile.name}
               userAvatar={profile.avatar}
@@ -708,8 +784,9 @@ export default function App() {
               isLoggedIn={Boolean(authSession)}
             />
 
-            {/* Main Viewport Content */}
-            <main className="flex-1 w-full max-w-md mx-auto">
+            {/* Main Viewport Content — each screen owns its 480px container
+                so full-bleed sections (Sulti hero) can reach the viewport edge. */}
+            <main className="flex-1 w-full">
               <Suspense fallback={<ScreenLoader label="Loading screen…" />}>
                 {currentTab === 'home' && (
                 <HomeScreen
@@ -720,8 +797,21 @@ export default function App() {
                   onStartLesson={handleStartLesson}
                   onOpenSulti={(prompt?: string) => {
                     setSultiPrefillPrompt(prompt);
+                    setSultiInitialViewMode('hub');
                     navigateToTab('sulti');
                   }}
+                  onOpenSultiChat={() => {
+                    setSultiPrefillPrompt(undefined);
+                    setSultiInitialViewMode('chat_hub');
+                    navigateToTab('sulti');
+                  }}
+                  onOpenTextTranslator={() => {
+                    setSultiPrefillPrompt(undefined);
+                    setSultiInitialViewMode('text_translator');
+                    navigateToTab('sulti');
+                  }}
+                  onOpenWearableControlCenter={() => setShowWearableControlCenter(true)}
+                  onOpenLiveTranslation={() => setShowLiveTranslation(true)}
                   onGoToLearn={() => navigateToTab('learn')}
                   onGoToProfile={() => navigateToTab('profile')}
                   onUseStreakFreeze={handleUseStreakFreeze}
@@ -739,6 +829,7 @@ export default function App() {
                   onAddPracticeMinutes={handleAddPracticeMinutes}
                   onOpenSulti={(prompt?: string) => {
                     setSultiPrefillPrompt(prompt);
+                    setSultiInitialViewMode('hub');
                     navigateToTab('sulti');
                   }}
                   onGoToProfile={() => navigateToTab('profile')}
@@ -756,6 +847,8 @@ export default function App() {
                   targetDialect={profile.targetDialect}
                   onActivityPerformed={handleSultiActivity}
                   initialPrompt={sultiPrefillPrompt}
+                  initialViewMode={sultiInitialViewMode}
+                  hubResetNonce={sultiHubResetNonce}
                 />
               )}
 
@@ -787,7 +880,13 @@ export default function App() {
             {/* Fixed Bottom Tab Navigation */}
             <Navigation
               currentTab={currentTab}
-              onTabChange={navigateToTab}
+              onTabChange={(tab) => {
+                if (tab === 'sulti') {
+                  setSultiInitialViewMode('hub');
+                  setSultiHubResetNonce((n) => n + 1);
+                }
+                navigateToTab(tab);
+              }}
             />
 
             <Suspense fallback={null}>
@@ -811,6 +910,19 @@ export default function App() {
                   currentDialect={profile.targetDialect}
                   onSelect={handleUpdateDialect}
                   onClose={() => setShowDialectModal(false)}
+                />
+              )}
+
+              {/* Real-world Live Translation */}
+              {showLiveTranslation && (
+                <LiveTranslationScreen onClose={() => setShowLiveTranslation(false)} />
+              )}
+
+              {/* Wearable Control Center — opens over the current tab */}
+              {showWearableControlCenter && (
+                <WearableSettingsModal
+                  open={showWearableControlCenter}
+                  onClose={() => setShowWearableControlCenter(false)}
                 />
               )}
             </Suspense>

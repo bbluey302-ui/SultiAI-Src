@@ -71,7 +71,7 @@ export function ConfirmModal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="anim-pop glass-3 glass-sheen glass-shadow w-full max-w-md rounded-hero p-6 outline-none"
+        className="anim-pop glass-3 glass-sheen glass-shadow w-full max-w-md rounded-hero p-5 outline-none"
         onClick={(event) => event.stopPropagation()}
         role="alertdialog"
         aria-modal="true"

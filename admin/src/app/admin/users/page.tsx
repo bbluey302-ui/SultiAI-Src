@@ -249,7 +249,7 @@ export default function AdminUsersPage() {
           </Card>
         ) : (
           <Card>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-2.5">
               <label className="flex items-center gap-2.5 text-sm">
                 <input
                   type="checkbox"
@@ -274,19 +274,19 @@ export default function AdminUsersPage() {
               <table className="w-full min-w-[600px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line text-[11px] font-semibold tracking-wider text-ink-faint uppercase">
-                    <th scope="col" className="w-10 px-5 py-3.5">
+                    <th scope="col" className="w-10 px-4 py-2.5">
                       <span className="sr-only">Select</span>
                     </th>
-                    <th scope="col" className="px-5 py-3.5">
+                    <th scope="col" className="px-4 py-2.5">
                       User
                     </th>
-                    <th scope="col" className="px-5 py-3.5">
+                    <th scope="col" className="px-4 py-2.5">
                       Auth provider
                     </th>
-                    <th scope="col" className="px-5 py-3.5">
+                    <th scope="col" className="px-4 py-2.5">
                       Joined
                     </th>
-                    <th scope="col" className="px-5 py-3.5 text-right">
+                    <th scope="col" className="px-4 py-2.5 text-right">
                       Actions
                     </th>
                   </tr>
@@ -297,7 +297,7 @@ export default function AdminUsersPage() {
                       key={u.id}
                       className="border-b border-line transition-colors last:border-0 hover:bg-surface-2/50"
                     >
-                      <td className="px-5 py-3.5">
+                      <td className="px-4 py-2.5">
                         <input
                           type="checkbox"
                           checked={selectedPending.has(u.id)}
@@ -306,7 +306,7 @@ export default function AdminUsersPage() {
                           aria-label={`Select ${u.name}`}
                         />
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-4 py-2.5">
                         <div className="flex items-center gap-3">
                           <Avatar name={u.name} />
                           <span className="min-w-0">
@@ -315,15 +315,15 @@ export default function AdminUsersPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-4 py-2.5">
                         <span className="rounded-md bg-surface-2 px-2 py-0.5 text-[11px] font-medium text-ink-soft capitalize ring-1 ring-line-strong/30 ring-inset">
                           {u.authProvider ?? 'email'}
                         </span>
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-ink-soft">
+                      <td className="px-4 py-2.5 text-xs text-ink-soft">
                         {new Date(u.joinedAt).toLocaleDateString()}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-4 py-2.5">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             type="button"
@@ -431,28 +431,28 @@ export default function AdminUsersPage() {
                 <table className="w-full min-w-[760px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-[11px] font-semibold tracking-wider text-ink-faint uppercase">
-                      <th scope="col" className="px-5 py-3.5">
+                      <th scope="col" className="px-4 py-2.5">
                         User
                       </th>
-                      <th scope="col" className="px-5 py-3.5">
+                      <th scope="col" className="px-4 py-2.5">
                         Role
                       </th>
-                      <th scope="col" className="px-5 py-3.5">
+                      <th scope="col" className="px-4 py-2.5">
                         Status
                       </th>
-                      <th scope="col" className="px-5 py-3.5 text-right">
+                      <th scope="col" className="px-4 py-2.5 text-right">
                         Level
                       </th>
-                      <th scope="col" className="px-5 py-3.5 text-right">
+                      <th scope="col" className="px-4 py-2.5 text-right">
                         XP
                       </th>
-                      <th scope="col" className="px-5 py-3.5 text-right">
+                      <th scope="col" className="px-4 py-2.5 text-right">
                         Streak
                       </th>
-                      <th scope="col" className="px-5 py-3.5 text-right">
+                      <th scope="col" className="px-4 py-2.5 text-right">
                         Lessons
                       </th>
-                      <th scope="col" className="px-5 py-3.5 text-right">
+                      <th scope="col" className="px-4 py-2.5 text-right">
                         Actions
                       </th>
                     </tr>
@@ -463,7 +463,7 @@ export default function AdminUsersPage() {
                         key={u.id}
                         className="border-b border-line transition-colors last:border-0 hover:bg-surface-2/50"
                       >
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-2.5">
                           <button
                             type="button"
                             onClick={() => setSelectedId(u.id)}
@@ -486,17 +486,17 @@ export default function AdminUsersPage() {
                             </span>
                           </button>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-2.5">
                           <RoleBadge role={u.role} />
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-2.5">
                           <StatusBadge status={u.status} />
                         </td>
-                        <td className="px-5 py-3.5 text-right font-semibold text-ink">{u.level}</td>
-                        <td className="px-5 py-3.5 text-right tabular-nums text-ink-soft">
+                        <td className="px-4 py-2.5 text-right font-semibold text-ink">{u.level}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">
                           {(u.xp ?? 0).toLocaleString()}
                         </td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="px-4 py-2.5 text-right">
                           {(u.streak ?? 0) > 0 ? (
                             <span className="font-semibold text-warning tabular-nums">
                               {u.streak}d
@@ -505,10 +505,10 @@ export default function AdminUsersPage() {
                             <span className="text-ink-faint">—</span>
                           )}
                         </td>
-                        <td className="px-5 py-3.5 text-right tabular-nums text-ink-soft">
+                        <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">
                           {u.lessons ?? 0}
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-2.5">
                           <div className="flex items-center justify-end gap-1.5">
                             <label htmlFor={`role-${u.id}`} className="sr-only">
                               Change role for {u.name}
@@ -548,7 +548,7 @@ export default function AdminUsersPage() {
                 </table>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-2.5">
                 <p className="text-xs text-ink-faint">
                   Showing {(page - 1) * PER_PAGE + 1}–{Math.min(page * PER_PAGE, data.total)} of{' '}
                   {data.total}
@@ -664,7 +664,7 @@ function CreateUserModal({
         aria-modal="true"
         aria-labelledby="create-user-title"
       >
-        <div className="flex items-start justify-between border-b border-line p-6">
+        <div className="flex items-start justify-between border-b border-line p-5">
           <div>
             <h2 id="create-user-title" className="text-lg font-semibold tracking-tight text-ink">
               Create user
@@ -688,7 +688,7 @@ function CreateUserModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 p-6">
+        <form method="post" onSubmit={handleSubmit} className="space-y-5 p-5">
           <div>
             <label htmlFor="new-fullname" className="block text-sm font-medium text-ink">
               Full name
@@ -795,7 +795,7 @@ function UserDrawer({
         aria-modal="true"
         aria-label={user ? `Details for ${user.name}` : 'User details'}
       >
-        <div className="flex items-start justify-between border-b border-line p-6">
+        <div className="flex items-start justify-between border-b border-line p-5">
           {user ? (
             <div className="flex min-w-0 items-center gap-3">
               <Avatar name={user.name} className="h-12 w-12 text-base" />
@@ -831,7 +831,7 @@ function UserDrawer({
         {loading ? (
           <LoadingState />
         ) : user ? (
-          <div className="space-y-6 p-6">
+          <div className="space-y-5 p-5">
             <div className="grid grid-cols-2 gap-3">
               {[
                 { label: 'Level', value: user.level ?? 'beginner' },

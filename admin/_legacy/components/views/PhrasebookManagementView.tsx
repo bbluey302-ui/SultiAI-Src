@@ -1,5 +1,12 @@
 import React, { useState } from 'react';
 import { MessageSquare, Plus, Search, Tag, Volume2, Globe } from 'lucide-react';
+import {
+  ContentPreviewModal,
+  PreviewButton,
+  PublicationBadge,
+  PublicationSelect,
+  PublicationStatus,
+} from '../ContentWorkflow';
 
 interface PhraseItem {
   id: string;
@@ -73,6 +80,12 @@ export function PhrasebookManagementView() {
   const [phrases, setPhrases] = useState<PhraseItem[]>(INITIAL_PHRASES);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [statuses, setStatuses] = useState<Record<string, PublicationStatus>>({});
+  const [previewPhrase, setPreviewPhrase] = useState<PhraseItem | null>(null);
+
+  const statusOf = (id: string): PublicationStatus => statuses[id] ?? 'published';
+  const setStatus = (id: string, next: PublicationStatus) =>
+    setStatuses((current) => ({ ...current, [id]: next }));
 
   const categories = ['ALL', 'Jeepney & Transport', 'Market & Bargaining', 'Discourse Particles', 'Carenderia & Food', 'Greetings'];
 
@@ -141,11 +154,17 @@ export function PhrasebookManagementView() {
             key={item.id}
             className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm space-y-3"
           >
-            <div className="flex items-center justify-between">
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                {item.category}
-              </span>
-              <button className="text-stone-400 hover:text-stone-600 text-xs font-medium">Edit</button>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                  {item.category}
+                </span>
+                <PublicationBadge status={statusOf(item.id)} />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <PreviewButton onClick={() => setPreviewPhrase(item)} />
+                <button className="text-stone-400 hover:text-stone-600 text-xs font-medium">Edit</button>
+              </div>
             </div>
 
             <div>
@@ -161,9 +180,29 @@ export function PhrasebookManagementView() {
             <div className="pt-2 border-t border-stone-100 dark:border-white/5 text-[11px] text-stone-600 dark:text-stone-300">
               💡 <span className="font-medium">{item.dialectNote}</span>
             </div>
+
+            <div className="pt-2 border-t border-stone-100 dark:border-white/5 flex items-center justify-between gap-2">
+              <PublicationSelect status={statusOf(item.id)} onChange={(next) => setStatus(item.id, next)} />
+              <span className="text-[10px] text-stone-400">{item.category}</span>
+            </div>
           </div>
         ))}
       </div>
+
+      {previewPhrase && (
+        <ContentPreviewModal
+          title={previewPhrase.bisaya}
+          subtitle={previewPhrase.category}
+          status={statusOf(previewPhrase.id)}
+          onClose={() => setPreviewPhrase(null)}
+        >
+          <p className="text-base font-bold text-teal-700 dark:text-teal-300">{previewPhrase.english}</p>
+          <p className="text-[11px] font-mono text-indigo-500">{previewPhrase.phonetics}</p>
+          <p className="rounded-xl bg-stone-50 dark:bg-stone-800/60 px-3 py-2 text-stone-600 dark:text-stone-300">
+            {previewPhrase.dialectNote}
+          </p>
+        </ContentPreviewModal>
+      )}
     </div>
   );
 }

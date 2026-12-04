@@ -1,17 +1,42 @@
 import React, { useState } from 'react';
 import { Sparkles, Plus, Search, Edit, Volume2, Info } from 'lucide-react';
 import { INITIAL_MODULES } from '@/src/data/curriculumData';
+import {
+  ContentPreviewModal,
+  PreviewButton,
+  PublicationBadge,
+  PublicationSelect,
+  PublicationStatus,
+} from '../ContentWorkflow';
+
+type FlashcardItem = {
+  id: string;
+  type: string;
+  prompt: string;
+  promptBisaya?: string;
+  phonetics?: string;
+  explanation?: string;
+  culturalNote?: string;
+  lessonTitle: string;
+  moduleTitle: string;
+};
 
 export function FlashcardsManagementView() {
   const [searchTerm, setSearchTerm] = useState('');
+  const [statuses, setStatuses] = useState<Record<string, PublicationStatus>>({});
+  const [previewCard, setPreviewCard] = useState<FlashcardItem | null>(null);
+
+  const statusOf = (id: string): PublicationStatus => statuses[id] ?? 'published';
+  const setStatus = (id: string, next: PublicationStatus) =>
+    setStatuses((current) => ({ ...current, [id]: next }));
 
   // Extract all flashcard activities from lessons
-  const flashcards = INITIAL_MODULES.flatMap((m) =>
+  const flashcards: FlashcardItem[] = INITIAL_MODULES.flatMap((m) =>
     m.lessons.flatMap((l) =>
       l.activities
         .filter((a) => a.type === 'flashcard')
         .map((a) => ({
-          ...a,
+          ...(a as unknown as FlashcardItem),
           lessonTitle: l.title,
           moduleTitle: m.title,
         }))
@@ -68,9 +93,12 @@ export function FlashcardsManagementView() {
             className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm space-y-3 flex flex-col justify-between"
           >
             <div className="space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400 block">
-                {card.lessonTitle}
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                  {card.lessonTitle}
+                </span>
+                <PublicationBadge status={statusOf(card.id)} />
+              </div>
 
               <h4 className="text-base font-black text-stone-900 dark:text-white">
                 {card.promptBisaya || card.prompt}
@@ -95,17 +123,41 @@ export function FlashcardsManagementView() {
               )}
             </div>
 
-            <div className="pt-3 border-t border-stone-100 dark:border-white/5 flex justify-end">
-              <button
-                onClick={() => alert(`Editing flashcard: ${card.promptBisaya}`)}
-                className="px-3 py-1 rounded-lg text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors"
-              >
-                Edit Card
-              </button>
+            <div className="pt-3 border-t border-stone-100 dark:border-white/5 flex items-center justify-between gap-2 flex-wrap">
+              <PublicationSelect status={statusOf(card.id)} onChange={(next) => setStatus(card.id, next)} />
+              <div className="flex items-center gap-1.5">
+                <PreviewButton onClick={() => setPreviewCard(card)} />
+                <button
+                  onClick={() => alert(`Editing flashcard: ${card.promptBisaya}`)}
+                  className="px-3 py-1 rounded-lg text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors"
+                >
+                  Edit Card
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      {previewCard && (
+        <ContentPreviewModal
+          title={previewCard.promptBisaya || previewCard.prompt}
+          subtitle={`${previewCard.moduleTitle} · ${previewCard.lessonTitle}`}
+          status={statusOf(previewCard.id)}
+          onClose={() => setPreviewCard(null)}
+        >
+          <p className="font-bold text-stone-900 dark:text-white">{previewCard.prompt}</p>
+          {previewCard.phonetics && (
+            <p className="text-[11px] font-mono text-indigo-500">{previewCard.phonetics}</p>
+          )}
+          {previewCard.explanation && <p>{previewCard.explanation}</p>}
+          {previewCard.culturalNote && (
+            <p className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 px-3 py-2 text-amber-900 dark:text-amber-200">
+              {previewCard.culturalNote}
+            </p>
+          )}
+        </ContentPreviewModal>
+      )}
     </div>
   );
 }

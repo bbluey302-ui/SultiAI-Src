@@ -32,48 +32,57 @@ export const Navigation: React.FC<NavigationProps> = ({ currentTab, onTabChange 
     <nav
       data-app-nav
       aria-label="Main Navigation"
-      className="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-surface/95 backdrop-blur-xl text-ink border-t border-line shadow-soft pb-[env(safe-area-inset-bottom)] transition-colors"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 text-ink shadow-[var(--shadow-3)] backdrop-blur-xl transition-colors"
     >
-      <div className="grid grid-cols-5 items-stretch min-h-[60px] px-1">
-        {tabs.map((tab) => {
-          const Icon = tab.icon;
-          const isActive = currentTab === tab.id;
-          const isSulti = tab.id === 'sulti';
+      <div className="sulti-container pb-[env(safe-area-inset-bottom)]">
+        <div className="grid min-h-[var(--nav-height)] grid-cols-5 items-stretch">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = currentTab === tab.id;
+            const isSulti = tab.id === 'sulti';
 
-          return (
-            <button
-              key={tab.id}
-              onClick={() => handleSelectTab(tab.id)}
-              className={`min-h-[58px] min-w-[44px] flex flex-col items-center justify-center gap-0.5 px-0.5 relative transition-colors active:scale-[0.96] cursor-pointer ${
-                isActive ? 'text-brand' : 'text-muted hover:text-ink'
-              }`}
-              aria-label={tab.label}
-              aria-current={isActive ? 'page' : undefined}
-            >
-              <span
-                className={`flex items-center justify-center rounded-xl transition-colors ${
-                  isSulti
-                    ? `w-9 h-8 ${isActive ? 'bg-brand text-on-brand shadow-sm' : 'bg-brand-soft text-brand border border-brand/20'}`
-                    : `w-9 h-8 ${isActive ? 'bg-brand-soft text-brand' : 'bg-transparent text-muted'}`
+            return (
+              <button
+                key={tab.id}
+                onClick={() => handleSelectTab(tab.id)}
+                className={`press relative flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center gap-0.5 px-0.5 transition-colors ${
+                  isActive ? 'text-brand' : 'text-muted hover:text-ink'
                 }`}
+                aria-label={tab.label}
+                aria-current={isActive ? 'page' : undefined}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
-              </span>
+                {isActive && (
+                  <span
+                    className="absolute top-0 h-[3px] w-8 rounded-b-full bg-brand"
+                    aria-hidden
+                  />
+                )}
 
-              <span
-                className={`text-[10px] leading-none tracking-tight ${
-                  isActive ? 'font-bold text-brand' : 'font-medium text-muted'
-                }`}
-              >
-                {tab.label}
-              </span>
+                <span
+                  className={`flex h-8 w-9 items-center justify-center rounded-[var(--radius-12)] transition-colors ${
+                    isSulti
+                      ? isActive
+                        ? 'bg-brand text-on-brand shadow-[var(--shadow-1)]'
+                        : 'border border-brand/20 bg-brand-soft text-brand'
+                      : isActive
+                        ? 'bg-brand-soft text-brand'
+                        : 'bg-transparent text-muted'
+                  }`}
+                >
+                  <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+                </span>
 
-              {isActive && (
-                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-brand" aria-hidden />
-              )}
-            </button>
-          );
-        })}
+                <span
+                  className={`text-[11px] leading-none tracking-tight min-[360px]:text-xs ${
+                    isActive ? 'font-bold text-brand' : 'font-medium text-muted'
+                  }`}
+                >
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </nav>
   );

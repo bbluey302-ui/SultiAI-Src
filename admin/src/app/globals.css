@@ -4,330 +4,233 @@
 @custom-variant light (&:where([data-theme-family="light"], [data-theme-family="light"] *));
 
 /*
- * SultiAI Admin — "Cosmic Liquid Glass" design system
- * ---------------------------------------------------
- * Direction: a calm, intelligent AI operations console. Deep space substrate,
- * translucent glass surfaces in three levels, mint/teal reserved for primary
- * action and active state, blue/indigo/violet reserved for atmosphere.
+ * SultiAI Admin — enterprise console design system
+ * ------------------------------------------------
+ * Direction: quiet, dense, data-first — Linear / Vercel / Stripe Dashboard.
+ * Flat surfaces separated by 1px borders (no glass, no nebulae, no glow),
+ * 8px control radius / 12px card radius, tabular numerals, 150–200ms motion.
  *
  * Themes: midnightTeal, warmCyberSunset, obsidianEmerald, softAcademicLight
  * All values are CSS variables on [data-theme="..."] so switching costs nothing
  * at runtime and every component reads from semantic tokens — never a literal.
  */
 
-/* ─── Base (midnightTeal — the SultiAI signature) ─────────────────── */
+/* ─── midnightTeal — dark default ─────────────────────────────────── */
 [data-theme="midnightTeal"] {
   color-scheme: dark;
 
-  /* Brand — mint/teal is Sulti's identity, used only for primary actions */
-  --brand: #63f5d0;
-  --brand-solid: #22d3c5;
-  --brand-hover: #8ff8dd;
-  --brand-soft: rgba(34, 211, 197, 0.14);
-  --brand-ink: #63f5d0;
-  --on-brand: #04111f;
+  --brand: #14b8a6;
+  --brand-solid: #14b8a6;
+  --brand-hover: #2dd4bf;
+  --brand-soft: rgba(20, 184, 166, 0.12);
+  --brand-ink: #5eead4;
+  --on-brand: #06231f;
   --brand-deep: #0f766e;
 
-  /* Deep-space substrate */
-  --bg: #050814;
-  --bg-deep: #03060f;
-  --bg-raise: #07111f;
+  --bg: #0b0f14;
+  --bg-deep: #080c11;
+  --bg-raise: #11161d;
 
-  /* Atmosphere — nebula glows and star tint */
-  --nebula-teal: rgba(34, 211, 197, 0.16);
-  --nebula-indigo: rgba(99, 102, 241, 0.2);
-  --nebula-violet: rgba(139, 92, 246, 0.12);
-  --star: rgba(248, 250, 252, 0.7);
-  --vignette: rgba(2, 4, 12, 0.72);
+  --surface: #11161d;
+  --surface-2: #161c25;
+  --surface-strong: #1c242f;
+  --card: #11161d;
 
-  /* Glass — level 1: navigation, floating controls, modal surfaces */
-  --glass-1-bg: rgba(255, 255, 255, 0.055);
-  --glass-1-border: rgba(255, 255, 255, 0.12);
-  --glass-1-blur: 24px;
-
-  /* Glass — level 2: cards, panels, data tables */
-  --glass-2-bg: rgba(255, 255, 255, 0.045);
-  --glass-2-border: rgba(255, 255, 255, 0.08);
-  --glass-2-blur: 18px;
-
-  /* Glass — level 3: hero and AI surfaces */
-  --glass-3-bg: rgba(8, 20, 28, 0.45);
-  --glass-3-border: rgba(99, 245, 208, 0.18);
-  --glass-3-blur: 30px;
-
-  /* Inner top-edge sheen that sells the glass */
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 46%);
-  --glass-shadow: 0 24px 60px -30px rgba(2, 8, 20, 0.95);
-
-  /* Semantic surfaces derived from the glass levels */
-  --surface: var(--glass-2-bg);
-  --surface-2: rgba(255, 255, 255, 0.028);
-  --surface-strong: rgba(7, 17, 31, 0.82);
-  --card: var(--glass-2-bg);
-
-  /* Lines & overlays */
   --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --overlay: rgba(2, 6, 15, 0.72);
-  --shadow-card: var(--glass-shadow);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --overlay: rgba(4, 7, 11, 0.7);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
 
-  /* Text */
-  --ink: #f8fafc;
-  --ink-soft: #a7b0c0;
-  --ink-faint: #667085;
+  --ink: #e6eaf0;
+  --ink-soft: #8b95a5;
+  --ink-faint: #5d6875;
 
-  /* Status — soft variants are translucent so they sit correctly on glass */
-  --success: #34d399;
-  --success-fill: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.14);
-  --warning: #fbbf24;
-  --warning-fill: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.14);
-  --danger: #fb7185;
-  --danger-fill: #fb7185;
-  --danger-soft: rgba(251, 113, 133, 0.14);
-  --info: #63f5d0;
-  --info-fill: #22d3c5;
-  --info-soft: rgba(99, 245, 208, 0.14);
-  --violet: #a78bfa;
+  --success: #22c55e;
+  --success-fill: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --warning: #f59e0b;
+  --warning-fill: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.12);
+  --danger: #ef4444;
+  --danger-fill: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --info: #3b82f6;
+  --info-fill: #3b82f6;
+  --info-soft: rgba(59, 130, 246, 0.12);
+  --violet: #8b5cf6;
   --violet-fill: #8b5cf6;
-  --violet-soft: rgba(139, 92, 246, 0.16);
+  --violet-soft: rgba(139, 92, 246, 0.14);
 
-  /* Charts — mint leads, atmosphere follows, warm tones only for contrast */
-  --chart-1: #63f5d0;
-  --chart-2: #22d3c5;
-  --chart-3: #60a5fa;
-  --chart-4: #818cf8;
-  --chart-5: #fbbf24;
-  --chart-6: #a78bfa;
-  --chart-7: #fb7185;
+  --chart-1: #14b8a6;
+  --chart-2: #3b82f6;
+  --chart-3: #8b5cf6;
+  --chart-4: #f59e0b;
+  --chart-5: #22c55e;
+  --chart-6: #ec4899;
+  --chart-7: #ef4444;
 }
 
 /* ─── warmCyberSunset ─────────────────────────────────────────────── */
 [data-theme="warmCyberSunset"] {
   color-scheme: dark;
 
-  --brand: #ff9e7d;
-  --brand-solid: #ff7a59;
-  --brand-hover: #ffb79e;
-  --brand-soft: rgba(255, 122, 89, 0.16);
-  --brand-ink: #ff9e7d;
+  --brand: #fb923c;
+  --brand-solid: #f97316;
+  --brand-hover: #fdba74;
+  --brand-soft: rgba(249, 115, 22, 0.12);
+  --brand-ink: #fdba74;
   --on-brand: #2a1206;
-  --brand-deep: #c2410c;
+  --brand-deep: #ea580c;
 
-  --bg: #1c1426;
-  --bg-deep: #140e1c;
-  --bg-raise: #241b30;
+  --bg: #120e14;
+  --bg-deep: #0d0a10;
+  --bg-raise: #1a141d;
 
-  --nebula-teal: rgba(255, 122, 89, 0.18);
-  --nebula-indigo: rgba(168, 85, 247, 0.2);
-  --nebula-violet: rgba(245, 165, 36, 0.1);
-  --star: rgba(251, 243, 236, 0.7);
-  --vignette: rgba(14, 8, 20, 0.7);
+  --surface: #1a141d;
+  --surface-2: #211a26;
+  --surface-strong: #2a2230;
+  --card: #1a141d;
 
-  --glass-1-bg: rgba(255, 255, 255, 0.06);
-  --glass-1-border: rgba(255, 255, 255, 0.12);
-  --glass-1-blur: 24px;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --overlay: rgba(10, 6, 12, 0.7);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
 
-  --glass-2-bg: rgba(255, 255, 255, 0.05);
-  --glass-2-border: rgba(255, 255, 255, 0.085);
-  --glass-2-blur: 18px;
+  --ink: #f3ede8;
+  --ink-soft: #a89e96;
+  --ink-faint: #6f645e;
 
-  --glass-3-bg: rgba(36, 27, 48, 0.45);
-  --glass-3-border: rgba(255, 158, 125, 0.2);
-  --glass-3-blur: 30px;
-
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 46%);
-  --glass-shadow: 0 24px 60px -30px rgba(10, 4, 18, 0.95);
-
-  --surface: var(--glass-2-bg);
-  --surface-2: rgba(255, 255, 255, 0.03);
-  --surface-strong: rgba(36, 27, 48, 0.85);
-  --card: var(--glass-2-bg);
-
-  --line: rgba(255, 255, 255, 0.085);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --overlay: rgba(14, 8, 20, 0.72);
-  --shadow-card: var(--glass-shadow);
-
-  --ink: #fbf3ec;
-  --ink-soft: #c9b8d6;
-  --ink-faint: #93819f;
-
-  --success: #4ade80;
-  --success-fill: #4ade80;
-  --success-soft: rgba(74, 222, 128, 0.15);
+  --success: #34d399;
+  --success-fill: #34d399;
+  --success-soft: rgba(52, 211, 153, 0.12);
   --warning: #fbbf24;
   --warning-fill: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.15);
-  --danger: #fb7185;
-  --danger-fill: #fb7185;
-  --danger-soft: rgba(251, 113, 133, 0.15);
-  --info: #fdba74;
-  --info-fill: #fdba74;
-  --info-soft: rgba(253, 186, 116, 0.15);
-  --violet: #c084fc;
-  --violet-fill: #a855f7;
-  --violet-soft: rgba(168, 85, 247, 0.18);
+  --warning-soft: rgba(251, 191, 36, 0.12);
+  --danger: #f87171;
+  --danger-fill: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  --info: #60a5fa;
+  --info-fill: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.12);
+  --violet: #a78bfa;
+  --violet-fill: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.14);
 
-  --chart-1: #ff9e7d;
-  --chart-2: #ff7a59;
-  --chart-3: #f5a524;
-  --chart-4: #c084fc;
-  --chart-5: #4ade80;
+  --chart-1: #fb923c;
+  --chart-2: #f43f5e;
+  --chart-3: #a78bfa;
+  --chart-4: #fbbf24;
+  --chart-5: #34d399;
   --chart-6: #60a5fa;
-  --chart-7: #fb7185;
+  --chart-7: #f87171;
 }
 
 /* ─── obsidianEmerald ─────────────────────────────────────────────── */
 [data-theme="obsidianEmerald"] {
   color-scheme: dark;
 
-  --brand: #2dd4a7;
-  --brand-solid: #14b88a;
+  --brand: #34d399;
+  --brand-solid: #10b981;
   --brand-hover: #6ee7b7;
-  --brand-soft: rgba(45, 212, 167, 0.14);
+  --brand-soft: rgba(16, 185, 129, 0.12);
   --brand-ink: #6ee7b7;
-  --on-brand: #04111f;
-  --brand-deep: #0f766e;
+  --on-brand: #052e22;
+  --brand-deep: #047857;
 
-  --bg: #08090c;
-  --bg-deep: #050608;
-  --bg-raise: #101216;
+  --bg: #0a0d0b;
+  --bg-deep: #070a08;
+  --bg-raise: #101512;
 
-  --nebula-teal: rgba(45, 212, 167, 0.14);
-  --nebula-indigo: rgba(100, 116, 139, 0.16);
-  --nebula-violet: rgba(167, 139, 250, 0.08);
-  --star: rgba(245, 245, 245, 0.55);
-  --vignette: rgba(0, 0, 0, 0.75);
+  --surface: #101512;
+  --surface-2: #151c18;
+  --surface-strong: #1c2620;
+  --card: #101512;
 
-  --glass-1-bg: rgba(255, 255, 255, 0.05);
-  --glass-1-border: rgba(255, 255, 255, 0.11);
-  --glass-1-blur: 24px;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --overlay: rgba(5, 8, 6, 0.7);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
 
-  --glass-2-bg: rgba(255, 255, 255, 0.038);
-  --glass-2-border: rgba(255, 255, 255, 0.07);
-  --glass-2-blur: 18px;
+  --ink: #e8efe9;
+  --ink-soft: #8b9a90;
+  --ink-faint: #5c6b61;
 
-  --glass-3-bg: rgba(16, 18, 22, 0.5);
-  --glass-3-border: rgba(45, 212, 167, 0.2);
-  --glass-3-blur: 30px;
-
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 46%);
-  --glass-shadow: 0 24px 60px -30px rgba(0, 0, 0, 1);
-
-  --surface: var(--glass-2-bg);
-  --surface-2: rgba(255, 255, 255, 0.024);
-  --surface-strong: rgba(16, 18, 22, 0.86);
-  --card: var(--glass-2-bg);
-
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.15);
-  --overlay: rgba(0, 0, 0, 0.76);
-  --shadow-card: var(--glass-shadow);
-
-  --ink: #f5f5f5;
-  --ink-soft: #a3a3a3;
-  --ink-faint: #6f6f6f;
-
-  --success: #34d399;
-  --success-fill: #34d399;
-  --success-soft: rgba(52, 211, 153, 0.14);
-  --warning: #fbbf24;
-  --warning-fill: #fbbf24;
-  --warning-soft: rgba(251, 191, 36, 0.14);
-  --danger: #f87171;
-  --danger-fill: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.14);
-  --info: #6ee7b7;
-  --info-fill: #2dd4a7;
-  --info-soft: rgba(110, 231, 183, 0.14);
+  --success: #22c55e;
+  --success-fill: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --warning: #f59e0b;
+  --warning-fill: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.12);
+  --danger: #ef4444;
+  --danger-fill: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --info: #60a5fa;
+  --info-fill: #60a5fa;
+  --info-soft: rgba(96, 165, 250, 0.12);
   --violet: #a78bfa;
-  --violet-fill: #9333ea;
-  --violet-soft: rgba(167, 139, 250, 0.15);
+  --violet-fill: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.14);
 
-  --chart-1: #2dd4a7;
-  --chart-2: #6ee7b7;
+  --chart-1: #10b981;
+  --chart-2: #34d399;
   --chart-3: #94a3b8;
   --chart-4: #a78bfa;
-  --chart-5: #fbbf24;
+  --chart-5: #f59e0b;
   --chart-6: #60a5fa;
-  --chart-7: #f87171;
+  --chart-7: #ef4444;
 }
 
 /* ─── softAcademicLight ───────────────────────────────────────────── */
 [data-theme="softAcademicLight"] {
   color-scheme: light;
 
-  --brand: #4338ca;
-  --brand-solid: #4f46e5;
-  --brand-hover: #4338ca;
-  --brand-soft: rgba(79, 70, 229, 0.1);
-  --brand-ink: #4338ca;
+  --brand: #0d9488;
+  --brand-solid: #0d9488;
+  --brand-hover: #0f766e;
+  --brand-soft: rgba(13, 148, 136, 0.1);
+  --brand-ink: #0f766e;
   --on-brand: #ffffff;
-  --brand-deep: #3730a3;
+  --brand-deep: #115e59;
 
-  --bg: #f3f5fb;
-  --bg-deep: #e6e9f5;
+  --bg: #f6f8fa;
+  --bg-deep: #eef1f5;
   --bg-raise: #ffffff;
 
-  --nebula-teal: rgba(79, 70, 229, 0.1);
-  --nebula-indigo: rgba(99, 102, 241, 0.12);
-  --nebula-violet: rgba(139, 92, 246, 0.08);
-  --star: rgba(255, 255, 255, 0.9);
-  --vignette: rgba(148, 163, 184, 0.18);
+  --surface: #ffffff;
+  --surface-2: #f1f4f8;
+  --surface-strong: #e8edf3;
+  --card: #ffffff;
 
-  /* Glass inverts on light: milky white surfaces, cool grey edges */
-  --glass-1-bg: rgba(255, 255, 255, 0.7);
-  --glass-1-border: rgba(255, 255, 255, 0.85);
-  --glass-1-blur: 24px;
-
-  --glass-2-bg: rgba(255, 255, 255, 0.66);
-  --glass-2-border: rgba(226, 232, 240, 0.9);
-  --glass-2-blur: 18px;
-
-  --glass-3-bg: rgba(255, 255, 255, 0.8);
-  --glass-3-border: rgba(79, 70, 229, 0.22);
-  --glass-3-blur: 30px;
-
-  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 46%);
-  --glass-shadow: 0 18px 46px -26px rgba(30, 41, 59, 0.45);
-
-  --surface: var(--glass-2-bg);
-  --surface-2: rgba(241, 245, 249, 0.72);
-  --surface-strong: rgba(255, 255, 255, 0.9);
-  --card: var(--glass-2-bg);
-
-  --line: rgba(203, 213, 225, 0.85);
-  --line-strong: rgba(148, 163, 184, 0.9);
+  --line: #e5e8ec;
+  --line-strong: #d3d9e0;
   --overlay: rgba(30, 41, 59, 0.35);
-  --shadow-card: var(--glass-shadow);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06);
 
-  --ink: #1e293b;
-  --ink-soft: #475569;
-  --ink-faint: #7c8798;
+  --ink: #1a2332;
+  --ink-soft: #4d5866;
+  --ink-faint: #7a8593;
 
-  --success: #047857;
-  --success-fill: #10b981;
-  --success-soft: rgba(16, 185, 129, 0.14);
-  --warning: #b45309;
+  --success: #16a34a;
+  --success-fill: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.12);
+  --warning: #d97706;
   --warning-fill: #f59e0b;
-  --warning-soft: rgba(245, 158, 11, 0.16);
+  --warning-soft: rgba(245, 158, 11, 0.14);
   --danger: #dc2626;
   --danger-fill: #ef4444;
-  --danger-soft: rgba(239, 68, 68, 0.13);
-  --info: #4338ca;
-  --info-fill: #4f46e5;
-  --info-soft: rgba(79, 70, 229, 0.12);
-  --violet: #6d28d9;
-  --violet-fill: #7c3aed;
-  --violet-soft: rgba(124, 58, 237, 0.13);
+  --danger-soft: rgba(239, 68, 68, 0.1);
+  --info: #2563eb;
+  --info-fill: #3b82f6;
+  --info-soft: rgba(59, 130, 246, 0.1);
+  --violet: #7c3aed;
+  --violet-fill: #8b5cf6;
+  --violet-soft: rgba(139, 92, 246, 0.12);
 
-  --chart-1: #4f46e5;
-  --chart-2: #0d9488;
-  --chart-3: #0284c7;
-  --chart-4: #7c3aed;
-  --chart-5: #d97706;
+  --chart-1: #0d9488;
+  --chart-2: #2563eb;
+  --chart-3: #7c3aed;
+  --chart-4: #d97706;
+  --chart-5: #16a34a;
   --chart-6: #db2777;
   --chart-7: #dc2626;
 }
@@ -345,7 +248,7 @@
   --color-line-strong: var(--line-strong);
   --color-overlay: var(--overlay);
   --shadow-card: var(--shadow-card);
-  --shadow-glass: var(--glass-shadow);
+  --shadow-glass: var(--shadow-card);
 
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
@@ -383,9 +286,10 @@
   --color-chart-6: var(--chart-6);
   --color-chart-7: var(--chart-7);
 
-  --radius-control: 12px;
-  --radius-card: 20px;
-  --radius-hero: 28px;
+  /* 4px base scale: controls 8px, cards 12px. Nothing larger. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-hero: 12px;
 
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -410,8 +314,16 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-geist-sans), ui-sans-serif, system-ui, Arial, sans-serif;
+    font-size: 14px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.01em;
   }
 
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -430,7 +342,7 @@
   textarea:-webkit-autofill,
   select:-webkit-autofill {
     -webkit-text-fill-color: var(--ink);
-    -webkit-box-shadow: 0 0 0 1000px var(--bg-raise) inset;
+    -webkit-box-shadow: 0 0 0 1000px var(--surface-2) inset;
     caret-color: var(--ink);
   }
 
@@ -457,116 +369,108 @@
   }
 }
 
-/* ─── Glass system ────────────────────────────────────────────────────
- * Three levels only. Everything else composes from these so the interface
- * keeps a readable hierarchy instead of becoming uniformly translucent.
+/* ─── Surfaces ─────────────────────────────────────────────────────
+ * The old "glass" material is retired: surfaces are flat fills separated by
+ * 1px borders. The class names stay so every existing call site picks up the
+ * new material without edits.
  */
 @layer components {
   .glass-1 {
-    background-color: var(--glass-1-bg);
-    border: 1px solid var(--glass-1-border);
-    backdrop-filter: blur(var(--glass-1-blur)) saturate(140%);
-    -webkit-backdrop-filter: blur(var(--glass-1-blur)) saturate(140%);
+    background-color: var(--bg-raise);
+    border: 1px solid var(--line);
   }
 
   .glass-2 {
-    background-color: var(--glass-2-bg);
-    border: 1px solid var(--glass-2-border);
-    backdrop-filter: blur(var(--glass-2-blur)) saturate(130%);
-    -webkit-backdrop-filter: blur(var(--glass-2-blur)) saturate(130%);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
   }
 
   .glass-3 {
-    background-color: var(--glass-3-bg);
-    border: 1px solid var(--glass-3-border);
-    backdrop-filter: blur(var(--glass-3-blur)) saturate(150%);
-    -webkit-backdrop-filter: blur(var(--glass-3-blur)) saturate(150%);
+    background-color: var(--surface-2);
+    border: 1px solid var(--line-strong);
   }
 
-  /* The thin bright edge along the top of a panel is what makes the
-   * material read as glass rather than as a flat translucent fill. */
+  /* Retained for compatibility; the sheen gradient is gone. */
   .glass-sheen {
     position: relative;
   }
-  .glass-sheen::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--glass-sheen);
-    pointer-events: none;
-  }
 
   .glass-shadow {
-    box-shadow: var(--glass-shadow);
+    box-shadow: var(--shadow-card);
   }
 
-  /* Data tables read better on a slightly darker, less reflective plane
-   * than the cards around them. */
+  /* Data tables read on a slightly inset plane. */
   .table-plane {
-    background-color: color-mix(in srgb, var(--bg-deep) 55%, transparent);
+    background-color: var(--bg-deep);
   }
 }
 
-/* ─── Cosmic environment ──────────────────────────────────────────────
- * Layered entirely in CSS: base gradient, two nebula glows, a sparse star
- * field, and a vignette that keeps attention in the middle of the viewport.
+/* ─── Background ───────────────────────────────────────────────────
+ * Flat substrate + a barely-there static grain (<=3% opacity). No nebulae,
+ * no star fields, no drift — the interface is the subject.
  */
 @layer components {
   .cosmic-base {
-    background-image: linear-gradient(180deg, var(--bg-raise) 0%, var(--bg) 42%, var(--bg-deep) 100%);
+    background-color: var(--bg);
   }
 
   .cosmic-nebula {
-    background-image:
-      radial-gradient(58% 46% at 12% 0%, var(--nebula-indigo) 0%, transparent 68%),
-      radial-gradient(52% 44% at 92% 8%, var(--nebula-teal) 0%, transparent 70%),
-      radial-gradient(76% 58% at 50% 108%, var(--nebula-violet) 0%, transparent 72%);
+    /* Intentionally empty: atmosphere removed in favour of flat surfaces. */
   }
 
-  /* Sparse and faint on purpose — the interface is the subject, not the sky. */
   .cosmic-stars {
-    background-image:
-      radial-gradient(1.4px 1.4px at 8% 14%, var(--star) 50%, transparent 100%),
-      radial-gradient(1px 1px at 22% 62%, var(--star) 50%, transparent 100%),
-      radial-gradient(1.6px 1.6px at 34% 26%, var(--star) 50%, transparent 100%),
-      radial-gradient(1px 1px at 45% 78%, var(--star) 50%, transparent 100%),
-      radial-gradient(1.3px 1.3px at 57% 11%, var(--star) 50%, transparent 100%),
-      radial-gradient(1px 1px at 63% 48%, var(--star) 50%, transparent 100%),
-      radial-gradient(1.5px 1.5px at 71% 84%, var(--star) 50%, transparent 100%),
-      radial-gradient(1px 1px at 79% 33%, var(--star) 50%, transparent 100%),
-      radial-gradient(1.2px 1.2px at 88% 6%, var(--star) 50%, transparent 100%),
-      radial-gradient(1px 1px at 94% 58%, var(--star) 50%, transparent 100%),
-      radial-gradient(1.1px 1.1px at 15% 88%, var(--star) 50%, transparent 100%),
-      radial-gradient(1px 1px at 39% 55%, var(--star) 50%, transparent 100%),
-      radial-gradient(1.3px 1.3px at 52% 92%, var(--star) 50%, transparent 100%),
-      radial-gradient(1px 1px at 68% 66%, var(--star) 50%, transparent 100%);
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 140px 140px;
   }
 
   .cosmic-vignette {
-    background-image: radial-gradient(120% 88% at 50% 42%, transparent 52%, var(--vignette) 100%);
+    /* Removed: no vignette in the flat console. */
   }
 }
 
-/* ─── Motion primitives ───────────────────────────────────────────────
- * Transform/opacity only, so everything stays on the compositor. Each
- * animation is capped and purposeful: entrance, feedback, and AI state.
+/* ─── Skeleton shimmer ────────────────────────────────────────────── */
+@layer components {
+  .skel {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--surface-2);
+    border-radius: var(--radius-control);
+  }
+  .skel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in srgb, var(--ink) 6%, transparent),
+      transparent
+    );
+    animation: sulti-shimmer 1.4s ease-in-out infinite;
+  }
+}
+
+/* ─── Motion primitives ─────────────────────────────────────────────
+ * Transform/opacity only, 150–200ms ease-out. Every animation is capped and
+ * purposeful: entrance, feedback, and AI state.
  */
 @layer components {
   .anim-enter {
-    animation: sulti-enter 0.62s var(--ease-soft) both;
+    animation: sulti-enter 0.18s var(--ease-soft) both;
   }
 
   .anim-pop {
-    animation: sulti-pop 0.32s var(--ease-soft) both;
+    animation: sulti-pop 0.16s var(--ease-soft) both;
   }
 
   .anim-fade {
-    animation: sulti-fade 0.2s var(--ease-soft) both;
+    animation: sulti-fade 0.15s var(--ease-soft) both;
   }
 
   .anim-drawer {
-    animation: sulti-drawer 0.28s var(--ease-soft) both;
+    animation: sulti-drawer 0.2s var(--ease-soft) both;
   }
 
   .anim-drift {
@@ -586,55 +490,42 @@
   }
 
   .anim-rise {
-    animation: sulti-rise 0.5s var(--ease-soft) both;
+    animation: sulti-rise 0.18s var(--ease-soft) both;
   }
 
-  /* Interactive surfaces: a small lift on hover, a press on activation. */
   .lift {
     transition:
-      transform 0.28s var(--ease-soft),
-      box-shadow 0.28s var(--ease-soft),
-      border-color 0.28s var(--ease-soft),
-      background-color 0.28s var(--ease-soft);
+      border-color 0.15s var(--ease-soft),
+      background-color 0.15s var(--ease-soft);
   }
   .lift:hover {
-    transform: translateY(-3px);
-  }
-  .lift:active {
-    transform: translateY(-1px) scale(0.995);
+    border-color: var(--line-strong);
   }
 
   .press {
     transition:
-      transform 0.2s var(--ease-soft),
-      background-color 0.2s var(--ease-soft),
-      border-color 0.2s var(--ease-soft),
-      color 0.2s var(--ease-soft),
-      opacity 0.2s var(--ease-soft);
-  }
-  .press:hover {
-    transform: scale(1.02);
-  }
-  .press:active {
-    transform: scale(0.97);
+      background-color 0.15s var(--ease-soft),
+      border-color 0.15s var(--ease-soft),
+      color 0.15s var(--ease-soft),
+      opacity 0.15s var(--ease-soft);
   }
 }
 
 @keyframes sulti-enter {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.98);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 @keyframes sulti-pop {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.98);
   }
   to {
     opacity: 1;
@@ -645,7 +536,7 @@
 @keyframes sulti-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -665,7 +556,7 @@
 @keyframes sulti-drawer {
   from {
     opacity: 0;
-    transform: translateX(-100%);
+    transform: translateX(-12px);
   }
   to {
     opacity: 1;
@@ -673,24 +564,19 @@
   }
 }
 
-@keyframes sulti-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
+@keyframes sulti-shimmer {
   to {
-    transform: translate3d(0, -18px, 0);
+    transform: translateX(100%);
   }
 }
 
 @keyframes sulti-breathe {
   0%,
   100% {
-    opacity: 0.55;
-    transform: scale(1);
+    opacity: 0.6;
   }
   50% {
-    opacity: 0.95;
-    transform: scale(1.06);
+    opacity: 1;
   }
 }
 
@@ -706,6 +592,16 @@
 @keyframes sulti-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* sulti-drift kept defined (no-op visually now that nebulae are gone) */
+@keyframes sulti-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -6px, 0);
   }
 }
 

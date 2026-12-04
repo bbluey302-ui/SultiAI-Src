@@ -205,7 +205,7 @@ values
     'SultiAI Team',
     'Pronunciation',
     'Practise the open vowels in "Maayong buntag"',
-    'Maayong buntag sa imong tanan!',
+    'Maayong buntag sa inyong tanan!',
     'Good morning to all of you!',
     'Keep the vowels open and avoid swallowing the final -ng.',
     true
@@ -273,8 +273,9 @@ set search_path = public
 as $$
 begin
   -- Authors may edit their wording, but must not flip staff-controlled flags.
-  -- The admin console uses the service_role key, which is allowed to moderate.
-  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
+  -- Only authenticated end-user sessions are restricted; the admin console
+  -- (service_role key / sb_secret_ key) is allowed to moderate.
+  if coalesce(auth.role(), '') = 'authenticated' then
     new.user_id := old.user_id;
     new.created_at := old.created_at;
     new.is_seed := old.is_seed;

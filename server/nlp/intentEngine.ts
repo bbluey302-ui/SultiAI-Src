@@ -88,7 +88,7 @@ export const INTENT_EXEMPLARS: Record<IntentId, string[]> = {
     'Maayong hapon, kumusta imong adlaw?',
     'Halo! Musta na man ka?',
     'Kumusta! Unsa may balita nimo karon?',
-    'Maayong gabii sa imong tanan.',
+    'Maayong gabii sa inyong tanan.',
     'Magandang umaga po! Kumusta po kayo?',
     'Kumusta ka na? Matagal na tayong hindi nagkita.',
     'Hello po, good morning! How are you?',

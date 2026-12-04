@@ -1,5 +1,5 @@
-import React from 'react';
-import { History, MessageSquare, Mic, Play, ChevronRight } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { ChevronRight, History, MessageSquare, Mic, Play } from 'lucide-react';
 import { AiConversation, AiVoiceSession } from '../../types/aiHub';
 import { resolveCoach } from '../../services/customAgentsService';
 import { sounds } from '../../utils/soundEffects';
@@ -10,23 +10,56 @@ interface ContinueLearningCardProps {
   onOpenConversation: (convoId: string) => void;
   onReviewVoiceSession?: (session: AiVoiceSession) => void;
   onBrowseAll?: () => void;
+  /** Shows skeleton rows while the hub activity loads */
+  loading?: boolean;
 }
 
-const RING_RADIUS = 26;
+type RecentKind = 'chat' | 'voice';
+
+interface RecentItem {
+  id: string;
+  kind: RecentKind;
+  title: string;
+  meta: string;
+  timestamp: number;
+  conversation?: AiConversation;
+  session?: AiVoiceSession;
+}
+
+const RING_RADIUS = 25;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
-/** Compact SVG progress ring (56px) used inside the Continue Learning card. */
-const ProgressRing: React.FC<{ percent: number; accent: 'teal' | 'cyan' }> = ({
+const formatRelative = (iso?: string) => {
+  if (!iso) return '';
+  const time = new Date(iso).getTime();
+  if (!Number.isFinite(time)) return '';
+  const diff = Math.max(0, Date.now() - time);
+  const minutes = Math.floor(diff / 60_000);
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days}d ago`;
+  return new Date(time).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+const voiceMinutes = (session: AiVoiceSession) =>
+  Math.max(1, Math.round((session.durationSeconds || 0) / 60));
+
+/** Compact SVG progress ring used inside the resume card. */
+const ProgressRing: React.FC<{ percent: number; accent: RecentKind }> = ({
   percent,
   accent,
 }) => {
   const clamped = Math.max(0, Math.min(100, percent));
   const offset = RING_CIRCUMFERENCE - (clamped / 100) * RING_CIRCUMFERENCE;
-  const stroke = accent === 'teal' ? '#14B8A6' : '#22D3EE';
+  const stroke = accent === 'chat' ? 'var(--accent-primary)' : '#22D3EE';
 
   return (
-    <div className="relative w-14 h-14 shrink-0">
-      <svg viewBox="0 0 64 64" className="w-full h-full -rotate-90">
+    <div className="relative h-14 w-14 shrink-0" aria-hidden>
+      <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90">
         <circle
           cx="32"
           cy="32"
@@ -45,10 +78,10 @@ const ProgressRing: React.FC<{ percent: number; accent: 'teal' | 'cyan' }> = ({
           strokeLinecap="round"
           strokeDasharray={RING_CIRCUMFERENCE}
           strokeDashoffset={offset}
-          className="transition-[stroke-dashoffset] duration-700 ease-out"
+          className="transition-[stroke-dashoffset] duration-700 ease-out motion-reduce:transition-none"
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-mono font-black text-ink">
+      <span className="tabular absolute inset-0 flex items-center justify-center text-xs font-extrabold text-ink">
         {Math.round(clamped)}%
       </span>
     </div>
@@ -56,8 +89,8 @@ const ProgressRing: React.FC<{ percent: number; accent: 'teal' | 'cyan' }> = ({
 };
 
 /**
- * "Continue Learning" activity preview card with a progress ring,
- * built from the learner's most recent AI chat / voice activity.
+ * "Continue Learning" resume card plus a deduplicated, fixed-width recent
+ * strip. One primary action stays above the fold; older activity scrolls.
  */
 export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
   recentConversations,
@@ -65,160 +98,221 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
   onOpenConversation,
   onReviewVoiceSession,
   onBrowseAll,
+  loading = false,
 }) => {
-  const latestConvo = recentConversations[0];
-  const latestSession = recentVoiceSessions[0];
+  const { primary, recent } = useMemo(() => {
+    const items: RecentItem[] = [
+      ...recentConversations.map((conversation) => ({
+        id: conversation.id,
+        kind: 'chat' as const,
+        title: conversation.scenarioTitle || conversation.title,
+        meta: `${conversation.messageCount} message${
+          conversation.messageCount === 1 ? '' : 's'
+        } · ${formatRelative(conversation.updatedAt)}`,
+        timestamp: new Date(conversation.updatedAt).getTime() || 0,
+        conversation,
+      })),
+      ...recentVoiceSessions.map((session) => ({
+        id: session.id,
+        kind: 'voice' as const,
+        title:
+          session.scenarioTitle ||
+          `Voice with ${resolveCoach(session.agentId)?.name || 'your coach'}`,
+        meta: `${voiceMinutes(session)} min · ${Math.round(
+          session.speechScoreAverage || 0
+        )}% clarity`,
+        timestamp: new Date(session.startedAt).getTime() || 0,
+        session,
+      })),
+    ]
+      .filter((item) => item.timestamp > 0)
+      .sort((a, b) => b.timestamp - a.timestamp);
 
-  // Prefer the most recently updated activity
-  const convoTime = latestConvo ? new Date(latestConvo.updatedAt).getTime() : 0;
-  const sessionTime = latestSession ? new Date(latestSession.startedAt).getTime() : 0;
-  const showChat = Boolean(latestConvo && convoTime >= sessionTime);
+    const seenIds = new Set<string>();
+    const seenTitles = new Set<string>();
+    const deduped = items.filter((item) => {
+      const titleKey = `${item.kind}:${item.title.trim().toLowerCase()}`;
+      if (seenIds.has(item.id) || seenTitles.has(titleKey)) return false;
+      seenIds.add(item.id);
+      seenTitles.add(titleKey);
+      return true;
+    });
 
-  const source = showChat ? latestConvo : latestSession;
-  const accent: 'teal' | 'cyan' = showChat ? 'teal' : 'cyan';
+    return { primary: deduped[0] ?? null, recent: deduped.slice(1, 7) };
+  }, [recentConversations, recentVoiceSessions]);
 
-  const percent = !source
+  const percent = !primary
     ? 0
-    : showChat
-      ? Math.min(92, 25 + (latestConvo!.messageCount ?? 0) * 6)
-      : Math.min(95, Math.round(latestSession!.speechScoreAverage || 30));
+    : primary.kind === 'chat'
+      ? Math.min(92, 25 + (primary.conversation?.messageCount ?? 0) * 6)
+      : Math.min(95, Math.round(primary.session?.speechScoreAverage || 30));
 
-  const coach = source ? resolveCoach(source.agentId) : null;
-
-  const title = !source
-    ? 'Start your first SULTI session'
-    : showChat
-      ? latestConvo!.scenarioTitle || latestConvo!.title
-      : latestSession!.scenarioTitle || 'Voice practice with ' + coach?.name;
-
-  const meta = !source
-    ? 'Your progress and streaks will appear here.'
-    : showChat
-      ? `💬 Chat with ${coach?.name} · ${latestConvo!.messageCount} messages`
-      : `🎙️ ${Math.max(1, Math.round((latestSession!.durationSeconds || 0) / 60))} min speaking · ${latestSession!.speechScoreAverage}% clarity`;
-
-  const openSource = () => {
-    if (!source) return;
+  const openPrimary = () => {
+    if (!primary) return;
     sounds.playTap();
-    if (showChat) {
-      onOpenConversation(latestConvo!.id);
-    } else if (onReviewVoiceSession) {
-      onReviewVoiceSession(latestSession!);
+    if (primary.kind === 'chat' && primary.conversation) {
+      onOpenConversation(primary.conversation.id);
+    } else if (primary.session && onReviewVoiceSession) {
+      onReviewVoiceSession(primary.session);
+    }
+  };
+
+  const openRecent = (item: RecentItem) => {
+    sounds.playTap();
+    if (item.kind === 'chat' && item.conversation) {
+      onOpenConversation(item.conversation.id);
+    } else if (item.session && onReviewVoiceSession) {
+      onReviewVoiceSession(item.session);
     }
   };
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3" aria-labelledby="continue-learning-heading">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="w-6 h-6 rounded-lg bg-brand-soft text-brand flex items-center justify-center shrink-0">
-            <History className="w-3.5 h-3.5" />
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-12)] bg-brand-soft text-brand">
+            <History className="h-4 w-4" aria-hidden />
           </span>
-          <h2 className="font-display font-black text-sm text-ink truncate">
-            Continue Learning
+          <h2
+            id="continue-learning-heading"
+            className="truncate text-base font-extrabold text-ink"
+          >
+            Continue learning
           </h2>
         </div>
-        {source && onBrowseAll && (
+
+        {primary && onBrowseAll && (
           <button
+            type="button"
             onClick={() => {
               sounds.playTap();
               onBrowseAll();
             }}
-            className="shrink-0 min-h-[32px] px-1.5 text-[11px] font-bold text-brand flex items-center gap-0.5 cursor-pointer rounded-lg hover:bg-brand-soft transition-colors"
+            className="press flex min-h-11 shrink-0 items-center gap-0.5 rounded-[var(--radius-12)] px-2 text-xs font-bold text-brand transition-colors hover:bg-brand-soft"
           >
             <span>View all</span>
-            <ChevronRight className="w-3.5 h-3.5" />
+            <ChevronRight className="h-4 w-4" aria-hidden />
           </button>
         )}
       </div>
 
-      {/* Primary preview card — a single button for a clear tap target */}
-      <button
-        type="button"
-        onClick={openSource}
-        disabled={!source}
-        aria-label={source ? `Continue ${title}` : 'No recent SULTI activity yet'}
-        className={`w-full text-left p-3.5 rounded-2xl bg-surface border border-line shadow-soft flex items-center gap-3.5 transition-all ${
-          source
-            ? 'hover:border-brand/40 cursor-pointer active:scale-[0.99]'
-            : 'cursor-default opacity-90'
-        }`}
-      >
-        <ProgressRing percent={percent} accent={accent} />
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <span
-              className={`shrink-0 w-5 h-5 rounded-md flex items-center justify-center ${
-                accent === 'teal'
-                  ? 'bg-brand-soft text-brand'
-                  : 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-300'
-              }`}
-            >
-              {showChat ? (
-                <MessageSquare className="w-3 h-3" />
-              ) : (
-                <Mic className="w-3 h-3" />
-              )}
-            </span>
-            <span className="text-[9.5px] font-mono font-black uppercase tracking-wider text-muted">
-              {showChat ? 'Last conversation' : source ? 'Last voice session' : 'Your journey'}
-            </span>
+      {loading ? (
+        <>
+          <div className="surface-card flex min-h-[92px] items-center gap-3 p-3.5">
+            <div className="skeleton h-14 w-14 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="skeleton h-3 w-24" />
+              <div className="skeleton h-4 w-4/5" />
+              <div className="skeleton h-3 w-2/3" />
+            </div>
+            <div className="skeleton h-11 w-11 shrink-0 rounded-full" />
           </div>
-
-          <h3 className="font-display font-black text-[13px] leading-snug text-ink line-clamp-2 mt-0.5">
-            {title}
-          </h3>
-          <p className="text-[11px] text-muted line-clamp-1 mt-0.5">{meta}</p>
-        </div>
-
-        {source && (
-          <span
-            className={`shrink-0 w-9 h-9 rounded-xl flex items-center justify-center ${
-              accent === 'teal'
-                ? 'bg-brand text-on-brand'
-                : 'bg-cyan-700 text-white'
-            }`}
-            aria-hidden
-          >
-            <Play className="w-4 h-4 fill-current" />
-          </span>
-        )}
-      </button>
-
-      {/* Recent activity strip */}
-      {recentConversations.length + recentVoiceSessions.length > 1 && (
-        <div className="flex gap-1.5 overflow-x-auto pb-1 -mb-1 scrollbar-none">
-          {recentConversations.slice(1, 4).map((convo) => (
-            <button
-              key={convo.id}
-              onClick={() => {
-                sounds.playTap();
-                onOpenConversation(convo.id);
-              }}
-              title={convo.title}
-              className="shrink-0 max-w-[200px] min-h-[34px] px-2.5 py-1.5 rounded-xl bg-elevated border border-line text-[11px] font-bold text-ink/80 hover:border-brand/40 hover:text-ink transition-colors cursor-pointer active:scale-95 truncate"
-            >
-              💬 {convo.title}
-            </button>
-          ))}
-          {recentVoiceSessions.slice(0, 2).map((session) => {
-            const label = session.scenarioTitle || `Voice · ${resolveCoach(session.agentId).name}`;
-            return (
-              <button
-                key={session.id}
-                onClick={() => {
-                  sounds.playTap();
-                  onReviewVoiceSession?.(session);
-                }}
-                title={label}
-                className="shrink-0 max-w-[200px] min-h-[34px] px-2.5 py-1.5 rounded-xl bg-elevated border border-line text-[11px] font-bold text-ink/80 hover:border-cyan-500/40 hover:text-ink transition-colors cursor-pointer active:scale-95 truncate"
+          <div className="flex gap-2 overflow-hidden pb-1">
+            {[0, 1, 2].map((index) => (
+              <div
+                key={index}
+                className="surface-card h-[112px] w-[160px] shrink-0 p-3"
               >
-                🎙️ {label}
-              </button>
-            );
-          })}
-        </div>
+                <div className="skeleton h-3 w-14" />
+                <div className="skeleton mt-2 h-4 w-4/5" />
+                <div className="skeleton mt-2 h-3 w-2/3" />
+              </div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Primary resume card */}
+          <button
+            type="button"
+            onClick={openPrimary}
+            disabled={!primary}
+            aria-label={
+              primary
+                ? `Resume ${primary.title}. ${primary.meta}`
+                : 'No recent Sulti activity yet'
+            }
+            className={`surface-card press flex w-full items-center gap-3.5 p-3.5 text-left ${
+              primary ? 'cursor-pointer hover:border-brand/40' : 'cursor-default opacity-90'
+            }`}
+          >
+            <ProgressRing percent={percent} accent={primary?.kind ?? 'chat'} />
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
+                    primary?.kind === 'voice'
+                      ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
+                      : 'bg-brand-soft text-brand'
+                  }`}
+                  aria-hidden
+                >
+                  {primary?.kind === 'voice' ? (
+                    <Mic className="h-3 w-3" />
+                  ) : (
+                    <MessageSquare className="h-3 w-3" />
+                  )}
+                </span>
+                <span className="text-xs font-semibold text-muted">
+                  {primary
+                    ? primary.kind === 'voice'
+                      ? 'Last voice session'
+                      : 'Last conversation'
+                    : 'Your journey'}
+                </span>
+              </div>
+
+              <h3 className="mt-1 line-clamp-2 text-base font-extrabold leading-snug text-ink">
+                {primary ? primary.title : 'Start your first Sulti session'}
+              </h3>
+              <p className="mt-0.5 line-clamp-1 text-xs text-muted">
+                {primary ? primary.meta : 'Your progress and streaks will appear here.'}
+              </p>
+            </div>
+
+            {primary && (
+              <span
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                  primary.kind === 'voice' ? 'bg-cyan-700 text-white' : 'bg-brand text-on-brand'
+                }`}
+                aria-hidden
+              >
+                <Play className="h-4 w-4 fill-current" />
+              </span>
+            )}
+          </button>
+
+          {/* Deduplicated recent activity — fixed-width, horizontally scrollable */}
+          {recent.length > 0 && (
+            <div className="-mx-1 flex snap-x snap-mandatory gap-2 overflow-x-auto px-1 pb-1 scrollbar-none">
+              {recent.map((item) => (
+                <button
+                  key={`${item.kind}-${item.id}`}
+                  type="button"
+                  onClick={() => openRecent(item)}
+                  title={`${item.title} — ${item.meta}`}
+                  className="surface-card press flex h-[112px] w-[160px] shrink-0 snap-start flex-col items-start p-3 text-left hover:border-brand/40"
+                >
+                  <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
+                    {item.kind === 'voice' ? (
+                      <Mic className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-300" aria-hidden />
+                    ) : (
+                      <MessageSquare className="h-3.5 w-3.5 text-brand" aria-hidden />
+                    )}
+                    {item.kind === 'voice' ? 'Voice' : 'Chat'}
+                  </span>
+                  <span className="mt-1 line-clamp-2 w-full text-sm font-bold leading-snug text-ink">
+                    {item.title}
+                  </span>
+                  <span className="mt-auto line-clamp-1 w-full text-xs text-muted">
+                    {item.meta}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </>
       )}
     </section>
   );

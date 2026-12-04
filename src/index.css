@@ -4,18 +4,53 @@
 
 :root {
   color-scheme: light;
+
+  /* ---- Color tokens ------------------------------------------------ */
   --bg-app: #F7F9FA;
   --bg-surface: #FFFFFF;
   --bg-surface-elevated: #E8F8F6;
   --text-primary: #17252D;
   --text-secondary: #5C6C77;
   --border-subtle: #DCE7E8;
+  --border-brand: rgba(0, 124, 114, 0.18);
   --accent-primary: #007C72;
   --accent-secondary: #00A99B;
+  --accent-cyan: #0891B2;
   --accent-teal: #007C72;
   --accent-soft: #E8F8F6;
   --on-brand: #FFFFFF;
-  --shadow-soft-value: 0 1px 2px rgba(16, 42, 51, 0.04), 0 8px 24px -16px rgba(16, 42, 51, 0.18);
+
+  /* ---- Radius tokens ----------------------------------------------- */
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+
+  /* ---- Spacing scale ----------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* ---- Soft, layered, low-opacity shadows -------------------------- */
+  --shadow-1: 0 1px 2px rgba(16, 42, 51, 0.05);
+  --shadow-2: 0 1px 2px rgba(16, 42, 51, 0.04), 0 8px 24px -16px rgba(16, 42, 51, 0.18);
+  --shadow-3: 0 2px 4px rgba(16, 42, 51, 0.04), 0 18px 40px -24px rgba(16, 42, 51, 0.26);
+  --shadow-soft-value: var(--shadow-2);
+  --shadow-featured: var(--shadow-3);
+
+  /* ---- Type scale --------------------------------------------------- */
+  --type-12: 12px;
+  --type-14: 14px;
+  --type-16: 16px;
+  --type-20: 20px;
+  --type-28: 28px;
+
+  /* ---- Layout + motion ---------------------------------------------- */
+  --content-max: 480px;
+  --nav-height: 64px;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
@@ -26,12 +61,18 @@
   --text-primary: #F4F7FA;
   --text-secondary: #A8B6C4;
   --border-subtle: rgba(168, 182, 196, 0.16);
+  --border-brand: rgba(0, 184, 169, 0.26);
   --accent-primary: #00B8A9;
   --accent-secondary: #14C9B0;
+  --accent-cyan: #22D3EE;
   --accent-teal: #00B8A9;
   --accent-soft: rgba(0, 184, 169, 0.12);
   --on-brand: #04201E;
-  --shadow-soft-value: 0 4px 24px -12px rgba(0, 0, 0, 0.5);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.28), 0 16px 32px -20px rgba(0, 0, 0, 0.6);
+  --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.3), 0 24px 48px -24px rgba(0, 0, 0, 0.72);
+  --shadow-soft-value: var(--shadow-2);
+  --shadow-featured: var(--shadow-3);
 }
 
 @theme inline {
@@ -46,11 +87,16 @@
   --color-brand-soft: var(--accent-soft);
   --color-on-brand: var(--on-brand);
   --shadow-soft: var(--shadow-soft-value);
+  --shadow-featured: var(--shadow-3);
 }
 
 @layer base {
   * {
     -webkit-tap-highlight-color: transparent;
+  }
+  html,
+  body {
+    overflow-x: clip;
   }
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -59,7 +105,121 @@
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   h1, h2, h3, .font-display {
-    font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  :where(button, a, input, select, textarea, [role='button'], [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* ==========================================================================
+   Sulti AI shared primitives (tokens are consumed here so every surface
+   shares the same radius, depth, spacing and motion language).
+   ========================================================================== */
+
+.sulti-container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+@media (min-width: 360px) {
+  .sulti-container {
+    padding-inline: 20px;
+  }
+}
+
+.press {
+  transition:
+    transform 160ms var(--ease-standard),
+    box-shadow 160ms var(--ease-standard),
+    border-color 160ms var(--ease-standard),
+    background-color 160ms var(--ease-standard);
+  will-change: transform;
+}
+.press:active {
+  transform: scale(0.98);
+}
+
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-16);
+  box-shadow: var(--shadow-2);
+}
+
+.surface-card-lg {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-24);
+  box-shadow: var(--shadow-2);
+}
+
+.featured-card {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(0, 124, 114, 0.13) 0%, rgba(34, 211, 238, 0.07) 48%, transparent 100%),
+    var(--bg-surface);
+  border: 1px solid var(--border-brand);
+  border-radius: var(--radius-24);
+  box-shadow: var(--shadow-featured);
+}
+.dark .featured-card {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(0, 184, 169, 0.18) 0%, rgba(34, 211, 238, 0.08) 48%, transparent 100%),
+    var(--bg-surface);
+}
+
+.hero-surface {
+  background:
+    radial-gradient(90% 120% at 12% 0%, rgba(0, 124, 114, 0.18) 0%, transparent 62%),
+    radial-gradient(70% 100% at 100% 8%, rgba(34, 211, 238, 0.14) 0%, transparent 68%),
+    linear-gradient(180deg, var(--bg-app) 0%, var(--bg-app) 100%);
+}
+.dark .hero-surface {
+  background:
+    radial-gradient(90% 120% at 12% 0%, rgba(0, 184, 169, 0.18) 0%, transparent 62%),
+    radial-gradient(70% 100% at 100% 8%, rgba(34, 211, 238, 0.11) 0%, transparent 68%),
+    linear-gradient(180deg, var(--bg-app) 0%, var(--bg-app) 100%);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton {
+  border-radius: 9999px;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--text-secondary) 12%, transparent) 20%,
+    color-mix(in srgb, var(--text-secondary) 22%, transparent) 40%,
+    color-mix(in srgb, var(--text-secondary) 12%, transparent) 60%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 180% 0; }
+  100% { background-position: -60% 0; }
+}
+
+@keyframes segmented-indicator {
+  from { opacity: 0.6; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press,
+  .press:active {
+    transition: none !important;
+    transform: none !important;
+  }
+  .skeleton {
+    animation: none !important;
+  }
+  .segmented-indicator {
+    transition: none !important;
   }
 }
 
@@ -289,6 +449,168 @@
   display: none;
 }
 
+/* ==========================================================================
+   SultiOrb — expressive smartwatch avatar (CSS/SVG only, no image assets)
+   ========================================================================== */
+.sulti-orb {
+  isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 50% 78%, var(--orb-color-soft) 0%, transparent 58%),
+    linear-gradient(155deg, #0b2733 0%, #04141e 58%, #020b12 100%);
+}
+.sulti-orb-aura,
+.sulti-orb-shell,
+.sulti-orb-ring,
+.sulti-orb-listening-ring,
+.sulti-orb-thinking-ring,
+.sulti-orb-particles {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 9999px;
+}
+.sulti-orb-aura {
+  inset: -16%;
+  z-index: 0;
+  background: radial-gradient(circle, var(--orb-color-glow) 0%, transparent 66%);
+  opacity: 0.62;
+  filter: blur(7px);
+  animation: sulti-orb-breathe 4.4s ease-in-out infinite;
+}
+.sulti-orb-shell {
+  inset: 8%;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.13), transparent 52%);
+}
+.sulti-orb-ring {
+  inset: -1px;
+  z-index: 2;
+  border: 1px solid var(--orb-color);
+  opacity: 0.42;
+  box-shadow: inset 0 0 10px var(--orb-color-soft);
+  animation: sulti-orb-ring-pulse 3.6s ease-in-out infinite;
+}
+.sulti-orb-thinking-ring {
+  inset: 3%;
+  z-index: 3;
+  border: 2px dashed var(--orb-color);
+  opacity: 0.58;
+  animation: sulti-orb-spin 5s linear infinite;
+}
+.sulti-orb-listening-ring {
+  inset: -5%;
+  z-index: 3;
+  border: 2px solid var(--orb-color);
+  opacity: 0.7;
+  animation: sulti-orb-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.sulti-orb-particles {
+  inset: 0;
+  z-index: 4;
+  overflow: visible;
+}
+.sulti-orb-particles i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 9999px;
+  background: var(--orb-color);
+  box-shadow: 0 0 7px var(--orb-color-glow);
+  opacity: 0;
+  animation: sulti-orb-orbit 2.4s linear infinite;
+}
+.sulti-orb-eye-blink {
+  transform-box: view-box;
+  transform-origin: 50px 43px;
+  animation: sulti-orb-blink 6.2s ease-in-out infinite;
+}
+.sulti-orb-speaking-mouth {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sulti-orb-talk 0.34s ease-in-out infinite alternate;
+}
+.sulti-orb-thinking-dot {
+  animation: sulti-orb-dot 1s ease-in-out infinite;
+}
+.sulti-orb[data-state='listening'] .sulti-orb-aura {
+  opacity: 0.9;
+  animation-duration: 1.8s;
+}
+.sulti-orb[data-state='thinking'] .sulti-orb-aura {
+  opacity: 0.78;
+  animation-duration: 2.4s;
+}
+.sulti-orb[data-state='speaking'] .sulti-orb-aura {
+  opacity: 0.86;
+  animation-duration: 1.35s;
+}
+.sulti-orb[data-state='error'] .sulti-orb-ring {
+  opacity: 0.75;
+  animation-duration: 1.3s;
+}
+.sulti-orb[data-state='disconnected'] .sulti-orb-aura,
+.sulti-orb[data-motion='calm'] .sulti-orb-aura {
+  animation: none;
+  opacity: 0.32;
+}
+.sulti-orb[data-motion='calm'] .sulti-orb-particles,
+.sulti-orb[data-motion='calm'] .sulti-orb-listening-ring,
+.sulti-orb[data-motion='calm'] .sulti-orb-thinking-ring,
+.sulti-orb[data-motion='calm'] .sulti-orb-speaking-mouth,
+.sulti-orb[data-motion='calm'] .sulti-orb-eye-blink,
+.sulti-orb[data-motion='calm'] .sulti-orb-thinking-dot,
+.sulti-orb[data-motion='calm'] .sulti-orb-ring {
+  animation: none !important;
+}
+.sulti-orb-paused .sulti-orb-aura,
+.sulti-orb-paused .sulti-orb-ring,
+.sulti-orb-paused .sulti-orb-listening-ring,
+.sulti-orb-paused .sulti-orb-thinking-ring,
+.sulti-orb-paused .sulti-orb-particles i,
+.sulti-orb-paused .sulti-orb-eye-blink,
+.sulti-orb-paused .sulti-orb-speaking-mouth,
+.sulti-orb-paused .sulti-orb-thinking-dot {
+  animation-play-state: paused !important;
+}
+
+@keyframes sulti-orb-breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.48; }
+  50% { transform: scale(1.06); opacity: 0.78; }
+}
+@keyframes sulti-orb-ring-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.62; }
+}
+@keyframes sulti-orb-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes sulti-orb-ping {
+  0% { transform: scale(0.92); opacity: 0.64; }
+  75%, 100% { transform: scale(1.12); opacity: 0; }
+}
+@keyframes sulti-orb-orbit {
+  0% { transform: rotate(0deg) translateX(42%) rotate(0deg); opacity: 0; }
+  18% { opacity: 0.8; }
+  82% { opacity: 0.65; }
+  100% { transform: rotate(360deg) translateX(42%) rotate(-360deg); opacity: 0; }
+}
+@keyframes sulti-orb-blink {
+  0%, 44%, 48%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.08); }
+}
+@keyframes sulti-orb-talk {
+  from { transform: scaleY(0.5); }
+  to { transform: scaleY(1.18); }
+}
+@keyframes sulti-orb-dot {
+  0%, 100% { opacity: 0.28; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-1.5px); }
+}
+
 /* Subtle dashboard entrance — keeps the experience calm and premium */
 @keyframes dash-enter {
   from {
@@ -310,7 +632,15 @@
   .animate-float,
   .animate-heart,
   .animate-radar,
-  [class*='wave-bar-'] {
+  [class*='wave-bar-'],
+  .sulti-orb-aura,
+  .sulti-orb-ring,
+  .sulti-orb-listening-ring,
+  .sulti-orb-thinking-ring,
+  .sulti-orb-particles i,
+  .sulti-orb-eye-blink,
+  .sulti-orb-speaking-mouth,
+  .sulti-orb-thinking-dot {
     animation: none !important;
   }
 }

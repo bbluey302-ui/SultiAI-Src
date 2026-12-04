@@ -28,11 +28,10 @@ export function BarChart({
         {data.map((d) => (
           <div key={d.label} className="flex h-full flex-1 flex-col items-center justify-end">
             <div
-              className="w-full rounded-t-[5px] opacity-85 transition-opacity duration-300 hover:opacity-100"
+              className="w-full rounded-[4px] transition-opacity duration-150 hover:opacity-100"
               style={{
                 height: `${Math.max(Math.round((d.value / max) * 100), d.value > 0 ? 3 : 0)}%`,
-                background: `linear-gradient(180deg, ${color}, color-mix(in srgb, ${color} 35%, transparent))`,
-                boxShadow: `0 0 18px -6px ${color}`,
+                backgroundColor: `color-mix(in srgb, ${color} ${d.value > 0 ? 85 : 0}%, transparent)`,
               }}
               title={`${d.label}: ${d.value.toLocaleString()}`}
             />
@@ -43,7 +42,7 @@ export function BarChart({
         {data.map((d) => (
           <span
             key={d.label}
-            className="flex-1 truncate text-center text-[10px] font-medium text-ink-faint"
+            className="flex-1 truncate text-center text-[10px] font-medium text-ink-faint tabular-nums"
           >
             {d.label}
           </span>
@@ -90,9 +89,23 @@ export function LineChart({
         role="img"
         aria-label={lineAriaLabel(data)}
       >
+        {/* Muted horizontal gridlines */}
+        {[0.25, 0.5, 0.75].map((f) => (
+          <line
+            key={f}
+            x1="0"
+            x2={w}
+            y1={h * f}
+            y2={h * f}
+            stroke="var(--line)"
+            strokeWidth="1"
+            strokeDasharray="3 4"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.28" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.14" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -101,7 +114,7 @@ export function LineChart({
           d={path}
           fill="none"
           stroke={color}
-          strokeWidth="2"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
@@ -111,10 +124,10 @@ export function LineChart({
             key={p.label}
             cx={p.x}
             cy={p.y}
-            r="3"
-            fill="var(--bg-raise)"
+            r="2.5"
+            fill="var(--surface)"
             stroke={color}
-            strokeWidth="2"
+            strokeWidth="1.5"
             vectorEffect="non-scaling-stroke"
           />
         ))}
@@ -123,7 +136,7 @@ export function LineChart({
         {data.map((d) => (
           <span
             key={d.label}
-            className="flex-1 truncate text-center text-[10px] font-medium text-ink-faint"
+            className="flex-1 truncate text-center text-[10px] font-medium text-ink-faint tabular-nums"
           >
             {d.label}
           </span>

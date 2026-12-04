@@ -109,6 +109,39 @@ export function AuditLogViewer({ onRefreshStats }: AuditLogViewerProps) {
     downloadAnchor.remove();
   };
 
+  const handleExportCsv = () => {
+    const escapeCell = (value: unknown): string => {
+      const text = value === null || value === undefined ? '' : String(value);
+      return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    const headers = ['timestamp', 'eventType', 'category', 'actor', 'actorRole', 'description', 'severity', 'latencyMs', 'metadata'];
+    const rows = logs.map((log) =>
+      [
+        log.timestamp,
+        log.eventType,
+        log.category,
+        log.actor,
+        log.actorRole,
+        log.description,
+        log.severity,
+        log.latencyMs ?? '',
+        JSON.stringify(log.metadata ?? {}),
+      ]
+        .map(escapeCell)
+        .join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute('href', url);
+    downloadAnchor.setAttribute('download', `sultiai_audit_logs_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+    URL.revokeObjectURL(url);
+  };
+
   const categories = [
     { id: 'ALL', label: 'All Events', icon: Activity },
     { id: 'AI_INFERENCE', label: 'mBERT & AI Inference', icon: Cpu },
@@ -213,6 +246,14 @@ export function AuditLogViewer({ onRefreshStats }: AuditLogViewerProps) {
           >
             <Download className="w-3.5 h-3.5" />
             Export JSON
+          </button>
+
+          <button
+            onClick={handleExportCsv}
+            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 flex items-center gap-1.5 transition-colors border border-stone-200 dark:border-white/10"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Export CSV
           </button>
 
           <button
@@ -386,19 +427,38 @@ export function AuditLogViewer({ onRefreshStats }: AuditLogViewerProps) {
             <div className="grid grid-cols-2 gap-3 text-xs bg-stone-50 dark:bg-stone-800/50 p-3.5 rounded-xl border border-stone-100 dark:border-stone-700">
               <div>
                 <span className="text-stone-400 block">Record ID</span>
-                <span className="font-mono text-stone-700 dark:text-stone-300">{selectedLog.id}</span>
+                <span className="font-mono text-stone-700 dark:text-stone-300 break-all">{selectedLog.id}</span>
               </div>
               <div>
                 <span className="text-stone-400 block">Severity</span>
                 <div className="mt-0.5">{getSeverityBadge(selectedLog.severity)}</div>
               </div>
               <div>
+                <span className="text-stone-400 block">Category</span>
+                <span className="text-stone-700 dark:text-stone-300 font-medium flex items-center gap-1.5">
+                  {getCategoryIcon(selectedLog.category)}
+                  {selectedLog.category}
+                </span>
+              </div>
+              <div>
                 <span className="text-stone-400 block">Actor</span>
                 <span className="text-stone-700 dark:text-stone-300 font-medium">{selectedLog.actor} ({selectedLog.actorRole})</span>
               </div>
-              <div>
+              <div className="col-span-2">
                 <span className="text-stone-400 block">Timestamp</span>
-                <span className="font-mono text-stone-700 dark:text-stone-300">{selectedLog.timestamp}</span>
+                <span className="font-mono text-stone-700 dark:text-stone-300">
+                  {new Date(selectedLog.timestamp).toLocaleString([], {
+                    dateStyle: 'medium',
+                    timeStyle: 'medium',
+                  })}
+                </span>
+                <span className="block text-[10px] text-stone-400 font-mono">{selectedLog.timestamp}</span>
+              </div>
+              <div>
+                <span className="text-stone-400 block">Latency</span>
+                <span className="text-stone-700 dark:text-stone-300 font-mono">
+                  {selectedLog.latencyMs ? `${selectedLog.latencyMs} ms` : '—'}
+                </span>
               </div>
             </div>
 

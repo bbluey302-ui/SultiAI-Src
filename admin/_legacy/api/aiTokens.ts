@@ -106,7 +106,7 @@ aiTokensRouter.get('/tokens/overview', async (_req: Request, res: Response) => {
   monthStart.setUTCDate(1);
   monthStart.setUTCHours(0, 0, 0, 0);
 
-  const [walletsRes, ledgerRes, eventsRes, pendingRes, users] = await Promise.all([
+  const [walletsRes, ledgerRes, eventsRes, pendingRes, learnersRes, users] = await Promise.all([
     client
       .from('ai_token_wallets')
       .select('user_id, plan_id, balance, lifetime_granted, lifetime_spent, period_end, updated_at')
@@ -122,12 +122,14 @@ aiTokensRouter.get('/tokens/overview', async (_req: Request, res: Response) => {
       .gte('created_at', since30)
       .limit(50000),
     client.from('ai_upgrade_requests').select('id', { head: true, count: 'exact' }).eq('status', 'pending'),
+    client.from('learner_accounts').select('id,target_dialect').limit(5000),
     authUsers(),
   ]);
 
   const wallets = (walletsRes.data ?? []) as any[];
   const ledger = (ledgerRes.data ?? []) as any[];
   const events = (eventsRes.data ?? []) as any[];
+  const learners = (learnersRes.data ?? []) as any[];
 
   const spendByUser = new Map<string, { tokens: number; requests: number }>();
   for (const entry of ledger) {
@@ -195,6 +197,49 @@ aiTokensRouter.get('/tokens/overview', async (_req: Request, res: Response) => {
   const failed7 = events7.filter((event) => event.ok === false).length;
   const latency7 = events7.filter((event) => event.ok !== false && num(event.latency_ms) > 0);
 
+  // Dialect breakdown: join 30d token spend per user to the learner's target
+  // dialect so admins can see regional model load at a glance.
+  const dialectByUser = new Map<string, string>();
+  const learnerCountByDialect = new Map<string, number>();
+  for (const learner of learners) {
+    const dialect = String(learner.target_dialect || 'unknown');
+    dialectByUser.set(String(learner.id), dialect);
+    learnerCountByDialect.set(dialect, (learnerCountByDialect.get(dialect) ?? 0) + 1);
+  }
+  const dialectAgg = new Map<string, { dialect: string; learners: number; spent30d: number; requests30d: number }>();
+  for (const [userId, spend] of spendByUser) {
+    const dialect = dialectByUser.get(userId) ?? 'unattributed';
+    const bucket = dialectAgg.get(dialect) ?? {
+      dialect,
+      learners: learnerCountByDialect.get(dialect) ?? 0,
+      spent30d: 0,
+      requests30d: 0,
+    };
+    bucket.spent30d += spend.tokens;
+    bucket.requests30d += spend.requests;
+    dialectAgg.set(dialect, bucket);
+  }
+  for (const [dialect, count] of learnerCountByDialect) {
+    if (!dialectAgg.has(dialect)) {
+      dialectAgg.set(dialect, { dialect, learners: count, spent30d: 0, requests30d: 0 });
+    }
+  }
+  const DIALECT_TOKEN_LABELS: Record<string, string> = {
+    davao_bisaya: 'Davao Bisaya',
+    cebuano_standard: 'Cebuano / Bisaya',
+    boholano: 'Boholano',
+    filipino: 'Filipino / Tagalog',
+    english: 'English',
+    unknown: 'Unknown',
+    unattributed: 'Unattributed',
+  };
+  const byDialect = [...dialectAgg.values()]
+    .map((row) => ({
+      ...row,
+      label: DIALECT_TOKEN_LABELS[row.dialect] ?? row.dialect.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+    }))
+    .sort((a, b) => b.spent30d - a.spent30d);
+
   return res.json({
     totalWallets: wallets.length,
     totalBalance: wallets.reduce((sum, wallet) => sum + num(wallet.balance), 0),
@@ -215,6 +260,7 @@ aiTokensRouter.get('/tokens/overview', async (_req: Request, res: Response) => {
         .reduce((sum, entry) => sum - num(entry.delta), 0),
     })),
     byMode: [...modeMap.values()].sort((a, b) => b.tokens - a.tokens),
+    byDialect,
     byProvider: [...providerMap.values()]
       .map((bucket) => ({
         provider: bucket.provider,

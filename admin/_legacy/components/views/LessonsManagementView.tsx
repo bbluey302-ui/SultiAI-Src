@@ -5,12 +5,25 @@ import {
 } from 'lucide-react';
 import { INITIAL_MODULES } from '@/src/data/curriculumData';
 import { Lesson, Module } from '@/src/types';
+import {
+  ContentPreviewModal,
+  PreviewButton,
+  PublicationBadge,
+  PublicationSelect,
+  PublicationStatus,
+} from '../ContentWorkflow';
 
 export function LessonsManagementView() {
   const [modulesList, setModulesList] = useState<Module[]>(INITIAL_MODULES);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedModuleFilter, setSelectedModuleFilter] = useState('ALL');
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
+  const [statuses, setStatuses] = useState<Record<string, PublicationStatus>>({});
+  const [previewLesson, setPreviewLesson] = useState<(Lesson & { moduleTitle?: string }) | null>(null);
+
+  const statusOf = (id: string): PublicationStatus => statuses[id] ?? 'published';
+  const setStatus = (id: string, next: PublicationStatus) =>
+    setStatuses((current) => ({ ...current, [id]: next }));
 
   const allLessons = modulesList.flatMap((m) =>
     m.lessons.map((l) => ({ ...l, moduleTitle: m.title, moduleColor: m.accentColor }))
@@ -91,6 +104,7 @@ export function LessonsManagementView() {
                 <th className="px-4 py-3">Estimated Time</th>
                 <th className="px-4 py-3">XP Reward</th>
                 <th className="px-4 py-3">Activities</th>
+                <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
@@ -133,13 +147,20 @@ export function LessonsManagementView() {
                     {lesson.activities.length} drills
                   </td>
 
+                  <td className="px-4 py-3.5 whitespace-nowrap">
+                    <PublicationBadge status={statusOf(lesson.id)} />
+                  </td>
+
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                    <button
-                      onClick={() => setEditingLesson(lesson as any)}
-                      className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-xs font-semibold transition-colors"
-                    >
-                      Edit
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      <PreviewButton onClick={() => setPreviewLesson(lesson as Lesson & { moduleTitle?: string })} />
+                      <button
+                        onClick={() => setEditingLesson(lesson as any)}
+                        className="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 text-xs font-semibold transition-colors"
+                      >
+                        Edit
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -200,6 +221,17 @@ export function LessonsManagementView() {
                   />
                 </div>
               </div>
+
+              <div>
+                <label className="block text-stone-600 dark:text-stone-300 font-medium mb-1">Publication Status</label>
+                <PublicationSelect
+                  status={statusOf(editingLesson.id)}
+                  onChange={(next) => setStatus(editingLesson.id, next)}
+                />
+                <p className="text-[10px] text-stone-400 mt-1">
+                  Draft lessons are hidden from active learners until published.
+                </p>
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
@@ -221,6 +253,35 @@ export function LessonsManagementView() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Learner-facing preview */}
+      {previewLesson && (
+        <ContentPreviewModal
+          title={previewLesson.title}
+          subtitle={`${previewLesson.titleBisaya} · ${previewLesson.moduleTitle ?? ''}`}
+          status={statusOf(previewLesson.id)}
+          onClose={() => setPreviewLesson(null)}
+        >
+          <p>{previewLesson.description}</p>
+          <div className="grid grid-cols-3 gap-2 pt-2 text-center">
+            <div className="rounded-lg bg-stone-50 dark:bg-stone-800/60 p-2">
+              <span className="block text-[9px] font-bold uppercase text-stone-400">Level</span>
+              <span className="font-bold">{previewLesson.level}</span>
+            </div>
+            <div className="rounded-lg bg-stone-50 dark:bg-stone-800/60 p-2">
+              <span className="block text-[9px] font-bold uppercase text-stone-400">Duration</span>
+              <span className="font-bold">{previewLesson.estimatedMinutes} min</span>
+            </div>
+            <div className="rounded-lg bg-stone-50 dark:bg-stone-800/60 p-2">
+              <span className="block text-[9px] font-bold uppercase text-stone-400">Reward</span>
+              <span className="font-bold">+{previewLesson.xpReward} XP</span>
+            </div>
+          </div>
+          <p className="text-[11px] text-stone-500">
+            {previewLesson.activities.length} activities: {previewLesson.activities.map((a) => a.type).join(', ')}
+          </p>
+        </ContentPreviewModal>
       )}
     </div>
   );

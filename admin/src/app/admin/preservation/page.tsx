@@ -36,7 +36,7 @@ export default function AdminPreservationPage() {
   const pending = words.filter((w) => w.status === 'pending');
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Language preservation"
         title="Preservation"
@@ -84,7 +84,7 @@ export default function AdminPreservationPage() {
           />
         </Card>
       ) : (
-        <Stagger className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" step={0.05}>
+        <Stagger className="grid gap-3 md:grid-cols-2 xl:grid-cols-3" step={0.05}>
           {words.map((w, i) => (
             <StaggerItem key={w.id} index={i}>
               <Card className="flex h-full flex-col p-5">

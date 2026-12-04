@@ -128,13 +128,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-hidden font-sans transition-colors duration-200">
+    <div className="min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200">
       {/* Background Ambience & Cultural Accents */}
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-teal-600/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top Brand Bar */}
-      <header className="w-full max-w-md mx-auto px-5 pt-6 pb-2 flex items-center justify-between relative z-10">
+      <header className="w-full max-w-md mx-auto px-3 pt-3 pb-1 sm:px-5 sm:pt-6 sm:pb-2 flex items-center justify-between gap-2 relative z-10">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-2xl overflow-hidden border border-teal-500/30 bg-teal-50 dark:bg-teal-950/60 p-0.5 shadow-md flex items-center justify-center">
             <img 
@@ -157,14 +157,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
         </div>
 
         {/* Supabase Status Indicator */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[10px] font-mono text-stone-500 shadow-sm dark:bg-[#0F1A24] dark:border-white/10 dark:text-stone-400 dark:shadow-none">
+        <div className="hidden min-[300px]:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[10px] font-mono text-stone-500 shadow-sm dark:bg-[#0F1A24] dark:border-white/10 dark:text-stone-400 dark:shadow-none">
           <span className={`w-2 h-2 rounded-full ${isSupabaseLive ? 'bg-emerald-400 animate-pulse' : 'bg-teal-400'}`} />
           <span>{isSupabaseLive ? 'Supabase Live' : 'Cloud Ready'}</span>
         </div>
       </header>
 
       {/* Main Form Centerpiece */}
-      <main className="w-full max-w-md mx-auto px-5 py-4 flex-1 flex flex-col justify-center relative z-10">
+      <main className="w-full max-w-md mx-auto px-2.5 py-2 sm:px-5 sm:py-4 flex-1 flex flex-col justify-center relative z-10">
         {/* Welcome Hero Badge */}
         <div className="text-center space-y-1.5 mb-6">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-300 text-teal-700 text-xs font-medium dark:bg-teal-950/80 dark:border-teal-500/30 dark:text-teal-300">
@@ -243,7 +243,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
           )}
 
           {/* PROVIDER 2: Email Provider Form */}
-          <form onSubmit={handleSubmit} className="space-y-3.5">
+          <form method="post" onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'signup' && (
               <div className="space-y-1">
                 <label className="text-[11px] font-mono font-bold text-stone-600 dark:text-stone-300 uppercase tracking-wider flex items-center gap-1.5">

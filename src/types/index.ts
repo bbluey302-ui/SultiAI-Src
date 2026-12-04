@@ -364,8 +364,28 @@ export interface AdminLearner {
   lastActive: string;
 }
 
+export interface SystemStatsSeriesPoint {
+  key: string;
+  label: string;
+  activeLearners: number;
+  practiceMinutes: number;
+  aiEvents: number;
+  werAvg: number | null;
+  intentAccuracy: number | null;
+  wearableSessions: number;
+}
+
+export interface SystemStatsDialectRow {
+  dialect: string;
+  label: string;
+  learners: number;
+  practiceMinutes: number;
+  aiEvents: number;
+}
+
 export interface SystemStats {
   activeLearnersCount: number;
+  activeLearnersInRange?: number;
   totalPracticeMinutes: number;
   totalPracticeHours: number;
   whisperAvgWer: number;
@@ -373,6 +393,11 @@ export interface SystemStats {
   susUsabilityScore: number;
   sampleSize: number;
   aiRequestsToday: number;
+  wearableSessions?: number;
+  wearableDevicesTotal?: number;
+  dialectBreakdown?: SystemStatsDialectRow[];
+  series?: SystemStatsSeriesPoint[];
+  range?: 'today' | '7d' | 'all';
   geminiStatus: string;
   supabaseRlsStatus: string;
   serverUptimeSeconds: number;

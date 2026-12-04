@@ -12,9 +12,11 @@ import { LearnerActivityMonth } from '../services/activityService';
 
 // Modular Dashboard Subcomponents
 import { QuickPracticeRow } from './dashboard/QuickPracticeRow';
+import { Watch, ChevronRight } from 'lucide-react';
 import { ProgressSnapshot } from './dashboard/ProgressSnapshot';
 import { SultiRecommendationCard } from './dashboard/SultiRecommendationCard';
 import { CompactStreakStrip } from './dashboard/CompactStreakStrip';
+import { LiveTranslationCard } from './dashboard/LiveTranslationCard';
 
 interface HomeScreenProps {
   profile: UserProfile;
@@ -23,6 +25,10 @@ interface HomeScreenProps {
   nextLesson: Lesson;
   onStartLesson: (lesson: Lesson) => void;
   onOpenSulti: (prefillPrompt?: string) => void;
+  onOpenSultiChat?: () => void;
+  onOpenTextTranslator?: () => void;
+  onOpenWearableControlCenter?: () => void;
+  onOpenLiveTranslation: () => void;
   onGoToLearn: () => void;
   onGoToProfile?: () => void;
   onUseStreakFreeze?: () => void;
@@ -37,6 +43,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   nextLesson,
   onStartLesson,
   onOpenSulti,
+  onOpenSultiChat,
+  onOpenTextTranslator,
+  onOpenWearableControlCenter,
+  onOpenLiveTranslation,
   onGoToLearn,
   onGoToProfile,
   onUseStreakFreeze,
@@ -111,14 +121,37 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
 
 
+      {/* ZONE 3: REAL-WORLD COMMUNICATION */}
+      <LiveTranslationCard onStart={onOpenLiveTranslation} />
+
       {/* ZONE 4: QUICK PRACTICE ROW */}
       <QuickPracticeRow
-        onStartVoice={() => setShowVoiceModal(true)}
+        onStartTranslator={() => (onOpenTextTranslator ? onOpenTextTranslator() : onOpenSulti())}
         onStartVocabulary={() => onGoToLearn()}
-        onStartChat={() => onOpenSulti()}
-        voiceLevel={voiceProgress.unlockedLevel}
-        voiceBadgesCount={voiceProgress.earnedBadges.length}
+        onStartChat={() => (onOpenSultiChat ? onOpenSultiChat() : onOpenSulti())}
       />
+
+      {/* COMPACT WEARABLE CONTROL CENTER SHORTCUT */}
+      {onOpenWearableControlCenter && (
+        <button
+          type="button"
+          onClick={onOpenWearableControlCenter}
+          className="w-full p-3 rounded-2xl bg-surface border border-line hover:border-brand/40 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-brand-soft text-brand border border-brand/20 flex items-center justify-center shrink-0">
+              <Watch className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-ink truncate">Wearable Control Center</p>
+              <p className="text-[10px] text-muted truncate">
+                Configure watch orb, clock &amp; Sulti AI
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted shrink-0" />
+        </button>
+      )}
 
       {/* ZONE 5: PROGRESS SNAPSHOT */}
       <ProgressSnapshot

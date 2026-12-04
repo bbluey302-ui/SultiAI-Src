@@ -188,22 +188,22 @@ function PostsTable({
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead>
             <tr className="border-b border-line text-[11px] font-semibold tracking-wider text-ink-faint uppercase">
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Post
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Category
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Engagement
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Reports
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Status
               </th>
-              <th scope="col" className="px-5 py-3 text-right">
+              <th scope="col" className="px-4 py-2 text-right">
                 Actions
               </th>
             </tr>
@@ -216,7 +216,7 @@ function PostsTable({
                   p.hidden ? 'bg-danger-soft/25' : 'hover:bg-surface-2/50'
                 }`}
               >
-                <td className="px-5 py-3.5">
+                <td className="px-4 py-2.5">
                   <p className="max-w-[260px] truncate font-medium text-ink">
                     {p.featured && (
                       <span aria-hidden="true" className="mr-1 text-chart-5">
@@ -230,11 +230,11 @@ function PostsTable({
                     {p.author.name} · {new Date(p.createdAt).toLocaleDateString()}
                   </p>
                 </td>
-                <td className="px-5 py-3.5 text-xs text-ink-soft">{p.category}</td>
-                <td className="px-5 py-3.5 text-xs tabular-nums text-ink-soft">
+                <td className="px-4 py-2.5 text-xs text-ink-soft">{p.category}</td>
+                <td className="px-4 py-2.5 text-xs tabular-nums text-ink-soft">
                   <span aria-hidden>♥</span> {p.likes} · <span aria-hidden>◍</span> {p.comments}
                 </td>
-                <td className="px-5 py-3.5">
+                <td className="px-4 py-2.5">
                   {p.reports > 0 ? (
                     <span className="rounded-md bg-danger-soft px-2 py-0.5 text-[11px] font-semibold tabular-nums text-danger ring-1 ring-danger/25 ring-inset">
                       {p.reports}
@@ -243,14 +243,14 @@ function PostsTable({
                     <span className="text-xs tabular-nums text-ink-faint">0</span>
                   )}
                 </td>
-                <td className="px-5 py-3.5">
+                <td className="px-4 py-2.5">
                   <div className="flex flex-col items-start gap-1">
                     {p.featured && <StatusBadge status="verified" label="Curated" />}
                     {p.hidden && <StatusBadge status="banned" label="Hidden" />}
                     {!p.featured && !p.hidden && <StatusBadge status="visible" label="Visible" />}
                   </div>
                 </td>
-                <td className="px-5 py-3.5">
+                <td className="px-4 py-2.5">
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
@@ -317,22 +317,22 @@ function ReportsTable({
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr className="border-b border-line text-[11px] font-semibold tracking-wider text-ink-faint uppercase">
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 ID
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Post
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Reported by
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Reason
               </th>
-              <th scope="col" className="px-5 py-3">
+              <th scope="col" className="px-4 py-2">
                 Status
               </th>
-              <th scope="col" className="px-5 py-3 text-right">
+              <th scope="col" className="px-4 py-2 text-right">
                 Actions
               </th>
             </tr>
@@ -343,14 +343,14 @@ function ReportsTable({
                 key={r.id}
                 className="border-b border-line transition-colors last:border-0 hover:bg-surface-2/50"
               >
-                <td className="px-5 py-3.5 font-medium tabular-nums text-ink">#{r.id}</td>
-                <td className="px-5 py-3.5 text-xs text-ink-soft">Post #{r.postId}</td>
-                <td className="px-5 py-3.5 text-xs text-ink-soft">{r.reportedBy.name}</td>
-                <td className="px-5 py-3.5 text-xs text-ink-soft">{r.reason}</td>
-                <td className="px-5 py-3.5">
+                <td className="px-4 py-2.5 font-medium tabular-nums text-ink">#{r.id}</td>
+                <td className="px-4 py-2.5 text-xs text-ink-soft">Post #{r.postId}</td>
+                <td className="px-4 py-2.5 text-xs text-ink-soft">{r.reportedBy.name}</td>
+                <td className="px-4 py-2.5 text-xs text-ink-soft">{r.reason}</td>
+                <td className="px-4 py-2.5">
                   <StatusBadge status={r.status} />
                 </td>
-                <td className="px-5 py-3.5">
+                <td className="px-4 py-2.5">
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"

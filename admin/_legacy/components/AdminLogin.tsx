@@ -69,7 +69,7 @@ export function AdminLogin({ onBackToMobileApp }: AdminLoginProps) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form method="post" onSubmit={handleSubmit} className="space-y-4 text-xs">
           <div>
             <label className="block text-stone-300 font-semibold mb-1.5">Administrator Email</label>
             <div className="relative">

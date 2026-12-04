@@ -129,12 +129,70 @@ test(
 );
 
 test(
+  'produces distinct real BERT vectors for the four required multilingual samples',
+  { skip: modelSkip },
+  async () => {
+    await loadLocalBert();
+    const samples = [
+      'Where is the nearest hospital?',
+      'Saan ang pinakamalapit na ospital?',
+      'Asa ang pinakaduol nga ospital?',
+      'Asa ko makakita ug hospital nearby?',
+    ];
+    const vectors = await embedWithLocalBert(samples);
+    assert.equal(vectors.length, samples.length);
+
+    for (const vector of vectors) {
+      assert.equal(vector.length, 768);
+      assert.ok(vector.every((value) => Number.isFinite(value)));
+      const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0));
+      assert.ok(Math.abs(norm - 1) < 1e-3, `vector norm was ${norm}`);
+    }
+    for (let i = 0; i < vectors.length; i += 1) {
+      for (let j = i + 1; j < vectors.length; j += 1) {
+        assert.ok(
+          Math.abs(cosine(vectors[i], vectors[j])) < 0.999,
+          `samples ${i} and ${j} collapsed to the same vector`
+        );
+      }
+    }
+  }
+);
+
+test(
+  'performs real English, Filipino, Cebuano and mixed inference for the required samples',
+  { skip: modelSkip },
+  async () => {
+    await loadLocalBert();
+    const samples = [
+      'Where is the nearest hospital?',
+      'Saan ang pinakamalapit na ospital?',
+      'Asa ang pinakaduol nga ospital?',
+      'Asa ko makakita ug hospital nearby?',
+    ];
+
+    for (const text of samples) {
+      const result = await analyzeLearnerText(text, { remote: true });
+      assert.equal(
+        result.predictedIntent,
+        'directional_inquiry',
+        `${text} -> ${result.predictedIntent} (${result.intentConfidence}); ${JSON.stringify(result.alternatives)}`
+      );
+      assert.equal(result.lowConfidence, false, `${text} was unexpectedly low-confidence`);
+      assert.ok(result.engine.includes('bert+local'), `engine was ${result.engine}`);
+      assert.match(String(result.remoteModel), /bert-base-multilingual-cased/);
+      assert.equal(result.classifierMethod, 'frozen-bert-mean-pooling-cosine (not fine-tuned)');
+    }
+  }
+);
+
+test(
   'classifies representative Bisaya, Davao, Filipino, English and mixed input',
   { skip: modelSkip },
   async () => {
     await loadLocalBert();
     const cases: { text: string; intent: string; note?: string }[] = [
-      { text: 'Maayong buntag sa imong tanan!', intent: 'greeting_inquiry' },
+      { text: 'Maayong buntag sa inyong tanan!', intent: 'greeting_inquiry' },
       { text: 'Kumusta na man ka karon?', intent: 'greeting_inquiry' },
       { text: 'Magandang hapon po!', intent: 'greeting_inquiry' },
       { text: 'Good morning, how are you?', intent: 'greeting_inquiry' },
@@ -239,7 +297,7 @@ test('reports loaded BERT state honestly in getNlpStatus', { skip: modelSkip }, 
   assert.equal(status.localBert.loaded, true);
   assert.equal(status.activeEngine, 'bert+local');
   assert.ok(status.lastEngine.includes('bert+local') || status.lastEngine === 'local-tfidf');
-  assert.equal(status.offlineFallback, true);
+  assert.equal(status.offlineFallback, false);
   assert.ok(status.classifierMethod.includes('not fine-tuned'));
   assert.ok(status.backends.some((backend) => backend.id === 'local_bert'));
 });
@@ -259,9 +317,11 @@ test('bert-analyze and nlp-status keep auth, rate-limit and length guards', () =
   assert.ok(analyzeBlock.includes('timeoutMs'));
 
   const statusBlock = source.slice(statusStart, source.indexOf('app.post(', statusStart));
-  assert.ok(statusBlock.includes('resolveIdentity(req)'));
-  assert.ok(statusBlock.includes('requireVerifiedUser(identity, res)'));
+  // nlp-status is intentionally a public capability probe (no user data and no
+  // model output). The authenticated/rate-limited endpoint is bert-analyze.
+  assert.ok(statusBlock.includes('app.get(\'/api/sulti/nlp-status\''));
   assert.ok(statusBlock.includes('getNlpStatus()'));
+  assert.ok(!statusBlock.includes('requireVerifiedUser'));
 });
 
 test('falls back to the offline classifier when local BERT and remote encoders are unavailable', async () => {

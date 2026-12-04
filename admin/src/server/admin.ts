@@ -105,11 +105,46 @@ function dayKey(value: string | Date): string {
   return date.toISOString().slice(0, 10);
 }
 
+/** Day key (`YYYY-MM-DD`) for an instant in a specific IANA timezone. */
+function dayKeyInTz(value: string | Date, timeZone: string): string {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return '';
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date);
+  } catch {
+    return dayKey(date);
+  }
+}
+
+/** The admin's learner base timezone; matches `server/learnerActivity.ts`. */
+const LEARNER_TZ = 'Asia/Manila';
+
 /** The last `days` calendar days in UTC, oldest first, with short labels. */
 function dayKeys(days: number): { key: string; label: string }[] {
   const out: { key: string; label: string }[] = [];
   const base = new Date();
   base.setUTCHours(0, 0, 0, 0);
+  for (let i = days - 1; i >= 0; i -= 1) {
+    const date = new Date(base);
+    date.setUTCDate(date.getUTCDate() - i);
+    out.push({
+      key: date.toISOString().slice(0, 10),
+      label: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+    });
+  }
+  return out;
+}
+
+/** The last `days` calendar days in Asia/Manila, oldest first. */
+function manilaDayKeys(days: number): { key: string; label: string }[] {
+  const todayKey = dayKeyInTz(new Date(), LEARNER_TZ);
+  const base = new Date(`${todayKey}T12:00:00.000Z`);
+  const out: { key: string; label: string }[] = [];
   for (let i = days - 1; i >= 0; i -= 1) {
     const date = new Date(base);
     date.setUTCDate(date.getUTCDate() - i);
@@ -1088,13 +1123,19 @@ export async function updateReportStatus(
 // ---------------------------------------------------------------------------
 
 export async function getOverview(): Promise<OverviewResponse> {
-  const days = dayKeys(7);
+  // Active-user windows use Asia/Manila day boundaries to match the learner
+  // app's practice calendar (`server/learnerActivity.ts`).
+  const days = manilaDayKeys(7);
   const since7 = days[0].key;
-  const since30 = dayKeys(30)[0].key;
+  const since30 = manilaDayKeys(30)[0].key;
+  const todayKey = days[days.length - 1].key;
+  const since30Ts = `${since30}T00:00:00.000+08:00`;
 
   const [
     profilesRes,
     activityRes,
+    practiceRes,
+    usersRes,
     progressRes,
     conversationsRes,
     speechRes,
@@ -1111,15 +1152,19 @@ export async function getOverview(): Promise<OverviewResponse> {
     aiEventCount,
     completedCount,
   ] = await Promise.all([
-    svc().from('learner_profiles').select('user_id, total_xp, streak'),
-    svc().from('daily_activity').select('user_id, activity_date, xp_earned'),
+    svc().from('learner_profiles').select('user_id, total_xp, streak, last_active'),
+    // daily_activity.activity_date is written as a UTC day; it is treated as
+    // the dominant Manila day (UTC+8) for window comparisons.
+    svc().from('daily_activity').select('user_id, activity_date, xp_earned').gte('activity_date', since30),
+    svc().from('learner_daily_activity').select('user_id, activity_date').gte('activity_date', since30),
+    svc().from('users').select('user_id, auth_uuid, supabase_id'),
     svc().from('learning_progress').select('completion_percent, created_at'),
-    svc().from('conversations').select('created_at').gte('created_at', since30),
-    svc().from('speech_records').select('created_at').gte('created_at', since30),
-    svc().from('tutor_sessions').select('started_at').gte('started_at', since30),
-    svc().from('learning_sessions').select('duration_seconds'),
-    svc().from('ai_usage_events').select('ok, created_at'),
-    svc().from('completed_lessons').select('xp_awarded, completed_at'),
+    svc().from('conversations').select('user_id, created_at').gte('created_at', since30Ts),
+    svc().from('speech_records').select('user_id, created_at').gte('created_at', since30Ts),
+    svc().from('tutor_sessions').select('user_id, started_at').gte('started_at', since30Ts),
+    svc().from('learning_sessions').select('user_id, started_at, duration_seconds'),
+    svc().from('ai_usage_events').select('user_id, ok, created_at'),
+    svc().from('completed_lessons').select('user_id, xp_awarded, completed_at'),
     svc().from('xp_logs').select('amount, source'),
     countOf('users'),
     countOf('community_reports'),
@@ -1130,29 +1175,90 @@ export async function getOverview(): Promise<OverviewResponse> {
     countOf('completed_lessons'),
   ]);
 
-  const profiles = (profilesRes.data ?? []) as { total_xp: number | null; streak: number | null }[];
+  const profiles = (profilesRes.data ?? []) as {
+    user_id: number;
+    total_xp: number | null;
+    streak: number | null;
+    last_active: string | null;
+  }[];
   const activity = (activityRes.data ?? []) as { user_id: number; activity_date: string }[];
+  const practice = (practiceRes.data ?? []) as { user_id: unknown; activity_date: string }[];
+  const uuidToUserId = new Map<string, number>();
+  for (const u of (usersRes.data ?? []) as {
+    user_id: number;
+    auth_uuid: string | null;
+    supabase_id: string | null;
+  }[]) {
+    if (u.auth_uuid) uuidToUserId.set(String(u.auth_uuid), u.user_id);
+    if (u.supabase_id) uuidToUserId.set(String(u.supabase_id), u.user_id);
+  }
+  // Activity tables mix integer `users.user_id` keys with auth UUIDs; normalize
+  // both onto one key so a learner counts once across every signal.
+  const actorKey = (raw: unknown): string | null => {
+    if (raw === null || raw === undefined || raw === '') return null;
+    const s = String(raw);
+    if (/^\d+$/.test(s)) return `u:${Number(s)}`;
+    const mapped = uuidToUserId.get(s);
+    return mapped === undefined ? `a:${s}` : `u:${mapped}`;
+  };
   const progress = (progressRes.data ?? []) as {
     completion_percent: number | null;
     created_at: string;
   }[];
-  const conversations = (conversationsRes.data ?? []) as { created_at: string }[];
-  const speech = (speechRes.data ?? []) as { created_at: string }[];
-  const tutors = (tutorRes.data ?? []) as { started_at: string }[];
-  const sessions = (sessionsRes.data ?? []) as { duration_seconds: number | null }[];
-  const aiEvents = (aiEventsRes.data ?? []) as { ok: boolean | null; created_at: string }[];
+  const conversations = (conversationsRes.data ?? []) as {
+    user_id: unknown;
+    created_at: string;
+  }[];
+  const speech = (speechRes.data ?? []) as { user_id: unknown; created_at: string }[];
+  const tutors = (tutorRes.data ?? []) as { user_id: unknown; started_at: string }[];
+  const sessions = (sessionsRes.data ?? []) as {
+    user_id: unknown;
+    started_at: string;
+    duration_seconds: number | null;
+  }[];
+  const aiEvents = (aiEventsRes.data ?? []) as {
+    user_id: unknown;
+    ok: boolean | null;
+    created_at: string;
+  }[];
   const completedLessons = (completedLessonsRes.data ?? []) as {
+    user_id: unknown;
     xp_awarded: number | null;
     completed_at: string;
   }[];
   const xpLogs = (xpLogsRes.data ?? []) as { amount: number | null; source: string | null }[];
 
-  const today = dayKey(new Date());
-  const distinct = (rows: { user_id: number }[]) => new Set(rows.map((r) => r.user_id));
+  // Every real usage signal normalized to { actor, Manila day }: practice
+  // minutes, XP days, profile last-active, and timestamped feature rows.
+  const signals: { key: string; day: string }[] = [];
+  const pushDay = (rawUser: unknown, day: string) => {
+    const key = actorKey(rawUser);
+    if (key && day) signals.push({ key, day });
+  };
+  const pushTs = (rawUser: unknown, ts: unknown) => {
+    const key = actorKey(rawUser);
+    const day = dayKeyInTz(String(ts ?? ''), LEARNER_TZ);
+    if (key && day) signals.push({ key, day });
+  };
 
-  const activeToday = distinct(activity.filter((a) => a.activity_date === today)).size;
-  const weeklyActive = distinct(activity.filter((a) => a.activity_date >= since7)).size;
-  const monthlyActive = distinct(activity.filter((a) => a.activity_date >= since30)).size;
+  for (const row of practice) pushDay(row.user_id, String(row.activity_date).slice(0, 10));
+  for (const row of activity) pushDay(row.user_id, String(row.activity_date).slice(0, 10));
+  for (const p of profiles) pushTs(p.user_id, p.last_active);
+  for (const row of conversations) pushTs(row.user_id, row.created_at);
+  for (const row of speech) pushTs(row.user_id, row.created_at);
+  for (const row of tutors) pushTs(row.user_id, row.started_at);
+  for (const row of sessions) pushTs(row.user_id, row.started_at);
+  for (const row of aiEvents) pushTs(row.user_id, row.created_at);
+  for (const row of completedLessons) pushTs(row.user_id, row.completed_at);
+
+  const inWindow = (day: string, start: string) =>
+    day >= start && day <= todayKey;
+  const activeKeys = (predicate: (day: string) => boolean) =>
+    new Set(signals.filter((s) => predicate(s.day)).map((s) => s.key)).size;
+
+  const activeToday = activeKeys((day) => day === todayKey);
+  const weeklyActive = activeKeys((day) => inWindow(day, since7));
+  const monthlyActive = activeKeys((day) => inWindow(day, since30));
 
   const ledgerXp = xpLogs
     .filter((entry) => {
@@ -1174,19 +1280,27 @@ export async function getOverview(): Promise<OverviewResponse> {
     ? sessions.reduce((sum, s) => sum + toNumber(s.duration_seconds), 0) / sessions.length
     : 0;
 
+  const activeByDay = new Map(days.map((day) => [day.key, new Set<string>()]));
+  for (const signal of signals) {
+    activeByDay.get(signal.day)?.add(signal.key);
+  }
   const weeklyActiveTrend: SeriesPoint[] = days.map((day) => ({
     label: day.label,
-    value: distinct(activity.filter((a) => a.activity_date === day.key)).size,
+    value: activeByDay.get(day.key)?.size ?? 0,
   }));
 
   const lessonsTrend: SeriesPoint[] = days.map((day) => ({
     label: day.label,
-    value: completedLessons.filter((lesson) => dayKey(lesson.completed_at) === day.key).length,
+    value: completedLessons.filter(
+      (lesson) => dayKeyInTz(lesson.completed_at, LEARNER_TZ) === day.key
+    ).length,
   }));
 
   const aiTrend: SeriesPoint[] = days.map((day) => ({
     label: day.label,
-    value: aiEvents.filter((event) => dayKey(event.created_at) === day.key).length,
+    value: aiEvents.filter(
+      (event) => dayKeyInTz(event.created_at, LEARNER_TZ) === day.key
+    ).length,
   }));
 
   const lastLessonCompletedAt =

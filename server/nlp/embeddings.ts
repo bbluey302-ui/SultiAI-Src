@@ -37,6 +37,15 @@ export interface EmbeddingBackend {
   label: string;
 }
 
+export interface HostedEmbeddingProbe {
+  configured: boolean;
+  ok: boolean;
+  id: 'nvidia_embed';
+  model: string | null;
+  latencyMs: number | null;
+  error: string | null;
+}
+
 interface EmbeddingExample {
   text: string;
   intent: IntentId;
@@ -68,6 +77,7 @@ const EXEMPLAR_TEXTS: EmbeddingExample[] = INTENTS.flatMap((intent) =>
 );
 
 let lastLocalWarningAt = 0;
+let nvidiaProbeCache: { at: number; result: HostedEmbeddingProbe } | null = null;
 
 function warnLocalOnce(message: string): void {
   if (process.env.NODE_ENV === 'test') return;
@@ -502,10 +512,55 @@ export async function classifyWithEmbeddings(
     }
     resultCache.set(cacheKey, { at: Date.now(), result });
     lastSuccessfulBackend = config;
+    if (process.env.NODE_ENV !== 'test') {
+      console.log(
+        `[NLP] Actual NLP provider: ${config.label} [${config.id}] -> ${result.intent} ` +
+          `(${result.confidence}) in ${result.latencyMs}ms`
+      );
+    }
     return result;
   }
 
   return null;
+}
+
+function cacheNvidiaProbe(result: HostedEmbeddingProbe): HostedEmbeddingProbe {
+  nvidiaProbeCache = { at: Date.now(), result };
+  return result;
+}
+
+/**
+ * Verify the configured NVIDIA embedding endpoint independently of local BERT.
+ * This is a single small request (not the full 80-exemplar centroid build), so
+ * the server can honestly report hosted-embedding availability at startup.
+ */
+export async function probeNvidiaEmbeddings(force = false): Promise<HostedEmbeddingProbe> {
+  if (!force && nvidiaProbeCache && Date.now() - nvidiaProbeCache.at < 60_000) {
+    return nvidiaProbeCache.result;
+  }
+  const config = getEmbeddingBackends().find((backend) => backend.id === 'nvidia_embed');
+  if (!config) {
+    return cacheNvidiaProbe({
+      configured: false,
+      ok: false,
+      id: 'nvidia_embed',
+      model: null,
+      latencyMs: null,
+      error: 'not configured',
+    });
+  }
+
+  const startedAt = performance.now();
+  const probe = await embedRemoteBatch(config, ['Maayong buntag'], 'query');
+  const ok = Boolean(probe?.[0]);
+  return cacheNvidiaProbe({
+    configured: true,
+    ok,
+    id: 'nvidia_embed',
+    model: config.model,
+    latencyMs: Math.round(performance.now() - startedAt),
+    error: ok ? null : 'embedding request returned no vector',
+  });
 }
 
 /**
@@ -520,9 +575,21 @@ export async function warmEmbeddingBackends(): Promise<EmbeddingBackend | null> 
     // already failed to load. Hosted backends can still provide real embeddings.
     if (config.id === 'local_bert' && !localStatus.loaded && localStatus.error) continue;
     const centroids = await ensureCentroids(config);
-    if (!centroids) continue;
-    const probe = await embedBatchFor(config, ['Maayong buntag'], 'query');
-    if (!probe?.[0]) continue;
+    const probe = centroids ? await embedBatchFor(config, ['Maayong buntag'], 'query') : null;
+    const ok = Boolean(probe?.[0]);
+
+    if (config.id === 'nvidia_embed') {
+      cacheNvidiaProbe({
+        configured: true,
+        ok,
+        id: 'nvidia_embed',
+        model: config.model,
+        latencyMs: null,
+        error: ok ? null : 'embedding warmup returned no vector',
+      });
+    }
+
+    if (!ok) continue;
     lastSuccessfulBackend = config;
     return config;
   }

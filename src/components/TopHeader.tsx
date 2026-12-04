@@ -29,7 +29,6 @@ interface TopHeaderProps {
   dialect: TargetDialect;
   onOpenDialectModal: () => void;
   onOpenAuditModal: () => void;
-  onOpenAdminConsole?: () => void;
   onRefillHearts?: () => void;
   userName?: string;
   userAvatar?: string;
@@ -47,7 +46,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   dialect,
   onOpenDialectModal,
   onOpenAuditModal,
-  onOpenAdminConsole,
   userName = 'Learner',
   userAvatar,
   showHeroGreeting = true,
@@ -165,7 +163,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         data-app-header
         className="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-line shadow-xs transition-colors"
       >
-        <div className="w-full max-w-md mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+        <div className="sulti-container flex items-center justify-between gap-2 py-2.5">
           {/* SultiAI Logo Brand Anchor */}
           <button
             type="button"
@@ -174,7 +172,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               onOpenAuditModal();
             }}
             aria-label="Open SultiAI project blueprint"
-            className="flex items-center gap-2 cursor-pointer group active:scale-98 transition-transform select-none min-w-0 shrink-0 text-left"
+            className="press group flex min-h-11 min-w-0 shrink-0 cursor-pointer select-none items-center gap-2 text-left"
             title="SultiAI Language Companion · Tap for Project Blueprint"
           >
             <div className="relative shrink-0">
@@ -191,29 +189,30 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <span className="font-display text-sm sm:text-base font-black tracking-tight text-ink group-hover:text-brand transition-colors leading-none">
                 Sulti<span className="text-brand">AI</span>
               </span>
-              <span className="text-[8.5px] font-mono font-extrabold uppercase tracking-wider text-muted mt-0.5 leading-none truncate hidden min-[360px]:inline">
+              <span className="mt-0.5 hidden text-xs font-semibold leading-none text-muted min-[360px]:block">
                 Language Hub
               </span>
             </div>
           </button>
 
-          {/* Unified status controls: notifications, theme, account */}
-          <div className="flex items-center gap-1 shrink-0 bg-elevated p-1 rounded-full border border-line">
-            {/* Notification Center Bell Action with Unread Badge */}
+          {/* Unified status controls: one quiet pill, three 44px targets */}
+          <div className="flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-surface p-1 shadow-[var(--shadow-1)]">
+            {/* Notification Center Bell Action with Unread Dot */}
             <button
               onClick={() => {
                 sounds.playTap();
                 setShowNotifications(true);
               }}
-              className="relative w-10 h-10 rounded-full bg-surface hover:bg-elevated text-ink hover:text-brand border border-line shadow-xs flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+              className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-elevated hover:text-brand"
               title={`Notifications (${unreadCount} unread). Tap to open.`}
               aria-label={`Open notifications, ${unreadCount} unread`}
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="h-[18px] w-[18px]" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-rose-500 border-2 border-surface text-white text-[8px] font-black font-mono flex items-center justify-center shadow-xs">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
+                <span
+                  className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-surface"
+                  aria-hidden
+                />
               )}
             </button>
 
@@ -223,14 +222,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 sounds.playTap();
                 toggleTheme();
               }}
-              className="w-10 h-10 rounded-full bg-surface hover:bg-elevated text-ink border border-line shadow-xs flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0"
+              className="press flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-elevated"
               title={`Currently in ${isDark ? 'Dark' : 'Light'} Mode. Tap to toggle.`}
               aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-amber-400" />
+                <Sun className="h-[18px] w-[18px] text-amber-400" />
               ) : (
-                <Moon className="w-4 h-4 text-ink" />
+                <Moon className="h-[18px] w-[18px] text-ink" />
               )}
             </button>
 
@@ -244,7 +243,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   onNavigateAction('profile');
                 }
               }}
-              className="w-10 h-10 rounded-full bg-surface hover:bg-elevated text-ink border border-line shadow-xs flex items-center justify-center transition-all active:scale-95 cursor-pointer shrink-0 overflow-hidden"
+              className="press flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-line"
               title={isLoggedIn ? `Account: ${userName}. Tap to view profile or switch account.` : 'Sign In to SultiAI'}
               aria-label={isLoggedIn ? `Open profile for ${userName}` : 'Sign in to SultiAI'}
             >
@@ -252,11 +251,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 src={userAvatar}
                 name={userName}
                 alt=""
-                className="w-full h-full"
+                className="h-full w-full"
                 fallbackClassName="text-base"
                 loading="eager"
                 fallback={
-                  isLoggedIn ? undefined : <LogIn className="w-4 h-4 text-brand" />
+                  isLoggedIn ? undefined : <LogIn className="h-4 w-4 text-brand" />
                 }
               />
             </button>

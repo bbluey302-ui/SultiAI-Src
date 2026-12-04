@@ -5,7 +5,14 @@ import { PageHeader } from '@/components/PageHeader';
 import { ProgressBar } from '@/components/ProgressRing';
 import { Stagger, StaggerItem } from '@/components/motion';
 import { StatCard } from '@/components/StatCard';
-import { Card, CardHeader, ErrorState, LoadingState, ghostBtn } from '@/components/ui';
+import {
+  Card,
+  CardHeader,
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  ghostBtn,
+} from '@/components/ui';
 import { useAsync } from '@/hooks/useAsync';
 import { api } from '@/lib/api';
 import { downloadCsv } from '@/lib/export';
@@ -23,9 +30,10 @@ export default function AdminAiPage() {
   const slowest = [...data.providers].sort(
     (a, b) => b.failed / (b.requests || 1) - a.failed / (a.requests || 1)
   )[0];
+  const hasTraffic = data.providers.some((p) => p.requests > 0) || data.trend.some((d) => d.value > 0);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="AI console"
         title="AI Usage"
@@ -52,7 +60,7 @@ export default function AdminAiPage() {
       />
 
       {/* Request mix, leading with the figure that gates learner experience. */}
-      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" step={0.06}>
+      <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" step={0.05}>
         <StaggerItem index={0}>
           <StatCard
             label="Total AI requests"
@@ -92,7 +100,7 @@ export default function AdminAiPage() {
         </StaggerItem>
       </Stagger>
 
-      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" step={0.06}>
+      <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" step={0.05}>
         <StaggerItem index={0}>
           <StatCard
             label="AI conversations"
@@ -130,18 +138,26 @@ export default function AdminAiPage() {
         </StaggerItem>
       </Stagger>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="p-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card className="min-w-0 p-5">
           <CardHeader title="Requests by provider" subtitle="Distribution across AI services" />
-          <div className="pt-6">
-            <DonutChart data={data.providers.map((p) => ({ label: p.name, value: p.requests }))} />
+          <div className="w-full min-w-0 px-4 pt-4 pb-4">
+            {hasTraffic ? (
+              <DonutChart data={data.providers.map((p) => ({ label: p.name, value: p.requests }))} />
+            ) : (
+              <EmptyState title="No AI traffic yet" description="Provider request distribution will appear here." />
+            )}
           </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className="min-w-0 p-5">
           <CardHeader title="Daily request volume" subtitle="Last 7 days" />
-          <div className="pt-6">
-            <LineChart data={data.trend} color={chartColor(0)} gradientId="ai-volume" />
+          <div className="w-full min-w-0 px-4 pt-4 pb-4">
+            {data.trend.some((d) => d.value > 0) ? (
+              <LineChart data={data.trend} color={chartColor(0)} gradientId="ai-volume" />
+            ) : (
+              <EmptyState title="No activity yet" description="Daily AI request volume will chart here." />
+            )}
           </div>
         </Card>
       </div>
@@ -152,16 +168,16 @@ export default function AdminAiPage() {
           <table className="w-full min-w-[560px] text-left text-sm">
             <thead>
               <tr className="border-b border-line text-[11px] font-semibold tracking-wider text-ink-faint uppercase">
-                <th scope="col" className="px-6 py-3.5">
+                <th scope="col" className="px-4 py-2.5">
                   Provider
                 </th>
-                <th scope="col" className="px-6 py-3.5 text-right">
+                <th scope="col" className="px-4 py-2.5 text-right">
                   Requests
                 </th>
-                <th scope="col" className="px-6 py-3.5 text-right">
+                <th scope="col" className="px-4 py-2.5 text-right">
                   Failed
                 </th>
-                <th scope="col" className="px-6 py-3.5">
+                <th scope="col" className="px-4 py-2.5">
                   Failure rate
                 </th>
               </tr>
@@ -171,14 +187,14 @@ export default function AdminAiPage() {
                 const rate = (p.failed / (p.requests || 1)) * 100;
                 return (
                   <tr key={p.name} className="border-b border-line last:border-0">
-                    <td className="px-6 py-3.5 font-semibold text-ink">{p.name}</td>
-                    <td className="px-6 py-3.5 text-right tabular-nums text-ink-soft">
+                    <td className="px-4 py-2.5 font-semibold text-ink">{p.name}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">
                       {p.requests.toLocaleString()}
                     </td>
-                    <td className="px-6 py-3.5 text-right tabular-nums text-ink-soft">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">
                       {p.failed.toLocaleString()}
                     </td>
-                    <td className="px-6 py-3.5">
+                    <td className="px-4 py-2.5">
                       <div className="flex items-center gap-3">
                         <ProgressBar
                           value={Math.min(100, rate)}

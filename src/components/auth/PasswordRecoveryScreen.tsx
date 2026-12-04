@@ -183,6 +183,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
             </div>
 
             <form
+              method="post"
               onSubmit={handleSubmit}
               className="bg-[#11222D] rounded-3xl p-6 border border-white/10 shadow-2xl space-y-4 backdrop-blur-xl"
             >

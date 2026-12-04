@@ -25,19 +25,17 @@ export default function GlobalError({
             fontFamily: 'system-ui, -apple-system, sans-serif',
             padding: 32,
             textAlign: 'center',
-            backgroundColor: '#050814',
-            backgroundImage:
-              'radial-gradient(1200px 600px at 50% -10%, rgba(99, 245, 208, 0.10), transparent 60%)',
-            color: '#f8fafc',
+            backgroundColor: '#0b0f14',
+            color: '#e6eaf0',
           }}
         >
           <div
             style={{
               width: 64,
               height: 64,
-              borderRadius: 18,
-              backgroundColor: 'rgba(251, 113, 133, 0.14)',
-              border: '1px solid rgba(251, 113, 133, 0.28)',
+              borderRadius: 12,
+              backgroundColor: 'rgba(239, 68, 68, 0.12)',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -49,7 +47,7 @@ export default function GlobalError({
               height="30"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#fb7185"
+              stroke="#ef4444"
               strokeWidth="2"
               strokeLinecap="round"
               aria-hidden="true"
@@ -64,18 +62,18 @@ export default function GlobalError({
           >
             Something went wrong
           </h2>
-          <p style={{ fontSize: 14, color: '#a7b0c0', margin: '0 0 26px', maxWidth: 400 }}>
+          <p style={{ fontSize: 14, color: '#8b95a5', margin: '0 0 26px', maxWidth: 400 }}>
             {error?.message || 'An unexpected error occurred.'}
           </p>
           <button
             onClick={() => reset()}
             style={{
               padding: '11px 24px',
-              borderRadius: 10,
+              borderRadius: 8,
               border: 'none',
               cursor: 'pointer',
-              backgroundColor: '#22d3c5',
-              color: '#05202a',
+              backgroundColor: '#14b8a6',
+              color: '#06231f',
               fontWeight: 600,
               fontSize: 14,
             }}

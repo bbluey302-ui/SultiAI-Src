@@ -72,6 +72,13 @@ function applyTheme(name: ThemeId) {
   const root = document.documentElement;
   root.setAttribute('data-theme', name);
   root.setAttribute('data-theme-family', themes[name].family);
+  // Mirror to a cookie so the root layout can stamp data-theme server-side
+  // on the next request — no inline bootstrap script required.
+  try {
+    document.cookie = `${THEME_KEY}=${name}; path=/; max-age=31536000; samesite=lax`;
+  } catch {
+    /* cookie write unavailable */
+  }
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
@@ -102,19 +109,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     getThemeServerSnapshot
   );
 
-  // Only runs when the bootstrap script could not write the attribute (e.g. it
-  // was blocked). Purely an external-system write, so no state is involved.
+  // The server stamps data-theme from the cookie, so the attribute is always
+  // present. On mount, reconcile with localStorage: if a stored theme differs
+  // (e.g. cookie cleared, or theme chosen before cookies existed), apply it —
+  // this also back-fills the cookie via applyTheme.
   useEffect(() => {
-    const current = document.documentElement.getAttribute('data-theme');
-    if (current && current in themes) return;
-    let initial: ThemeId = DEFAULT_THEME;
+    let stored: ThemeId | null = null;
     try {
-      const stored = localStorage.getItem(THEME_KEY) as ThemeId | null;
-      if (stored && stored in themes) initial = stored;
+      const value = localStorage.getItem(THEME_KEY);
+      if (value && value in themes) stored = value as ThemeId;
     } catch (error) {
       console.warn('[ThemeProvider] Failed to read stored theme:', error);
     }
-    applyTheme(initial);
+    if (!stored) return;
+    const current = document.documentElement.getAttribute('data-theme');
+    if (current !== stored) applyTheme(stored);
   }, []);
 
   const setTheme = useCallback(

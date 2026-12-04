@@ -116,25 +116,25 @@ export default function AdminLessonsPage() {
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="border-b border-line text-[11px] font-semibold tracking-wider text-ink-faint uppercase">
-                  <th scope="col" className="px-5 py-3.5">
+                  <th scope="col" className="px-4 py-2.5">
                     Module
                   </th>
-                  <th scope="col" className="px-5 py-3.5">
+                  <th scope="col" className="px-4 py-2.5">
                     Difficulty
                   </th>
-                  <th scope="col" className="px-5 py-3.5 text-right">
+                  <th scope="col" className="px-4 py-2.5 text-right">
                     Lessons
                   </th>
-                  <th scope="col" className="px-5 py-3.5 text-right">
+                  <th scope="col" className="px-4 py-2.5 text-right">
                     Completions
                   </th>
-                  <th scope="col" className="px-5 py-3.5">
+                  <th scope="col" className="px-4 py-2.5">
                     Avg completion
                   </th>
-                  <th scope="col" className="px-5 py-3.5">
+                  <th scope="col" className="px-4 py-2.5">
                     Status
                   </th>
-                  <th scope="col" className="px-5 py-3.5 text-right">
+                  <th scope="col" className="px-4 py-2.5 text-right">
                     Actions
                   </th>
                 </tr>
@@ -145,24 +145,24 @@ export default function AdminLessonsPage() {
                     key={lesson.id}
                     className="border-b border-line transition-colors last:border-0 hover:bg-surface-2/50"
                   >
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5">
                       <p className="font-semibold text-ink">{lesson.title}</p>
                       <p className="text-xs text-ink-faint">{lesson.language}</p>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5">
                       <span
                         className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ring-1 ring-inset ${difficultyTone[lesson.difficulty]}`}
                       >
                         {lesson.difficulty}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right tabular-nums text-ink-soft">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">
                       {lesson.lessons}
                     </td>
-                    <td className="px-5 py-3.5 text-right tabular-nums text-ink-soft">
+                    <td className="px-4 py-2.5 text-right tabular-nums text-ink-soft">
                       {lesson.completions.toLocaleString()}
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2.5">
                         <ProgressBar
                           value={lesson.avgCompletionPercent}
@@ -174,10 +174,10 @@ export default function AdminLessonsPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5">
                       <StatusBadge status={lesson.published ? 'published' : 'draft'} />
                     </td>
-                    <td className="px-5 py-3.5">
+                    <td className="px-4 py-2.5">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           type="button"
@@ -291,7 +291,7 @@ function LessonModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="lesson-modal-title"
-        className="anim-pop glass-3 glass-sheen glass-shadow w-full max-w-lg rounded-hero p-6"
+        className="anim-pop glass-3 glass-sheen glass-shadow w-full max-w-lg rounded-hero p-5"
       >
         <h3 id="lesson-modal-title" className="text-lg font-semibold tracking-tight text-ink">
           {lesson ? 'Edit module' : 'New lesson module'}

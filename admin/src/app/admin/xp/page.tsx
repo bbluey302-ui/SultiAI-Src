@@ -17,7 +17,7 @@ export default function AdminXpPage() {
     return <ErrorState message={error ?? 'Failed to load XP data'} onRetry={reload} />;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Gamification"
         title="XP & Rewards"
@@ -44,7 +44,7 @@ export default function AdminXpPage() {
         }
       />
 
-      <Stagger className="grid gap-4 sm:grid-cols-3" step={0.07}>
+      <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-3" step={0.05}>
         <StaggerItem index={0}>
           <StatCard
             label="Total XP awarded"
@@ -74,10 +74,10 @@ export default function AdminXpPage() {
         </StaggerItem>
       </Stagger>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="p-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <Card className="p-5">
           <CardHeader title="Level distribution" subtitle="Active users by level" />
-          <div className="pt-6">
+          <div className="pt-4">
             <BarChart data={data.levelDistribution} color={chartColor(2)} />
           </div>
         </Card>
@@ -88,7 +88,7 @@ export default function AdminXpPage() {
             {data.topUsers.map((u, i) => (
               <li
                 key={u.id}
-                className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-surface-2/50 sm:px-6"
+                className="flex items-center gap-4 px-4 py-2.5 transition-colors hover:bg-surface-2/50 sm:px-5"
               >
                 <span
                   aria-hidden="true"

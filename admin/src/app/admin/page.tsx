@@ -11,6 +11,7 @@ import type { SultiState } from '@/components/sulti/SultiOrb';
 import {
   Card,
   CardHeader,
+  EmptyState,
   ErrorState,
   LoadingState,
   SectionLabel,
@@ -31,6 +32,11 @@ function greeting(): string {
 function pct(part: number, whole: number): number {
   if (!whole) return 0;
   return Math.round((part / whole) * 100);
+}
+
+/** True when a series has at least one non-zero point. */
+function hasActivity(data: { value: number }[]): boolean {
+  return data.some((d) => d.value > 0);
 }
 
 type Service = { label: string; value: string; ok: boolean; unknown?: boolean };
@@ -147,71 +153,77 @@ export default function AdminDashboardPage() {
   const failureRate = pct(stats.aiFailedRequests, stats.aiRequests);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Overview"
         title={session ? `${greeting()}, ${session.name.split(' ')[0]}` : greeting()}
         description="Platform health, learner activity, and AI traffic at a glance."
         meta={
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={healthData.status} label={`Platform ${healthData.status}`} />
-            <span className="text-xs text-ink-faint">
+            <span className="text-xs text-ink-faint tabular-nums">
               Checked {new Date(healthData.lastChecked).toLocaleTimeString()}
             </span>
           </div>
         }
       />
 
-      {/* The one thing to act on, given the most prominent surface on the page. */}
-      <Card level={3} className="rounded-hero">
-        <div className="flex flex-col gap-6 p-6 sm:p-7 lg:flex-row lg:items-center lg:gap-9">
-          <SultiOrb state={attention.state} size="lg" showLabel={false} className="shrink-0" />
-
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold tracking-[0.14em] text-brand-ink uppercase">
-              Right now
-            </p>
-            <h2 className="mt-1.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-              {attention.headline}
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">{attention.body}</p>
-          </div>
-
-          <Link
-            href={attention.action.href}
-            className="press shrink-0 self-start rounded-control bg-brand-solid px-4 py-2.5 text-sm font-semibold text-on-brand shadow-lg shadow-brand/20 hover:bg-brand-hover lg:self-center"
-          >
-            {attention.action.label} →
-          </Link>
-        </div>
-
-        {/* Service strip: the underlying evidence for the headline above. */}
-        <div className="grid grid-cols-2 gap-px border-t border-line bg-line/40 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Compact system health strip — dot + label + status per service. */}
+      <Card className="p-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {services(healthData).map((s) => (
-            <div key={s.label} className="bg-bg-raise/40 px-4 py-3.5">
-              <p className="text-[11px] font-medium text-ink-faint">{s.label}</p>
-              <div className="mt-1.5 flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    s.ok ? 'bg-success-fill' : s.unknown ? 'bg-warning' : 'bg-danger-fill'
-                  } ${s.ok ? '' : 'anim-breathe'}`}
-                />
-                <span
-                  className={`truncate text-xs font-semibold capitalize ${
-                    s.ok ? 'text-success' : s.unknown ? 'text-warning' : 'text-danger'
-                  }`}
-                >
-                  {s.value.replace(/_/g, ' ')}
-                </span>
-              </div>
+            <div key={s.label} className="flex min-w-0 items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                title={s.unknown ? 'Not checked' : undefined}
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  s.ok ? 'bg-success-fill' : s.unknown ? 'bg-ink-faint' : 'bg-danger-fill'
+                }`}
+              />
+              <span className="min-w-0 truncate text-[11px] font-medium text-ink-faint">
+                {s.label}
+              </span>
+              <span
+                className={`ml-auto shrink-0 text-[11px] font-semibold capitalize ${
+                  s.ok ? 'text-success' : s.unknown ? 'text-ink-faint' : 'text-danger'
+                }`}
+              >
+                {s.unknown ? 'Not checked' : s.value.replace(/_/g, ' ')}
+              </span>
             </div>
           ))}
         </div>
       </Card>
 
+      {/* The one thing to act on, given the most prominent surface on the page. */}
+      <Card className="p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <SultiOrb state={attention.state} size="md" showLabel={false} className="shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold tracking-[0.08em] text-brand-ink uppercase">
+                Right now
+              </p>
+              <h2 className="mt-1 text-base font-semibold tracking-tight text-ink">
+                {attention.headline}
+              </h2>
+              <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-ink-soft">
+                {attention.body}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href={attention.action.href}
+            className="press w-full shrink-0 rounded-control bg-brand-solid px-3.5 py-2 text-center text-[13px] font-semibold whitespace-nowrap text-on-brand hover:bg-brand-hover sm:w-auto"
+          >
+            {attention.action.label} →
+          </Link>
+        </div>
+      </Card>
+
       {/* Primary figures */}
-      <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" step={0.07}>
+      <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" step={0.05}>
         <StaggerItem index={0}>
           <StatCard
             label="Total users"
@@ -228,6 +240,7 @@ export default function AdminDashboardPage() {
             delta={`${pct(stats.weeklyActive, stats.totalUsers)}% of all users`}
             tone="green"
             icon="◷"
+            spark={weeklyActive.map((d) => d.value)}
           />
         </StaggerItem>
         <StaggerItem index={2}>
@@ -237,6 +250,7 @@ export default function AdminDashboardPage() {
             delta={`${pct(stats.weeklyActive, stats.totalUsers)}% weekly return rate`}
             tone="amber"
             icon="▤"
+            spark={lessonsTrend.map((d) => d.value)}
           />
         </StaggerItem>
         <StaggerItem index={3}>
@@ -250,75 +264,88 @@ export default function AdminDashboardPage() {
             }
             tone={failureRate > 5 ? 'red' : 'violet'}
             icon="✦"
+            spark={aiTrend.map((d) => d.value)}
           />
         </StaggerItem>
       </Stagger>
 
       {/* Trends */}
-      <section className="space-y-4">
+      <section className="space-y-3">
         <SectionLabel>Activity</SectionLabel>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="p-6">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Card className="min-w-0">
             <CardHeader title="Weekly active users" subtitle="Last 7 days" />
-            <div className="pt-6">
-              <BarChart data={weeklyActive} color={chartColor(0)} />
+            <div className="w-full min-w-0 px-4 pt-4 pb-4">
+              {hasActivity(weeklyActive) ? (
+                <BarChart data={weeklyActive} color={chartColor(0)} />
+              ) : (
+                <EmptyState title="No activity yet" description="Weekly active user data will appear here once learners start practicing." />
+              )}
             </div>
           </Card>
-          <Card className="p-6">
+          <Card className="min-w-0">
             <CardHeader title="Lessons completed" subtitle="Last 7 days" />
-            <div className="pt-6">
-              <BarChart data={lessonsTrend} color={chartColor(1)} />
+            <div className="w-full min-w-0 px-4 pt-4 pb-4">
+              {hasActivity(lessonsTrend) ? (
+                <BarChart data={lessonsTrend} color={chartColor(1)} />
+              ) : (
+                <EmptyState title="No lessons completed yet" description="Completed lessons will chart here as learners progress." />
+              )}
             </div>
           </Card>
         </div>
 
-        <Card className="p-6">
+        <Card className="min-w-0">
           <CardHeader title="AI request volume" subtitle="Last 7 days" />
-          <div className="pt-6">
-            <LineChart data={aiTrend} color={chartColor(3)} gradientId="ai-trend" />
+          <div className="w-full min-w-0 px-4 pt-4 pb-4">
+            {hasActivity(aiTrend) ? (
+              <LineChart data={aiTrend} color={chartColor(3)} gradientId="ai-trend" />
+            ) : (
+              <EmptyState title="No AI requests yet" description="Request volume from Sulti AI features will chart here." />
+            )}
           </div>
         </Card>
       </section>
 
       {/* Supporting figures */}
-      <section className="space-y-4">
+      <section className="space-y-3">
         <SectionLabel>Learning health</SectionLabel>
-        <Stagger className="grid gap-4 lg:grid-cols-3" step={0.07}>
+        <Stagger className="grid gap-3 lg:grid-cols-3" step={0.05}>
           <StaggerItem index={0}>
-            <Card className="p-5">
+            <Card className="p-4">
               <p className="text-xs font-medium text-ink-faint">Monthly active</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-ink">
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-ink">
                 {stats.monthlyActive.toLocaleString()}
               </p>
-              <div className="mt-4">
+              <div className="mt-3">
                 <ProgressBar
                   value={pct(stats.monthlyActive, stats.totalUsers)}
                   label="Monthly active as a share of all users"
                 />
               </div>
-              <p className="mt-2 text-xs text-ink-faint">
+              <p className="mt-2 text-xs text-ink-faint tabular-nums">
                 {pct(stats.monthlyActive, stats.totalUsers)}% of registered users
               </p>
             </Card>
           </StaggerItem>
 
           <StaggerItem index={1}>
-            <Card className="p-5">
+            <Card className="p-4">
               <p className="text-xs font-medium text-ink-faint">Average XP per user</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-ink">
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-ink">
                 {stats.avgXpPerUser.toLocaleString()}
               </p>
-              <p className="mt-4 text-xs text-ink-faint">Lifetime average across the platform</p>
+              <p className="mt-3 text-xs text-ink-faint">Lifetime average across the platform</p>
             </Card>
           </StaggerItem>
 
           <StaggerItem index={2}>
-            <Card className="p-5">
+            <Card className="p-4">
               <p className="text-xs font-medium text-ink-faint">Average session</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight tabular-nums text-ink">
+              <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-ink">
                 {stats.avgSessionMinutes} min
               </p>
-              <p className="mt-4 text-xs text-ink-faint">
+              <p className="mt-3 text-xs text-ink-faint">
                 Longest streak on record: {stats.streakDays} days
               </p>
             </Card>

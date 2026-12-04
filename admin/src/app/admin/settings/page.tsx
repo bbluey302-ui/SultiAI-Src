@@ -90,7 +90,7 @@ export default function AdminSettingsPage() {
   const set = (patch: Partial<AdminSettings>) => setForm((f) => ({ ...(f ?? data!), ...patch }));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Configuration"
         title="Settings"
@@ -123,7 +123,7 @@ export default function AdminSettingsPage() {
         </p>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-3 lg:grid-cols-2">
         <Card>
           <CardHeader title="Feature toggles" subtitle="Control what's available in the app" />
           <div className="space-y-5 p-5 sm:p-6">
@@ -223,7 +223,7 @@ export default function AdminSettingsPage() {
           {current.admins.map((a) => (
             <li
               key={a.id}
-              className="flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-2/50 sm:px-6"
+              className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface-2/50 sm:px-5"
             >
               <Avatar name={a.name} />
               <div className="min-w-0 flex-1">

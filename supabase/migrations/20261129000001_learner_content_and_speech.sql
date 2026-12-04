@@ -202,7 +202,7 @@ values
     'SultiAI Team',
     'Pronunciation',
     'Practise the open vowels in "Maayong buntag"',
-    'Maayong buntag sa imong tanan!',
+    'Maayong buntag sa inyong tanan!',
     'Good morning to all of you!',
     'Keep the vowels open and avoid swallowing the final -ng.',
     true

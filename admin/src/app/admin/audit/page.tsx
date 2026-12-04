@@ -45,7 +45,7 @@ export default function AdminAuditLogsPage() {
   const totalPages = Math.max(1, Math.ceil(total / perPage));
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Security"
         title="Audit Logs"

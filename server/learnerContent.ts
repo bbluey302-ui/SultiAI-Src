@@ -397,15 +397,29 @@ export async function reportCommunityPost(input: {
   if (error) fail(error, COMMUNITY_REPORTS);
 }
 
+export interface TranslationExample {
+  phrase: string;
+  meaning: string;
+}
+
+export interface TranslationVocabItem {
+  word: string;
+  meaning: string;
+}
+
 export interface TranslationResult {
   translation: string;
-  sourceLanguage: ContentLanguage | 'auto';
+  sourceLanguage: string;
   /** Language detected by the provider when sourceLanguage was 'auto'. */
-  detectedSourceLanguage: ContentLanguage | null;
-  targetLanguage: ContentLanguage;
+  detectedSourceLanguage: string | null;
+  targetLanguage: string;
   literalMeaning: string;
   register: string;
   notes: string;
+  pronunciation?: string;
+  alternatives?: string[];
+  examples?: TranslationExample[];
+  vocabulary?: TranslationVocabItem[];
   provider: string;
   model: string;
   latencyMs: number;
@@ -417,21 +431,84 @@ const LANGUAGE_LABEL: Record<ContentLanguage, string> = {
   english: 'English',
 };
 
+const TRANSLATION_LANGUAGE_LABELS: Record<string, string> = {
+  english: 'English',
+  cebuano: 'Cebuano / Bisaya (Davao variant)',
+  filipino: 'Filipino / Tagalog',
+  hiligaynon: 'Hiligaynon / Ilonggo',
+  ilocano: 'Ilocano',
+  bikol: 'Bikol',
+  waray: 'Waray',
+  kapampangan: 'Kapampangan',
+  pangasinan: 'Pangasinan',
+  maranao: 'Maranao',
+  tausug: 'Tausug',
+  maguindanaon: 'Maguindanaon',
+  ja: 'Japanese',
+  ko: 'Korean',
+  'zh-cn': 'Chinese (Simplified)',
+  'zh-tw': 'Chinese (Traditional)',
+  ar: 'Arabic',
+  es: 'Spanish',
+  fr: 'French',
+  de: 'German',
+  pt: 'Portuguese',
+  th: 'Thai',
+  hi: 'Hindi',
+  ru: 'Russian',
+  it: 'Italian',
+  vi: 'Vietnamese',
+  id: 'Indonesian',
+  ms: 'Malay',
+  nl: 'Dutch',
+  pl: 'Polish',
+  tr: 'Turkish',
+  sv: 'Swedish',
+  no: 'Norwegian',
+  da: 'Danish',
+  fi: 'Finnish',
+  el: 'Greek',
+  cs: 'Czech',
+  ro: 'Romanian',
+  hu: 'Hungarian',
+  uk: 'Ukrainian',
+  he: 'Hebrew',
+  fa: 'Persian',
+  bn: 'Bengali',
+  ur: 'Urdu',
+  ta: 'Tamil',
+  sw: 'Swahili',
+};
+
+function resolveTranslationLanguage(raw: unknown, fallback?: string): string {
+  const key = String(raw || fallback || '').trim().toLowerCase();
+  if (TRANSLATION_LANGUAGE_LABELS[key]) return key;
+  if (key === 'bisaya' || key === 'ceb') return 'cebuano';
+  if (key === 'tagalog' || key === 'fil') return 'filipino';
+  if (key === 'en') return 'english';
+  throw new ContentStoreError(
+    `Unsupported language "${String(raw || '')}". Please choose a supported language from the catalog.`,
+    'INVALID_INPUT',
+    400
+  );
+}
+
 export async function translateLearnerText(input: {
   userId: string;
   text: unknown;
   sourceLanguage?: unknown;
   targetLanguage?: unknown;
+  includeLearningDetails?: boolean;
 }): Promise<TranslationResult> {
   const text = cleanText(input.text, 2000);
   if (!text) {
     throw new ContentStoreError('Text to translate is required.', 'INVALID_INPUT', 400);
   }
 
-  const targetLanguage = normalizeLanguage(input.targetLanguage, 'english');
-  const rawSource = String(input.sourceLanguage || 'auto').toLowerCase();
-  const sourceLanguage: ContentLanguage | 'auto' =
-    rawSource === 'auto' || rawSource === '' ? 'auto' : normalizeLanguage(rawSource, 'cebuano');
+  const targetLanguage = resolveTranslationLanguage(input.targetLanguage, 'english');
+  const rawSource = String(input.sourceLanguage || 'auto').trim().toLowerCase();
+  const sourceLanguage: string =
+    rawSource === 'auto' || rawSource === '' ? 'auto' : resolveTranslationLanguage(rawSource, 'cebuano');
 
   if (sourceLanguage !== 'auto' && sourceLanguage === targetLanguage) {
     return {
@@ -449,41 +526,63 @@ export async function translateLearnerText(input: {
   }
 
   const startedAt = Date.now();
-  const sourceLabel = sourceLanguage === 'auto' ? 'the detected language' : LANGUAGE_LABEL[sourceLanguage];
+  const sourceLabel =
+    sourceLanguage === 'auto'
+      ? 'the detected language'
+      : TRANSLATION_LANGUAGE_LABELS[sourceLanguage] || sourceLanguage;
+  const targetLabel = TRANSLATION_LANGUAGE_LABELS[targetLanguage] || targetLanguage;
+  const includeLearning = Boolean(input.includeLearningDetails) && targetLanguage === 'cebuano';
+
+  const learningSchema = includeLearning
+    ? `,
+  "pronunciation": "syllable-by-syllable pronunciation guide for the translation",
+  "alternatives": ["up to 2 natural alternative expressions if applicable"],
+  "examples": [{ "phrase": "short example sentence using the translation", "meaning": "English meaning" }],
+  "vocabulary": [{ "word": "key word or particle", "meaning": "concise English meaning" }]`
+    : '';
+
   const { data, result } = await chatJson<{
     translation?: string;
     detectedSourceLanguage?: string;
     literalMeaning?: string;
     register?: string;
     notes?: string;
+    pronunciation?: string;
+    alternatives?: unknown[];
+    examples?: unknown[];
+    vocabulary?: unknown[];
     confidence?: number;
   }>({
     agentId: targetLanguage === 'filipino' ? 'mika' : 'jen',
     mode: 'evaluation',
     temperature: 0.15,
-    maxTokens: 700,
+    maxTokens: includeLearning ? 1100 : 700,
     userId: input.userId,
     messages: [
       {
         role: 'system',
-        content:
-          'You are SultiAI\'s Philippine language translator for Davao learners. Translate faithfully between Cebuano/Bisaya, Filipino/Tagalog and English. Preserve politeness markers and local meaning; do not add commentary outside the JSON object.',
+        content: [
+          'You are SultiAI\'s Philippine language translator for Davao learners.',
+          'Translate faithfully between Cebuano/Bisaya, Filipino/Tagalog, and English.',
+          'When Cebuano/Bisaya is the target: prefer natural, conversational Cebuano/Bisaya; avoid awkward word-for-word translations; do NOT confuse Cebuano with Hiligaynon or other Visayan languages; recognize regional variations without labeling uncertain regional expressions as universally standard.',
+          'Preserve names, numbers, and relevant context. If the input is ambiguous, do not invent meanings.',
+          'Return ONLY the requested translation in the "translation" field with no extra explanations inside it. Do not add commentary outside the JSON object.',
+        ].join(' '),
       },
       {
         role: 'user',
-        content: `Translate from ${sourceLabel} to ${LANGUAGE_LABEL[targetLanguage]}.
+        content: `Translate from ${sourceLabel} to ${targetLabel}.
 
 Text:
 """${text}"""
 
 Return ONLY valid JSON:
 {
-  "translation": "natural translation",
-  "detectedSourceLanguage": "cebuano | filipino | english",
-  "literalMeaning": "short literal gloss in English",
+  "translation": "natural translation only",
+  "detectedSourceLanguage": "cebuano | filipino | english | or iso code",
+  "literalMeaning": "short English meaning or literal gloss",
   "register": "formal | casual | polite | neutral",
-  "notes": "one short usage or dialect note",
-  "confidence": 0.0
+  "notes": "one short usage or dialect note"${learningSchema}
 }`,
       },
     ],
@@ -495,7 +594,39 @@ Return ONLY valid JSON:
   }
 
   const detectedSourceLanguage =
-    sourceLanguage === 'auto' ? parseLanguage(data.detectedSourceLanguage) : sourceLanguage;
+    sourceLanguage === 'auto'
+      ? cleanText(data.detectedSourceLanguage, 32).toLowerCase() || null
+      : sourceLanguage;
+
+  const alternatives = includeLearning && Array.isArray(data.alternatives)
+    ? data.alternatives.map((item) => cleanText(item, 240)).filter(Boolean).slice(0, 3)
+    : undefined;
+
+  const examples = includeLearning && Array.isArray(data.examples)
+    ? data.examples
+        .map((item) => {
+          if (!item || typeof item !== 'object') return null;
+          const record = item as Record<string, unknown>;
+          const phrase = cleanText(record.phrase, 240);
+          const meaning = cleanText(record.meaning, 240);
+          return phrase && meaning ? { phrase, meaning } : null;
+        })
+        .filter((item): item is TranslationExample => item !== null)
+        .slice(0, 3)
+    : undefined;
+
+  const vocabulary = includeLearning && Array.isArray(data.vocabulary)
+    ? data.vocabulary
+        .map((item) => {
+          if (!item || typeof item !== 'object') return null;
+          const record = item as Record<string, unknown>;
+          const word = cleanText(record.word, 100);
+          const meaning = cleanText(record.meaning, 200);
+          return word && meaning ? { word, meaning } : null;
+        })
+        .filter((item): item is TranslationVocabItem => item !== null)
+        .slice(0, 6)
+    : undefined;
 
   return {
     translation,
@@ -505,6 +636,121 @@ Return ONLY valid JSON:
     literalMeaning: cleanText(data.literalMeaning, 1000),
     register: cleanText(data.register, 40) || 'neutral',
     notes: cleanText(data.notes, 400),
+    ...(includeLearning
+      ? {
+          pronunciation: cleanText(data.pronunciation, 400) || undefined,
+          alternatives: alternatives?.length ? alternatives : undefined,
+          examples: examples?.length ? examples : undefined,
+          vocabulary: vocabulary?.length ? vocabulary : undefined,
+        }
+      : {}),
+    provider: result.provider,
+    model: result.model,
+    latencyMs: Date.now() - startedAt,
+  };
+}
+
+export interface LiveReplySuggestion {
+  /** Short reply the listener can say, in the target language. */
+  suggestion: string;
+  /** English gloss of the suggested reply. */
+  translation: string;
+  provider: string;
+  model: string;
+  latencyMs: number;
+}
+
+/**
+ * Suggests what the listener can say next in a live conversation. This is an
+ * optional conversational aid, not a translation of the previous turn, so it is
+ * kept as a separate provider call with its own metering.
+ */
+export async function suggestLiveReply(input: {
+  userId: string;
+  original: unknown;
+  translation: unknown;
+  sourceLanguage?: unknown;
+  targetLanguage?: unknown;
+  history?: unknown;
+}): Promise<LiveReplySuggestion> {
+  const original = cleanText(input.original, 1200);
+  const translation = cleanText(input.translation, 1200);
+  if (!original || !translation) {
+    throw new ContentStoreError(
+      'The original line and its translation are both required for a suggestion.',
+      'INVALID_INPUT',
+      400
+    );
+  }
+
+  const targetLanguage = normalizeLanguage(input.targetLanguage, 'english');
+  const rawSource = String(input.sourceLanguage || 'auto').toLowerCase();
+  const sourceLabel =
+    rawSource === 'auto' || rawSource === ''
+      ? 'the detected language'
+      : LANGUAGE_LABEL[normalizeLanguage(rawSource, 'cebuano')];
+
+  const history = Array.isArray(input.history)
+    ? input.history
+        .slice(-6)
+        .map((entry) => {
+          if (!entry || typeof entry !== 'object') return '';
+          const record = entry as Record<string, unknown>;
+          const said = cleanText(record.original ?? record.text, 400);
+          const meant = cleanText(record.translated ?? record.translation, 400);
+          if (!said) return '';
+          return meant ? `- ${said} (English: ${meant})` : `- ${said}`;
+        })
+        .filter(Boolean)
+    : [];
+
+  const startedAt = Date.now();
+  const { data, result } = await chatJson<{
+    suggestion?: string;
+    translation?: string;
+  }>({
+    agentId: targetLanguage === 'filipino' ? 'mika' : 'jen',
+    mode: 'evaluation',
+    temperature: 0.4,
+    maxTokens: 320,
+    userId: input.userId,
+    messages: [
+      {
+        role: 'system',
+        content:
+          'You are SultiAI\'s live conversation assistant for Cebuano/Bisaya, Filipino/Tagalog, and English. Suggest one short, natural reply the listener can say next. Never invent facts, never answer on behalf of the other speaker, and never add commentary outside the JSON object.',
+      },
+      {
+        role: 'user',
+        content: `Two people are talking through a live translator.
+${history.length ? `Recent conversation:\n${history.join('\n')}\n` : ''}The other person said in ${sourceLabel}:
+"""${original}"""
+
+Its English meaning:
+"""${translation}"""
+
+The listener replies in ${LANGUAGE_LABEL[targetLanguage]}.
+Suggest one short, natural reply (maximum 30 words) the listener can say next. Keep it appropriate to the situation and to the other person's politeness level. Return ONLY valid JSON:
+{
+  "suggestion": "reply in ${LANGUAGE_LABEL[targetLanguage]}",
+  "translation": "English gloss of the suggested reply"
+}`,
+      },
+    ],
+  });
+
+  const suggestion = cleanText(data.suggestion, 500);
+  if (!suggestion) {
+    throw new ContentStoreError(
+      'The reply assistant returned an empty suggestion.',
+      'DB_ERROR',
+      502
+    );
+  }
+
+  return {
+    suggestion,
+    translation: cleanText(data.translation, 800) || suggestion,
     provider: result.provider,
     model: result.model,
     latencyMs: Date.now() - startedAt,

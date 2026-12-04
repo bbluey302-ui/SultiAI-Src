@@ -17,14 +17,28 @@ export interface SavedPhrase {
   createdAt: string;
 }
 
-export interface TranslationResult {
+export interface TranslationExample {
+  phrase: string;
+  meaning: string;
+}
+
+export interface TranslationVocabItem {
+  word: string;
+  meaning: string;
+}
+
+export interface TranslationResult<L extends string = ContentLanguage> {
   translation: string;
-  sourceLanguage: ContentLanguage | 'auto';
-  detectedSourceLanguage: ContentLanguage | null;
-  targetLanguage: ContentLanguage;
+  sourceLanguage: L | 'auto';
+  detectedSourceLanguage: L | null;
+  targetLanguage: L;
   literalMeaning: string;
   register: string;
   notes: string;
+  pronunciation?: string;
+  alternatives?: string[];
+  examples?: TranslationExample[];
+  vocabulary?: TranslationVocabItem[];
   provider: string;
   model: string;
   latencyMs: number;
@@ -195,11 +209,12 @@ export async function reportCommunityPost(id: string, reason?: string): Promise<
   });
 }
 
-export async function translateLearnerText(input: {
+export async function translateLearnerText<L extends string = ContentLanguage>(input: {
   text: string;
-  sourceLanguage?: ContentLanguage | 'auto';
-  targetLanguage: ContentLanguage;
-}): Promise<TranslationResult> {
+  sourceLanguage?: L | 'auto';
+  targetLanguage: L;
+  includeLearningDetails?: boolean;
+}): Promise<TranslationResult<L>> {
   return request('/api/sulti/translate', {
     method: 'POST',
     body: JSON.stringify(input),

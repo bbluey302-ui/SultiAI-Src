@@ -4,7 +4,7 @@ import {
   School, ArrowLeft, RefreshCw, ShieldCheck, Cpu, Mic, 
   Database, Server, CheckCircle2, TrendingUp, Sparkles, AlertCircle,
   Layers, MessageSquare, Compass, Shield, Settings, LogOut, Menu, X, ChevronRight, Search,
-  GraduationCap
+  GraduationCap, Languages, ArrowDownRight
 } from 'lucide-react';
 import { useAdminAuth } from './AdminAuthContext';
 import { AdminLogin } from './AdminLogin';
@@ -29,6 +29,89 @@ import { adminApi, ADMIN_API_BASE } from '../services/adminApi';
 interface AdminDashboardProps {
   onSwitchToMobileApp: () => void;
   initialRoute?: string;
+}
+
+type StatsRange = 'today' | '7d' | 'all';
+
+function Sparkline({
+  values,
+  color = '#0d9488',
+  height = 30,
+}: {
+  values: (number | null)[];
+  color?: string;
+  height?: number;
+}) {
+  const nums = values.map((v) => (v === null || Number.isNaN(v) ? 0 : v));
+  const max = Math.max(...nums, 1);
+  const min = Math.min(...nums, 0);
+  const span = Math.max(max - min, 1);
+  const w = 100;
+  const h = 30;
+  const step = nums.length > 1 ? w / (nums.length - 1) : w;
+  const d = nums
+    .map((v, i) => {
+      const x = (i * step).toFixed(1);
+      const y = (h - 3 - ((v - min) / span) * (h - 6)).toFixed(1);
+      return `${i === 0 ? 'M' : 'L'}${x},${y}`;
+    })
+    .join(' ');
+  return (
+    <svg viewBox={`0 0 ${w} ${h}`} className="w-full" style={{ height }} preserveAspectRatio="none">
+      <path d={d} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function deltaOf(values: (number | null)[]): number | null {
+  const clean = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+  if (clean.length < 2) return null;
+  const prev = clean[clean.length - 2];
+  const last = clean[clean.length - 1];
+  if (prev === 0) return last === 0 ? 0 : null;
+  return ((last - prev) / Math.abs(prev)) * 100;
+}
+
+function KpiCard({
+  label,
+  value,
+  sub,
+  series,
+  color,
+  invertDelta = false,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+  series: (number | null)[];
+  color: string;
+  invertDelta?: boolean;
+}) {
+  const delta = deltaOf(series);
+  const good = delta === null ? null : invertDelta ? delta <= 0 : delta >= 0;
+  return (
+    <div className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-xs font-semibold text-stone-500">{label}</span>
+        {delta !== null && (
+          <span
+            className={`inline-flex items-center gap-0.5 text-[10px] font-bold ${
+              good ? 'text-emerald-600' : 'text-rose-500'
+            }`}
+            title="Change vs previous period"
+          >
+            {delta >= 0 ? <TrendingUp className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+            {Math.abs(delta).toFixed(0)}%
+          </span>
+        )}
+      </div>
+      <div className="text-2xl font-black mt-1" style={{ color }}>
+        {value}
+      </div>
+      <Sparkline values={series} color={color} />
+      <span className="text-[11px] text-stone-400 mt-1 block">{sub}</span>
+    </div>
+  );
 }
 
 export type AdminRoute = 
@@ -61,10 +144,11 @@ export function AdminDashboard({ onSwitchToMobileApp, initialRoute = 'dashboard'
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [stats, setStats] = useState<SystemStats | null>(null);
+  const [statsRange, setStatsRange] = useState<StatsRange>('today');
 
   const fetchStats = async () => {
     try {
-      const res = await adminApi('/api/admin/system-stats');
+      const res = await adminApi(`/api/admin/system-stats?range=${statsRange}`);
       if (res.ok) {
         const data = await res.json();
         setStats(data);
@@ -79,7 +163,8 @@ export function AdminDashboard({ onSwitchToMobileApp, initialRoute = 'dashboard'
     fetchStats();
     const interval = setInterval(fetchStats, 10000);
     return () => clearInterval(interval);
-  }, [isAuthenticated]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, statsRange]);
 
   // If not authenticated, display Admin Login Gate
   if (!isAuthenticated) {
@@ -256,42 +341,110 @@ export function AdminDashboard({ onSwitchToMobileApp, initialRoute = 'dashboard'
           {/* Route Switching Engine */}
           {currentRoute === 'dashboard' && (
             <div className="space-y-6">
-              {/* Top KPI Cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm">
-                  <span className="text-xs font-semibold text-stone-500">Active Learners</span>
-                  <div className="text-2xl font-black text-stone-900 dark:text-white mt-1">
-                    {stats?.activeLearnersCount || 4} Students
-                  </div>
-                  <span className="text-[11px] text-emerald-600 font-medium flex items-center gap-1 mt-1">
-                    <TrendingUp className="w-3 h-3" /> JMCFI Cohort
-                  </span>
-                </div>
-
-                <div className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm">
-                  <span className="text-xs font-semibold text-stone-500">Practice Time</span>
-                  <div className="text-2xl font-black text-stone-900 dark:text-white mt-1">
-                    {stats?.totalPracticeHours || '128.4'} hrs
-                  </div>
-                  <span className="text-[11px] text-stone-400 mt-1 block">Recorded on-device</span>
-                </div>
-
-                <div className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm">
-                  <span className="text-xs font-semibold text-stone-500">Whisper Avg. WER</span>
-                  <div className="text-2xl font-black text-teal-600 mt-1">
-                    {stats?.whisperAvgWer || 11.2}%
-                  </div>
-                  <span className="text-[11px] text-stone-400 mt-1 block">88.8% acoustic precision</span>
-                </div>
-
-                <div className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm">
-                  <span className="text-xs font-semibold text-stone-500">mBERT Accuracy</span>
-                  <div className="text-2xl font-black text-indigo-600 mt-1">
-                    {stats?.bertIntentAccuracy || 94.7}%
-                  </div>
-                  <span className="text-[11px] text-stone-400 mt-1 block">F1 Visayan Intent Score</span>
+              {/* Time-range selector */}
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <h3 className="text-sm font-bold text-stone-700 dark:text-stone-200">Platform Telemetry</h3>
+                <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 dark:bg-stone-800/70 border border-stone-200 dark:border-stone-700">
+                  {(
+                    [
+                      ['today', 'Today'],
+                      ['7d', 'Last 7 Days'],
+                      ['all', 'All Time'],
+                    ] as [StatsRange, string][]
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setStatsRange(id)}
+                      className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+                        statsRange === id
+                          ? 'bg-teal-600 text-white shadow-sm'
+                          : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
                 </div>
               </div>
+
+              {/* Top KPI Cards with trend sparklines */}
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
+                <KpiCard
+                  label="Active Learners"
+                  value={`${stats?.activeLearnersInRange ?? stats?.activeLearnersCount ?? 4}`}
+                  sub={statsRange === 'today' ? 'Active in selected range' : `${stats?.activeLearnersCount ?? 0} total enrolled`}
+                  series={(stats?.series ?? []).map((p) => p.activeLearners)}
+                  color="#0d9488"
+                />
+                <KpiCard
+                  label="Practice Time"
+                  value={`${stats?.totalPracticeHours || '128.4'} hrs`}
+                  sub="Recorded on-device today"
+                  series={(stats?.series ?? []).map((p) => p.practiceMinutes)}
+                  color="#6366f1"
+                />
+                <KpiCard
+                  label="Whisper Avg. WER"
+                  value={`${stats?.whisperAvgWer || 11.2}%`}
+                  sub="Lower is better · acoustic precision"
+                  series={(stats?.series ?? []).map((p) => p.werAvg)}
+                  color="#f59e0b"
+                  invertDelta
+                />
+                <KpiCard
+                  label="mBERT Accuracy"
+                  value={`${stats?.bertIntentAccuracy || 94.7}%`}
+                  sub="Intent confidence · F1 Visayan score"
+                  series={(stats?.series ?? []).map((p) => p.intentAccuracy)}
+                  color="#8b5cf6"
+                />
+                <KpiCard
+                  label="Wearable Sessions"
+                  value={`${stats?.wearableSessions ?? 0}`}
+                  sub={`${stats?.wearableDevicesTotal ?? 0} paired devices · live sync`}
+                  series={(stats?.series ?? []).map((p) => p.wearableSessions)}
+                  color="#06b6d4"
+                />
+              </div>
+
+              {/* Dialect breakdown */}
+              {(stats?.dialectBreakdown?.length ?? 0) > 0 && (
+                <div className="bg-white dark:bg-[#11222D] p-5 rounded-2xl border border-stone-200 dark:border-white/10 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-sm font-bold text-stone-900 dark:text-white flex items-center gap-2">
+                      <Languages className="w-4 h-4 text-teal-600" />
+                      Dialect Breakdown
+                    </h4>
+                    <span className="text-[10px] font-mono text-stone-400">learners · AI events · practice min</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {stats!.dialectBreakdown!.map((row) => {
+                      const total = Math.max(
+                        1,
+                        stats!.dialectBreakdown!.reduce((sum, r) => sum + r.learners + r.aiEvents, 0)
+                      );
+                      const share = ((row.learners + row.aiEvents) / total) * 100;
+                      return (
+                        <div key={row.dialect} className="rounded-xl bg-stone-50 dark:bg-stone-800/40 border border-stone-100 dark:border-stone-700/60 p-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-stone-800 dark:text-stone-100">{row.label}</span>
+                            <span className="text-[10px] font-mono text-stone-400">{share.toFixed(0)}%</span>
+                          </div>
+                          <div className="mt-2 h-1.5 rounded-full bg-stone-200 dark:bg-stone-700 overflow-hidden">
+                            <div className="h-full rounded-full bg-teal-500" style={{ width: `${share}%` }} />
+                          </div>
+                          <div className="mt-2 flex items-center gap-3 text-[10px] font-semibold text-stone-500">
+                            <span>{row.learners} learners</span>
+                            <span>{row.aiEvents} AI events</span>
+                            <span>{row.practiceMinutes} min today</span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Quick Navigation Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

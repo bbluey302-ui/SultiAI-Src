@@ -25,6 +25,7 @@ import { sounds } from '@/src/utils/soundEffects';
 // ---------------------------------------------------------------------------
 type TrendPoint = { label: string; value: number };
 type ModeRow = { mode: string; requests: number; tokens: number };
+type DialectRow = { dialect: string; label: string; learners: number; spent30d: number; requests30d: number };
 type ProviderStat = {
   provider: string;
   requests: number;
@@ -54,6 +55,7 @@ type Overview = {
   pendingUpgrades: number;
   trend: TrendPoint[];
   byMode: ModeRow[];
+  byDialect: DialectRow[];
   byProvider: ProviderStat[];
   topUsers: TopUser[];
 };
@@ -351,6 +353,14 @@ export function AiTokensView() {
 
   const maxTrend = Math.max(1, ...(overview?.trend.map((point) => point.value) ?? [1]));
 
+  // Provider quota guardrails: warn at 80% usage, critical at 95%+ or non-active.
+  const quotaWarnings = providers
+    .map((row) => {
+      const pct = row.monthlyQuota > 0 ? (row.usedUnits / row.monthlyQuota) * 100 : 0;
+      return { row, pct };
+    })
+    .filter(({ row, pct }) => row.status !== 'active' || pct >= 80);
+
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -406,6 +416,22 @@ export function AiTokensView() {
           </button>
         ))}
       </div>
+
+      {quotaWarnings.length > 0 && (tab === 'overview' || tab === 'providers') && (
+        <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span className="flex-1">
+            {quotaWarnings.length} provider quota alert{quotaWarnings.length === 1 ? '' : 's'}:{' '}
+            {quotaWarnings
+              .map(({ row, pct }) =>
+                row.status !== 'active'
+                  ? `${row.provider} (${row.keyAlias}) is ${row.status}`
+                  : `${row.provider} (${row.keyAlias}) at ${Math.round(pct)}% of monthly quota`
+              )
+              .join(' · ')}
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
@@ -553,6 +579,52 @@ export function AiTokensView() {
                       <p className="text-xs font-semibold text-stone-400">No provider calls yet.</p>
                     )}
                   </div>
+                </div>
+              </div>
+
+              {/* Dialect breakdown — regional model load & token spend */}
+              <div className={card}>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-black text-stone-900 dark:text-white">Dialect breakdown</h3>
+                    <p className="text-[10px] font-semibold text-stone-400">
+                      Learners and 30-day token spend per target dialect
+                    </p>
+                  </div>
+                  <Users className="h-4 w-4 text-stone-300" />
+                </div>
+                <div className="mt-4 space-y-3">
+                  {(overview.byDialect ?? []).length === 0 && (
+                    <p className="text-xs font-semibold text-stone-400">No dialect data yet.</p>
+                  )}
+                  {(overview.byDialect ?? []).map((row) => {
+                    const total = Math.max(
+                      1,
+                      (overview.byDialect ?? []).reduce((sum, item) => sum + item.spent30d, 0)
+                    );
+                    return (
+                      <div key={row.dialect}>
+                        <div className="flex items-center justify-between text-[11px] font-bold">
+                          <span className="text-stone-700 dark:text-stone-200">
+                            {row.label}
+                            <span className="ml-1.5 font-semibold text-stone-400">
+                              {row.learners} learner{row.learners === 1 ? '' : 's'}
+                            </span>
+                          </span>
+                          <span className="text-stone-500">
+                            {fmt(row.spent30d)} tokens{' '}
+                            <span className="font-semibold text-stone-400">· {row.requests30d} calls</span>
+                          </span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-white/5">
+                          <div
+                            className="h-full rounded-full bg-indigo-500"
+                            style={{ width: `${(row.spent30d / total) * 100}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -811,6 +883,36 @@ export function AiTokensView() {
                         />
                       </label>
                     </div>
+                    {row.monthlyQuota > 0 && (
+                      <div className="mt-3">
+                        <div className="flex items-center justify-between text-[10px] font-bold">
+                          <span className="text-stone-400">Monthly quota usage</span>
+                          <span
+                            className={
+                              row.usedUnits / row.monthlyQuota >= 0.95
+                                ? 'text-rose-500'
+                                : row.usedUnits / row.monthlyQuota >= 0.8
+                                  ? 'text-amber-500'
+                                  : 'text-stone-500'
+                            }
+                          >
+                            {Math.round((row.usedUnits / row.monthlyQuota) * 100)}%
+                          </span>
+                        </div>
+                        <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-white/5">
+                          <div
+                            className={`h-full rounded-full ${
+                              row.usedUnits / row.monthlyQuota >= 0.95
+                                ? 'bg-rose-500'
+                                : row.usedUnits / row.monthlyQuota >= 0.8
+                                  ? 'bg-amber-500'
+                                  : 'bg-teal-500'
+                            }`}
+                            style={{ width: `${Math.min(100, (row.usedUnits / row.monthlyQuota) * 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
                     {row.lastError && (
                       <p className="mt-2 line-clamp-2 text-[10px] font-semibold text-rose-500">{row.lastError}</p>
                     )}

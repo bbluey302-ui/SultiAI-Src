@@ -58,7 +58,7 @@ export default function AdminLoginPage() {
         <ThemeToggle />
       </div>
 
-      <div className="anim-enter glass-3 glass-sheen glass-shadow w-full max-w-sm rounded-hero p-7 sm:p-8">
+      <div className="anim-enter glass-3 glass-sheen glass-shadow w-full max-w-sm rounded-hero p-6">
         <div className="text-center">
           <SultiMark className="mx-auto" />
           <h1 className="mt-6 text-lg font-semibold tracking-tight text-ink">SultiAI Admin</h1>

@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   Heart, MessageCircle, Flag, Plus, Send, AlertTriangle, 
   CheckCircle, Sparkles, Volume2, Search, Filter, ShieldCheck, 
   HelpCircle, MessageSquare, Loader2
 } from 'lucide-react';
 import { CommunityPost, CommunityComment } from '../types';
-import { speakBisaya } from '../utils/audio';
+import { playAudioUrl, speakBisaya, stopBisayaPlayback } from '../utils/audio';
+import { communityAudioUrl } from '../data/communityAudio';
 import { sounds } from '../utils/soundEffects';
 import { UserAvatar } from './shared/UserAvatar';
 import {
@@ -47,6 +48,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   const [reportModalPostId, setReportModalPostId] = useState<string | null>(null);
   const [reportSuccess, setReportSuccess] = useState(false);
   const [playingPostId, setPlayingPostId] = useState<string | null>(null);
+  const playSeqRef = useRef(0);
 
   const loadPosts = async () => {
     setIsLoading(true);
@@ -66,6 +68,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
   useEffect(() => {
     void loadPosts();
+    return () => stopBisayaPlayback();
   }, []);
 
   const replacePost = (postId: string, updater: (post: CommunityPost) => CommunityPost) => {
@@ -93,12 +96,31 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
     }
   };
 
-  // Play audio for post
+  // Play/stop audio for a post. speakBisaya cancels any in-flight speech or
+  // TTS audio before starting, so playback never overlaps.
   const handlePlayAudio = async (postId: string, text: string) => {
+    const seq = ++playSeqRef.current;
+    if (playingPostId === postId) {
+      stopBisayaPlayback();
+      setPlayingPostId(null);
+      return;
+    }
     setPlayingPostId(postId);
     sounds.playTap();
-    await speakBisaya(text);
-    setPlayingPostId(null);
+    try {
+      // Curated seed posts ship pre-rendered clips so pronunciation is
+      // identical on every device; other posts use live TTS.
+      const clip = communityAudioUrl(text);
+      if (clip) {
+        await playAudioUrl(clip);
+      } else {
+        await speakBisaya(text, 0.9, 'cebuano');
+      }
+    } finally {
+      // Only the latest request may clear the playing state — a cancelled
+      // utterance resolving late must not wipe a newer playback's indicator.
+      if (playSeqRef.current === seq) setPlayingPostId(null);
+    }
   };
 
   // Add Comment
@@ -306,7 +328,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     className={`p-1.5 rounded-xl shrink-0 transition-all cursor-pointer ${
                       isPlayingAudio ? 'bg-teal-500 text-white animate-pulse' : 'bg-teal-50 dark:bg-teal-950/80 hover:bg-teal-100 dark:hover:bg-teal-900/80 text-teal-700 dark:text-teal-300'
                     }`}
-                    title="Listen to phrase"
+                    title={isPlayingAudio ? 'Stop playback' : 'Listen to phrase'}
+                    aria-label={isPlayingAudio ? 'Stop phrase playback' : 'Play phrase'}
+                    aria-pressed={isPlayingAudio}
                   >
                     <Volume2 className="w-4 h-4" />
                   </button>

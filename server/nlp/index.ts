@@ -20,8 +20,10 @@ import {
   getEmbeddingBackend,
   getEmbeddingBackends,
   getLastEmbeddingBackend,
+  probeNvidiaEmbeddings,
   warmEmbeddingBackends,
   type EmbeddingBackend,
+  type HostedEmbeddingProbe,
   type RemoteIntentResult,
 } from './embeddings';
 import {
@@ -39,10 +41,17 @@ export {
   getEmbeddingBackends,
   getLastEmbeddingBackend,
   getLocalBertStatus,
+  probeNvidiaEmbeddings,
   warmEmbeddingBackends,
   warmLocalBert,
 };
-export type { IntentId, LocalNlpResult, EmbeddingBackend, LocalBertStatus };
+export type {
+  IntentId,
+  LocalNlpResult,
+  EmbeddingBackend,
+  HostedEmbeddingProbe,
+  LocalBertStatus,
+};
 
 export type NlpSource = 'local' | 'hybrid' | 'embedding';
 
@@ -125,6 +134,12 @@ function mergeAlternatives(
 function localResult(local: LocalNlpResult, startedAt: number): BertNlpResult {
   const latencyMs = Math.round((performance.now() - startedAt) * 100) / 100;
   lastEngine = 'local-tfidf';
+  if (process.env.NODE_ENV !== 'test') {
+    console.log(
+      `[NLP] Actual NLP provider: offline TF-IDF/rules -> ${local.predictedIntent} ` +
+        `(${local.intentConfidence}) in ${latencyMs}ms`
+    );
+  }
   return {
     ...local,
     engine: 'local-tfidf',

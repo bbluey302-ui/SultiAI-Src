@@ -258,7 +258,7 @@ export default function AdminAiTokensPage() {
       {/* ---------------------------------------------------------------- */}
       {tab === 'overview' && (
         <div className="space-y-6">
-          <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" step={0.05}>
+          <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" step={0.05}>
             <StaggerItem index={0}>
               <StatCard
                 label="Token wallets"
@@ -297,16 +297,16 @@ export default function AdminAiTokensPage() {
             </StaggerItem>
           </Stagger>
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="p-6">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card className="p-5">
               <CardHeader title="Tokens charged" subtitle="Last 7 days (uncached calls)" />
-              <div className="pt-6">
+              <div className="pt-4">
                 <LineChart data={overview.trend} color={chartColor(1)} gradientId="ai-tokens-trend" />
               </div>
             </Card>
-            <Card className="p-6">
+            <Card className="p-5">
               <CardHeader title="Usage mix" subtitle="Token share by mode (30 days)" />
-              <div className="pt-6">
+              <div className="pt-4">
                 <DonutChart
                   data={overview.byMode.map((mode) => ({
                     label: mode.mode,
@@ -317,7 +317,7 @@ export default function AdminAiTokensPage() {
             </Card>
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader title="Provider traffic" subtitle="Requests, charged tokens and latency" />
               <div className="overflow-x-auto">
