@@ -154,7 +154,9 @@ const LivePreview: React.FC<{ mode: AgentMode; coach?: PreviewCoach }> = ({ mode
             <div className="mt-1.5 flex items-end justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[11.5px] font-bold text-ink">SULTI is listening…</div>
-                <div className="text-[9.5px] text-muted">Speak naturally in your target language</div>
+                <div className="text-[9.5px] text-muted">
+                  Speak naturally in your target language
+                </div>
               </div>
               <div className="flex items-end gap-[3px] h-6 shrink-0 pr-0.5" aria-hidden>
                 {[1, 2, 3, 4, 5].map((n) => (

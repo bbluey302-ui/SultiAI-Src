@@ -15,10 +15,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import {
-  TranslationResult,
-  translateLearnerText,
-} from '../../services/learnerContentService';
+import { TranslationResult, translateLearnerText } from '../../services/learnerContentService';
 import {
   getLanguageById,
   isLanguagePairSupported,
@@ -38,7 +35,12 @@ function loadSavedPair(): { source: string; target: string } {
     const raw = localStorage.getItem(PAIR_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as { source?: string; target?: string };
-      if (parsed.source && parsed.target && getLanguageById(parsed.source) && getLanguageById(parsed.target)) {
+      if (
+        parsed.source &&
+        parsed.target &&
+        getLanguageById(parsed.source) &&
+        getLanguageById(parsed.target)
+      ) {
         return { source: parsed.source, target: parsed.target };
       }
     }
@@ -54,7 +56,9 @@ function loadRecentIds(): string[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed.filter((id): id is string => typeof id === 'string' && Boolean(getLanguageById(id))).slice(0, 6);
+        return parsed
+          .filter((id): id is string => typeof id === 'string' && Boolean(getLanguageById(id)))
+          .slice(0, 6);
       }
     }
   } catch {
@@ -109,7 +113,10 @@ export const TextTranslatorPanel: React.FC = () => {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PAIR_STORAGE_KEY, JSON.stringify({ source: sourceLanguage, target: targetLanguage }));
+      localStorage.setItem(
+        PAIR_STORAGE_KEY,
+        JSON.stringify({ source: sourceLanguage, target: targetLanguage })
+      );
     } catch {
       // ignore
     }
@@ -270,7 +277,9 @@ export const TextTranslatorPanel: React.FC = () => {
     setSpeaking(true);
     try {
       const ttsLang =
-        targetLanguage === 'cebuano' || targetLanguage === 'filipino' || targetLanguage === 'english'
+        targetLanguage === 'cebuano' ||
+        targetLanguage === 'filipino' ||
+        targetLanguage === 'english'
           ? targetLanguage
           : 'english';
       await speakBisaya(result.translation, 0.88, ttsLang);
@@ -318,13 +327,13 @@ export const TextTranslatorPanel: React.FC = () => {
 
   const hasLearningDetails = Boolean(
     targetLanguage === 'cebuano' &&
-      result &&
-      (result.literalMeaning ||
-        result.pronunciation ||
-        result.notes ||
-        (result.alternatives && result.alternatives.length > 0) ||
-        (result.examples && result.examples.length > 0) ||
-        (result.vocabulary && result.vocabulary.length > 0))
+    result &&
+    (result.literalMeaning ||
+      result.pronunciation ||
+      result.notes ||
+      (result.alternatives && result.alternatives.length > 0) ||
+      (result.examples && result.examples.length > 0) ||
+      (result.vocabulary && result.vocabulary.length > 0))
   );
 
   return (
@@ -516,7 +525,9 @@ export const TextTranslatorPanel: React.FC = () => {
               <p className="text-xs text-rose-500 font-medium">{error}</p>
               <button
                 type="button"
-                onClick={() => void runTranslation(sourceText, sourceLanguage, targetLanguage, true)}
+                onClick={() =>
+                  void runTranslation(sourceText, sourceLanguage, targetLanguage, true)
+                }
                 className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-500 text-white text-xs font-semibold hover:opacity-90 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -528,9 +539,7 @@ export const TextTranslatorPanel: React.FC = () => {
               {result.translation}
             </p>
           ) : (
-            <p className="py-6 text-sm text-muted/70 italic">
-              Your translation will appear here.
-            </p>
+            <p className="py-6 text-sm text-muted/70 italic">Your translation will appear here.</p>
           )}
         </section>
       </div>

@@ -1,18 +1,53 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  X, Sparkles, BookOpen, Volume2, ArrowRight, RotateCcw, 
-  CheckCircle2, Compass, Play, ChevronRight, Lock, 
-  Award, ShieldCheck, Heart, Mic, MicOff, AlertCircle, 
-  RefreshCw, Bookmark, Star, ArrowLeft, MessageSquare, Check, HelpCircle
+import {
+  X,
+  Sparkles,
+  BookOpen,
+  Volume2,
+  ArrowRight,
+  RotateCcw,
+  CheckCircle2,
+  Compass,
+  Play,
+  ChevronRight,
+  Lock,
+  Award,
+  ShieldCheck,
+  Heart,
+  Mic,
+  MicOff,
+  AlertCircle,
+  RefreshCw,
+  Bookmark,
+  Star,
+  ArrowLeft,
+  MessageSquare,
+  Check,
+  HelpCircle,
 } from 'lucide-react';
-import { 
-  ScenarioLanguageId, ScenarioCategory, AdventureScenario, SceneNode,
-  SceneChoice, ScenarioAdventureProgress, SCENARIO_CATEGORIES,
-  getScenariosForLanguage, getStoredScenarioProgress, saveScenarioProgress
+import {
+  ScenarioLanguageId,
+  ScenarioCategory,
+  AdventureScenario,
+  SceneNode,
+  SceneChoice,
+  ScenarioAdventureProgress,
+  SCENARIO_CATEGORIES,
+  getScenariosForLanguage,
+  getStoredScenarioProgress,
+  saveScenarioProgress,
 } from '../../data/scenarioAdventureData';
-import { speakBisaya, startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../../utils/audio';
+import {
+  speakBisaya,
+  startAudioRecording,
+  microphoneUnavailableMessage,
+  AudioRecorderController,
+} from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
-import { saveScenarioAttemptToSupabase, syncScenarioProgressToSupabase } from '../../services/supabaseClient';
+import {
+  saveScenarioAttemptToSupabase,
+  syncScenarioProgressToSupabase,
+} from '../../services/supabaseClient';
 import { authHeaders } from '../../services/tokenService';
 import confetti from 'canvas-confetti';
 import { useAuth } from '../../context/AuthContext';
@@ -47,7 +82,9 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   });
 
   // 2. Navigation screens: 'library' | 'briefing' | 'story' | 'completion'
-  const [currentScreen, setCurrentScreen] = useState<'library' | 'briefing' | 'story' | 'completion'>('library');
+  const [currentScreen, setCurrentScreen] = useState<
+    'library' | 'briefing' | 'story' | 'completion'
+  >('library');
 
   // 3. Category filter
   const [selectedCategory, setSelectedCategory] = useState<ScenarioCategory | 'all'>('all');
@@ -63,13 +100,18 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   const [visitedNodes, setVisitedNodes] = useState<string[]>([]);
   const [showTranslations, setShowTranslations] = useState<boolean>(true);
   const [showVocabDrawer, setShowVocabDrawer] = useState<boolean>(false);
-  const [pathChoicesHistory, setPathChoicesHistory] = useState<{ nodeId: string; choiceText: string }[]>([]);
+  const [pathChoicesHistory, setPathChoicesHistory] = useState<
+    { nodeId: string; choiceText: string }[]
+  >([]);
 
   // 6. Interactive choice & fill-blank state
   const [selectedChoiceId, setSelectedChoiceId] = useState<string | null>(null);
   const [choiceFeedback, setChoiceFeedback] = useState<string | null>(null);
   const [selectedBlankOption, setSelectedBlankOption] = useState<string | null>(null);
-  const [blankFeedback, setBlankFeedback] = useState<{ isCorrect: boolean; explanation: string } | null>(null);
+  const [blankFeedback, setBlankFeedback] = useState<{
+    isCorrect: boolean;
+    explanation: string;
+  } | null>(null);
   // Scores that were actually observed at checkpoints. The completion score is
   // their average, so the story does not report a fabricated 92% when nothing
   // was measured.
@@ -133,11 +175,13 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   if (!isOpen) return null;
 
   const scenariosList = getScenariosForLanguage(selectedLanguage);
-  const filteredScenarios = selectedCategory === 'all'
-    ? scenariosList
-    : scenariosList.filter(s => s.category === selectedCategory);
+  const filteredScenarios =
+    selectedCategory === 'all'
+      ? scenariosList
+      : scenariosList.filter((s) => s.category === selectedCategory);
 
-  const currentNode: SceneNode | null = activeScenario && currentNodeId ? activeScenario.nodes[currentNodeId] || null : null;
+  const currentNode: SceneNode | null =
+    activeScenario && currentNodeId ? activeScenario.nodes[currentNodeId] || null : null;
 
   // Change language track
   const handleSelectLanguage = (lang: ScenarioLanguageId) => {
@@ -197,7 +241,9 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     if (choice.feedbackNote) {
       setChoiceFeedback(choice.feedbackNote);
     } else {
-      setChoiceFeedback(choice.isOptimal ? 'A polite and natural response!' : 'Understood, advancing the story.');
+      setChoiceFeedback(
+        choice.isOptimal ? 'A polite and natural response!' : 'Understood, advancing the story.'
+      );
     }
   };
 
@@ -205,15 +251,15 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   const handleConfirmChoice = (choice: SceneChoice) => {
     sounds.playTap();
     if (!activeScenario) return;
-    setPathChoicesHistory(prev => [...prev, { nodeId: currentNodeId, choiceText: choice.text }]);
-    setNodeScores(prev => ({ ...prev, [currentNodeId]: choice.isOptimal ? 100 : 65 }));
+    setPathChoicesHistory((prev) => [...prev, { nodeId: currentNodeId, choiceText: choice.text }]);
+    setNodeScores((prev) => ({ ...prev, [currentNodeId]: choice.isOptimal ? 100 : 65 }));
     setSelectedChoiceId(null);
     setChoiceFeedback(null);
 
     const nextNode = activeScenario.nodes[choice.nextNodeId];
     if (nextNode) {
       setCurrentNodeId(choice.nextNodeId);
-      setVisitedNodes(prev => [...prev, choice.nextNodeId]);
+      setVisitedNodes((prev) => [...prev, choice.nextNodeId]);
       if (nextNode.isEnding) {
         handleTriggerEnding(nextNode, choice.isOptimal ? 100 : 65);
       }
@@ -231,7 +277,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
       explanation: currentNode.fillBlank.explanation,
     });
     if (isCorrect) {
-      setNodeScores(prev => ({ ...prev, [currentNodeId]: 100 }));
+      setNodeScores((prev) => ({ ...prev, [currentNodeId]: 100 }));
       sounds.playCorrect();
     }
   };
@@ -244,7 +290,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setSelectedBlankOption(null);
     setBlankFeedback(null);
     setCurrentNodeId(nextId);
-    setVisitedNodes(prev => [...prev, nextId]);
+    setVisitedNodes((prev) => [...prev, nextId]);
     const nextNode = activeScenario.nodes[nextId];
     if (nextNode?.isEnding) {
       handleTriggerEnding(nextNode, 100);
@@ -257,7 +303,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     if (!activeScenario || !currentNode?.nextNodeId) return;
     const nextId = currentNode.nextNodeId;
     setCurrentNodeId(nextId);
-    setVisitedNodes(prev => [...prev, nextId]);
+    setVisitedNodes((prev) => [...prev, nextId]);
     const nextNode = activeScenario.nodes[nextId];
     if (nextNode?.isEnding) {
       handleTriggerEnding(nextNode);
@@ -363,13 +409,14 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
 
       setRecordedTranscript(String(data.userTranscript || ''));
       const spokenScore = Number(data.overallScore) || 0;
-      setNodeScores(prev => ({ ...prev, [currentNodeId]: spokenScore }));
+      setNodeScores((prev) => ({ ...prev, [currentNodeId]: spokenScore }));
       setSpeakingEvalResult({
         overallScore: spokenScore,
         passed: Boolean(data.passed),
         feedbackSummary: data.feedback?.summary || '',
         improvementTip: data.feedback?.improvementTip || '',
-        suggestedAlternative: data.feedback?.suggestedAlternative || currentNode.speakingPrompt.referenceText,
+        suggestedAlternative:
+          data.feedback?.suggestedAlternative || currentNode.speakingPrompt.referenceText,
       });
 
       if (data.passed) {
@@ -399,7 +446,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
     setRecordedTranscript('');
     setRecordedBase64Audio(null);
     setCurrentNodeId(nextId);
-    setVisitedNodes(prev => [...prev, nextId]);
+    setVisitedNodes((prev) => [...prev, nextId]);
     const nextNode = activeScenario.nodes[nextId];
     if (nextNode?.isEnding) {
       handleTriggerEnding(nextNode, score, passed);
@@ -443,8 +490,8 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
 
     // Update progress state
     const isNewlyCompleted = !progress.completedScenarios.includes(activeScenario.id);
-    const updatedCompleted = isNewlyCompleted 
-      ? [...progress.completedScenarios, activeScenario.id] 
+    const updatedCompleted = isNewlyCompleted
+      ? [...progress.completedScenarios, activeScenario.id]
       : progress.completedScenarios;
 
     // Unlock new categories dynamically
@@ -490,14 +537,17 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
         category: activeScenario.category,
         language: selectedLanguage,
         endingId: endingNode.id,
-        completedObjectives: endingNode.endingData?.objectivesAchieved || activeScenario.communicationObjectives,
+        completedObjectives:
+          endingNode.endingData?.objectivesAchieved || activeScenario.communicationObjectives,
         overallScore,
         speechTranscript: recordedTranscript || undefined,
-        evaluationFeedback: speakingEvalResult ? {
-          summary: speakingEvalResult.feedbackSummary,
-          improvementTip: speakingEvalResult.improvementTip,
-          suggestedAlternative: speakingEvalResult.suggestedAlternative,
-        } : undefined,
+        evaluationFeedback: speakingEvalResult
+          ? {
+              summary: speakingEvalResult.feedbackSummary,
+              improvementTip: speakingEvalResult.improvementTip,
+              suggestedAlternative: speakingEvalResult.suggestedAlternative,
+            }
+          : undefined,
         passed: speakingPassed,
         xpEarned: earnedXp,
       },
@@ -533,7 +583,6 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-hidden animate-fadeIn">
       <div className="w-full max-w-xl max-h-[94vh] bg-[#0c1a24] text-white rounded-3xl border border-purple-500/30 shadow-2xl flex flex-col overflow-hidden relative font-sans">
-        
         {/* ================================================================= */}
         {/* TOP APP BAR & LANGUAGE SELECTOR                                   */}
         {/* ================================================================= */}
@@ -603,7 +652,6 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
         {/* MAIN BODY CONTAINER                                               */}
         {/* ================================================================= */}
         <div className="flex-1 overflow-y-auto overscroll-contain flex flex-col">
-          
           {/* SCREEN 1: SCENARIO LIBRARY & PROGRESS -------------------------- */}
           {currentScreen === 'library' && (
             <div className="p-4 space-y-4">
@@ -615,9 +663,10 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                     Interactive Story Adventures
                   </h4>
                   <p className="text-xs text-stone-300 mt-0.5 leading-relaxed">
-                    Practice real-life conversations through branching visual stories. Make choices, speak naturally, and learn how to communicate in everyday situations.
+                    Practice real-life conversations through branching visual stories. Make choices,
+                    speak naturally, and learn how to communicate in everyday situations.
                   </p>
-                  
+
                   {/* Progress Stats Bar */}
                   <div className="flex items-center gap-4 mt-3 pt-2.5 border-t border-white/10 text-xs font-mono">
                     <div className="flex items-center gap-1.5 text-purple-300">
@@ -629,7 +678,8 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                       <span>{progress.totalScenarioXp} Story XP</span>
                     </div>
                     <div className="text-[11px] text-stone-400">
-                      Target: {selectedLanguage === 'cebuano' ? 'Bisaya/Cebuano' : 'Filipino/Tagalog'}
+                      Target:{' '}
+                      {selectedLanguage === 'cebuano' ? 'Bisaya/Cebuano' : 'Filipino/Tagalog'}
                     </div>
                   </div>
                 </div>
@@ -690,16 +740,26 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                         isLocked
                           ? 'bg-stone-900/40 border-stone-800 opacity-60 cursor-not-allowed'
                           : isCompleted
-                          ? 'bg-[#132736] border-teal-500/40 hover:border-teal-400 cursor-pointer shadow-md'
-                          : 'bg-[#152a3b] border-white/10 hover:border-purple-500/50 hover:bg-[#183145] cursor-pointer shadow-md'
+                            ? 'bg-[#132736] border-teal-500/40 hover:border-teal-400 cursor-pointer shadow-md'
+                            : 'bg-[#152a3b] border-white/10 hover:border-purple-500/50 hover:bg-[#183145] cursor-pointer shadow-md'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-start gap-3">
-                          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 ${
-                            isCompleted ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30' : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                          }`}>
-                            {sc.category === 'food_shopping' ? '🍲' : sc.category === 'travel_directions' ? '🚙' : sc.category === 'school_work' ? '🏫' : '🤝'}
+                          <div
+                            className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0 ${
+                              isCompleted
+                                ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30'
+                                : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
+                            }`}
+                          >
+                            {sc.category === 'food_shopping'
+                              ? '🍲'
+                              : sc.category === 'travel_directions'
+                                ? '🚙'
+                                : sc.category === 'school_work'
+                                  ? '🏫'
+                                  : '🤝'}
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
@@ -791,19 +851,30 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
               {/* Roles & Objectives */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="p-3 bg-[#132736] rounded-xl border border-white/10 space-y-1">
-                  <span className="text-[10px] font-mono text-stone-400 font-bold uppercase">Your Role</span>
+                  <span className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                    Your Role
+                  </span>
                   <p className="text-xs text-white font-bold">{activeScenario.learnerRole}</p>
                   <p className="text-[11px] text-stone-400">
-                    Interacting with: {activeScenario.charactersInvolved.filter(c => !c.toLowerCase().includes('you')).join(', ')}
+                    Interacting with:{' '}
+                    {activeScenario.charactersInvolved
+                      .filter((c) => !c.toLowerCase().includes('you'))
+                      .join(', ')}
                   </p>
                 </div>
 
                 <div className="p-3 bg-[#132736] rounded-xl border border-white/10 space-y-1">
-                  <span className="text-[10px] font-mono text-stone-400 font-bold uppercase">Language Track</span>
+                  <span className="text-[10px] font-mono text-stone-400 font-bold uppercase">
+                    Language Track
+                  </span>
                   <p className="text-xs text-teal-300 font-bold">
-                    {selectedLanguage === 'cebuano' ? 'Bisaya / Cebuano (Akademyang Bisaya)' : 'Filipino / Tagalog (KWF)'}
+                    {selectedLanguage === 'cebuano'
+                      ? 'Bisaya / Cebuano (Akademyang Bisaya)'
+                      : 'Filipino / Tagalog (KWF)'}
                   </p>
-                  <p className="text-[11px] text-stone-400">Difficulty: {activeScenario.difficulty}</p>
+                  <p className="text-[11px] text-stone-400">
+                    Difficulty: {activeScenario.difficulty}
+                  </p>
                 </div>
               </div>
 
@@ -866,7 +937,6 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
           {/* SCREEN 3: INTERACTIVE STORY SCENE ENGINE ---------------------- */}
           {currentScreen === 'story' && activeScenario && currentNode && (
             <div className="flex-1 flex flex-col justify-between p-4 space-y-4">
-              
               {/* Scene Backdrop & Story Context Banner */}
               <div className="relative rounded-2xl overflow-hidden border border-purple-500/30 bg-gradient-to-b from-[#182b3a] to-[#0d1822] p-4 shadow-xl">
                 <div className="flex items-center justify-between text-xs text-stone-400 pb-2 border-b border-white/10">
@@ -924,7 +994,8 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
 
                     {currentNode.culturalNote && (
                       <div className="mt-2 p-2 bg-purple-950/40 rounded-lg border border-purple-800/40 text-[10px] text-purple-200">
-                        💬 <strong>Context Note: </strong>{currentNode.culturalNote}
+                        💬 <strong>Context Note: </strong>
+                        {currentNode.culturalNote}
                       </div>
                     )}
                   </div>
@@ -933,7 +1004,6 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
 
               {/* INTERACTION AREA (Changes by Interaction Type) */}
               <div className="p-4 bg-[#112433] rounded-2xl border border-white/10 space-y-3">
-                
                 {/* 1. READ & CONTINUE ---------------------------------------- */}
                 {currentNode.interactionType === 'read_continue' && (
                   <div className="space-y-3">
@@ -955,7 +1025,9 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between text-xs text-stone-300">
                       <span className="font-bold">What will you say next?</span>
-                      <span className="text-[10px] text-stone-400 font-mono">Select best reply</span>
+                      <span className="text-[10px] text-stone-400 font-mono">
+                        Select best reply
+                      </span>
                     </div>
 
                     <div className="space-y-2">
@@ -1004,7 +1076,9 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                     {selectedChoiceId && (
                       <button
                         onClick={() => {
-                          const chosen = currentNode.choices?.find(c => c.id === selectedChoiceId);
+                          const chosen = currentNode.choices?.find(
+                            (c) => c.id === selectedChoiceId
+                          );
                           if (chosen) handleConfirmChoice(chosen);
                         }}
                         className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all mt-2"
@@ -1045,9 +1119,13 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                     </div>
 
                     {blankFeedback && (
-                      <div className={`p-2.5 rounded-xl border text-xs ${
-                        blankFeedback.isCorrect ? 'bg-teal-950/40 border-teal-800/50 text-teal-200' : 'bg-rose-950/40 border-rose-800/50 text-rose-200'
-                      }`}>
+                      <div
+                        className={`p-2.5 rounded-xl border text-xs ${
+                          blankFeedback.isCorrect
+                            ? 'bg-teal-950/40 border-teal-800/50 text-teal-200'
+                            : 'bg-rose-950/40 border-rose-800/50 text-rose-200'
+                        }`}
+                      >
                         {blankFeedback.isCorrect ? '✓ Correct! ' : '✕ Try again. '}
                         {blankFeedback.explanation}
                       </div>
@@ -1093,8 +1171,8 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                       <button
                         onClick={isRecording ? handleStopRecording : handleStartRecording}
                         className={`w-14 h-14 rounded-full flex items-center justify-center text-xl cursor-pointer transition-all shadow-lg active:scale-95 ${
-                          isRecording 
-                            ? 'bg-rose-600 hover:bg-rose-500 text-white animate-pulse' 
+                          isRecording
+                            ? 'bg-rose-600 hover:bg-rose-500 text-white animate-pulse'
                             : 'bg-purple-600 hover:bg-purple-500 text-white'
                         }`}
                         title={isRecording ? 'Stop Recording' : 'Start Recording'}
@@ -1103,14 +1181,18 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                       </button>
 
                       <span className="text-[11px] text-stone-300 font-mono font-bold">
-                        {isRecording ? `Recording... 00:${recordingSeconds.toString().padStart(2, '0')}` : 'Tap mic to speak your response'}
+                        {isRecording
+                          ? `Recording... 00:${recordingSeconds.toString().padStart(2, '0')}`
+                          : 'Tap mic to speak your response'}
                       </span>
                     </div>
 
                     {/* Live Transcript Display */}
                     {recordedTranscript && (
                       <div className="p-3 bg-black/50 rounded-xl border border-purple-500/30 text-xs">
-                        <span className="text-[10px] font-mono text-stone-400 uppercase font-bold">Transcribed:</span>
+                        <span className="text-[10px] font-mono text-stone-400 uppercase font-bold">
+                          Transcribed:
+                        </span>
                         <p className="text-white font-medium mt-0.5">"{recordedTranscript}"</p>
                       </div>
                     )}
@@ -1145,25 +1227,34 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
 
                     {/* AI Feedback Display */}
                     {speakingEvalResult && (
-                      <div className={`p-3 rounded-xl space-y-2 text-xs ${
-                        speakingEvalResult.passed
-                          ? 'bg-teal-950/40 border border-teal-700/50'
-                          : 'bg-amber-950/40 border border-amber-700/50'
-                      }`}>
+                      <div
+                        className={`p-3 rounded-xl space-y-2 text-xs ${
+                          speakingEvalResult.passed
+                            ? 'bg-teal-950/40 border border-teal-700/50'
+                            : 'bg-amber-950/40 border border-amber-700/50'
+                        }`}
+                      >
                         <div className="flex items-center justify-between">
-                          <span className={`font-bold ${speakingEvalResult.passed ? 'text-teal-300' : 'text-amber-300'}`}>
+                          <span
+                            className={`font-bold ${speakingEvalResult.passed ? 'text-teal-300' : 'text-amber-300'}`}
+                          >
                             Score: {speakingEvalResult.overallScore}%
                           </span>
-                          <span className={`text-[10px] font-mono ${speakingEvalResult.passed ? 'text-teal-400' : 'text-amber-400'}`}>
+                          <span
+                            className={`text-[10px] font-mono ${speakingEvalResult.passed ? 'text-teal-400' : 'text-amber-400'}`}
+                          >
                             {speakingEvalResult.passed ? 'PASSED ✓' : 'NEEDS PRACTICE'}
                           </span>
                         </div>
                         <p className="text-stone-200">{speakingEvalResult.feedbackSummary}</p>
                         <p className="text-teal-200/90 text-[11px]">
-                          <strong>💡 Tip: </strong>{speakingEvalResult.improvementTip}
+                          <strong>💡 Tip: </strong>
+                          {speakingEvalResult.improvementTip}
                         </p>
                         <button
-                          onClick={speakingEvalResult.passed ? handleAdvanceSpeaking : handleRetrySpeaking}
+                          onClick={
+                            speakingEvalResult.passed ? handleAdvanceSpeaking : handleRetrySpeaking
+                          }
                           className={`w-full py-2.5 text-white rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-md mt-2 ${
                             speakingEvalResult.passed
                               ? 'bg-teal-600 hover:bg-teal-500'
@@ -1192,11 +1283,10 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                 <h3 className="font-display font-black text-lg text-white">
                   Chapter Adventure Completed!
                 </h3>
-                <p className="text-xs text-purple-300 font-mono mt-0.5">
-                  {activeScenario.title}
-                </p>
+                <p className="text-xs text-purple-300 font-mono mt-0.5">{activeScenario.title}</p>
                 <p className="text-xs text-stone-300 mt-2 max-w-sm mx-auto leading-relaxed">
-                  Congratulations! You navigated everyday conversation choices, spoke in authentic contexts, and achieved all communication objectives.
+                  Congratulations! You navigated everyday conversation choices, spoke in authentic
+                  contexts, and achieved all communication objectives.
                 </p>
               </div>
 
@@ -1249,7 +1339,6 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>

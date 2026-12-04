@@ -14,9 +14,14 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
   fallbackLesson,
   onContinue,
 }) => {
-  const currentTitle = activity?.title || fallbackLesson?.title || 'Daily Bisaya Conversation Practice';
-  const currentTitleBisaya = activity?.titleBisaya || fallbackLesson?.titleBisaya || 'Pang-adlaw-adlaw nga Panag-estorya';
-  const currentDesc = activity?.description || fallbackLesson?.description || 'Build confidence in natural conversation and speaking etiquette.';
+  const currentTitle =
+    activity?.title || fallbackLesson?.title || 'Daily Bisaya Conversation Practice';
+  const currentTitleBisaya =
+    activity?.titleBisaya || fallbackLesson?.titleBisaya || 'Pang-adlaw-adlaw nga Panag-estorya';
+  const currentDesc =
+    activity?.description ||
+    fallbackLesson?.description ||
+    'Build confidence in natural conversation and speaking etiquette.';
   const currentType = activity?.type || 'lesson';
   const currentProgress = activity?.progressPercent ?? (fallbackLesson?.completed ? 100 : 0);
   const currentMinutes = activity?.estimatedMinutes || fallbackLesson?.estimatedMinutes || 6;
@@ -101,7 +106,9 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
               {currentMinutes} min
             </span>
           </div>
-          <span className="font-mono font-bold text-stone-800 dark:text-stone-200">{currentProgress}% complete</span>
+          <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
+            {currentProgress}% complete
+          </span>
         </div>
 
         <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 p-0.5 overflow-hidden border border-stone-200/50 dark:border-white/10 shadow-inner">

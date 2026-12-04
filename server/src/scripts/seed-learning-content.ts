@@ -58,18 +58,16 @@ async function run() {
     itemDeletes += deleted.length;
 
     if (items.length) {
-      await (db as any)
-        .insert(schema.lessonItems)
-        .values(
-          items.map(({ sectionTitle, item, itemIndex }) => ({
-            moduleId,
-            sectionTitle,
-            nativeText: item.native,
-            englishText: item.english,
-            note: item.note ?? null,
-            sortOrder: itemIndex,
-          }))
-        );
+      await (db as any).insert(schema.lessonItems).values(
+        items.map(({ sectionTitle, item, itemIndex }) => ({
+          moduleId,
+          sectionTitle,
+          nativeText: item.native,
+          englishText: item.english,
+          note: item.note ?? null,
+          sortOrder: itemIndex,
+        }))
+      );
       itemInserts += items.length;
     }
   }
@@ -82,9 +80,13 @@ async function run() {
   const allItems = await (db as any).select().from(schema.lessonItems);
 
   console.log(`Seeded ${LEARNING_MODULES.length} learning modules.`);
-  console.log(`  modules created: ${moduleUpserts}, updated: ${LEARNING_MODULES.length - moduleUpserts}`);
+  console.log(
+    `  modules created: ${moduleUpserts}, updated: ${LEARNING_MODULES.length - moduleUpserts}`
+  );
   console.log(`  lesson items inserted: ${itemInserts}, cleared: ${itemDeletes}`);
-  console.log(`  learning_modules rows: ${allModules.length}, lesson_items rows: ${allItems.length}`);
+  console.log(
+    `  learning_modules rows: ${allModules.length}, lesson_items rows: ${allItems.length}`
+  );
 
   for (const module of allModules) {
     console.log(

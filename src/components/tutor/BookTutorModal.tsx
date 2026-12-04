@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
-import { 
-  X, CheckCircle2, ShieldCheck, MapPin, Calendar, Clock, 
-  MessageSquare, ExternalLink, Sparkles, Send, Star, User,
-  DollarSign, Check, Info, FileText
+import {
+  X,
+  CheckCircle2,
+  ShieldCheck,
+  MapPin,
+  Calendar,
+  Clock,
+  MessageSquare,
+  ExternalLink,
+  Sparkles,
+  Send,
+  Star,
+  User,
+  DollarSign,
+  Check,
+  Info,
+  FileText,
 } from 'lucide-react';
 import { Tutor, saveTutorBooking } from '../../data/tutorsData';
 import { LinkedInIcon } from './LinkedInIcon';
@@ -96,7 +109,6 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#11222D] rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
-        
         {/* Header */}
         <div className="px-5 py-4 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
           <div className="flex items-center gap-3">
@@ -133,7 +145,6 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-5 overflow-y-auto space-y-4 text-xs">
-          
           {bookingSuccess ? (
             <div className="py-4 space-y-4 text-center">
               <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center border-2 border-emerald-500/40 shadow-inner">
@@ -145,7 +156,9 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                   Na-save ang Imong Booking sa SultiAI! 📬
                 </h4>
                 <p className="text-xs text-stone-600 dark:text-stone-300 max-w-sm mx-auto leading-relaxed">
-                  Gipadala na ang imong session schedule kang <strong>{tutor.name}</strong>. Ang tanang bag-ong pulong nga inyong hisgutan i-sync sa imong <strong>Vocabulary Notebook</strong> ug <strong>Pronunciation Lab</strong>.
+                  Gipadala na ang imong session schedule kang <strong>{tutor.name}</strong>. Ang
+                  tanang bag-ong pulong nga inyong hisgutan i-sync sa imong{' '}
+                  <strong>Vocabulary Notebook</strong> ug <strong>Pronunciation Lab</strong>.
                 </p>
               </div>
 
@@ -157,11 +170,15 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                 </div>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-stone-500 dark:text-stone-400">Gidugayon:</span>
-                  <span className="font-bold text-stone-800 dark:text-stone-200">{sessionDuration} ka minuto</span>
+                  <span className="font-bold text-stone-800 dark:text-stone-200">
+                    {sessionDuration} ka minuto
+                  </span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-stone-500 dark:text-stone-400">Oras:</span>
-                  <span className="font-bold text-stone-800 dark:text-stone-200">{preferredTime}</span>
+                  <span className="font-bold text-stone-800 dark:text-stone-200">
+                    {preferredTime}
+                  </span>
                 </div>
 
                 <div className="pt-2 border-t border-stone-200 dark:border-white/10 space-y-1 text-[11px]">
@@ -183,8 +200,12 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
               {/* Optional external LinkedIn check */}
               <div className="p-3 bg-blue-50/50 dark:bg-blue-950/30 rounded-2xl border border-blue-200/60 dark:border-blue-700/30 text-left flex items-center justify-between">
                 <div className="text-[11px] text-stone-600 dark:text-stone-300">
-                  <span className="font-semibold text-stone-900 dark:text-white block">LinkedIn Profile:</span>
-                  <span>Gusto ka motan-aw sa propesyonal nga profile ni {tutor.name.split(' ')[0]}?</span>
+                  <span className="font-semibold text-stone-900 dark:text-white block">
+                    LinkedIn Profile:
+                  </span>
+                  <span>
+                    Gusto ka motan-aw sa propesyonal nga profile ni {tutor.name.split(' ')[0]}?
+                  </span>
                 </div>
                 <button
                   onClick={handleOpenLinkedinDirectly}
@@ -209,12 +230,13 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSendBooking} className="space-y-4">
-              
               {/* Value proposition banner */}
               <div className="p-3 bg-teal-50/80 dark:bg-teal-950/40 rounded-2xl border border-teal-200/80 dark:border-teal-700/30 flex items-start gap-2.5">
                 <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
                 <p className="text-[11px] text-teal-900 dark:text-teal-200 leading-relaxed">
-                  <strong>Integrated SultiAI Learning:</strong> Ang mga tips, koreksyon, ug bokabularyo gikan sa imong sesyon kang <strong>{tutor.name}</strong> ma-sync direkta sa imong SULTI AI practice drills.
+                  <strong>Integrated SultiAI Learning:</strong> Ang mga tips, koreksyon, ug
+                  bokabularyo gikan sa imong sesyon kang <strong>{tutor.name}</strong> ma-sync
+                  direkta sa imong SULTI AI practice drills.
                 </p>
               </div>
 

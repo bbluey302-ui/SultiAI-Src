@@ -85,11 +85,13 @@ app.use(
 );
 
 // Serve static files (favicon, icons) from public folder
-app.use(express.static(path.join(__dirname, '../public'), {
-  maxAge: '1d',
-  etag: true,
-  lastModified: true,
-}));
+app.use(
+  express.static(path.join(__dirname, '../public'), {
+    maxAge: '1d',
+    etag: true,
+    lastModified: true,
+  })
+);
 
 // Root endpoint - shows server status and quick links
 app.get('/', async (_req, res) => {

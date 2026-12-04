@@ -1,7 +1,16 @@
 import React from 'react';
-import { 
-  X, Bell, Trophy, Sliders, Sparkles, CheckCheck, 
-  Trash2, RotateCcw, Plus, ChevronRight, ShieldCheck 
+import {
+  X,
+  Bell,
+  Trophy,
+  Sliders,
+  Sparkles,
+  CheckCheck,
+  Trash2,
+  RotateCcw,
+  Plus,
+  ChevronRight,
+  ShieldCheck,
 } from 'lucide-react';
 import { AppNotification, NotificationCategory } from '../types';
 import { sounds } from '../utils/soundEffects';
@@ -40,21 +49,24 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       case 'achievement':
         return {
           label: 'Achievement',
-          color: 'bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700/60',
+          color:
+            'bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700/60',
           icon: Trophy,
           iconColor: 'text-amber-600 dark:text-amber-400',
         };
       case 'admin':
         return {
           label: 'Admin Update',
-          color: 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700/60',
+          color:
+            'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700/60',
           icon: Sliders,
           iconColor: 'text-indigo-600 dark:text-indigo-400',
         };
       case 'security':
         return {
           label: 'Security & RLS',
-          color: 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/60',
+          color:
+            'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700/60',
           icon: ShieldCheck,
           iconColor: 'text-emerald-600 dark:text-emerald-400',
         };
@@ -62,7 +74,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
       default:
         return {
           label: 'AI Engine',
-          color: 'bg-teal-100 dark:bg-teal-950/80 text-teal-900 dark:text-teal-200 border-teal-300 dark:border-teal-700/60',
+          color:
+            'bg-teal-100 dark:bg-teal-950/80 text-teal-900 dark:text-teal-200 border-teal-300 dark:border-teal-700/60',
           icon: Sparkles,
           iconColor: 'text-teal-600 dark:text-teal-400',
         };
@@ -70,7 +83,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
   };
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 animate-in fade-in duration-200 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -143,7 +156,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   Walay mga pahibalo
                 </p>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  No notifications yet. Complete daily Bisaya practice to earn achievements and updates!
+                  No notifications yet. Complete daily Bisaya practice to earn achievements and
+                  updates!
                 </p>
               </div>
               <button
@@ -177,7 +191,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   }`}
                 >
                   <div className="flex items-start gap-2.5 sm:gap-3">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${badge.color}`}>
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border mt-0.5 ${badge.color}`}
+                    >
                       <IconComp className={`w-4 h-4 ${badge.iconColor}`} />
                     </div>
 
@@ -185,7 +201,9 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                       {/* Meta header: Category badge, Unread Dot, and Timestamp without overlapping */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className={`px-2 py-0.5 rounded text-[8.5px] font-black uppercase font-mono tracking-wider border truncate ${badge.color}`}>
+                          <span
+                            className={`px-2 py-0.5 rounded text-[8.5px] font-black uppercase font-mono tracking-wider border truncate ${badge.color}`}
+                          >
                             {badge.label}
                           </span>
                           {!item.read && (

@@ -74,7 +74,9 @@ router.get('/dashboard', authMiddleware, async (req: Request, res: Response) => 
         totalModules: total,
         modulesStarted: path.filter((p: any) => p.pct > 0).length,
         modulesCompleted: path.filter((p: any) => p.status === 'completed').length,
-        courseProgress: total ? Math.round(path.reduce((sum: number, p: any) => sum + p.pct, 0) / total) : 0,
+        courseProgress: total
+          ? Math.round(path.reduce((sum: number, p: any) => sum + p.pct, 0) / total)
+          : 0,
       },
       continue: next,
       recommendation: hasSignal
@@ -145,7 +147,8 @@ router.post('/progress', authMiddleware, async (req: Request, res: Response) => 
   try {
     const { module_id, module_key, completion_percent } = req.body || {};
 
-    let resolvedModuleId: number | undefined = module_id === undefined ? undefined : Number(module_id);
+    let resolvedModuleId: number | undefined =
+      module_id === undefined ? undefined : Number(module_id);
 
     if (!resolvedModuleId && module_key) {
       const module = await getModuleByKey(String(module_key));

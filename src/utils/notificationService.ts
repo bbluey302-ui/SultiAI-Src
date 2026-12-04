@@ -8,7 +8,8 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     category: 'achievement',
     title: '🔥 7-Day Bisaya Streak Reached!',
     titleBisaya: '7 ka Adlaw nga Walay Putol nga Pagsulti!',
-    message: 'Maayo kaayo! Consistent daily practice earned you the "Determined Bisaya Speaker" milestone badge.',
+    message:
+      'Maayo kaayo! Consistent daily practice earned you the "Determined Bisaya Speaker" milestone badge.',
     timestamp: '10 min ago',
     read: false,
     actionLabel: 'View Stats',
@@ -20,7 +21,8 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     category: 'security',
     title: '🛡️ Supabase RLS Security Verified',
     titleBisaya: 'Protektado ang Imong Datos sa Supabase Cloud',
-    message: 'Row-Level Security policies active. User profile, speech attempts, and transcripts are encrypted and isolated.',
+    message:
+      'Row-Level Security policies active. User profile, speech attempts, and transcripts are encrypted and isolated.',
     timestamp: '1 hour ago',
     read: false,
     actionLabel: 'Audit Blueprint',
@@ -32,7 +34,8 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     category: 'admin',
     title: '📢 Admin Curriculum: Bankerohan Market Live',
     titleBisaya: 'Bag-ong Roleplay Scenario: Merkado & Jeepney',
-    message: 'New Mindanao colloquial bargaining drills with Whisper speech scoring have been published by the Admin Team.',
+    message:
+      'New Mindanao colloquial bargaining drills with Whisper speech scoring have been published by the Admin Team.',
     timestamp: '3 hours ago',
     read: false,
     actionLabel: 'Go to Learn',
@@ -56,7 +59,8 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
     category: 'system',
     title: '⚡ SultiAI Voice & NLP Engine Online',
     titleBisaya: 'Andam ang BERT Intent & Whisper ASR',
-    message: 'All language modules and speech synthesis pipelines are operational with sub-180ms latency.',
+    message:
+      'All language modules and speech synthesis pipelines are operational with sub-180ms latency.',
     timestamp: 'Yesterday',
     read: true,
     iconType: 'sparkles',

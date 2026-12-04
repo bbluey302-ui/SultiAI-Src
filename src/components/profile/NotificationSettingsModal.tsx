@@ -8,7 +8,9 @@ interface NotificationSettingsModalProps {
   onClose: () => void;
 }
 
-export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps> = ({ onClose }) => {
+export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps> = ({
+  onClose,
+}) => {
   const [prefs, setPrefs] = useState<NotificationPreferences>(() => {
     try {
       const saved = localStorage.getItem('sultiai_notification_preferences');
@@ -50,7 +52,7 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="notifications-title"
@@ -62,7 +64,10 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
               <Bell className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="notifications-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="notifications-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Notification Preferences
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -86,12 +91,14 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
         <div className="p-5 space-y-4 overflow-y-auto flex-1">
           {/* Informational banner about In-App delivery vs Push */}
           <div className="p-3 bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/80 dark:border-teal-500/20 rounded-2xl text-[11px] text-teal-900 dark:text-teal-200 leading-relaxed">
-            ℹ️ <strong>In-App Notification Center:</strong> All active categories appear inside the Top Bar bell indicator. Hardware OS push requires browser notifications permission when enabled.
+            ℹ️ <strong>In-App Notification Center:</strong> All active categories appear inside the
+            Top Bar bell indicator. Hardware OS push requires browser notifications permission when
+            enabled.
           </div>
 
           <div className="space-y-3">
             {/* Setting 1: Daily Practice Reminder */}
-            <div 
+            <div
               onClick={() => togglePref('dailyPracticeReminder')}
               className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 flex items-center justify-between cursor-pointer hover:border-teal-500/40 transition-all"
             >
@@ -108,15 +115,19 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   </p>
                 </div>
               </div>
-              <div className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
-                prefs.dailyPracticeReminder ? 'bg-teal-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-              }`}>
+              <div
+                className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
+                  prefs.dailyPracticeReminder
+                    ? 'bg-teal-500 justify-end'
+                    : 'bg-stone-300 dark:bg-stone-700 justify-start'
+                }`}
+              >
                 <div className="w-5 h-5 rounded-full bg-white shadow-xs" />
               </div>
             </div>
 
             {/* Setting 2: Streak Milestones */}
-            <div 
+            <div
               onClick={() => togglePref('streakMilestones')}
               className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 flex items-center justify-between cursor-pointer hover:border-teal-500/40 transition-all"
             >
@@ -129,19 +140,24 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                     Streak & Badge Celebrations
                   </div>
                   <p className="text-[10.5px] text-stone-500 dark:text-stone-400 leading-tight">
-                    Alerts when you reach streak thresholds (7 days, 14 days) and earn gamification gems.
+                    Alerts when you reach streak thresholds (7 days, 14 days) and earn gamification
+                    gems.
                   </p>
                 </div>
               </div>
-              <div className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
-                prefs.streakMilestones ? 'bg-teal-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-              }`}>
+              <div
+                className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
+                  prefs.streakMilestones
+                    ? 'bg-teal-500 justify-end'
+                    : 'bg-stone-300 dark:bg-stone-700 justify-start'
+                }`}
+              >
                 <div className="w-5 h-5 rounded-full bg-white shadow-xs" />
               </div>
             </div>
 
             {/* Setting 3: Whisper Concordance Feedback */}
-            <div 
+            <div
               onClick={() => togglePref('whisperAcousticFeedback')}
               className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 flex items-center justify-between cursor-pointer hover:border-teal-500/40 transition-all"
             >
@@ -158,15 +174,19 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   </p>
                 </div>
               </div>
-              <div className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
-                prefs.whisperAcousticFeedback ? 'bg-teal-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-              }`}>
+              <div
+                className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
+                  prefs.whisperAcousticFeedback
+                    ? 'bg-teal-500 justify-end'
+                    : 'bg-stone-300 dark:bg-stone-700 justify-start'
+                }`}
+              >
                 <div className="w-5 h-5 rounded-full bg-white shadow-xs" />
               </div>
             </div>
 
             {/* Setting 4: Account Security Alerts */}
-            <div 
+            <div
               onClick={() => togglePref('accountSecurityAlerts')}
               className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 flex items-center justify-between cursor-pointer hover:border-teal-500/40 transition-all"
             >
@@ -183,15 +203,19 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   </p>
                 </div>
               </div>
-              <div className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
-                prefs.accountSecurityAlerts ? 'bg-teal-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-              }`}>
+              <div
+                className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
+                  prefs.accountSecurityAlerts
+                    ? 'bg-teal-500 justify-end'
+                    : 'bg-stone-300 dark:bg-stone-700 justify-start'
+                }`}
+              >
                 <div className="w-5 h-5 rounded-full bg-white shadow-xs" />
               </div>
             </div>
 
             {/* Setting 5: Curriculum Updates */}
-            <div 
+            <div
               onClick={() => togglePref('curriculumUpdates')}
               className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 flex items-center justify-between cursor-pointer hover:border-teal-500/40 transition-all"
             >
@@ -208,9 +232,13 @@ export const NotificationSettingsModal: React.FC<NotificationSettingsModalProps>
                   </p>
                 </div>
               </div>
-              <div className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
-                prefs.curriculumUpdates ? 'bg-teal-500 justify-end' : 'bg-stone-300 dark:bg-stone-700 justify-start'
-              }`}>
+              <div
+                className={`w-11 h-6 rounded-full transition-colors flex items-center px-0.5 shrink-0 ${
+                  prefs.curriculumUpdates
+                    ? 'bg-teal-500 justify-end'
+                    : 'bg-stone-300 dark:bg-stone-700 justify-start'
+                }`}
+              >
                 <div className="w-5 h-5 rounded-full bg-white shadow-xs" />
               </div>
             </div>

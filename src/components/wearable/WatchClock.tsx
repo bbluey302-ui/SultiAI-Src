@@ -43,7 +43,15 @@ export const WatchClock: React.FC<WatchClockProps> = ({
 
     return (
       <svg viewBox="0 0 40 40" className="w-8 h-8" aria-label="Analog watch clock">
-        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
+        <circle
+          cx="20"
+          cy="20"
+          r="18"
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity="0.3"
+          strokeWidth="1.5"
+        />
         <line
           x1="20"
           y1="20"

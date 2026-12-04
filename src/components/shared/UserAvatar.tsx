@@ -93,7 +93,10 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
     }
     if (!showIconWhenEmpty) return null;
     return (
-      <span aria-hidden="true" className="flex items-center justify-center w-full h-full bg-brand-soft text-brand">
+      <span
+        aria-hidden="true"
+        className="flex items-center justify-center w-full h-full bg-brand-soft text-brand"
+      >
         <User className={iconClassName} />
       </span>
     );

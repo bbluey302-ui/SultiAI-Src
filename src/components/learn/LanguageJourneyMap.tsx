@@ -1,16 +1,36 @@
 import React, { useMemo, useState } from 'react';
-import { 
-  Check, Lock, Play, Sparkles, Trophy, Award, Star, Flame, 
-  ChevronDown, MessageCircle, Wrench, ShieldCheck, ArrowRight,
-  Zap, Compass, RefreshCw, Volume2, Globe, Heart, Target
+import {
+  Check,
+  Lock,
+  Play,
+  Sparkles,
+  Trophy,
+  Award,
+  Star,
+  Flame,
+  ChevronDown,
+  MessageCircle,
+  Wrench,
+  ShieldCheck,
+  ArrowRight,
+  Zap,
+  Compass,
+  RefreshCw,
+  Volume2,
+  Globe,
+  Heart,
+  Target,
 } from 'lucide-react';
-import { 
-  JourneyLevel, JourneyChallenge, UserProfile, Lesson, Module,
-  LearnerBadgeState, LearnerCertificateState,
+import {
+  JourneyLevel,
+  JourneyChallenge,
+  UserProfile,
+  Lesson,
+  Module,
+  LearnerBadgeState,
+  LearnerCertificateState,
 } from '../../types';
-import { 
-  ALL_LANGUAGE_PATHS, SULTI_COMPANION_TIPS
-} from '../../data/languageJourneyData';
+import { ALL_LANGUAGE_PATHS, SULTI_COMPANION_TIPS } from '../../data/languageJourneyData';
 import { LevelMasteryModal } from './LevelMasteryModal';
 import { BadgesModal } from './BadgesModal';
 import { LearningToolkitDrawer } from './LearningToolkitDrawer';
@@ -100,7 +120,9 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
     // Reuse matching curriculum activities when available, but the completion
     // ID must stay the Journey challenge ID so the server records the node the
     // learner actually tapped.
-    const matchingModule = modules.find((m) => m.lessons.some((l) => l.title.includes(challenge.title)));
+    const matchingModule = modules.find((m) =>
+      m.lessons.some((l) => l.title.includes(challenge.title))
+    );
     const matchingLesson = matchingModule?.lessons.find((l) => l.title.includes(challenge.title));
 
     const fallbackActivities: Lesson['activities'] = [
@@ -113,13 +135,16 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
         promptBisaya: challenge.targetPhrases?.[0]?.native || challenge.title,
         phonetics: challenge.targetPhrases?.[0]?.phonetics || 'Natural Visayan cadence',
         explanation: challenge.description,
-        culturalNote: 'SULTI Companion evaluates both your pronunciation accuracy and situational etiquette.',
+        culturalNote:
+          'SULTI Companion evaluates both your pronunciation accuracy and situational etiquette.',
       },
       {
         id: `act_${challenge.id}_2`,
         type: 'sentence_assembly',
         prompt: 'Assemble the natural expression:',
-        options: (challenge.targetPhrases?.[0]?.native || 'Maayong adlaw kaninyong tanan').split(' '),
+        options: (challenge.targetPhrases?.[0]?.native || 'Maayong adlaw kaninyong tanan').split(
+          ' '
+        ),
         correctAnswer: challenge.targetPhrases?.[0]?.native || 'Maayong adlaw kaninyong tanan',
         explanation: 'Good work! Word order in Bisaya typically places the predicate first.',
       },
@@ -132,7 +157,12 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
         title: challenge.title,
         titleBisaya: challenge.titleNative || challenge.title,
         description: challenge.description,
-        level: level.levelNumber <= 2 ? 'Beginner' : level.levelNumber <= 5 ? 'Elementary' : 'Intermediate',
+        level:
+          level.levelNumber <= 2
+            ? 'Beginner'
+            : level.levelNumber <= 5
+              ? 'Elementary'
+              : 'Intermediate',
         xpReward: challenge.xpReward,
         estimatedMinutes: challenge.estimatedMinutes,
         activities: fallbackActivities,
@@ -144,7 +174,9 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
       description: challenge.description,
       xpReward: challenge.xpReward,
       estimatedMinutes: challenge.estimatedMinutes,
-      activities: matchingLesson?.activities?.length ? matchingLesson.activities : fallbackActivities,
+      activities: matchingLesson?.activities?.length
+        ? matchingLesson.activities
+        : fallbackActivities,
     };
 
     onStartLesson(lessonForChallenge);
@@ -157,9 +189,10 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
 
   const currentTip = SULTI_COMPANION_TIPS[companionTipIndex];
   const userXp = profile?.xpByLanguage?.[selectedLanguage] ?? 0;
-  const xpPercent = activeLevel.targetXp > 0
-    ? Math.min(100, Math.max(0, Math.round((userXp / activeLevel.targetXp) * 100)))
-    : 0;
+  const xpPercent =
+    activeLevel.targetXp > 0
+      ? Math.min(100, Math.max(0, Math.round((userXp / activeLevel.targetXp) * 100)))
+      : 0;
 
   const displayBadges = mergeBadgeStates(badgeStates);
   const earnedBadgeCount = displayBadges.filter((badge) => badge.unlocked).length;
@@ -173,9 +206,8 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
   const todayActivity = profile?.weeklyActivity?.find((day) => day.isToday);
   const todayXp = todayActivity?.xpEarned ?? 0;
   const goalMet = todayActivity?.goalMet ?? (dailyGoal > 0 && todayMinutes >= dailyGoal);
-  const todayProgressPercent = dailyGoal > 0
-    ? Math.min(100, Math.round((todayMinutes / dailyGoal) * 100))
-    : 0;
+  const todayProgressPercent =
+    dailyGoal > 0 ? Math.min(100, Math.round((todayMinutes / dailyGoal) * 100)) : 0;
   const remainingGoalMinutes = dailyGoal > 0 ? Math.max(0, dailyGoal - todayMinutes) : 0;
 
   // The static Journey data carries demo requirement counts. Derive the modal
@@ -208,12 +240,10 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
 
   return (
     <div className="space-y-4 animate-in fade-in select-none pb-12">
-      
       {/* ======================================================================= */}
       {/* 1. TOP LEARNING LANGUAGE SELECTOR & JOURNEY PROGRESSION STRIP             */}
       {/* ======================================================================= */}
       <div className="bg-white dark:bg-[#11222D] rounded-3xl p-4 sm:p-5 border border-stone-200/90 dark:border-white/10 shadow-xs space-y-3.5 relative overflow-hidden transition-colors">
-        
         {/* Category Header & Quick Action Buttons */}
         <div className="flex items-center justify-between gap-2">
           <div>
@@ -236,7 +266,9 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
               title="View Badges & Achievements"
             >
               <span>🏅</span>
-              <span>Badges {earnedBadgeCount}/{displayBadges.length}</span>
+              <span>
+                Badges {earnedBadgeCount}/{displayBadges.length}
+              </span>
             </button>
 
             <button
@@ -254,10 +286,7 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
         </div>
 
         {/* Shared Learning Language Selector (same structure as Sulti AI + Curriculum Hub) */}
-        <LearningLanguageSelector
-          value={selectedLanguage}
-          onChange={setSelectedLanguage}
-        />
+        <LearningLanguageSelector value={selectedLanguage} onChange={setSelectedLanguage} />
 
         {/* Selected Journey Path Header & Level XP Progression Bar */}
         <div className="pt-2 border-t border-stone-100 dark:border-white/5 space-y-2">
@@ -285,9 +314,9 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
           <div className="flex items-center justify-between text-[10px] text-stone-400 font-mono">
             <span>Goal: {activeLevel.subtitle}</span>
             <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
-              <span>🏅                 {nextBadge
-                  ? `Next: "${nextBadge.title}" Badge`
-                  : 'All Journey badges unlocked'}</span>
+              <span>
+                🏅 {nextBadge ? `Next: "${nextBadge.title}" Badge` : 'All Journey badges unlocked'}
+              </span>
             </span>
           </div>
         </div>
@@ -345,9 +374,13 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
           </div>
 
           <div className="p-2 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div className={`font-display font-black text-xs flex items-center justify-center gap-0.5 ${
-              goalMet ? 'text-emerald-600 dark:text-emerald-400' : 'text-stone-900 dark:text-white'
-            }`}>
+            <div
+              className={`font-display font-black text-xs flex items-center justify-center gap-0.5 ${
+                goalMet
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : 'text-stone-900 dark:text-white'
+              }`}
+            >
               <Target className="w-3 h-3" />
               {goalMet ? 'Met' : dailyGoal > 0 ? `${remainingGoalMinutes}m` : 'Set goal'}
             </div>
@@ -430,7 +463,6 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
 
           return (
             <div key={level.id} className="space-y-4">
-              
               {/* Level Milestone Banner */}
               <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#11222D] border border-stone-200/90 dark:border-white/10 shadow-2xs">
                 <div className="flex items-center gap-2.5">
@@ -473,21 +505,22 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                     <span>View Requirements</span>
                   </button>
                 ) : (
-                  <span className="text-[10px] font-mono text-stone-400">
-                    +{level.targetXp} XP
-                  </span>
+                  <span className="text-[10px] font-mono text-stone-400">+{level.targetXp} XP</span>
                 )}
               </div>
 
               {/* Challenges Stepping Path */}
               <div className="relative py-2 flex flex-col items-center gap-4">
-                
                 {/* Winding Connecting Line */}
                 <div className="absolute top-4 bottom-4 w-1 bg-stone-200 dark:bg-stone-800 rounded-full z-0" />
 
                 {level.challenges.map((challenge, cIdx) => {
                   const completed = isChallengeCompleted(challenge.id);
-                  const isCurrent = !completed && unlocked && (!level.challenges[cIdx - 1] || isChallengeCompleted(level.challenges[cIdx - 1].id));
+                  const isCurrent =
+                    !completed &&
+                    unlocked &&
+                    (!level.challenges[cIdx - 1] ||
+                      isChallengeCompleted(level.challenges[cIdx - 1].id));
                   const isLocked = !unlocked || (!completed && !isCurrent);
 
                   // Alternating zig-zag offset positions for Candy Crush / Duolingo look:
@@ -520,8 +553,8 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                           completed
                             ? 'bg-teal-600 hover:bg-teal-500 text-white border-4 border-teal-200 dark:border-teal-800 active:scale-95 shadow-teal-500/20'
                             : isCurrent
-                            ? 'bg-amber-500 hover:bg-amber-400 text-white border-4 border-amber-200 dark:border-amber-700 animate-pulse scale-105 shadow-amber-500/30'
-                            : 'bg-stone-200 dark:bg-stone-800 text-stone-400 border-4 border-stone-300 dark:border-stone-700 opacity-60'
+                              ? 'bg-amber-500 hover:bg-amber-400 text-white border-4 border-amber-200 dark:border-amber-700 animate-pulse scale-105 shadow-amber-500/30'
+                              : 'bg-stone-200 dark:bg-stone-800 text-stone-400 border-4 border-stone-300 dark:border-stone-700 opacity-60'
                         }`}
                       >
                         {completed ? (
@@ -568,7 +601,11 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                         className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-amber-600 text-white font-display font-black text-sm shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center gap-2 mx-auto cursor-pointer"
                       >
                         <Trophy className="w-5 h-5" />
-                        <span>{certificate?.code ? 'View Verified Certificate' : 'Claim Verified Certificate'}</span>
+                        <span>
+                          {certificate?.code
+                            ? 'View Verified Certificate'
+                            : 'Claim Verified Certificate'}
+                        </span>
                       </button>
                     ) : (
                       <div className="mx-auto max-w-[280px] rounded-2xl border border-dashed border-stone-300 dark:border-white/15 bg-stone-50 dark:bg-stone-900/40 px-4 py-3 text-stone-500 dark:text-stone-400">
@@ -577,7 +614,8 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                           <span>Certificate locked</span>
                         </div>
                         <p className="mt-1 text-[10px] font-mono leading-relaxed">
-                          Complete all {certificate?.totalChallenges || 41} Cebuano Journey challenges to unlock a server-verified certificate.
+                          Complete all {certificate?.totalChallenges || 41} Cebuano Journey
+                          challenges to unlock a server-verified certificate.
                         </p>
                       </div>
                     )}

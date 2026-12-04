@@ -14,7 +14,7 @@ export interface LearnerProgressState {
 export function useLearnerProgress(
   courses: CourseData[] = [],
   modules: Module[] = [],
-  completedLessons: string[] = [],
+  completedLessons: string[] = []
 ): LearnerProgressState {
   return useMemo(() => {
     const allLessons = modules.flatMap((m: Module) => m.lessons || []);
@@ -26,7 +26,10 @@ export function useLearnerProgress(
     const nextLesson = allLessons.find((l: Lesson) => !completedSet.has(l.id)) || allLessons[0];
     let nextLessonModule: Module | undefined;
     if (nextLesson) {
-      nextLessonModule = modules.find((m: Module) => m.id === nextLesson.moduleId || m.lessons?.some((l: Lesson) => l.id === nextLesson.id));
+      nextLessonModule = modules.find(
+        (m: Module) =>
+          m.id === nextLesson.moduleId || m.lessons?.some((l: Lesson) => l.id === nextLesson.id)
+      );
     }
 
     const getStepStatus = (stepIndex: number): 'completed' | 'current' | 'locked' => {
@@ -37,12 +40,30 @@ export function useLearnerProgress(
 
     const roadmapStepsDerived: Array<{ title: string; status: 'done' | 'current' | 'locked' }> = [
       { title: 'Foundation', status: completedCount >= 2 ? 'done' : 'current' },
-      { title: 'Everyday Bisaya', status: completedCount >= 4 ? 'done' : completedCount >= 2 ? 'current' : 'locked' },
-      { title: 'Real Conversations', status: completedCount >= 6 ? 'done' : completedCount >= 4 ? 'current' : 'locked' },
-      { title: 'Real-World Practice', status: completedCount >= 8 ? 'done' : completedCount >= 6 ? 'current' : 'locked' },
-      { title: 'Speaking Challenge', status: completedCount >= 10 ? 'done' : completedCount >= 8 ? 'current' : 'locked' },
-      { title: 'Assessment', status: completedCount >= 12 ? 'done' : completedCount >= 10 ? 'current' : 'locked' },
-      { title: 'Certificate', status: coursePercent >= 100 ? 'done' : completedCount >= 12 ? 'current' : 'locked' },
+      {
+        title: 'Everyday Bisaya',
+        status: completedCount >= 4 ? 'done' : completedCount >= 2 ? 'current' : 'locked',
+      },
+      {
+        title: 'Real Conversations',
+        status: completedCount >= 6 ? 'done' : completedCount >= 4 ? 'current' : 'locked',
+      },
+      {
+        title: 'Real-World Practice',
+        status: completedCount >= 8 ? 'done' : completedCount >= 6 ? 'current' : 'locked',
+      },
+      {
+        title: 'Speaking Challenge',
+        status: completedCount >= 10 ? 'done' : completedCount >= 8 ? 'current' : 'locked',
+      },
+      {
+        title: 'Assessment',
+        status: completedCount >= 12 ? 'done' : completedCount >= 10 ? 'current' : 'locked',
+      },
+      {
+        title: 'Certificate',
+        status: coursePercent >= 100 ? 'done' : completedCount >= 12 ? 'current' : 'locked',
+      },
     ];
 
     return {

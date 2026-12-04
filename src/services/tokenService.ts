@@ -131,7 +131,9 @@ export async function fetchWalletSummary(): Promise<TokenWalletSummary> {
   return request<TokenWalletSummary>('/api/sulti/wallet');
 }
 
-export async function submitTokenRequest(input: UpgradeRequestInput): Promise<{ id: string; status: string }> {
+export async function submitTokenRequest(
+  input: UpgradeRequestInput
+): Promise<{ id: string; status: string }> {
   return request<{ id: string; status: string }>('/api/sulti/tokens/request', {
     method: 'POST',
     body: JSON.stringify(input),

@@ -1,14 +1,23 @@
 import React, { useCallback, useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { TargetDialect } from '../types';
-import { 
-  AiConversation, AiChatMessage, AiVoiceSession, 
-  MajorAiLanguage, AiCoachId 
+import {
+  AiConversation,
+  AiChatMessage,
+  AiVoiceSession,
+  MajorAiLanguage,
+  AiCoachId,
 } from '../types/aiHub';
-import { 
-  fetchUserConversations, createConversation, updateConversationTitle, 
-  archiveConversation, deleteConversation, fetchConversationMessages, 
-  saveChatMessage, recordVoiceSession, fetchUserVoiceSessions 
+import {
+  fetchUserConversations,
+  createConversation,
+  updateConversationTitle,
+  archiveConversation,
+  deleteConversation,
+  fetchConversationMessages,
+  saveChatMessage,
+  recordVoiceSession,
+  fetchUserVoiceSessions,
 } from '../services/aiHubService';
 import { SultiHubLanding } from './sulti/SultiHubLanding';
 import { SultiChatAgentHub } from './sulti/SultiChatAgentHub';
@@ -19,10 +28,7 @@ import { LiveTranslationPanel } from './liveTranslation/LiveTranslationPanel';
 import { TextTranslatorPanel } from './sulti/TextTranslatorPanel';
 import { SultiCreationStudio } from './SultiCreationStudio';
 import { TokenStoreModal } from './sulti/TokenStoreModal';
-import {
-  TokenWalletSummary,
-  fetchWalletSummary,
-} from '../services/tokenService';
+import { TokenWalletSummary, fetchWalletSummary } from '../services/tokenService';
 import type {
   LiveSourceLanguage,
   LiveTranslationLanguage,
@@ -82,12 +88,12 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     }
   }, [hubResetNonce]);
   const [targetLanguage, setTargetLanguage] = useLearningLanguage();
-  
+
   // Conversations and Messages State
   const [conversations, setConversations] = useState<AiConversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
   const [currentMessages, setCurrentMessages] = useState<AiChatMessage[]>([]);
-  
+
   // Voice Sessions State
   const [voiceSessions, setVoiceSessions] = useState<AiVoiceSession[]>([]);
   // Hub activity is fetched once; stats and recent sessions show skeletons until then.
@@ -182,7 +188,9 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       }
     };
     loadData();
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [userId]);
 
   // Handle prefill prompt if passed from another screen
@@ -190,7 +198,8 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     if (initialPrompt && initialPrompt.trim()) {
       handleStartNewConversation({
         title: initialPrompt.slice(0, 35) + '...',
-        agentId: targetLanguage === 'filipino' ? 'mika' : (targetLanguage === 'english' ? 'adam' : 'jen'),
+        agentId:
+          targetLanguage === 'filipino' ? 'mika' : targetLanguage === 'english' ? 'adam' : 'jen',
         targetLanguage,
         initialPrompt,
       });
@@ -209,7 +218,9 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
         setCurrentMessages(msgs);
       }
     });
-    return () => { mounted = false; };
+    return () => {
+      mounted = false;
+    };
   }, [activeConversationId]);
 
   // Handler: Start a new conversation workspace
@@ -236,7 +247,8 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
         role: 'assistant',
         content: greetingText,
         translation: coach.greetingMessage.translation,
-        phoneticGuide: coach.greetingMessage.language === 'cebuano' ? 'Mah-ah-YONG ad-LAW!' : undefined,
+        phoneticGuide:
+          coach.greetingMessage.language === 'cebuano' ? 'Mah-ah-YONG ad-LAW!' : undefined,
         suggestedFollowUps: coach.practiceExamples.slice(0, 3),
       },
     });
@@ -254,10 +266,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   };
 
   // Handler: Send a message inside the active conversation workspace
-  const handleSendMessageInWorkspace = async (
-    text: string,
-    opts?: { alreadySaved?: boolean },
-  ) => {
+  const handleSendMessageInWorkspace = async (text: string, opts?: { alreadySaved?: boolean }) => {
     if (!activeConversationId || !userId) return;
 
     const activeConvo = conversations.find((c) => c.id === activeConversationId);
@@ -319,15 +328,23 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       conversationId: activeConversationId,
       userId,
       role: 'assistant',
-      content: data.content || data.replyBisaya || data.replyEnglish || 'Maayo kaayo! Padayon ta sa pagpraktis.',
+      content:
+        data.content ||
+        data.replyBisaya ||
+        data.replyEnglish ||
+        'Maayo kaayo! Padayon ta sa pagpraktis.',
       translation: data.replyEnglish,
       phoneticGuide: data.phoneticGuide,
       vocabularyBreakdown: data.breakdown,
-      corrections: data.corrections || (data.grammarCorrection && data.grammarCorrection !== 'Maayo kaayo! Natural paminawon.' ? {
-        original: text,
-        improved: data.grammarCorrection,
-        explanation: 'Grammatical guidance from your coach',
-      } : undefined),
+      corrections:
+        data.corrections ||
+        (data.grammarCorrection && data.grammarCorrection !== 'Maayo kaayo! Natural paminawon.'
+          ? {
+              original: text,
+              improved: data.grammarCorrection,
+              explanation: 'Grammatical guidance from your coach',
+            }
+          : undefined),
       suggestedFollowUps: data.suggestedReplies,
       culturalTip: data.culturalTip,
       groundingSources: data.searchSources,
@@ -342,9 +359,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   // Handler: Rename conversation
   const handleRenameConversation = async (convoId: string, newTitle: string) => {
     await updateConversationTitle(convoId, newTitle);
-    setConversations((prev) =>
-      prev.map((c) => (c.id === convoId ? { ...c, title: newTitle } : c))
-    );
+    setConversations((prev) => prev.map((c) => (c.id === convoId ? { ...c, title: newTitle } : c)));
   };
 
   // Handler: Archive conversation
@@ -380,7 +395,11 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     'sulti-container pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-6))]';
 
   return (
-    <div className={isWorkspace ? 'mx-auto w-full max-w-none px-0 pb-0 sm:max-w-2xl sm:px-3' : 'w-full'}>
+    <div
+      className={
+        isWorkspace ? 'mx-auto w-full max-w-none px-0 pb-0 sm:max-w-2xl sm:px-3' : 'w-full'
+      }
+    >
       {/* ======================================================================= */}
       {/* VIEW 1: CREATION STUDIO                                                 */}
       {/* ======================================================================= */}

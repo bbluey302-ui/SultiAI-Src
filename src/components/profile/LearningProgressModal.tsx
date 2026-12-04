@@ -1,5 +1,19 @@
 import React, { useState } from 'react';
-import { X, Award, BookOpen, CheckCircle2, Flame, Sparkles, Trophy, Mic, Compass, ArrowRight, Lock, Target, ChevronRight } from 'lucide-react';
+import {
+  X,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Flame,
+  Sparkles,
+  Trophy,
+  Mic,
+  Compass,
+  ArrowRight,
+  Lock,
+  Target,
+  ChevronRight,
+} from 'lucide-react';
 import { UserProfile, LearnerBadgeState } from '../../types';
 import { TOOLKIT_MODULES } from '../../data/toolkitModulesData';
 import { ALL_LANGUAGE_PATHS } from '../../data/languageJourneyData';
@@ -29,27 +43,28 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
   const toolkitProgress = getToolkitProgress(profile.completedLessons);
   const cebuanoLevels = ALL_LANGUAGE_PATHS.cebuano.levels;
   const cebuanoChallenges = cebuanoLevels.flatMap((level) => level.challenges);
-  const completedCebuano = cebuanoChallenges.filter((challenge) => completedSet.has(challenge.id)).length;
-  const overallCurriculumPercent = cebuanoChallenges.length > 0
-    ? Math.min(100, Math.round((completedCebuano / cebuanoChallenges.length) * 100))
-    : 0;
+  const completedCebuano = cebuanoChallenges.filter((challenge) =>
+    completedSet.has(challenge.id)
+  ).length;
+  const overallCurriculumPercent =
+    cebuanoChallenges.length > 0
+      ? Math.min(100, Math.round((completedCebuano / cebuanoChallenges.length) * 100))
+      : 0;
   const displayBadges = mergeBadgeStates(badgeStates);
   const unlockedBadges = displayBadges.filter((badge) => badge.unlocked).length;
-  const currentLevel = cebuanoLevels.find((level) =>
-    level.challenges.some((challenge) => !completedSet.has(challenge.id)),
-  ) || cebuanoLevels[cebuanoLevels.length - 1];
+  const currentLevel =
+    cebuanoLevels.find((level) =>
+      level.challenges.some((challenge) => !completedSet.has(challenge.id))
+    ) || cebuanoLevels[cebuanoLevels.length - 1];
   const currentLevelLabel = `Level ${currentLevel.levelNumber}: ${currentLevel.title}`;
   const roadmapLevels = cebuanoLevels.map((level, index) => {
     const done = level.challenges.filter((challenge) => completedSet.has(challenge.id)).length;
     const total = level.challenges.length;
-    const previousComplete = index === 0 || cebuanoLevels[index - 1].challenges.every(
-      (challenge) => completedSet.has(challenge.id),
-    );
-    const status = total > 0 && done >= total
-      ? 'Completed'
-      : previousComplete
-      ? 'In Progress'
-      : 'Locked';
+    const previousComplete =
+      index === 0 ||
+      cebuanoLevels[index - 1].challenges.every((challenge) => completedSet.has(challenge.id));
+    const status =
+      total > 0 && done >= total ? 'Completed' : previousComplete ? 'In Progress' : 'Locked';
     return {
       level: level.levelNumber,
       title: level.title,
@@ -62,7 +77,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="progress-modal-title"
@@ -74,7 +89,10 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
               <Trophy className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="progress-modal-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="progress-modal-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 My Learning Progress
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -117,7 +135,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
 
           {/* Progress Bar */}
           <div className="w-full bg-stone-200 dark:bg-stone-800 h-2.5 rounded-full overflow-hidden">
-            <div 
+            <div
               className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full rounded-full transition-all duration-500"
               style={{ width: `${overallCurriculumPercent}%` }}
             />
@@ -126,19 +144,27 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
           {/* Quick Metrics Strip */}
           <div className="grid grid-cols-4 gap-2 pt-1 text-center text-xs">
             <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
-              <div className="font-mono font-black text-stone-900 dark:text-white">{completedCount}</div>
+              <div className="font-mono font-black text-stone-900 dark:text-white">
+                {completedCount}
+              </div>
               <div className="text-[9px] text-stone-500 dark:text-stone-400">Lessons</div>
             </div>
             <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
-              <div className="font-mono font-black text-amber-600 dark:text-amber-400">{profile.streakDays}d</div>
+              <div className="font-mono font-black text-amber-600 dark:text-amber-400">
+                {profile.streakDays}d
+              </div>
               <div className="text-[9px] text-stone-500 dark:text-stone-400">Streak</div>
             </div>
             <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
-              <div className="font-mono font-black text-teal-600 dark:text-teal-400">{profile.vocabularyMastered}</div>
+              <div className="font-mono font-black text-teal-600 dark:text-teal-400">
+                {profile.vocabularyMastered}
+              </div>
               <div className="text-[9px] text-stone-500 dark:text-stone-400">Vocab</div>
             </div>
             <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
-              <div className="font-mono font-black text-indigo-600 dark:text-indigo-400">{profile.speechScoreAverage}%</div>
+              <div className="font-mono font-black text-indigo-600 dark:text-indigo-400">
+                {profile.speechScoreAverage}%
+              </div>
               <div className="text-[9px] text-stone-500 dark:text-stone-400">ASR Score</div>
             </div>
           </div>
@@ -205,7 +231,9 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                       <span className="text-xl">{mod.icon}</span>
                       <div>
                         <div className="font-display font-black text-xs text-stone-900 dark:text-white flex items-center gap-1.5">
-                          <span>#{mod.num} · {mod.title}</span>
+                          <span>
+                            #{mod.num} · {mod.title}
+                          </span>
                           <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 font-bold">
                             {mod.category}
                           </span>
@@ -221,7 +249,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                   </div>
 
                   <div className="w-full bg-stone-200 dark:bg-stone-700 h-1.5 rounded-full overflow-hidden">
-                    <div 
+                    <div
                       className="bg-teal-500 h-full rounded-full"
                       style={{ width: `${toolkitProgress[mod.id] || 0}%` }}
                     />
@@ -297,11 +325,13 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                       <div className="text-[9.5px] text-stone-500 dark:text-stone-400 leading-tight">
                         {b.criteria}
                       </div>
-                      <span className={`inline-block text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full ${
-                        b.unlocked
-                          ? 'bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300'
-                          : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
-                      }`}>
+                      <span
+                        className={`inline-block text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full ${
+                          b.unlocked
+                            ? 'bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300'
+                            : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
+                        }`}
+                      >
                         {b.unlocked ? 'Unlocked ✓' : `${b.progressPercent}%`}
                       </span>
                     </div>
@@ -321,14 +351,18 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                     lvl.status === 'In Progress'
                       ? 'bg-teal-50/80 dark:bg-teal-950/60 border-teal-500 shadow-xs'
                       : lvl.unlocked
-                      ? 'bg-white dark:bg-stone-800/70 border-stone-200 dark:border-white/10'
-                      : 'bg-stone-50 dark:bg-stone-800/30 border-stone-200 dark:border-white/5 opacity-50'
+                        ? 'bg-white dark:bg-stone-800/70 border-stone-200 dark:border-white/10'
+                        : 'bg-stone-50 dark:bg-stone-800/30 border-stone-200 dark:border-white/5 opacity-50'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center font-display font-black text-xs ${
-                      lvl.unlocked ? 'bg-teal-600 text-white' : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
-                    }`}>
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center font-display font-black text-xs ${
+                        lvl.unlocked
+                          ? 'bg-teal-600 text-white'
+                          : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
+                      }`}
+                    >
                       {lvl.unlocked ? lvl.level : <Lock className="w-3.5 h-3.5" />}
                     </div>
                     <div>
@@ -340,13 +374,15 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                       </div>
                     </div>
                   </div>
-                  <span className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
-                    lvl.status === 'In Progress'
-                      ? 'bg-teal-500 text-stone-950 font-black'
-                      : lvl.unlocked
-                      ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300'
-                      : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
-                  }`}>
+                  <span
+                    className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                      lvl.status === 'In Progress'
+                        ? 'bg-teal-500 text-stone-950 font-black'
+                        : lvl.unlocked
+                          ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300'
+                          : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
+                    }`}
+                  >
                     {lvl.status} · {lvl.progress}
                   </span>
                 </div>

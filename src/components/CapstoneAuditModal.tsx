@@ -1,5 +1,20 @@
 import React, { useState } from 'react';
-import { X, CheckCircle2, ShieldCheck, Database, Copy, Check, Terminal, FileCode, BookOpen, ExternalLink, Sparkles, Layers, Trophy, Target } from 'lucide-react';
+import {
+  X,
+  CheckCircle2,
+  ShieldCheck,
+  Database,
+  Copy,
+  Check,
+  Terminal,
+  FileCode,
+  BookOpen,
+  ExternalLink,
+  Sparkles,
+  Layers,
+  Trophy,
+  Target,
+} from 'lucide-react';
 import { CAPSTONE_CHECKLIST_DATA } from '../data/curriculumData';
 import { CapstoneRequirement } from '../types';
 import { MODULE_GAMIFICATION_MATRIX } from '../data/moduleGamificationMatrix';
@@ -185,7 +200,9 @@ CREATE TRIGGER set_lesson_attempts_updated_at
     FOR EACH ROW EXECUTE FUNCTION public.set_current_timestamp_updated_at();`;
 
 export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose }) => {
-  const [modalTab, setModalTab] = useState<'checklist' | 'gamification' | 'supabase_rls' | 'ph_data'>('checklist');
+  const [modalTab, setModalTab] = useState<
+    'checklist' | 'gamification' | 'supabase_rls' | 'ph_data'
+  >('checklist');
   const [items, setItems] = useState<CapstoneRequirement[]>(CAPSTONE_CHECKLIST_DATA);
   const [selectedItem, setSelectedItem] = useState<CapstoneRequirement | null>(items[0]);
   const [copied, setCopied] = useState(false);
@@ -215,10 +232,7 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="text-stone-400 hover:text-white p-1 rounded-lg"
-          >
+          <button onClick={onClose} className="text-stone-400 hover:text-white p-1 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -277,7 +291,9 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
             <div className="p-3 bg-stone-950/70 border-b border-stone-800 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-stone-300">Defense Verification Status</span>
-                <span className="font-mono font-bold text-teal-400">{verifiedCount} of {items.length} ({progressPct}%)</span>
+                <span className="font-mono font-bold text-teal-400">
+                  {verifiedCount} of {items.length} ({progressPct}%)
+                </span>
               </div>
               <div className="w-full bg-stone-800 rounded-full h-2 overflow-hidden">
                 <div
@@ -339,7 +355,13 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                 <span>13 Purpose-Driven Learning Modules & Gamification Matrix</span>
               </div>
               <p className="text-[10px] text-stone-300 leading-relaxed font-normal">
-                Aligned with Capstone title: <em>"SultiAI: An AI-Powered Community Language and Communication Hub for Non-Native Speakers Using Whisper Speech Recognition and BERT-Based NLP"</em>. Each module couples its specific pedagogical purpose to a distinct gamification mechanic.
+                Aligned with Capstone title:{' '}
+                <em>
+                  "SultiAI: An AI-Powered Community Language and Communication Hub for Non-Native
+                  Speakers Using Whisper Speech Recognition and BERT-Based NLP"
+                </em>
+                . Each module couples its specific pedagogical purpose to a distinct gamification
+                mechanic.
               </p>
             </div>
 
@@ -358,9 +380,7 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                           <div className="font-display font-bold text-xs text-white">
                             #{mod.num} · {mod.title}
                           </div>
-                          <div className="text-[10px] text-teal-400 font-medium">
-                            {mod.purpose}
-                          </div>
+                          <div className="text-[10px] text-teal-400 font-medium">{mod.purpose}</div>
                         </div>
                       </div>
                       <span className="text-[9px] font-mono bg-stone-900 text-stone-300 px-2 py-0.5 rounded border border-stone-800">
@@ -376,7 +396,9 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                         </div>
                         <div className="flex items-start gap-1">
                           <span className="text-amber-400 font-bold shrink-0">🎮 Gameplay:</span>
-                          <span className="text-stone-300 font-medium">{spec.gamificationMechanic}</span>
+                          <span className="text-stone-300 font-medium">
+                            {spec.gamificationMechanic}
+                          </span>
                         </div>
                         <div className="flex items-center justify-between pt-0.5 text-[9px] font-mono text-stone-400">
                           <span>Badge: {spec.badgeMilestone}</span>
@@ -399,7 +421,9 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
               <div className="p-3 bg-stone-950 rounded-2xl border border-stone-800 space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-white">public.profiles</span>
-                  <span className="text-[9px] bg-teal-500/20 text-teal-300 font-semibold px-1.5 py-0.5 rounded">RLS Active</span>
+                  <span className="text-[9px] bg-teal-500/20 text-teal-300 font-semibold px-1.5 py-0.5 rounded">
+                    RLS Active
+                  </span>
                 </div>
                 <div className="text-[10px] text-stone-400">
                   SELECT: <span className="font-mono text-teal-400">auth.uid() = id</span>
@@ -412,7 +436,9 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
               <div className="p-3 bg-stone-950 rounded-2xl border border-stone-800 space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-white">lesson_attempts</span>
-                  <span className="text-[9px] bg-teal-500/20 text-teal-300 font-semibold px-1.5 py-0.5 rounded">RLS Active</span>
+                  <span className="text-[9px] bg-teal-500/20 text-teal-300 font-semibold px-1.5 py-0.5 rounded">
+                    RLS Active
+                  </span>
                 </div>
                 <div className="text-[10px] text-stone-400">
                   SELECT: <span className="font-mono text-teal-400">auth.uid() = user_id</span>
@@ -433,7 +459,11 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                 onClick={handleCopySql}
                 className="flex items-center gap-1 bg-stone-800 hover:bg-stone-700 text-teal-300 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all min-h-[36px]"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5" />
+                )}
                 <span>{copied ? 'Copied SQL!' : 'Copy SQL'}</span>
               </button>
             </div>
@@ -445,7 +475,9 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
 
             {/* Research Note */}
             <div className="p-2.5 bg-stone-950/80 rounded-xl border border-stone-800 text-[10px] text-stone-400 leading-normal">
-              🔒 <span className="font-semibold text-stone-300">Security Rule Compliance:</span> Users can strictly read and modify only their own data rows. Automated signup triggers maintain zero orphaned records.
+              🔒 <span className="font-semibold text-stone-300">Security Rule Compliance:</span>{' '}
+              Users can strictly read and modify only their own data rows. Automated signup triggers
+              maintain zero orphaned records.
             </div>
           </div>
         )}
@@ -457,10 +489,13 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
             <div className="p-3 bg-gradient-to-br from-teal-950/40 via-stone-950 to-stone-900 rounded-2xl border border-teal-500/30 space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-lg">🇵🇭</span>
-                <span className="font-bold text-xs text-white">Philippine Linguistic & Cultural Grounding</span>
+                <span className="font-bold text-xs text-white">
+                  Philippine Linguistic & Cultural Grounding
+                </span>
               </div>
               <p className="text-[11px] text-stone-300 leading-relaxed">
-                SultiAI integrates authoritative Philippine language resources and cultural etiquette without requiring costly from-scratch foundation model pretraining.
+                SultiAI integrates authoritative Philippine language resources and cultural
+                etiquette without requiring costly from-scratch foundation model pretraining.
               </p>
             </div>
 
@@ -476,7 +511,10 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                     Language Data
                   </div>
                   <p className="text-stone-400 text-[10px] mt-0.5">
-                    Words, grammatical focus markers (<span className="text-teal-300 font-mono">ang, sa, ug</span>), aspect inflections (<span className="text-teal-300 font-mono">nag-, mi-, gi-</span>), phonetic syllabification, and spoken phrases.
+                    Words, grammatical focus markers (
+                    <span className="text-teal-300 font-mono">ang, sa, ug</span>), aspect
+                    inflections (<span className="text-teal-300 font-mono">nag-, mi-, gi-</span>),
+                    phonetic syllabification, and spoken phrases.
                   </p>
                 </div>
                 <div className="p-2 bg-stone-900/80 rounded-xl border border-stone-800/80">
@@ -485,7 +523,11 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                     Cultural & Historical Context
                   </div>
                   <p className="text-stone-400 text-[10px] mt-0.5">
-                    Visayan customs: politeness via vocal inflection and <span className="text-amber-300 font-mono">"palihog"</span> (never "po/opo"), Davao particle blending (<span className="text-amber-300 font-mono">gud, bitaw, man</span>), tabo markets, jeepney code.
+                    Visayan customs: politeness via vocal inflection and{' '}
+                    <span className="text-amber-300 font-mono">"palihog"</span> (never "po/opo"),
+                    Davao particle blending (
+                    <span className="text-amber-300 font-mono">gud, bitaw, man</span>), tabo
+                    markets, jeepney code.
                   </p>
                 </div>
                 <div className="p-2 bg-stone-900/80 rounded-xl border border-stone-800/80">
@@ -494,7 +536,8 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                     AI Capabilities Tier
                   </div>
                   <p className="text-stone-400 text-[10px] mt-0.5">
-                    Gemini 3.8 Flash multi-turn reasoning, mBERT intent classification (8 intents), Whisper speech ASR + Word Error Rate (WER) scoring.
+                    Gemini 3.8 Flash multi-turn reasoning, mBERT intent classification (8 intents),
+                    Whisper speech ASR + Word Error Rate (WER) scoring.
                   </p>
                 </div>
               </div>
@@ -508,21 +551,32 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
               <div className="space-y-2 text-[11px]">
                 <div className="p-2.5 bg-stone-900/80 rounded-xl border border-stone-800 space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-white">Komisyon sa Wikang Filipino (KWF)</span>
-                    <span className="text-[9px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded font-mono">Tagalog / Filipino</span>
+                    <span className="font-semibold text-white">
+                      Komisyon sa Wikang Filipino (KWF)
+                    </span>
+                    <span className="text-[9px] bg-teal-500/20 text-teal-300 px-1.5 py-0.5 rounded font-mono">
+                      Tagalog / Filipino
+                    </span>
                   </div>
                   <p className="text-stone-400 text-[10px]">
-                    <strong>KWF Diksiyonaryo</strong> (kwfdiksiyonaryo.ph) & <strong>Repositoryo ng mga Wika ng Pilipinas</strong> (kwfwikaatkultura.ph) for official spelling, grammatical structures, and national language inventory (130–195 living languages).
+                    <strong>KWF Diksiyonaryo</strong> (kwfdiksiyonaryo.ph) &{' '}
+                    <strong>Repositoryo ng mga Wika ng Pilipinas</strong> (kwfwikaatkultura.ph) for
+                    official spelling, grammatical structures, and national language inventory
+                    (130–195 living languages).
                   </p>
                 </div>
 
                 <div className="p-2.5 bg-stone-900/80 rounded-xl border border-stone-800 space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-white">Akademyang Bisaya</span>
-                    <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono">Cebuano / Bisaya</span>
+                    <span className="text-[9px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-mono">
+                      Cebuano / Bisaya
+                    </span>
                   </div>
                   <p className="text-stone-400 text-[10px]">
-                    <strong>English–Visayan Cebuano Dictionary</strong> for standard Visayan vocabulary, avoiding accidental Tagalog cross-contamination or invalid synthetic loanwords.
+                    <strong>English–Visayan Cebuano Dictionary</strong> for standard Visayan
+                    vocabulary, avoiding accidental Tagalog cross-contamination or invalid synthetic
+                    loanwords.
                   </p>
                 </div>
               </div>
@@ -537,30 +591,40 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
                 <div className="p-2 bg-stone-900/90 rounded-xl border border-emerald-500/30">
                   <div className="flex items-center justify-between font-semibold text-emerald-300">
                     <span>Tier 1: Curated Scaffolding & System Prompts</span>
-                    <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 py-0.5 rounded">Active in App</span>
+                    <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-1 py-0.5 rounded">
+                      Active in App
+                    </span>
                   </div>
                   <p className="text-stone-400 mt-1">
-                    Carefully authored 13 learning modules, verified phonetics, and structured system instructions ensuring high linguistic fidelity with 0 model pretraining cost.
+                    Carefully authored 13 learning modules, verified phonetics, and structured
+                    system instructions ensuring high linguistic fidelity with 0 model pretraining
+                    cost.
                   </p>
                 </div>
 
                 <div className="p-2 bg-stone-900/90 rounded-xl border border-sky-500/30">
                   <div className="flex items-center justify-between font-semibold text-sky-300">
                     <span>Tier 2: Knowledge Base & RAG Grounding</span>
-                    <span className="text-[9px] bg-sky-500/20 text-sky-300 px-1 py-0.5 rounded">Active in App</span>
+                    <span className="text-[9px] bg-sky-500/20 text-sky-300 px-1 py-0.5 rounded">
+                      Active in App
+                    </span>
                   </div>
                   <p className="text-stone-400 mt-1">
-                    Google Maps Grounding (Davao locations) + Google Search Grounding for current cultural events + mBERT intent routing.
+                    Google Maps Grounding (Davao locations) + Google Search Grounding for current
+                    cultural events + mBERT intent routing.
                   </p>
                 </div>
 
                 <div className="p-2 bg-stone-900/90 rounded-xl border border-purple-500/30">
                   <div className="flex items-center justify-between font-semibold text-purple-300">
                     <span>Tier 3: Fine-Tuning & Speech Corpus</span>
-                    <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1 py-0.5 rounded">Future Roadmap</span>
+                    <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1 py-0.5 rounded">
+                      Future Roadmap
+                    </span>
                   </div>
                   <p className="text-stone-400 mt-1">
-                    Collection of verified Visayan native speaker audio samples to fine-tune acoustic phoneme models for localized accents (Davao, Cebu, Bohol).
+                    Collection of verified Visayan native speaker audio samples to fine-tune
+                    acoustic phoneme models for localized accents (Davao, Cebu, Bohol).
                   </p>
                 </div>
               </div>
@@ -570,9 +634,7 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
 
         {/* Footer */}
         <div className="p-3 border-t border-stone-800 bg-stone-950 flex items-center justify-between text-xs">
-          <span className="text-stone-400 text-[11px]">
-            Lead Researcher: Genesis Diaz
-          </span>
+          <span className="text-stone-400 text-[11px]">Lead Researcher: Genesis Diaz</span>
           <button
             onClick={onClose}
             className="px-4 py-2 bg-teal-500 hover:bg-teal-400 text-stone-950 font-bold rounded-xl text-xs transition-colors"
@@ -584,4 +646,3 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
     </div>
   );
 };
-

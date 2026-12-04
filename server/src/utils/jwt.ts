@@ -18,6 +18,7 @@ export interface JwtPayload {
   email: string;
   userId: number;
   id?: number;
+  fullname?: string;
   sub?: string;
   iat?: number;
   exp?: number;

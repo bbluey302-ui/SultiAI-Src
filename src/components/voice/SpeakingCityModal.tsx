@@ -1,19 +1,62 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  X, Mic, MicOff, Volume2, Sparkles, Trophy, Award, CheckCircle2, 
-  Lock, ArrowRight, RotateCcw, Flame, Gem, ShieldCheck, ChevronRight, 
-  Play, MessageSquare, Star, Info, Zap, AlertCircle, Compass,
-  MapPin, Store, School, Bus, Building2, Utensils, Check, HelpCircle,
-  Clock, RefreshCw, VolumeX, List, Map as MapIcon, ArrowLeft
+import {
+  X,
+  Mic,
+  MicOff,
+  Volume2,
+  Sparkles,
+  Trophy,
+  Award,
+  CheckCircle2,
+  Lock,
+  ArrowRight,
+  RotateCcw,
+  Flame,
+  Gem,
+  ShieldCheck,
+  ChevronRight,
+  Play,
+  MessageSquare,
+  Star,
+  Info,
+  Zap,
+  AlertCircle,
+  Compass,
+  MapPin,
+  Store,
+  School,
+  Bus,
+  Building2,
+  Utensils,
+  Check,
+  HelpCircle,
+  Clock,
+  RefreshCw,
+  VolumeX,
+  List,
+  Map as MapIcon,
+  ArrowLeft,
 } from 'lucide-react';
-import { 
-  SpeakingLanguageId, CityDestination, SpeakingMission, 
-  SpeakingCityProgress, getDestinationsForLanguage, 
-  getStoredSpeakingProgress, saveSpeakingProgress 
+import {
+  SpeakingLanguageId,
+  CityDestination,
+  SpeakingMission,
+  SpeakingCityProgress,
+  getDestinationsForLanguage,
+  getStoredSpeakingProgress,
+  saveSpeakingProgress,
 } from '../../data/speakingCityData';
-import { speakBisaya, startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../../utils/audio';
+import {
+  speakBisaya,
+  startAudioRecording,
+  microphoneUnavailableMessage,
+  AudioRecorderController,
+} from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
-import { saveSpeakingAttemptToSupabase, syncSpeakingProgressToSupabase } from '../../services/supabaseClient';
+import {
+  saveSpeakingAttemptToSupabase,
+  syncSpeakingProgressToSupabase,
+} from '../../services/supabaseClient';
 import { authHeaders } from '../../services/tokenService';
 import confetti from 'canvas-confetti';
 import { useAuth } from '../../context/AuthContext';
@@ -58,7 +101,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
   // 4. Flow navigation states
   const [selectedDestination, setSelectedDestination] = useState<CityDestination | null>(null);
   const [activeMission, setActiveMission] = useState<SpeakingMission | null>(null);
-  const [missionStep, setMissionStep] = useState<'briefing' | 'example' | 'recording' | 'feedback'>('briefing');
+  const [missionStep, setMissionStep] = useState<'briefing' | 'example' | 'recording' | 'feedback'>(
+    'briefing'
+  );
   const [showHints, setShowHints] = useState(false);
 
   // 5. Audio & Recording states
@@ -353,7 +398,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
           currentUnlocked.push('community_center');
         }
 
-        const newTotalXp = progress.totalSpeakingXp + (isNewlyCompleted ? activeMission.xpReward : 10);
+        const newTotalXp =
+          progress.totalSpeakingXp + (isNewlyCompleted ? activeMission.xpReward : 10);
         const updatedProgress: SpeakingCityProgress = {
           ...progress,
           completedMissions: updatedCompleted,
@@ -411,14 +457,13 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
   };
 
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 select-none"
       onClick={(e) => {
         if (e.target === e.currentTarget && !activeMission) onClose();
       }}
     >
       <div className="w-full max-w-lg max-h-[95vh] sm:max-h-[90vh] bg-[#0E1B24] text-stone-100 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-white/10 flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 duration-250">
-        
         {/* Mobile Drag Indicator */}
         <div className="flex sm:hidden justify-center pt-2.5 pb-1 shrink-0">
           <div className="w-10 h-1 rounded-full bg-stone-700" />
@@ -469,7 +514,11 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                 className="w-8 h-8 rounded-full flex items-center justify-center text-stone-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                 aria-label="Back or Close"
               >
-                {activeMission || selectedDestination ? <ArrowLeft className="w-5 h-5" /> : <X className="w-5 h-5" />}
+                {activeMission || selectedDestination ? (
+                  <ArrowLeft className="w-5 h-5" />
+                ) : (
+                  <X className="w-5 h-5" />
+                )}
               </button>
             </div>
           </div>
@@ -511,7 +560,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                     setViewMode('map');
                   }}
                   className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                    viewMode === 'map' ? 'bg-teal-600 text-white' : 'text-stone-400 hover:text-white'
+                    viewMode === 'map'
+                      ? 'bg-teal-600 text-white'
+                      : 'text-stone-400 hover:text-white'
                   }`}
                   title="Interactive Map View"
                 >
@@ -523,7 +574,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                     setViewMode('list');
                   }}
                   className={`p-1.5 rounded-lg transition-all cursor-pointer ${
-                    viewMode === 'list' ? 'bg-teal-600 text-white' : 'text-stone-400 hover:text-white'
+                    viewMode === 'list'
+                      ? 'bg-teal-600 text-white'
+                      : 'text-stone-400 hover:text-white'
                   }`}
                   title="Destination List View"
                 >
@@ -538,7 +591,6 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
         {/* MAIN BODY AREA                                                          */}
         {/* ======================================================================= */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
-          
           {/* ===================================================================== */}
           {/* SCENARIO A: MISSION ACTIVE (STEPS 5 TO 10)                             */}
           {/* ===================================================================== */}
@@ -559,17 +611,13 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                 <h3 className="font-display font-black text-sm text-white">
                   {activeMission.title}
                 </h3>
-                <p className="text-xs text-stone-300 leading-relaxed">
-                  {activeMission.situation}
-                </p>
+                <p className="text-xs text-stone-300 leading-relaxed">{activeMission.situation}</p>
 
                 <div className="p-2.5 bg-teal-950/40 rounded-xl border border-teal-800/40 text-[11px] space-y-1">
                   <span className="font-bold text-teal-300 uppercase tracking-wider font-mono text-[10px]">
                     🎯 Communication Objective:
                   </span>
-                  <p className="text-white font-medium">
-                    {activeMission.communicationObjective}
-                  </p>
+                  <p className="text-white font-medium">{activeMission.communicationObjective}</p>
                 </div>
               </div>
 
@@ -586,11 +634,15 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
 
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2.5 bg-stone-800/80 rounded-xl border border-white/5 space-y-0.5">
-                        <span className="text-[10px] font-mono text-teal-400 font-bold uppercase">Your Role:</span>
+                        <span className="text-[10px] font-mono text-teal-400 font-bold uppercase">
+                          Your Role:
+                        </span>
                         <p className="text-white font-medium">{activeMission.learnerRole}</p>
                       </div>
                       <div className="p-2.5 bg-stone-800/80 rounded-xl border border-white/5 space-y-0.5">
-                        <span className="text-[10px] font-mono text-amber-400 font-bold uppercase">Interlocutor:</span>
+                        <span className="text-[10px] font-mono text-amber-400 font-bold uppercase">
+                          Interlocutor:
+                        </span>
                         <p className="text-white font-medium">{activeMission.partnerRole}</p>
                       </div>
                     </div>
@@ -602,7 +654,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       <span className="font-bold text-stone-300 flex items-center gap-1.5">
                         <span>Key Vocabulary & Expressions</span>
                       </span>
-                      <span className="text-[10px] text-stone-400 font-mono">Tap speaker to listen</span>
+                      <span className="text-[10px] text-stone-400 font-mono">
+                        Tap speaker to listen
+                      </span>
                     </div>
 
                     <div className="space-y-1.5">
@@ -613,9 +667,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-black text-xs text-white">
-                                {vocab.word}
-                              </span>
+                              <span className="font-black text-xs text-white">{vocab.word}</span>
                               <span className="text-[10px] font-mono text-teal-400">
                                 /{vocab.phonetic}/
                               </span>
@@ -644,7 +696,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       className="text-xs text-teal-400 hover:text-teal-300 flex items-center gap-1 cursor-pointer font-bold"
                     >
                       <HelpCircle className="w-3.5 h-3.5" />
-                      <span>{showHints ? 'Hide Cultural Speaking Tip' : 'Show Cultural Speaking Tip'}</span>
+                      <span>
+                        {showHints ? 'Hide Cultural Speaking Tip' : 'Show Cultural Speaking Tip'}
+                      </span>
                     </button>
                     {showHints && (
                       <div className="mt-2 p-3 bg-teal-950/40 rounded-xl border border-teal-800/40 text-xs text-teal-200 leading-relaxed animate-in fade-in">
@@ -673,7 +727,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                   <div className="p-3 bg-stone-900/60 rounded-2xl border border-white/10 flex items-center justify-between">
                     <div>
                       <h4 className="font-bold text-xs text-white">Reference Dialogue</h4>
-                      <p className="text-[11px] text-stone-400">Listen how native speakers interact</p>
+                      <p className="text-[11px] text-stone-400">
+                        Listen how native speakers interact
+                      </p>
                     </div>
 
                     <button
@@ -702,9 +758,11 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className={`text-[10px] font-mono font-bold uppercase ${
-                            turn.speaker.includes('Learner') ? 'text-teal-400' : 'text-amber-400'
-                          }`}>
+                          <span
+                            className={`text-[10px] font-mono font-bold uppercase ${
+                              turn.speaker.includes('Learner') ? 'text-teal-400' : 'text-amber-400'
+                            }`}
+                          >
                             {turn.speaker}
                           </span>
                           <button
@@ -716,12 +774,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                           </button>
                         </div>
 
-                        <p className="font-display font-black text-sm text-white">
-                          "{turn.text}"
-                        </p>
-                        <p className="text-[11px] text-stone-400 italic">
-                          ({turn.translation})
-                        </p>
+                        <p className="font-display font-black text-sm text-white">"{turn.text}"</p>
+                        <p className="text-[11px] text-stone-400 italic">({turn.translation})</p>
                       </div>
                     ))}
                   </div>
@@ -756,7 +810,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       Speaking Task: Live Response
                     </span>
                     <p className="text-xs text-stone-300 font-medium">
-                      Respond to the situation in {selectedLanguage === 'cebuano' ? 'Bisaya/Cebuano' : 'Filipino/Tagalog'}
+                      Respond to the situation in{' '}
+                      {selectedLanguage === 'cebuano' ? 'Bisaya/Cebuano' : 'Filipino/Tagalog'}
                     </p>
                     <div className="font-display font-black text-sm text-white pt-1">
                       Target: "{activeMission.referenceResponse}"
@@ -780,8 +835,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                     </button>
 
                     <p className="text-xs text-stone-400 font-medium">
-                      {isRecording 
-                        ? 'Listening to your speech... Speak clearly' 
+                      {isRecording
+                        ? 'Listening to your speech... Speak clearly'
                         : 'Tap the microphone to speak your response'}
                     </p>
                   </div>
@@ -794,14 +849,15 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
 
                   {(evaluationError || recordingError) && missionStep === 'recording' && (
                     <div className="p-3 bg-amber-950/60 border border-amber-800/60 rounded-2xl text-xs text-amber-200">
-                      {evaluationError || 'Please record again. The evaluator needs actual speech audio.'}
+                      {evaluationError ||
+                        'Please record again. The evaluator needs actual speech audio.'}
                     </div>
                   )}
 
                   {!recordedBase64Audio && !isRecording && (
                     <p className="text-[11px] text-stone-400">
-                      Your recording is transcribed by Whisper before it is scored — nothing is submitted
-                      until the server actually hears speech.
+                      Your recording is transcribed by Whisper before it is scored — nothing is
+                      submitted until the server actually hears speech.
                     </p>
                   )}
 
@@ -811,9 +867,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       <span className="text-[10px] font-mono text-teal-400 font-bold uppercase">
                         Recognized Speech:
                       </span>
-                      <p className="text-xs text-white font-mono">
-                        "{recordedTranscript}"
-                      </p>
+                      <p className="text-xs text-white font-mono">"{recordedTranscript}"</p>
                     </div>
                   )}
 
@@ -862,16 +916,20 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
               {missionStep === 'feedback' && evaluationResult && (
                 <div className="space-y-4 animate-in zoom-in-95 duration-200">
                   {/* Overall Result Banner */}
-                  <div className={`p-4 rounded-3xl border text-center space-y-1.5 ${
-                    evaluationResult.passed
-                      ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-200'
-                      : 'bg-amber-950/50 border-amber-700/60 text-amber-200'
-                  }`}>
+                  <div
+                    className={`p-4 rounded-3xl border text-center space-y-1.5 ${
+                      evaluationResult.passed
+                        ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-200'
+                        : 'bg-amber-950/50 border-amber-700/60 text-amber-200'
+                    }`}
+                  >
                     <div className="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-2xl bg-white/10">
                       {evaluationResult.passed ? '🎉' : '🔄'}
                     </div>
                     <h3 className="font-display font-black text-base text-white">
-                      {evaluationResult.passed ? 'Speaking Mission Accomplished!' : 'Encouraging Effort! Try Again'}
+                      {evaluationResult.passed
+                        ? 'Speaking Mission Accomplished!'
+                        : 'Encouraging Effort! Try Again'}
                     </h3>
                     <div className="font-mono text-2xl font-black">
                       {evaluationResult.overallScore}% Overall Concordance
@@ -893,7 +951,10 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         {evaluationResult.scores.taskCompletion}%
                       </div>
                       <div className="w-full bg-stone-800 rounded-full h-1">
-                        <div className="bg-teal-500 h-full rounded-full" style={{ width: `${evaluationResult.scores.taskCompletion}%` }} />
+                        <div
+                          className="bg-teal-500 h-full rounded-full"
+                          style={{ width: `${evaluationResult.scores.taskCompletion}%` }}
+                        />
                       </div>
                     </div>
 
@@ -905,7 +966,10 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         {evaluationResult.scores.vocabulary}%
                       </div>
                       <div className="w-full bg-stone-800 rounded-full h-1">
-                        <div className="bg-cyan-500 h-full rounded-full" style={{ width: `${evaluationResult.scores.vocabulary}%` }} />
+                        <div
+                          className="bg-cyan-500 h-full rounded-full"
+                          style={{ width: `${evaluationResult.scores.vocabulary}%` }}
+                        />
                       </div>
                     </div>
 
@@ -917,7 +981,10 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         {evaluationResult.scores.languageUse}%
                       </div>
                       <div className="w-full bg-stone-800 rounded-full h-1">
-                        <div className="bg-purple-500 h-full rounded-full" style={{ width: `${evaluationResult.scores.languageUse}%` }} />
+                        <div
+                          className="bg-purple-500 h-full rounded-full"
+                          style={{ width: `${evaluationResult.scores.languageUse}%` }}
+                        />
                       </div>
                     </div>
 
@@ -929,7 +996,10 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         {evaluationResult.scores.communication}%
                       </div>
                       <div className="w-full bg-stone-800 rounded-full h-1">
-                        <div className="bg-amber-500 h-full rounded-full" style={{ width: `${evaluationResult.scores.communication}%` }} />
+                        <div
+                          className="bg-amber-500 h-full rounded-full"
+                          style={{ width: `${evaluationResult.scores.communication}%` }}
+                        />
                       </div>
                     </div>
                   </div>
@@ -940,9 +1010,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       <span className="text-[10px] font-mono text-teal-400 font-bold uppercase">
                         What Went Well:
                       </span>
-                      <p className="text-white mt-0.5">
-                        {evaluationResult.feedback.summary}
-                      </p>
+                      <p className="text-white mt-0.5">{evaluationResult.feedback.summary}</p>
                     </div>
 
                     <div className="pt-1">
@@ -1009,13 +1077,12 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                   </div>
 
                   <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-teal-950/80 text-teal-300 border border-teal-800/50">
-                    {selectedDestination.missions.filter((m) => isMissionCompleted(m.id)).length} of {selectedDestination.missions.length} Complete
+                    {selectedDestination.missions.filter((m) => isMissionCompleted(m.id)).length} of{' '}
+                    {selectedDestination.missions.length} Complete
                   </span>
                 </div>
 
-                <p className="text-xs text-stone-300">
-                  {selectedDestination.themeDescription}
-                </p>
+                <p className="text-xs text-stone-300">{selectedDestination.themeDescription}</p>
               </div>
 
               {/* Missions in this Destination */}
@@ -1087,7 +1154,8 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                   <span>The Speaking City Map</span>
                 </span>
                 <span className="text-[10px] font-mono text-teal-400">
-                  {destinations.filter((d) => isDestinationUnlocked(d.id)).length} of {destinations.length} Hubs Unlocked
+                  {destinations.filter((d) => isDestinationUnlocked(d.id)).length} of{' '}
+                  {destinations.length} Hubs Unlocked
                 </span>
               </div>
 
@@ -1096,15 +1164,55 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                 {/* Visual Transit Arteries / Pathways Vector SVG */}
                 <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-40">
                   {/* Road 1: Cafe to Terminal */}
-                  <line x1="22%" y1="30%" x2="50%" y2="50%" stroke="#0D9488" strokeWidth="2.5" strokeDasharray="5,5" />
+                  <line
+                    x1="22%"
+                    y1="30%"
+                    x2="50%"
+                    y2="50%"
+                    stroke="#0D9488"
+                    strokeWidth="2.5"
+                    strokeDasharray="5,5"
+                  />
                   {/* Road 2: Terminal to Market */}
-                  <line x1="50%" y1="50%" x2="74%" y2="25%" stroke="#059669" strokeWidth="2.5" strokeDasharray="5,5" />
+                  <line
+                    x1="50%"
+                    y1="50%"
+                    x2="74%"
+                    y2="25%"
+                    stroke="#059669"
+                    strokeWidth="2.5"
+                    strokeDasharray="5,5"
+                  />
                   {/* Road 3: Terminal to School */}
-                  <line x1="50%" y1="50%" x2="30%" y2="70%" stroke="#9333EA" strokeWidth="2.5" strokeDasharray="5,5" />
+                  <line
+                    x1="50%"
+                    y1="50%"
+                    x2="30%"
+                    y2="70%"
+                    stroke="#9333EA"
+                    strokeWidth="2.5"
+                    strokeDasharray="5,5"
+                  />
                   {/* Road 4: Terminal to Community Center */}
-                  <line x1="50%" y1="50%" x2="75%" y2="75%" stroke="#0D9488" strokeWidth="2.5" strokeDasharray="5,5" />
+                  <line
+                    x1="50%"
+                    y1="50%"
+                    x2="75%"
+                    y2="75%"
+                    stroke="#0D9488"
+                    strokeWidth="2.5"
+                    strokeDasharray="5,5"
+                  />
                   {/* Central roundabout */}
-                  <circle cx="50%" cy="50%" r="28" fill="none" stroke="#38BDF8" strokeWidth="1.5" strokeDasharray="3,3" />
+                  <circle
+                    cx="50%"
+                    cy="50%"
+                    r="28"
+                    fill="none"
+                    stroke="#38BDF8"
+                    strokeWidth="1.5"
+                    strokeDasharray="3,3"
+                  />
                 </svg>
 
                 {/* City Center Landmark Label */}
@@ -1120,7 +1228,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                 {/* Destination Nodes on the Canvas */}
                 {destinations.map((dest) => {
                   const unlocked = isDestinationUnlocked(dest.id);
-                  const completedCount = dest.missions.filter((m) => isMissionCompleted(m.id)).length;
+                  const completedCount = dest.missions.filter((m) =>
+                    isMissionCompleted(m.id)
+                  ).length;
                   const isAllCompleted = completedCount === dest.missions.length;
 
                   return (
@@ -1167,9 +1277,11 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                           {dest.name}
                         </span>
 
-                        <span className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full ${
-                          unlocked ? 'bg-teal-950 text-teal-300' : 'bg-stone-800 text-stone-500'
-                        }`}>
+                        <span
+                          className={`text-[9px] font-mono font-bold px-1.5 py-0.2 rounded-full ${
+                            unlocked ? 'bg-teal-950 text-teal-300' : 'bg-stone-800 text-stone-500'
+                          }`}
+                        >
                           {unlocked ? `${completedCount}/${dest.missions.length}` : 'Locked'}
                         </span>
                       </button>
@@ -1188,9 +1300,13 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
               {/* Explorable Mission Quick Action Bar */}
               <div className="p-3 bg-stone-900/80 rounded-2xl border border-white/10 flex items-center justify-between text-xs">
                 <div>
-                  <span className="text-[10px] font-mono text-stone-400 uppercase">Recommended Next:</span>
+                  <span className="text-[10px] font-mono text-stone-400 uppercase">
+                    Recommended Next:
+                  </span>
                   <div className="font-bold text-white">
-                    {selectedLanguage === 'cebuano' ? 'Order Food at Carenderia' : 'Mag-order sa Karinderya'}
+                    {selectedLanguage === 'cebuano'
+                      ? 'Order Food at Carenderia'
+                      : 'Mag-order sa Karinderya'}
                   </div>
                 </div>
 
@@ -1220,7 +1336,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
               <div className="space-y-2.5">
                 {destinations.map((dest) => {
                   const unlocked = isDestinationUnlocked(dest.id);
-                  const completedCount = dest.missions.filter((m) => isMissionCompleted(m.id)).length;
+                  const completedCount = dest.missions.filter((m) =>
+                    isMissionCompleted(m.id)
+                  ).length;
                   const isAllCompleted = completedCount === dest.missions.length;
 
                   return (
@@ -1276,7 +1394,9 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
 
                       <div className="flex flex-col items-end justify-between shrink-0 h-full">
                         <span className="text-[10px] font-mono font-bold text-stone-400 bg-stone-800 px-2 py-0.5 rounded-md">
-                          {unlocked ? `${completedCount}/${dest.missions.length} Missions` : 'Locked'}
+                          {unlocked
+                            ? `${completedCount}/${dest.missions.length} Missions`
+                            : 'Locked'}
                         </span>
                         {unlocked && (
                           <div className="w-7 h-7 rounded-lg bg-teal-950 text-teal-400 flex items-center justify-center mt-4">
@@ -1290,7 +1410,6 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>

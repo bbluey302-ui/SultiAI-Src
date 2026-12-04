@@ -29,7 +29,9 @@ export const AgentModeSwitch: React.FC<AgentModeSwitchProps> = ({ value, onChang
       <div
         aria-hidden
         className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-xl bg-surface shadow-xs border transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
-          value === 'chat' ? 'translate-x-0 border-brand/40' : 'translate-x-[calc(100%+2px)] border-cyan-500/40'
+          value === 'chat'
+            ? 'translate-x-0 border-brand/40'
+            : 'translate-x-[calc(100%+2px)] border-cyan-500/40'
         }`}
       />
 

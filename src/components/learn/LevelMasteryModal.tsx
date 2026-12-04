@@ -1,5 +1,14 @@
 import React from 'react';
-import { X, Lock, Unlock, CheckCircle2, Circle, AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
+import {
+  X,
+  Lock,
+  Unlock,
+  CheckCircle2,
+  Circle,
+  AlertCircle,
+  ArrowRight,
+  Sparkles,
+} from 'lucide-react';
 import { JourneyLevel } from '../../types';
 import { sounds } from '../../utils/soundEffects';
 
@@ -29,7 +38,6 @@ export const LevelMasteryModal: React.FC<LevelMasteryModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in select-none">
       <div className="w-full max-w-sm bg-white dark:bg-[#11222D] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/10 space-y-4 text-center relative overflow-hidden">
-        
         {/* Close Button */}
         <button
           onClick={() => {
@@ -62,9 +70,7 @@ export const LevelMasteryModal: React.FC<LevelMasteryModalProps> = ({
           <h3 className="font-display font-black text-xl text-stone-900 dark:text-white pt-1">
             {level.icon} {level.title}
           </h3>
-          <p className="text-xs text-stone-500 dark:text-stone-400">
-            {level.subtitle}
-          </p>
+          <p className="text-xs text-stone-500 dark:text-stone-400">{level.subtitle}</p>
         </div>
 
         {/* Checklist */}
@@ -84,9 +90,7 @@ export const LevelMasteryModal: React.FC<LevelMasteryModalProps> = ({
                 <Circle className="w-4 h-4 text-stone-400 shrink-0 mt-0.5" />
               )}
               <div className="flex-1 leading-snug">
-                <span className={req.completed ? 'font-bold' : 'font-medium'}>
-                  {req.label}
-                </span>
+                <span className={req.completed ? 'font-bold' : 'font-medium'}>{req.label}</span>
                 <div className="text-[10px] text-stone-400 font-normal">
                   Progress: {req.currentCount} / {req.targetCount}
                 </div>

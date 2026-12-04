@@ -2,20 +2,20 @@ export type TargetDialect = 'cebuano_standard' | 'davao_bisaya' | 'boholano';
 
 export type MajorLanguageId = 'cebuano' | 'filipino' | 'english';
 
-export type ChallengeType = 
-  | 'lesson' 
-  | 'vocabulary' 
-  | 'listening' 
-  | 'voice' 
-  | 'scenario' 
-  | 'pronunciation' 
-  | 'grammar' 
+export type ChallengeType =
+  | 'lesson'
+  | 'vocabulary'
+  | 'listening'
+  | 'voice'
+  | 'scenario'
+  | 'pronunciation'
+  | 'grammar'
   | 'writing'
   | 'reading'
   | 'sulti_switch'
-  | 'culture' 
+  | 'culture'
   | 'review'
-  | 'challenge' 
+  | 'challenge'
   | 'assessment';
 
 export interface JourneyChallenge {
@@ -180,12 +180,8 @@ export interface UserProfile {
   authProvider?: 'google' | 'email';
 }
 
-export type ActivityType = 
-  | 'flashcard' 
-  | 'multiple_choice' 
-  | 'pronunciation_drill' 
-  | 'sentence_assembly'
-  | 'dialogue_prompt';
+export type ActivityType =
+  'flashcard' | 'multiple_choice' | 'pronunciation_drill' | 'sentence_assembly' | 'dialogue_prompt';
 
 export interface Activity {
   id: string;

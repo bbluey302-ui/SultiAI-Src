@@ -23,7 +23,6 @@ export interface CharacterVoice {
  * the closest available Filipino accent.
  */
 export const CHARACTER_VOICES: Record<string, CharacterVoice> = {
-
   blessica: {
     label: 'Blessica',
     name: 'Blessica (Female, Professional)',

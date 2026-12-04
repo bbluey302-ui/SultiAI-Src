@@ -84,7 +84,11 @@ export const LearningToolsHub: React.FC<LearningToolsHubProps> = ({ profile, onO
       </div>
 
       {/* Category Filters */}
-      <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold" role="group" aria-label="Tool categories">
+      <div
+        className="flex flex-wrap items-center gap-1.5 text-xs font-bold"
+        role="group"
+        aria-label="Tool categories"
+      >
         {TOOLKIT_CATEGORIES.map((cat) => {
           const active = selectedCategory === cat.id;
           return (
@@ -149,7 +153,9 @@ export const LearningToolsHub: React.FC<LearningToolsHubProps> = ({ profile, onO
                     />
                   </div>
                   <div className="flex items-center justify-between text-[9px] font-mono text-stone-400 dark:text-stone-500">
-                    <span className="truncate max-w-[72%] uppercase">{CATEGORY_LABELS[tool.category]}</span>
+                    <span className="truncate max-w-[72%] uppercase">
+                      {CATEGORY_LABELS[tool.category]}
+                    </span>
                     <span className="flex items-center gap-0.5 text-teal-600 dark:text-teal-400 font-bold shrink-0">
                       {progress}%
                       <ChevronRight className="w-2.5 h-2.5 group-hover:translate-x-0.5 transition-transform" />
@@ -163,7 +169,9 @@ export const LearningToolsHub: React.FC<LearningToolsHubProps> = ({ profile, onO
       ) : (
         <div className="p-8 rounded-3xl bg-white dark:bg-[#11222D] border border-dashed border-stone-300 dark:border-white/15 text-center space-y-1.5">
           <p className="text-2xl">🔍</p>
-          <p className="font-display font-black text-sm text-stone-900 dark:text-white">No tools found</p>
+          <p className="font-display font-black text-sm text-stone-900 dark:text-white">
+            No tools found
+          </p>
           <p className="text-[11px] text-stone-500 dark:text-stone-400">
             Try a different search term or category.
           </p>

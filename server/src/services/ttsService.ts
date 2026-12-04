@@ -4,10 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { CHARACTER_VOICES, CharacterVoice } from '../utils/prompts';
 import { isOpenRouterConfigured, openrouterTTS } from '../utils/openrouter';
-import {
-  isVoiceboxEnabled,
-  voiceboxSynthesize,
-} from './voiceboxService';
+import { isVoiceboxEnabled, voiceboxSynthesize } from './voiceboxService';
 
 export { CHARACTER_VOICES };
 export type { CharacterVoice };
@@ -105,7 +102,11 @@ class LocalTTSService {
     }
   }
 
-  async getCacheStats(): Promise<{ totalFiles: number; totalSizeBytes: number; oldestFile?: string }> {
+  async getCacheStats(): Promise<{
+    totalFiles: number;
+    totalSizeBytes: number;
+    oldestFile?: string;
+  }> {
     try {
       const files = fs.readdirSync(this.cacheDir);
       let totalSizeBytes = 0;
@@ -234,7 +235,10 @@ class LocalTTSService {
           provider: result.provider,
         };
       } catch (err) {
-        console.warn(`[TTS] ${attempt.name} failed, trying next provider:`, (err as Error)?.message);
+        console.warn(
+          `[TTS] ${attempt.name} failed, trying next provider:`,
+          (err as Error)?.message
+        );
       }
     }
 

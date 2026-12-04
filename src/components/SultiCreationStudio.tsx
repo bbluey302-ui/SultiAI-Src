@@ -1,14 +1,44 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Sparkles, Image, Video, Music, MapPin, Search, ArrowRight, 
-  Play, Pause, Download, Check, RefreshCw, AlertCircle, 
-  ExternalLink, Layers, Database, ShieldCheck, Heart, 
-  Mic, MicOff, Volume2, Copy, FileText, CheckCircle2, Radio
+import {
+  Sparkles,
+  Image,
+  Video,
+  Music,
+  MapPin,
+  Search,
+  ArrowRight,
+  Play,
+  Pause,
+  Download,
+  Check,
+  RefreshCw,
+  AlertCircle,
+  ExternalLink,
+  Layers,
+  Database,
+  ShieldCheck,
+  Heart,
+  Mic,
+  MicOff,
+  Volume2,
+  Copy,
+  FileText,
+  CheckCircle2,
+  Radio,
 } from 'lucide-react';
 import { sounds } from '../utils/soundEffects';
 import { TargetDialect } from '../types';
-import { startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../utils/audio';
-import { saveGeneratedMediaToSupabase, fetchGeneratedMedia, GeneratedMediaRecord, isSupabaseConfigured } from '../services/supabaseClient';
+import {
+  startAudioRecording,
+  microphoneUnavailableMessage,
+  AudioRecorderController,
+} from '../utils/audio';
+import {
+  saveGeneratedMediaToSupabase,
+  fetchGeneratedMedia,
+  GeneratedMediaRecord,
+  isSupabaseConfigured,
+} from '../services/supabaseClient';
 import { authHeaders } from '../services/tokenService';
 
 interface SultiCreationStudioProps {
@@ -29,22 +59,30 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
   onSendToChat,
   onInsufficientTokens,
 }) => {
-  const [activeTab, setActiveTab] = useState<'image' | 'video' | 'music' | 'transcribe' | 'maps' | 'gallery'>(initialTab);
+  const [activeTab, setActiveTab] = useState<
+    'image' | 'video' | 'music' | 'transcribe' | 'maps' | 'gallery'
+  >(initialTab);
 
   // Image Generation State
-  const [imagePrompt, setImagePrompt] = useState('Durian and mango fruit stall at Bankerohan Public Market');
+  const [imagePrompt, setImagePrompt] = useState(
+    'Durian and mango fruit stall at Bankerohan Public Market'
+  );
   const [aspectRatio, setAspectRatio] = useState<'1:1' | '16:9' | '9:16'>('1:1');
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
 
   // Video Generation State
-  const [videoPrompt, setVideoPrompt] = useState('A passenger knocking on the jeepney ceiling and saying "Lugar lang sa unahan!"');
+  const [videoPrompt, setVideoPrompt] = useState(
+    'A passenger knocking on the jeepney ceiling and saying "Lugar lang sa unahan!"'
+  );
   const [videoAspectRatio, setVideoAspectRatio] = useState<'16:9' | '9:16'>('16:9');
   const [isGeneratingVideo, setIsGeneratingVideo] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState<string | null>(null);
 
   // Music Generation State (Lyria: lyria-3-clip-preview for <= 30s clips, lyria-3-pro-preview for full tracks)
-  const [musicPrompt, setMusicPrompt] = useState('Gentle Visayan acoustic guitar harana for relaxed Bisaya study');
+  const [musicPrompt, setMusicPrompt] = useState(
+    'Gentle Visayan acoustic guitar harana for relaxed Bisaya study'
+  );
   const [musicMode, setMusicMode] = useState<'clip' | 'full'>('clip');
   const [isGeneratingMusic, setIsGeneratingMusic] = useState(false);
   const [generatedMusicUrl, setGeneratedMusicUrl] = useState<string | null>(null);
@@ -68,9 +106,14 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
   const timerRef = useRef<any>(null);
 
   // Maps / Location Scenario State
-  const [mapsQuery, setMapsQuery] = useState('Where is Bankerohan Public Market and what can I buy there in Bisaya?');
+  const [mapsQuery, setMapsQuery] = useState(
+    'Where is Bankerohan Public Market and what can I buy there in Bisaya?'
+  );
   const [isSearchingMaps, setIsSearchingMaps] = useState(false);
-  const [mapsResult, setMapsResult] = useState<{ text: string; links: { uri: string; title: string }[] } | null>(null);
+  const [mapsResult, setMapsResult] = useState<{
+    text: string;
+    links: { uri: string; title: string }[];
+  } | null>(null);
 
   // Gallery
   const [savedMedia, setSavedMedia] = useState<GeneratedMediaRecord[]>([]);
@@ -143,9 +186,10 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
         body: JSON.stringify({
           prompt: videoPrompt,
           aspectRatio: videoAspectRatio,
-          imageBase64: generatedImage && !generatedImage.startsWith('data:image/svg') 
-            ? generatedImage.split(',')[1] 
-            : undefined,
+          imageBase64:
+            generatedImage && !generatedImage.startsWith('data:image/svg')
+              ? generatedImage.split(',')[1]
+              : undefined,
         }),
       });
       const data = await res.json();
@@ -360,7 +404,10 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
       setMapsResult({
         text: data.replyBisaya || 'Mao kini ang detalye sa maong lugar sa Davao.',
         links: data.mapsLinks || [
-          { uri: 'https://maps.google.com/?q=Bankerohan+Public+Market+Davao', title: 'Bankerohan Public Market' },
+          {
+            uri: 'https://maps.google.com/?q=Bankerohan+Public+Market+Davao',
+            title: 'Bankerohan Public Market',
+          },
         ],
       });
       sounds.playCorrect();
@@ -762,7 +809,8 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
               <>
                 <Music className="w-4 h-4" />
                 <span>
-                  Generate with {musicMode === 'clip' ? 'lyria-3-clip-preview' : 'lyria-3-pro-preview'} (+25 XP)
+                  Generate with{' '}
+                  {musicMode === 'clip' ? 'lyria-3-clip-preview' : 'lyria-3-pro-preview'} (+25 XP)
                 </span>
               </>
             )}
@@ -776,7 +824,11 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
                   className="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-sm cursor-pointer hover:bg-indigo-500 transition-colors"
                   title={isPlayingMusic ? 'Pause' : 'Play'}
                 >
-                  {isPlayingMusic ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
+                  {isPlayingMusic ? (
+                    <Pause className="w-4 h-4" />
+                  ) : (
+                    <Play className="w-4 h-4 ml-0.5" />
+                  )}
                 </button>
                 <div>
                   <div className="text-xs font-bold text-indigo-950">
@@ -808,15 +860,18 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
           </div>
 
           <p className="text-[11px] text-stone-600 leading-relaxed">
-            Record spoken Bisaya, Cebuano, or English directly with your microphone. Our audio model transcribes speech verbatim with dialect acoustic recognition.
+            Record spoken Bisaya, Cebuano, or English directly with your microphone. Our audio model
+            transcribes speech verbatim with dialect acoustic recognition.
           </p>
 
           {/* Interactive Microphone Record Card */}
-          <div className={`p-4 rounded-3xl border text-center transition-all ${
-            isRecordingAudio 
-              ? 'bg-rose-50/80 border-rose-300 ring-2 ring-rose-200' 
-              : 'bg-stone-50 border-stone-200'
-          }`}>
+          <div
+            className={`p-4 rounded-3xl border text-center transition-all ${
+              isRecordingAudio
+                ? 'bg-rose-50/80 border-rose-300 ring-2 ring-rose-200'
+                : 'bg-stone-50 border-stone-200'
+            }`}
+          >
             <div className="flex flex-col items-center justify-center py-2 space-y-3">
               {/* Record / Stop Button */}
               {!isRecordingAudio ? (
@@ -866,9 +921,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
                   </div>
                 ) : (
                   <div className="space-y-0.5">
-                    <div className="text-xs font-bold text-stone-800">
-                      Tap mic to record audio
-                    </div>
+                    <div className="text-xs font-bold text-stone-800">Tap mic to record audio</div>
                     <div className="text-[10px] text-stone-500">
                       Speak a sentence like "Maayong adlaw, tagpila ang mangga?"
                     </div>
@@ -1020,9 +1073,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
 
           {mapsResult && (
             <div className="p-3 bg-stone-50 rounded-2xl border border-stone-200 space-y-2 animate-in fade-in">
-              <p className="text-xs text-stone-800 leading-relaxed">
-                {mapsResult.text}
-              </p>
+              <p className="text-xs text-stone-800 leading-relaxed">{mapsResult.text}</p>
               {mapsResult.links && mapsResult.links.length > 0 && (
                 <div className="pt-2 border-t border-stone-200 space-y-1">
                   <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider">
@@ -1076,7 +1127,14 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
                   className="p-2 bg-stone-50 rounded-xl border border-stone-200 space-y-1 text-xs"
                 >
                   <div className="font-bold text-stone-900 truncate">
-                    {m.mediaType === 'image' ? '📷' : m.mediaType === 'video' ? '🎬' : m.mediaType === 'music' ? '🎵' : '🎙️'} {m.title}
+                    {m.mediaType === 'image'
+                      ? '📷'
+                      : m.mediaType === 'video'
+                        ? '🎬'
+                        : m.mediaType === 'music'
+                          ? '🎵'
+                          : '🎙️'}{' '}
+                    {m.title}
                   </div>
                   {m.mediaType === 'image' && (
                     <img
@@ -1086,10 +1144,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
                     />
                   )}
                   {m.mediaType === 'video' && (
-                    <video
-                      src={m.mediaUrl}
-                      className="w-full h-20 object-cover rounded-lg"
-                    />
+                    <video src={m.mediaUrl} className="w-full h-20 object-cover rounded-lg" />
                   )}
                   {m.mediaType === 'music' && (
                     <div className="p-2 bg-indigo-50 rounded-lg text-center text-[10px] text-indigo-700 font-mono">

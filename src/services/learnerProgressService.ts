@@ -17,7 +17,12 @@ export class LearnerProgressApiError extends Error {
   status: number;
   code?: string;
   certificate?: LearnerCertificateState;
-  constructor(message: string, status: number, code?: string, certificate?: LearnerCertificateState) {
+  constructor(
+    message: string,
+    status: number,
+    code?: string,
+    certificate?: LearnerCertificateState
+  ) {
     super(message);
     this.name = 'LearnerProgressApiError';
     this.status = status;
@@ -48,7 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       payload?.error || `Request failed with HTTP ${res.status}`,
       res.status,
       payload?.code,
-      payload?.certificate,
+      payload?.certificate
     );
   }
   return payload as T;
@@ -66,15 +71,13 @@ export async function completeLearnerLesson(input: {
     method: 'POST',
     body: JSON.stringify({
       lessonId: input.lessonId,
-      score: typeof input.score === 'number' && Number.isFinite(input.score)
-        ? input.score
-        : null,
+      score: typeof input.score === 'number' && Number.isFinite(input.score) ? input.score : null,
     }),
   });
 }
 
 export async function claimLearnerCertificate(
-  _language: MajorLanguageId = 'cebuano',
+  _language: MajorLanguageId = 'cebuano'
 ): Promise<LearnerCertificateState> {
   return request<LearnerCertificateState>('/api/learner/certificate/claim', {
     method: 'POST',

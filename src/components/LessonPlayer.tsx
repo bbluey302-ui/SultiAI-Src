@@ -1,10 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { 
-  X, Volume2, Mic, CheckCircle, AlertCircle, ArrowRight, 
-  RotateCcw, Award, Heart, Sparkles, Check, Snail, AlertTriangle 
+import {
+  X,
+  Volume2,
+  Mic,
+  CheckCircle,
+  AlertCircle,
+  ArrowRight,
+  RotateCcw,
+  Award,
+  Heart,
+  Sparkles,
+  Check,
+  Snail,
+  AlertTriangle,
 } from 'lucide-react';
 import { Lesson, Activity, LessonCompletionResult } from '../types';
-import { speakBisaya, startAudioRecording, microphoneUnavailableMessage, AudioRecorderController } from '../utils/audio';
+import {
+  speakBisaya,
+  startAudioRecording,
+  microphoneUnavailableMessage,
+  AudioRecorderController,
+} from '../utils/audio';
 import { sounds } from '../utils/soundEffects';
 import { authHeaders } from '../services/tokenService';
 
@@ -14,18 +30,22 @@ interface LessonPlayerProps {
   onComplete: (lessonId: string, score?: number | null) => Promise<LessonCompletionResult>;
 }
 
-export const LessonPlayer: React.FC<LessonPlayerProps> = ({
-  lesson,
-  onClose,
-  onComplete,
-}) => {
+export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onComplete }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [assembledWords, setAssembledWords] = useState<string[]>([]);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [feedback, setFeedback] = useState<{ isCorrect: boolean; message: string; solution?: string } | null>(null);
+  const [feedback, setFeedback] = useState<{
+    isCorrect: boolean;
+    message: string;
+    solution?: string;
+  } | null>(null);
   const [isRecording, setIsRecording] = useState(false);
-  const [speechResult, setSpeechResult] = useState<{ text: string; wer: number; score: number } | null>(null);
+  const [speechResult, setSpeechResult] = useState<{
+    text: string;
+    wer: number;
+    score: number;
+  } | null>(null);
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [scores, setScores] = useState<number[]>([]);
   const [isFinished, setIsFinished] = useState(false);
@@ -58,7 +78,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     promptBisaya: lesson?.titleBisaya || lesson?.title || 'Maayong adlaw',
     phonetics: 'Natural cadence & intonation',
     explanation: lesson?.description || 'Learn and practice this essential communication concept.',
-    culturalNote: 'SULTI AI companions accompany non-native and foreign learners with respectful regional phrasing.',
+    culturalNote:
+      'SULTI AI companions accompany non-native and foreign learners with respectful regional phrasing.',
   };
 
   const fallbackActivities: Activity[] = [
@@ -82,25 +103,31 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
       prompt: `Pronounce: "${lesson?.titleBisaya || lesson?.title || 'Maayong buntag'}"`,
       promptBisaya: lesson?.titleBisaya || lesson?.title || 'Maayong buntag',
       phonetics: 'Speak clearly into the microphone',
-      explanation: 'Whisper speech recognition evaluates your acoustic concordance and vowel crispness.',
+      explanation:
+        'Whisper speech recognition evaluates your acoustic concordance and vowel crispness.',
     },
   ];
 
   // Robustly sanitize activities array
-  const rawActivities = (lesson && Array.isArray(lesson.activities) && lesson.activities.length > 0)
-    ? lesson.activities.filter((a): a is Activity => Boolean(a && typeof a === 'object' && a.type))
-    : [];
+  const rawActivities =
+    lesson && Array.isArray(lesson.activities) && lesson.activities.length > 0
+      ? lesson.activities.filter((a): a is Activity =>
+          Boolean(a && typeof a === 'object' && a.type)
+        )
+      : [];
 
   const activities: Activity[] = rawActivities.length > 0 ? rawActivities : fallbackActivities;
 
   const safeIndex = Math.min(Math.max(0, currentIndex), Math.max(0, activities.length - 1));
-  const currentActivity: Activity = activities[safeIndex] || fallbackActivities[0] || defaultFallback;
-  const progressPercent = Math.round(((safeIndex) / Math.max(1, activities.length)) * 100);
+  const currentActivity: Activity =
+    activities[safeIndex] || fallbackActivities[0] || defaultFallback;
+  const progressPercent = Math.round((safeIndex / Math.max(1, activities.length)) * 100);
 
   // Play audio (with normal or slow rate)
   const handlePlayAudio = (text?: string, isSlow: boolean = false) => {
     sounds.playTap();
-    const speechText = text || currentActivity?.promptBisaya || currentActivity?.prompt || 'Maayong adlaw';
+    const speechText =
+      text || currentActivity?.promptBisaya || currentActivity?.prompt || 'Maayong adlaw';
     speakBisaya(speechText, isSlow ? 0.75 : 1.0);
   };
 
@@ -121,9 +148,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     } else {
       sounds.playWrong();
       setHearts((prev) => Math.max(1, prev - 1));
-      const correctText = typeof currentActivity.correctAnswer === 'number' && currentActivity.options
-        ? currentActivity.options[currentActivity.correctAnswer]
-        : String(currentActivity.correctAnswer ?? 0);
+      const correctText =
+        typeof currentActivity.correctAnswer === 'number' && currentActivity.options
+          ? currentActivity.options[currentActivity.correctAnswer]
+          : String(currentActivity.correctAnswer ?? 0);
 
       setFeedback({
         isCorrect: false,
@@ -197,7 +225,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
 
     try {
       const audio = await controller.stop();
-      const targetPhrase = currentActivity?.promptBisaya || currentActivity?.prompt || 'Maayong buntag';
+      const targetPhrase =
+        currentActivity?.promptBisaya || currentActivity?.prompt || 'Maayong buntag';
       const res = await fetch('/api/sulti/whisper-transcribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
@@ -259,7 +288,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     try {
       const recorder = await startAudioRecording();
       if (!recorder) {
-        handleSpeechFailure(`${microphoneUnavailableMessage()} The drill cannot be scored without audio.`);
+        handleSpeechFailure(
+          `${microphoneUnavailableMessage()} The drill cannot be scored without audio.`
+        );
         return;
       }
       recorderControllerRef.current = recorder;
@@ -325,18 +356,16 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
     } else {
       sounds.playFanfare();
       setIsFinished(true);
-      const avgScore = scores.length > 0
-        ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-        : null;
+      const avgScore =
+        scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
       void saveCompletion(avgScore);
     }
   };
 
   // LESSON COMPLETE CELEBRATION MODAL
   if (isFinished) {
-    const finalScore = scores.length > 0
-      ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)
-      : null;
+    const finalScore =
+      scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
     const savedResult = saveState.result;
     const displayScore = savedResult?.score ?? finalScore;
     const displayXp = savedResult?.xpAwarded ?? 0;
@@ -355,22 +384,30 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             <h2 className="font-display text-2xl font-black text-stone-900 mt-1">
               Nahuman na nimo!
             </h2>
-            <p className="text-xs text-stone-500 font-medium">
-              You mastered "{lesson.title}"
-            </p>
+            <p className="text-xs text-stone-500 font-medium">You mastered "{lesson.title}"</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 py-1">
             <div className="p-3.5 bg-teal-50/80 rounded-2xl border border-teal-200/60">
-              <div className="text-xs text-teal-800 font-bold uppercase tracking-wider">Earned XP</div>
+              <div className="text-xs text-teal-800 font-bold uppercase tracking-wider">
+                Earned XP
+              </div>
               <div className="text-2xl font-black font-mono text-teal-700 tabular-nums">
-                {saveState.status === 'saving' ? '…' : saveState.status === 'error' ? '—' : `+${displayXp}`}
+                {saveState.status === 'saving'
+                  ? '…'
+                  : saveState.status === 'error'
+                    ? '—'
+                    : `+${displayXp}`}
               </div>
             </div>
             <div className="p-3.5 bg-amber-50/80 rounded-2xl border border-amber-200/60">
-              <div className="text-xs text-amber-800 font-bold uppercase tracking-wider">Accuracy</div>
+              <div className="text-xs text-amber-800 font-bold uppercase tracking-wider">
+                Accuracy
+              </div>
               <div className="text-2xl font-black font-mono text-amber-900 tabular-nums">
-                {displayScore === null || displayScore === undefined ? 'Not scored' : `${displayScore}%`}
+                {displayScore === null || displayScore === undefined
+                  ? 'Not scored'
+                  : `${displayScore}%`}
               </div>
             </div>
           </div>
@@ -518,11 +555,13 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               ) : (
                 <div className="space-y-3">
                   <div className="text-sm font-bold text-stone-200">
-                    {currentActivity?.explanation || 'Practice and master this communication expression.'}
+                    {currentActivity?.explanation ||
+                      'Practice and master this communication expression.'}
                   </div>
                   {currentActivity?.culturalNote && (
                     <div className="text-xs text-amber-300/90 bg-amber-950/40 border border-amber-800/50 p-3 rounded-2xl leading-relaxed text-left">
-                      💡 <span className="font-bold">Cultural Etiquette:</span> {currentActivity.culturalNote}
+                      💡 <span className="font-bold">Cultural Etiquette:</span>{' '}
+                      {currentActivity.culturalNote}
                     </div>
                   )}
                 </div>
@@ -563,13 +602,16 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               {currentActivity?.options?.map((option, idx) => {
                 const isSelected = selectedOption === idx;
                 const isCorrect = idx === currentActivity?.correctAnswer;
-                let btnStyle = 'bg-stone-900 border-2 border-stone-800 text-stone-200 hover:border-stone-700 btn-3d-dark';
+                let btnStyle =
+                  'bg-stone-900 border-2 border-stone-800 text-stone-200 hover:border-stone-700 btn-3d-dark';
 
                 if (feedback) {
                   if (isSelected && isCorrect) {
-                    btnStyle = 'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-200 shadow-emerald-500/30';
+                    btnStyle =
+                      'bg-emerald-950/80 border-2 border-emerald-500 text-emerald-200 shadow-emerald-500/30';
                   } else if (isSelected && !isCorrect) {
-                    btnStyle = 'bg-rose-950/80 border-2 border-rose-500 text-rose-200 shadow-rose-500/30';
+                    btnStyle =
+                      'bg-rose-950/80 border-2 border-rose-500 text-rose-200 shadow-rose-500/30';
                   } else if (isCorrect) {
                     btnStyle = 'bg-emerald-950/40 border-2 border-emerald-600/70 text-emerald-300';
                   }
@@ -583,8 +625,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     className={`w-full min-h-[52px] p-4 rounded-2xl text-left text-xs font-bold flex items-center justify-between transition-all cursor-pointer ${btnStyle}`}
                   >
                     <span>{option}</span>
-                    {feedback && isCorrect && <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />}
-                    {feedback && isSelected && !isCorrect && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />}
+                    {feedback && isCorrect && (
+                      <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                    )}
+                    {feedback && isSelected && !isCorrect && (
+                      <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+                    )}
                   </button>
                 );
               })}
@@ -603,18 +649,16 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                 {currentActivity?.promptBisaya || currentActivity?.prompt}
               </div>
               {currentActivity?.phonetics && (
-                <div className="text-xs font-mono text-stone-400">
-                  {currentActivity.phonetics}
-                </div>
+                <div className="text-xs font-mono text-stone-400">{currentActivity.phonetics}</div>
               )}
             </div>
 
-            <p className="text-xs text-stone-400 max-w-xs mx-auto">
-              {currentActivity?.prompt}
-            </p>
+            <p className="text-xs text-stone-400 max-w-xs mx-auto">{currentActivity?.prompt}</p>
 
             <button
-              onClick={() => handlePlayAudio(currentActivity?.promptBisaya || currentActivity?.prompt)}
+              onClick={() =>
+                handlePlayAudio(currentActivity?.promptBisaya || currentActivity?.prompt)
+              }
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 border border-stone-800 text-teal-300 text-xs font-bold hover:bg-stone-800"
             >
               <Volume2 className="w-3.5 h-3.5" />
@@ -630,8 +674,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                   isRecording
                     ? 'bg-rose-600 animate-pulse text-white scale-110 shadow-rose-600/50'
                     : isCheckingSpeech
-                    ? 'bg-stone-700 text-stone-400'
-                    : 'bg-teal-500 hover:bg-teal-400 active:scale-95 text-stone-950 btn-3d-teal shadow-teal-500/30'
+                      ? 'bg-stone-700 text-stone-400'
+                      : 'bg-teal-500 hover:bg-teal-400 active:scale-95 text-stone-950 btn-3d-teal shadow-teal-500/30'
                 }`}
                 title={isRecording ? 'Tap to stop and score' : 'Tap to speak'}
               >
@@ -649,7 +693,11 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
               )}
 
               <div className="text-xs text-stone-400 mt-2 font-medium">
-                {isRecording ? 'Recording… tap again to score' : isCheckingSpeech ? 'Whisper ASR scoring…' : 'Tap mic and pronounce phrase'}
+                {isRecording
+                  ? 'Recording… tap again to score'
+                  : isCheckingSpeech
+                    ? 'Whisper ASR scoring…'
+                    : 'Tap mic and pronounce phrase'}
               </div>
             </div>
 
@@ -698,7 +746,9 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
             {/* Construction Area */}
             <div className="min-h-[68px] p-3 rounded-2xl bg-stone-900 border-2 border-stone-800 flex flex-wrap gap-2 items-center shadow-inner">
               {assembledWords.length === 0 ? (
-                <span className="text-xs text-stone-500 italic">Tap words below in natural order...</span>
+                <span className="text-xs text-stone-500 italic">
+                  Tap words below in natural order...
+                </span>
               ) : (
                 assembledWords.map((word, i) => (
                   <button
@@ -722,8 +772,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
                     onClick={() => handleToggleWord(word)}
                     disabled={isUsed || Boolean(feedback)}
                     className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all min-h-[44px] cursor-pointer ${
-                      isUsed 
-                        ? 'opacity-20 bg-stone-800 text-stone-500 pointer-events-none' 
+                      isUsed
+                        ? 'opacity-20 bg-stone-800 text-stone-500 pointer-events-none'
                         : 'bg-stone-850 hover:bg-stone-800 text-stone-200 border border-stone-700 btn-3d-dark'
                     }`}
                   >
@@ -756,10 +806,18 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
         >
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="flex items-start gap-2.5">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
-                feedback.isCorrect ? 'bg-emerald-500 text-emerald-950' : 'bg-rose-500 text-rose-950'
-              }`}>
-                {feedback.isCorrect ? <Check className="w-5 h-5 font-black" /> : <X className="w-5 h-5 font-black" />}
+              <div
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${
+                  feedback.isCorrect
+                    ? 'bg-emerald-500 text-emerald-950'
+                    : 'bg-rose-500 text-rose-950'
+                }`}
+              >
+                {feedback.isCorrect ? (
+                  <Check className="w-5 h-5 font-black" />
+                ) : (
+                  <X className="w-5 h-5 font-black" />
+                )}
               </div>
               <div className="space-y-0.5">
                 <div className="font-display font-black text-sm">
@@ -780,8 +838,8 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({
           <button
             onClick={feedback.isCorrect ? handleNext : handleRetry}
             className={`w-full min-h-[48px] rounded-2xl font-black text-xs py-3 px-4 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
-              feedback.isCorrect 
-                ? 'bg-emerald-500 hover:bg-emerald-400 text-emerald-950 btn-3d-emerald' 
+              feedback.isCorrect
+                ? 'bg-emerald-500 hover:bg-emerald-400 text-emerald-950 btn-3d-emerald'
                 : 'bg-rose-500 hover:bg-rose-400 text-white btn-3d-rose'
             }`}
           >

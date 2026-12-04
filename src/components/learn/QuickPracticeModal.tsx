@@ -1,16 +1,54 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, Mic, MessageSquare, Layers, BookOpen, Volume2, 
-  Sparkles, Check, ArrowRight, RotateCcw, Bus, ShoppingBag, 
-  UtensilsCrossed, Stethoscope, Search, Bookmark, Target, 
-  BookMarked, Headphones, Edit3, BookOpenCheck, RefreshCw, 
-  Globe2, RotateCw, Play, CheckCircle2, Award, Zap, Trophy,
-  Star, HelpCircle, Flame, Compass, Send, Heart, Building2,
-  MapPin, Store, School, ShieldCheck, Clock, CheckCheck
+import {
+  X,
+  Mic,
+  MessageSquare,
+  Layers,
+  BookOpen,
+  Volume2,
+  Sparkles,
+  Check,
+  ArrowRight,
+  RotateCcw,
+  Bus,
+  ShoppingBag,
+  UtensilsCrossed,
+  Stethoscope,
+  Search,
+  Bookmark,
+  Target,
+  BookMarked,
+  Headphones,
+  Edit3,
+  BookOpenCheck,
+  RefreshCw,
+  Globe2,
+  RotateCw,
+  Play,
+  CheckCircle2,
+  Award,
+  Zap,
+  Trophy,
+  Star,
+  HelpCircle,
+  Flame,
+  Compass,
+  Send,
+  Heart,
+  Building2,
+  MapPin,
+  Store,
+  School,
+  ShieldCheck,
+  Clock,
+  CheckCheck,
 } from 'lucide-react';
 import { ROLEPLAY_SCENARIOS } from '../../data/curriculumData';
 import { TOOLKIT_MODULES, ToolkitModule } from '../../data/toolkitModulesData';
-import { MODULE_GAMIFICATION_MATRIX, ModuleGamificationSpec } from '../../data/moduleGamificationMatrix';
+import {
+  MODULE_GAMIFICATION_MATRIX,
+  ModuleGamificationSpec,
+} from '../../data/moduleGamificationMatrix';
 import { speakBisaya } from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
 import { SpeakingCityModal } from '../voice/SpeakingCityModal';
@@ -38,7 +76,7 @@ const SPEAKING_CITY_LOCATIONS = {
       icon: '🍲',
       missionTitle: 'Order Sugba & Extra Rice',
       targetPhrase: 'Nang, palihog ko og usa ka sugba nga isda ug duha ka kan-on.',
-      englishTranslation: 'Ma\'am, please give me one grilled fish and two servings of rice.',
+      englishTranslation: "Ma'am, please give me one grilled fish and two servings of rice.",
       companionPrompt: 'Maayong udto! Unsay imong ganahan kan-on karon?',
       xp: 45,
     },
@@ -60,7 +98,7 @@ const SPEAKING_CITY_LOCATIONS = {
       icon: '🛒',
       missionTitle: 'Friendly Mango Bargaining',
       targetPhrase: 'Tagpila ang kilo sa mangga, Nang? Puyde hangyo og gamay?',
-      englishTranslation: 'How much is a kilo of mangoes, ma\'am? May I ask for a small discount?',
+      englishTranslation: "How much is a kilo of mangoes, ma'am? May I ask for a small discount?",
       companionPrompt: 'Presko kaayo ning mangga gikan sa Davao! Pila ka kilo imong kuhaon?',
       xp: 50,
     },
@@ -84,7 +122,7 @@ const SPEAKING_CITY_LOCATIONS = {
       icon: '🍲',
       missionTitle: 'Order Inihaw & Kanin',
       targetPhrase: 'Ate, pabili po ng isang inihaw na bangus at dalawang kanin.',
-      englishTranslation: 'Ma\'am, please give me one grilled milkfish and two servings of rice.',
+      englishTranslation: "Ma'am, please give me one grilled milkfish and two servings of rice.",
       companionPrompt: 'Magandang tanghali po! Ano po ang order ninyo ngayon?',
       xp: 45,
     },
@@ -106,7 +144,7 @@ const SPEAKING_CITY_LOCATIONS = {
       icon: '🛒',
       missionTitle: 'Friendly Mango Bargaining',
       targetPhrase: 'Magkano po ang kilo ng mangga, Ate? Pwede po bang tumawad?',
-      englishTranslation: 'How much is a kilo of mangoes, ma\'am? May I ask for a small discount?',
+      englishTranslation: "How much is a kilo of mangoes, ma'am? May I ask for a small discount?",
       companionPrompt: 'Sariwang-sariwa po ito mula Guimaras! Ilang kilo po?',
       xp: 50,
     },
@@ -147,7 +185,7 @@ const SPEAKING_CITY_LOCATIONS = {
     },
     {
       id: 'loc_market',
-      name: 'Farmer\'s Market',
+      name: "Farmer's Market",
       district: 'Fresh Produce Stalls',
       icon: '🛒',
       missionTitle: 'Inquire About Produce',
@@ -173,59 +211,332 @@ const SPEAKING_CITY_LOCATIONS = {
 // 4. FLASHCARDS: Spaced Repetition Flashcards
 const FLASHCARDS_BY_CATEGORY = {
   cebuano: [
-    { id: 'fc_ceb_1', native: 'Palihog ko sa plete, Nong.', english: 'Please pass my fare, driver.', context: 'Jeepney Commuting', box: 1, phonetics: 'Pah-LEE-hog koh sah PLEH-teh, NONG.' },
-    { id: 'fc_ceb_2', native: 'Tagpila man ni, Nang?', english: 'How much is this, ma\'am?', context: 'Market Bargaining', box: 2, phonetics: 'Tag-PEE-lah mahn nee, NAHNG?' },
-    { id: 'fc_ceb_3', native: 'Puyde hangyo gamay?', english: 'Can I ask for a small discount?', context: 'Palengke Etiquette', box: 1, phonetics: 'POOY-deh HAHNG-yoh GAH-my?' },
-    { id: 'fc_ceb_4', native: 'Lugar lang, Nong!', english: 'Stop here, driver!', context: 'Pulling Over', box: 3, phonetics: 'LOO-gahr lahng, NONG!' },
-    { id: 'fc_ceb_5', native: 'Bitaw no? Lami gyud!', english: 'I know right? Truly delicious!', context: 'Conversational Agreement', box: 2, phonetics: 'BEE-taw noh? LAH-mee gyood!' },
+    {
+      id: 'fc_ceb_1',
+      native: 'Palihog ko sa plete, Nong.',
+      english: 'Please pass my fare, driver.',
+      context: 'Jeepney Commuting',
+      box: 1,
+      phonetics: 'Pah-LEE-hog koh sah PLEH-teh, NONG.',
+    },
+    {
+      id: 'fc_ceb_2',
+      native: 'Tagpila man ni, Nang?',
+      english: "How much is this, ma'am?",
+      context: 'Market Bargaining',
+      box: 2,
+      phonetics: 'Tag-PEE-lah mahn nee, NAHNG?',
+    },
+    {
+      id: 'fc_ceb_3',
+      native: 'Puyde hangyo gamay?',
+      english: 'Can I ask for a small discount?',
+      context: 'Palengke Etiquette',
+      box: 1,
+      phonetics: 'POOY-deh HAHNG-yoh GAH-my?',
+    },
+    {
+      id: 'fc_ceb_4',
+      native: 'Lugar lang, Nong!',
+      english: 'Stop here, driver!',
+      context: 'Pulling Over',
+      box: 3,
+      phonetics: 'LOO-gahr lahng, NONG!',
+    },
+    {
+      id: 'fc_ceb_5',
+      native: 'Bitaw no? Lami gyud!',
+      english: 'I know right? Truly delicious!',
+      context: 'Conversational Agreement',
+      box: 2,
+      phonetics: 'BEE-taw noh? LAH-mee gyood!',
+    },
   ],
   filipino: [
-    { id: 'fc_fil_1', native: 'Makikisuyo po ng bayad, Kuya.', english: 'Please pass my fare, driver.', context: 'Jeepney Commuting', box: 1, phonetics: 'Mah-kee-kee-SOO-yoh poh ng BAH-yad, KOO-yah.' },
-    { id: 'fc_fil_2', native: 'Magkano po ito, Ate?', english: 'How much is this, ma\'am?', context: 'Market Bargaining', box: 2, phonetics: 'Mag-KAH-noh poh ee-TOH, AH-teh?' },
-    { id: 'fc_fil_3', native: 'Pwede po bang tumawad?', english: 'Can I ask for a small discount?', context: 'Palengke Etiquette', box: 1, phonetics: 'PWEH-deh poh bahng too-MAH-wad?' },
-    { id: 'fc_fil_4', native: 'Para po sa tabi!', english: 'Stop here by the curb, driver!', context: 'Pulling Over', box: 3, phonetics: 'PAH-rah poh sah TAH-bee!' },
-    { id: 'fc_fil_5', native: 'Talaga po? Ang sarap naman!', english: 'Really? That is truly delicious!', context: 'Conversational Agreement', box: 2, phonetics: 'Tah-lah-GAH poh? Ahng sah-RAP nah-MAN!' },
+    {
+      id: 'fc_fil_1',
+      native: 'Makikisuyo po ng bayad, Kuya.',
+      english: 'Please pass my fare, driver.',
+      context: 'Jeepney Commuting',
+      box: 1,
+      phonetics: 'Mah-kee-kee-SOO-yoh poh ng BAH-yad, KOO-yah.',
+    },
+    {
+      id: 'fc_fil_2',
+      native: 'Magkano po ito, Ate?',
+      english: "How much is this, ma'am?",
+      context: 'Market Bargaining',
+      box: 2,
+      phonetics: 'Mag-KAH-noh poh ee-TOH, AH-teh?',
+    },
+    {
+      id: 'fc_fil_3',
+      native: 'Pwede po bang tumawad?',
+      english: 'Can I ask for a small discount?',
+      context: 'Palengke Etiquette',
+      box: 1,
+      phonetics: 'PWEH-deh poh bahng too-MAH-wad?',
+    },
+    {
+      id: 'fc_fil_4',
+      native: 'Para po sa tabi!',
+      english: 'Stop here by the curb, driver!',
+      context: 'Pulling Over',
+      box: 3,
+      phonetics: 'PAH-rah poh sah TAH-bee!',
+    },
+    {
+      id: 'fc_fil_5',
+      native: 'Talaga po? Ang sarap naman!',
+      english: 'Really? That is truly delicious!',
+      context: 'Conversational Agreement',
+      box: 2,
+      phonetics: 'Tah-lah-GAH poh? Ahng sah-RAP nah-MAN!',
+    },
   ],
   english: [
-    { id: 'fc_eng_1', native: 'Could you please point me in the right direction?', english: 'Asking for directions politely.', context: 'Transit & Navigation', box: 1, phonetics: 'KOOD yoo pleez POYNT mee in thuh RYT duh-REK-shun?' },
-    { id: 'fc_eng_2', native: 'How much does this cost including taxes?', english: 'Inquiring about total price.', context: 'Market & Shopping', box: 2, phonetics: 'HOW much duz this KOST in-KLOO-ding TAKS-iz?' },
-    { id: 'fc_eng_3', native: 'Is there any chance of getting a discount?', english: 'Requesting a courtesy discount.', context: 'Bargaining & Discounts', box: 1, phonetics: 'iz thair EN-ee chans uv GET-ing uh DIS-kownt?' },
-    { id: 'fc_eng_4', native: 'Please pull over right here by the curb.', english: 'Instructing driver to halt.', context: 'Ride & Taxi Stop', box: 3, phonetics: 'PLEEZ pool OH-ver RYT heer by thuh KURB.' },
-    { id: 'fc_eng_5', native: 'I completely agree with you on that point!', english: 'Expressing strong alignment.', context: 'Conversational Agreement', box: 2, phonetics: 'eye kum-PLEET-lee uh-GREE with yoo on that POYNT!' },
+    {
+      id: 'fc_eng_1',
+      native: 'Could you please point me in the right direction?',
+      english: 'Asking for directions politely.',
+      context: 'Transit & Navigation',
+      box: 1,
+      phonetics: 'KOOD yoo pleez POYNT mee in thuh RYT duh-REK-shun?',
+    },
+    {
+      id: 'fc_eng_2',
+      native: 'How much does this cost including taxes?',
+      english: 'Inquiring about total price.',
+      context: 'Market & Shopping',
+      box: 2,
+      phonetics: 'HOW much duz this KOST in-KLOO-ding TAKS-iz?',
+    },
+    {
+      id: 'fc_eng_3',
+      native: 'Is there any chance of getting a discount?',
+      english: 'Requesting a courtesy discount.',
+      context: 'Bargaining & Discounts',
+      box: 1,
+      phonetics: 'iz thair EN-ee chans uv GET-ing uh DIS-kownt?',
+    },
+    {
+      id: 'fc_eng_4',
+      native: 'Please pull over right here by the curb.',
+      english: 'Instructing driver to halt.',
+      context: 'Ride & Taxi Stop',
+      box: 3,
+      phonetics: 'PLEEZ pool OH-ver RYT heer by thuh KURB.',
+    },
+    {
+      id: 'fc_eng_5',
+      native: 'I completely agree with you on that point!',
+      english: 'Expressing strong alignment.',
+      context: 'Conversational Agreement',
+      box: 2,
+      phonetics: 'eye kum-PLEET-lee uh-GREE with yoo on that POYNT!',
+    },
   ],
 };
 
 // 3. PHRASEBOOK: The Pin Collection & Category Stamps
 const PHRASES_BY_CATEGORY = {
   cebuano: [
-    { id: 'ph_1', native: 'Lugar lang, Nong!', english: 'Stop here, driver!', category: 'Jeepney', note: 'Polite way to ask driver to pull over in Bisaya', pinned: true },
-    { id: 'ph_2', native: 'Palihog ko sa plete, Nong.', english: 'Please pass my fare, sir.', category: 'Jeepney', note: 'Pass fare politely along passengers', pinned: true },
-    { id: 'ph_3', native: 'Naa bay sukli ang singkwenta?', english: 'Is there change for 50 pesos?', category: 'Jeepney', note: 'Ask beforehand for larger bills', pinned: false },
-    { id: 'ph_4', native: 'Tagpila ang kilo sa mangga?', english: 'How much is a kilo of mangoes?', category: 'Market', note: 'Ask price per unit', pinned: true },
-    { id: 'ph_5', native: 'Puyde hangyo, Nang?', english: 'May I request a discount, ma\'am?', category: 'Market', note: 'Friendly discount request', pinned: false },
-    { id: 'ph_6', native: 'Pila tanan among nabayran?', english: 'How much is our bill in total?', category: 'Dining', note: 'Settling carenderia bill', pinned: true },
-    { id: 'ph_7', native: 'Asa dapit ang parmasya?', english: 'Where is the pharmacy located?', category: 'Directions', note: 'Inquiring for landmarks', pinned: false },
-    { id: 'ph_8', native: 'Salamat kaayo, amping!', english: 'Thank you very much, take care!', category: 'Etiquette', note: 'Heartfelt Visayan gratitude', pinned: true },
+    {
+      id: 'ph_1',
+      native: 'Lugar lang, Nong!',
+      english: 'Stop here, driver!',
+      category: 'Jeepney',
+      note: 'Polite way to ask driver to pull over in Bisaya',
+      pinned: true,
+    },
+    {
+      id: 'ph_2',
+      native: 'Palihog ko sa plete, Nong.',
+      english: 'Please pass my fare, sir.',
+      category: 'Jeepney',
+      note: 'Pass fare politely along passengers',
+      pinned: true,
+    },
+    {
+      id: 'ph_3',
+      native: 'Naa bay sukli ang singkwenta?',
+      english: 'Is there change for 50 pesos?',
+      category: 'Jeepney',
+      note: 'Ask beforehand for larger bills',
+      pinned: false,
+    },
+    {
+      id: 'ph_4',
+      native: 'Tagpila ang kilo sa mangga?',
+      english: 'How much is a kilo of mangoes?',
+      category: 'Market',
+      note: 'Ask price per unit',
+      pinned: true,
+    },
+    {
+      id: 'ph_5',
+      native: 'Puyde hangyo, Nang?',
+      english: "May I request a discount, ma'am?",
+      category: 'Market',
+      note: 'Friendly discount request',
+      pinned: false,
+    },
+    {
+      id: 'ph_6',
+      native: 'Pila tanan among nabayran?',
+      english: 'How much is our bill in total?',
+      category: 'Dining',
+      note: 'Settling carenderia bill',
+      pinned: true,
+    },
+    {
+      id: 'ph_7',
+      native: 'Asa dapit ang parmasya?',
+      english: 'Where is the pharmacy located?',
+      category: 'Directions',
+      note: 'Inquiring for landmarks',
+      pinned: false,
+    },
+    {
+      id: 'ph_8',
+      native: 'Salamat kaayo, amping!',
+      english: 'Thank you very much, take care!',
+      category: 'Etiquette',
+      note: 'Heartfelt Visayan gratitude',
+      pinned: true,
+    },
   ],
   filipino: [
-    { id: 'ph_1', native: 'Para po sa tabi!', english: 'Stop here by the curb, driver!', category: 'Jeepney', note: 'Universal Metro Manila jeepney stop call', pinned: true },
-    { id: 'ph_2', native: 'Makikisuyo po ng bayad, Kuya.', english: 'Please pass my fare, driver.', category: 'Jeepney', note: 'Polite honorific when passing coins', pinned: true },
-    { id: 'ph_3', native: 'May panukli po ba sa singkwenta?', english: 'Is there change for 50 pesos?', category: 'Jeepney', note: 'Ask driver before paying big bills', pinned: false },
-    { id: 'ph_4', native: 'Magkano po ang kilo ng mangga?', english: 'How much is a kilo of mangoes?', category: 'Market', note: 'Standard price inquiry', pinned: true },
-    { id: 'ph_5', native: 'Pwede po bang tumawad, Ate?', english: 'May I ask for a small discount, ma\'am?', category: 'Market', note: 'Friendly market bargaining', pinned: false },
-    { id: 'ph_6', native: 'Magkano po lahat ang babayaran?', english: 'How much is our total bill?', category: 'Dining', note: 'Settling restaurant bill', pinned: true },
-    { id: 'ph_7', native: 'Saan po banda ang botika?', english: 'Where is the pharmacy located?', category: 'Directions', note: 'Inquiring for nearby drugstore', pinned: false },
-    { id: 'ph_8', native: 'Maraming salamat po, ingat!', english: 'Thank you very much, take care!', category: 'Etiquette', note: 'Respectful Tagalog expression', pinned: true },
+    {
+      id: 'ph_1',
+      native: 'Para po sa tabi!',
+      english: 'Stop here by the curb, driver!',
+      category: 'Jeepney',
+      note: 'Universal Metro Manila jeepney stop call',
+      pinned: true,
+    },
+    {
+      id: 'ph_2',
+      native: 'Makikisuyo po ng bayad, Kuya.',
+      english: 'Please pass my fare, driver.',
+      category: 'Jeepney',
+      note: 'Polite honorific when passing coins',
+      pinned: true,
+    },
+    {
+      id: 'ph_3',
+      native: 'May panukli po ba sa singkwenta?',
+      english: 'Is there change for 50 pesos?',
+      category: 'Jeepney',
+      note: 'Ask driver before paying big bills',
+      pinned: false,
+    },
+    {
+      id: 'ph_4',
+      native: 'Magkano po ang kilo ng mangga?',
+      english: 'How much is a kilo of mangoes?',
+      category: 'Market',
+      note: 'Standard price inquiry',
+      pinned: true,
+    },
+    {
+      id: 'ph_5',
+      native: 'Pwede po bang tumawad, Ate?',
+      english: "May I ask for a small discount, ma'am?",
+      category: 'Market',
+      note: 'Friendly market bargaining',
+      pinned: false,
+    },
+    {
+      id: 'ph_6',
+      native: 'Magkano po lahat ang babayaran?',
+      english: 'How much is our total bill?',
+      category: 'Dining',
+      note: 'Settling restaurant bill',
+      pinned: true,
+    },
+    {
+      id: 'ph_7',
+      native: 'Saan po banda ang botika?',
+      english: 'Where is the pharmacy located?',
+      category: 'Directions',
+      note: 'Inquiring for nearby drugstore',
+      pinned: false,
+    },
+    {
+      id: 'ph_8',
+      native: 'Maraming salamat po, ingat!',
+      english: 'Thank you very much, take care!',
+      category: 'Etiquette',
+      note: 'Respectful Tagalog expression',
+      pinned: true,
+    },
   ],
   english: [
-    { id: 'ph_1', native: 'Please pull over right by the sidewalk.', english: 'Stop here, driver!', category: 'Transit', note: 'Polite way to ask driver or cab to pull over', pinned: true },
-    { id: 'ph_2', native: 'Could you please pass my fare forward?', english: 'Please pass my payment.', category: 'Transit', note: 'Commuter etiquette when seated far from conductor', pinned: true },
-    { id: 'ph_3', native: 'Do you have change for a hundred-dollar bill?', english: 'Change inquiry.', category: 'Transit', note: 'Ask beforehand for larger denominations', pinned: false },
-    { id: 'ph_4', native: 'What is the price per kilogram for fresh fruit?', english: 'Produce pricing inquiry.', category: 'Market', note: 'Standard unit pricing question', pinned: true },
-    { id: 'ph_5', native: 'Would you be open to offering a slight discount?', english: 'Polite bargaining.', category: 'Market', note: 'Courteous discount inquiry', pinned: false },
-    { id: 'ph_6', native: 'Could we please get the itemized bill?', english: 'Settling meal total.', category: 'Dining', note: 'Requesting check after dining', pinned: true },
-    { id: 'ph_7', native: 'Excuse me, where can I find the nearest pharmacy?', english: 'Direction inquiry.', category: 'Directions', note: 'Locating essential medical services', pinned: false },
-    { id: 'ph_8', native: 'Thank you very much, take good care!', english: 'Warm departing gratitude.', category: 'Etiquette', note: 'Universal friendly farewell', pinned: true },
+    {
+      id: 'ph_1',
+      native: 'Please pull over right by the sidewalk.',
+      english: 'Stop here, driver!',
+      category: 'Transit',
+      note: 'Polite way to ask driver or cab to pull over',
+      pinned: true,
+    },
+    {
+      id: 'ph_2',
+      native: 'Could you please pass my fare forward?',
+      english: 'Please pass my payment.',
+      category: 'Transit',
+      note: 'Commuter etiquette when seated far from conductor',
+      pinned: true,
+    },
+    {
+      id: 'ph_3',
+      native: 'Do you have change for a hundred-dollar bill?',
+      english: 'Change inquiry.',
+      category: 'Transit',
+      note: 'Ask beforehand for larger denominations',
+      pinned: false,
+    },
+    {
+      id: 'ph_4',
+      native: 'What is the price per kilogram for fresh fruit?',
+      english: 'Produce pricing inquiry.',
+      category: 'Market',
+      note: 'Standard unit pricing question',
+      pinned: true,
+    },
+    {
+      id: 'ph_5',
+      native: 'Would you be open to offering a slight discount?',
+      english: 'Polite bargaining.',
+      category: 'Market',
+      note: 'Courteous discount inquiry',
+      pinned: false,
+    },
+    {
+      id: 'ph_6',
+      native: 'Could we please get the itemized bill?',
+      english: 'Settling meal total.',
+      category: 'Dining',
+      note: 'Requesting check after dining',
+      pinned: true,
+    },
+    {
+      id: 'ph_7',
+      native: 'Excuse me, where can I find the nearest pharmacy?',
+      english: 'Direction inquiry.',
+      category: 'Directions',
+      note: 'Locating essential medical services',
+      pinned: false,
+    },
+    {
+      id: 'ph_8',
+      native: 'Thank you very much, take good care!',
+      english: 'Warm departing gratitude.',
+      category: 'Etiquette',
+      note: 'Universal friendly farewell',
+      pinned: true,
+    },
   ],
 };
 
@@ -235,21 +546,32 @@ const PRONUNCIATION_DRILLS = {
     {
       word: 'Maayong buntag',
       phonetics: 'Mah-AH-yong BOON-tag',
-      glottalBreakdown: ['Mah (clean open /a/)', 'a-yong (gentle hiatal glottal)', 'BOON-tag (soft final /g/)'],
+      glottalBreakdown: [
+        'Mah (clean open /a/)',
+        'a-yong (gentle hiatal glottal)',
+        'BOON-tag (soft final /g/)',
+      ],
       focusNote: 'Visayan /a/ is open and bright; distinct from Tagalog schwa tendencies.',
       difficulty: 'Beginner',
     },
     {
       word: 'Palihog',
       phonetics: 'Pah-LEE-hog',
-      glottalBreakdown: ['Pah (unstressed)', 'LEE (primary syllable stress)', 'hog (voiced glottal aspiration)'],
+      glottalBreakdown: [
+        'Pah (unstressed)',
+        'LEE (primary syllable stress)',
+        'hog (voiced glottal aspiration)',
+      ],
       focusNote: 'Stress is firmly on the penultimate syllable "li".',
       difficulty: 'Intermediate',
     },
     {
       word: 'Salamat kaayo',
       phonetics: 'Sah-LAH-mat kah-AH-yoh',
-      glottalBreakdown: ['Sah-LAH-mat (clear dental /t/)', 'kah-AH-yoh (hiatus between /a/ and /a/)'],
+      glottalBreakdown: [
+        'Sah-LAH-mat (clear dental /t/)',
+        'kah-AH-yoh (hiatus between /a/ and /a/)',
+      ],
       focusNote: 'Pronounce both "a" vowels in "kaayo" with a brief glottal separation.',
       difficulty: 'Advanced',
     },
@@ -265,14 +587,21 @@ const PRONUNCIATION_DRILLS = {
     {
       word: 'Makikisuyo po',
       phonetics: 'Mah-kee-kee-SOO-yoh poh',
-      glottalBreakdown: ['Mah-kee-kee (reduplication precision)', 'SOO-yoh (open /o/)', 'poh (respectful particle)'],
+      glottalBreakdown: [
+        'Mah-kee-kee (reduplication precision)',
+        'SOO-yoh (open /o/)',
+        'poh (respectful particle)',
+      ],
       focusNote: 'Keep reduplicated "kee-kee" syllables equally metered.',
       difficulty: 'Intermediate',
     },
     {
       word: 'Maraming salamat',
       phonetics: 'Mah-RAH-meeng sah-LAH-mat',
-      glottalBreakdown: ['Mah-RAH-meeng (tapped alveolar /r/)', 'sah-LAH-mat (soft final dental /t/)'],
+      glottalBreakdown: [
+        'Mah-RAH-meeng (tapped alveolar /r/)',
+        'sah-LAH-mat (soft final dental /t/)',
+      ],
       focusNote: 'Lightly tap the tongue on the alveolar ridge for "r".',
       difficulty: 'Intermediate',
     },
@@ -288,14 +617,22 @@ const PRONUNCIATION_DRILLS = {
     {
       word: 'Could you please',
       phonetics: 'Kood yoo pleez',
-      glottalBreakdown: ['Kood (silent \'l\')', 'yoo (smooth palatal glide)', 'pleez (voiced alveolar /z/)'],
+      glottalBreakdown: [
+        "Kood (silent 'l')",
+        'yoo (smooth palatal glide)',
+        'pleez (voiced alveolar /z/)',
+      ],
       focusNote: 'Connect words smoothly in connected speech.',
       difficulty: 'Intermediate',
     },
     {
       word: 'Thank you very much',
       phonetics: 'Thank yoo VEH-ree much',
-      glottalBreakdown: ['Thank (voiceless dental /θ/)', 'VEH-ree (labiodental /v/)', 'much (affricate /tʃ/)'],
+      glottalBreakdown: [
+        'Thank (voiceless dental /θ/)',
+        'VEH-ree (labiodental /v/)',
+        'much (affricate /tʃ/)',
+      ],
       focusNote: 'Carefully articulate the "th" dental fricative.',
       difficulty: 'Intermediate',
     },
@@ -308,28 +645,83 @@ const THEMATIC_WORD_VAULTS = {
     {
       theme: '🍲 Carenderia & Dining',
       words: [
-        { native: 'Sugba', english: 'Grilled / Barbecue', stars: 3, note: 'Common for fish and pork in Cebu and Davao' },
-        { native: 'Tula / Tuwa', english: 'Fish broth soup', stars: 2, note: 'Fresh clear sour soup with ginger and lemongrass' },
-        { native: 'Kinilaw', english: 'Visayan ceviche', stars: 3, note: 'Raw fish cured in native vinegar and calamansi' },
-        { native: 'Pusô', english: 'Hanging rice', stars: 3, note: 'Rice cooked in woven diamond coconut palm pouches' },
+        {
+          native: 'Sugba',
+          english: 'Grilled / Barbecue',
+          stars: 3,
+          note: 'Common for fish and pork in Cebu and Davao',
+        },
+        {
+          native: 'Tula / Tuwa',
+          english: 'Fish broth soup',
+          stars: 2,
+          note: 'Fresh clear sour soup with ginger and lemongrass',
+        },
+        {
+          native: 'Kinilaw',
+          english: 'Visayan ceviche',
+          stars: 3,
+          note: 'Raw fish cured in native vinegar and calamansi',
+        },
+        {
+          native: 'Pusô',
+          english: 'Hanging rice',
+          stars: 3,
+          note: 'Rice cooked in woven diamond coconut palm pouches',
+        },
       ],
     },
     {
       theme: '🚙 Jeepney & Transit',
       words: [
-        { native: 'Plete', english: 'Fare', stars: 3, note: 'The coin payment passed up to the driver' },
-        { native: 'Lugar', english: 'Stop / Pull over', stars: 3, note: 'Call out when approaching your drop-off point' },
-        { native: 'Sukli', english: 'Monetary change', stars: 2, note: 'Always check your change when paying bigger bills' },
-        { native: 'Irog', english: 'Move / Scoot over', stars: 2, note: 'Used when passengers scoot down the bench' },
+        {
+          native: 'Plete',
+          english: 'Fare',
+          stars: 3,
+          note: 'The coin payment passed up to the driver',
+        },
+        {
+          native: 'Lugar',
+          english: 'Stop / Pull over',
+          stars: 3,
+          note: 'Call out when approaching your drop-off point',
+        },
+        {
+          native: 'Sukli',
+          english: 'Monetary change',
+          stars: 2,
+          note: 'Always check your change when paying bigger bills',
+        },
+        {
+          native: 'Irog',
+          english: 'Move / Scoot over',
+          stars: 2,
+          note: 'Used when passengers scoot down the bench',
+        },
       ],
     },
     {
       theme: '🤝 Social & Respect',
       words: [
-        { native: 'Palihog', english: 'Please', stars: 3, note: 'Essential politeness marker in daily requests' },
+        {
+          native: 'Palihog',
+          english: 'Please',
+          stars: 3,
+          note: 'Essential politeness marker in daily requests',
+        },
         { native: 'Salamat', english: 'Thank you', stars: 3, note: 'Heartfelt gratitude' },
-        { native: 'Amping', english: 'Take care / Be safe', stars: 3, note: 'Warm Visayan parting blessing' },
-        { native: 'Puhon', english: 'God willing / Soon', stars: 2, note: 'Expressing optimistic future hope' },
+        {
+          native: 'Amping',
+          english: 'Take care / Be safe',
+          stars: 3,
+          note: 'Warm Visayan parting blessing',
+        },
+        {
+          native: 'Puhon',
+          english: 'God willing / Soon',
+          stars: 2,
+          note: 'Expressing optimistic future hope',
+        },
       ],
     },
   ],
@@ -337,28 +729,83 @@ const THEMATIC_WORD_VAULTS = {
     {
       theme: '🍲 Karinderya & Pagkain',
       words: [
-        { native: 'Inihaw', english: 'Grilled', stars: 3, note: 'Charcoal grilled fish, pork or chicken' },
-        { native: 'Sinigang', english: 'Sour tamarind soup', stars: 3, note: 'Iconic Filipino savory broth' },
-        { native: 'Kilawin', english: 'Raw seafood dish', stars: 2, note: 'Vinegar-cured seafood delicacy' },
-        { native: 'Kanin', english: 'Cooked rice', stars: 3, note: 'The staple food of every Filipino meal' },
+        {
+          native: 'Inihaw',
+          english: 'Grilled',
+          stars: 3,
+          note: 'Charcoal grilled fish, pork or chicken',
+        },
+        {
+          native: 'Sinigang',
+          english: 'Sour tamarind soup',
+          stars: 3,
+          note: 'Iconic Filipino savory broth',
+        },
+        {
+          native: 'Kilawin',
+          english: 'Raw seafood dish',
+          stars: 2,
+          note: 'Vinegar-cured seafood delicacy',
+        },
+        {
+          native: 'Kanin',
+          english: 'Cooked rice',
+          stars: 3,
+          note: 'The staple food of every Filipino meal',
+        },
       ],
     },
     {
       theme: '🚙 Biyahe & Transportasyon',
       words: [
-        { native: 'Bayad', english: 'Payment / Fare', stars: 3, note: 'The transportation fee passed to driver' },
-        { native: 'Para', english: 'Stop / Pull over', stars: 3, note: 'Call to driver when arriving at destination' },
-        { native: 'Panukli', english: 'Change', stars: 2, note: 'Remaining change from larger denomination' },
-        { native: 'Usog', english: 'Scoot over', stars: 2, note: 'Making room for waiting commuters' },
+        {
+          native: 'Bayad',
+          english: 'Payment / Fare',
+          stars: 3,
+          note: 'The transportation fee passed to driver',
+        },
+        {
+          native: 'Para',
+          english: 'Stop / Pull over',
+          stars: 3,
+          note: 'Call to driver when arriving at destination',
+        },
+        {
+          native: 'Panukli',
+          english: 'Change',
+          stars: 2,
+          note: 'Remaining change from larger denomination',
+        },
+        {
+          native: 'Usog',
+          english: 'Scoot over',
+          stars: 2,
+          note: 'Making room for waiting commuters',
+        },
       ],
     },
     {
       theme: '🤝 Magalang na Pakikipagkapwa',
       words: [
-        { native: 'Paki / Pakisuyo', english: 'Please', stars: 3, note: 'Respectful prefix for favors and requests' },
-        { native: 'Salamat', english: 'Thank you', stars: 3, note: 'Universal Tagalog expression of gratitude' },
+        {
+          native: 'Paki / Pakisuyo',
+          english: 'Please',
+          stars: 3,
+          note: 'Respectful prefix for favors and requests',
+        },
+        {
+          native: 'Salamat',
+          english: 'Thank you',
+          stars: 3,
+          note: 'Universal Tagalog expression of gratitude',
+        },
         { native: 'Ingat', english: 'Take care', stars: 3, note: 'Friendly affectionate farewell' },
-        { native: 'Bayanihan', english: 'Community spirit', stars: 3, note: 'Communal unity and mutual assistance' },
+        {
+          native: 'Bayanihan',
+          english: 'Community spirit',
+          stars: 3,
+          note: 'Communal unity and mutual assistance',
+        },
       ],
     },
   ],
@@ -366,28 +813,78 @@ const THEMATIC_WORD_VAULTS = {
     {
       theme: '🍲 Dining & Eatery',
       words: [
-        { native: 'Grilled', english: 'Cooked over direct flame', stars: 3, note: 'Charcoal barbecue specialty' },
-        { native: 'Broth', english: 'Savory clear soup', stars: 2, note: 'Simmered meat and vegetable stock' },
-        { native: 'Ceviche', english: 'Acid-cured fresh seafood', stars: 2, note: 'Seafood marinated in citrus or vinegar' },
-        { native: 'Steamed Rice', english: 'Staple grain', stars: 3, note: 'Everyday foundation of meals' },
+        {
+          native: 'Grilled',
+          english: 'Cooked over direct flame',
+          stars: 3,
+          note: 'Charcoal barbecue specialty',
+        },
+        {
+          native: 'Broth',
+          english: 'Savory clear soup',
+          stars: 2,
+          note: 'Simmered meat and vegetable stock',
+        },
+        {
+          native: 'Ceviche',
+          english: 'Acid-cured fresh seafood',
+          stars: 2,
+          note: 'Seafood marinated in citrus or vinegar',
+        },
+        {
+          native: 'Steamed Rice',
+          english: 'Staple grain',
+          stars: 3,
+          note: 'Everyday foundation of meals',
+        },
       ],
     },
     {
       theme: '🚙 Transit & Commute',
       words: [
         { native: 'Fare', english: 'Ticket / Transit payment', stars: 3, note: 'Commuter fee' },
-        { native: 'Pull Over', english: 'Halt vehicle at curb', stars: 3, note: 'Calling stop for disembarkation' },
-        { native: 'Change', english: 'Returned currency', stars: 2, note: 'Balance returned from banknote' },
-        { native: 'Step aside', english: 'Clear the aisle', stars: 2, note: 'Making space for incoming passengers' },
+        {
+          native: 'Pull Over',
+          english: 'Halt vehicle at curb',
+          stars: 3,
+          note: 'Calling stop for disembarkation',
+        },
+        {
+          native: 'Change',
+          english: 'Returned currency',
+          stars: 2,
+          note: 'Balance returned from banknote',
+        },
+        {
+          native: 'Step aside',
+          english: 'Clear the aisle',
+          stars: 2,
+          note: 'Making space for incoming passengers',
+        },
       ],
     },
     {
       theme: '🤝 Courtesy & Rapport',
       words: [
-        { native: 'Please', english: 'Polite request marker', stars: 3, note: 'Essential everyday courtesy' },
-        { native: 'Thank you', english: 'Expression of gratitude', stars: 3, note: 'Universal friendly appreciation' },
+        {
+          native: 'Please',
+          english: 'Polite request marker',
+          stars: 3,
+          note: 'Essential everyday courtesy',
+        },
+        {
+          native: 'Thank you',
+          english: 'Expression of gratitude',
+          stars: 3,
+          note: 'Universal friendly appreciation',
+        },
         { native: 'Take care', english: 'Warm departing wish', stars: 3, note: 'Friendly goodbye' },
-        { native: 'Hospitality', english: 'Warm welcoming manner', stars: 3, note: 'Generous reception of visitors' },
+        {
+          native: 'Hospitality',
+          english: 'Warm welcoming manner',
+          stars: 3,
+          note: 'Generous reception of visitors',
+        },
       ],
     },
   ],
@@ -401,14 +898,16 @@ const GRAMMAR_PUZZLES = {
       prompt: 'Construct the sentence: "I will eat bread."',
       targetText: 'Mokaon ko og tinapay',
       tokens: ['Mokaon', 'ko', 'og', 'tinapay', 'si', 'sa', 'ang'],
-      ruleNote: 'Actor focus trigger: prefix "mo-" with pronoun "ko", followed by non-topic object marker "og".',
+      ruleNote:
+        'Actor focus trigger: prefix "mo-" with pronoun "ko", followed by non-topic object marker "og".',
     },
     {
       id: 'g2',
       prompt: 'Construct the sentence: "The mango was eaten by Maria."',
       targetText: 'Gikaon ni Maria ang mangga',
       tokens: ['Gikaon', 'ni', 'Maria', 'ang', 'mangga', 'og', 'si'],
-      ruleNote: 'Goal focus: infix "-i-" / prefix "gi-" marks completed action on the topic "ang mangga". Actor takes "ni".',
+      ruleNote:
+        'Goal focus: infix "-i-" / prefix "gi-" marks completed action on the topic "ang mangga". Actor takes "ni".',
     },
   ],
   filipino: [
@@ -417,14 +916,16 @@ const GRAMMAR_PUZZLES = {
       prompt: 'Construct the sentence: "I will eat bread."',
       targetText: 'Kakain ako ng tinapay',
       tokens: ['Kakain', 'ako', 'ng', 'tinapay', 'sa', 'ang', 'kay'],
-      ruleNote: 'Actor focus: reduplication "ka-kain" + topic pronoun "ako" + direct object marker "ng".',
+      ruleNote:
+        'Actor focus: reduplication "ka-kain" + topic pronoun "ako" + direct object marker "ng".',
     },
     {
       id: 'g2',
       prompt: 'Construct the sentence: "The mango was eaten by Maria."',
       targetText: 'Kinain ni Maria ang mangga',
       tokens: ['Kinain', 'ni', 'Maria', 'ang', 'mangga', 'ng', 'si'],
-      ruleNote: 'Object focus: infix "-in-" marks completed aspect. Topic is "ang mangga", actor is marked by "ni".',
+      ruleNote:
+        'Object focus: infix "-in-" marks completed aspect. Topic is "ang mangga", actor is marked by "ni".',
     },
   ],
   english: [
@@ -440,7 +941,8 @@ const GRAMMAR_PUZZLES = {
       prompt: 'Construct the sentence: "The mango was eaten by Maria."',
       targetText: 'The mango was eaten by Maria',
       tokens: ['The', 'mango', 'was', 'eaten', 'by', 'Maria', 'eats'],
-      ruleNote: 'Passive voice transformation: Patient subject + auxiliary "was" + past participle "eaten" + agent preposition "by".',
+      ruleNote:
+        'Passive voice transformation: Patient subject + auxiliary "was" + past participle "eaten" + agent preposition "by".',
     },
   ],
 };
@@ -454,9 +956,15 @@ const LISTENING_CHALLENGES = {
       audioPhrase: 'Bay, palihog ko i-irog gamay para maigo ang tulo.',
       englishMeaning: 'Buddy, please move over a bit so three people can fit.',
       question: 'What is the driver asking the passengers to do?',
-      options: ['Pay their fare', 'Scoot over to make room for 3 passengers', 'Get off the jeepney', 'Hand him the change'],
+      options: [
+        'Pay their fare',
+        'Scoot over to make room for 3 passengers',
+        'Get off the jeepney',
+        'Hand him the change',
+      ],
       correctAnswer: 1,
-      accentNote: 'Urban Davao Bisaya cadence with friendly contraction "bay" (abbreviation of "bayani / abay").',
+      accentNote:
+        'Urban Davao Bisaya cadence with friendly contraction "bay" (abbreviation of "bayani / abay").',
     },
   ],
   filipino: [
@@ -466,9 +974,15 @@ const LISTENING_CHALLENGES = {
       audioPhrase: 'Kasya pa ang dalawa sa kanan, usog-usog lang po nang kaunti.',
       englishMeaning: 'Two more can fit on the right side, just scoot over a bit please.',
       question: 'What is the driver asking the passengers to do?',
-      options: ['Pay their fare', 'Scoot over to fit 2 more people', 'Stop the jeepney', 'Hold on tightly'],
+      options: [
+        'Pay their fare',
+        'Scoot over to fit 2 more people',
+        'Stop the jeepney',
+        'Hold on tightly',
+      ],
       correctAnswer: 1,
-      accentNote: 'Metro Manila colloquial cadence with courteous marker "po" and reduplication "usog-usog".',
+      accentNote:
+        'Metro Manila colloquial cadence with courteous marker "po" and reduplication "usog-usog".',
     },
   ],
   english: [
@@ -478,7 +992,12 @@ const LISTENING_CHALLENGES = {
       audioPhrase: 'Please step towards the rear to clear room for boarding commuters.',
       englishMeaning: 'Move back so other riders can enter.',
       question: 'What is the operator asking passengers to do?',
-      options: ['Pay fare', 'Step towards the rear to make space', 'Exit the vehicle', 'Remain seated'],
+      options: [
+        'Pay fare',
+        'Step towards the rear to make space',
+        'Exit the vehicle',
+        'Remain seated',
+      ],
       correctAnswer: 1,
       accentNote: 'Clear public transit directive.',
     },
@@ -488,19 +1007,47 @@ const LISTENING_CHALLENGES = {
 // 11. SULTI SWITCH: Rapid Reflex Drills
 const SULTI_SWITCH_ITEMS = {
   cebuano: [
-    { prompt: 'Translate instantly: "Where are you going?"', target: 'Asa ka padulong?', timeLimit: 15 },
-    { prompt: 'Translate instantly: "Thank you so much!"', target: 'Salamat kaayo!', timeLimit: 12 },
+    {
+      prompt: 'Translate instantly: "Where are you going?"',
+      target: 'Asa ka padulong?',
+      timeLimit: 15,
+    },
+    {
+      prompt: 'Translate instantly: "Thank you so much!"',
+      target: 'Salamat kaayo!',
+      timeLimit: 12,
+    },
     { prompt: 'Translate instantly: "It is delicious!"', target: 'Lami kaayo!', timeLimit: 10 },
   ],
   filipino: [
-    { prompt: 'Translate instantly: "Where are you going?"', target: 'Saan ka pupunta?', timeLimit: 15 },
-    { prompt: 'Translate instantly: "Thank you so much!"', target: 'Maraming salamat po!', timeLimit: 12 },
+    {
+      prompt: 'Translate instantly: "Where are you going?"',
+      target: 'Saan ka pupunta?',
+      timeLimit: 15,
+    },
+    {
+      prompt: 'Translate instantly: "Thank you so much!"',
+      target: 'Maraming salamat po!',
+      timeLimit: 12,
+    },
     { prompt: 'Translate instantly: "It is delicious!"', target: 'Masarap talaga!', timeLimit: 10 },
   ],
   english: [
-    { prompt: 'Translate into English: "Asa ka padulong?" / "Saan ka pupunta?"', target: 'Where are you going?', timeLimit: 15 },
-    { prompt: 'Translate into English: "Salamat kaayo!" / "Maraming salamat po!"', target: 'Thank you very much!', timeLimit: 12 },
-    { prompt: 'Translate into English: "Lami kaayo!" / "Masarap talaga!"', target: 'It is very delicious!', timeLimit: 10 },
+    {
+      prompt: 'Translate into English: "Asa ka padulong?" / "Saan ka pupunta?"',
+      target: 'Where are you going?',
+      timeLimit: 15,
+    },
+    {
+      prompt: 'Translate into English: "Salamat kaayo!" / "Maraming salamat po!"',
+      target: 'Thank you very much!',
+      timeLimit: 12,
+    },
+    {
+      prompt: 'Translate into English: "Lami kaayo!" / "Masarap talaga!"',
+      target: 'It is very delicious!',
+      timeLimit: 10,
+    },
   ],
 };
 
@@ -510,9 +1057,15 @@ const CULTURE_LORE = {
     {
       title: 'The Art of "Hangyo" & Respectful Bargaining',
       region: 'Visayas & Northern Mindanao',
-      loreText: 'In Visayan wet markets (tabo/palengke), asking for "hangyo" (discount) is not seen as cheapness; it is an interpersonal icebreaker that acknowledges the vendor as a human being rather than an automated transaction. Always start with a friendly greeting like "Maayong adlaw, Nang!" before asking "Puyde hangyo gamay?".',
+      loreText:
+        'In Visayan wet markets (tabo/palengke), asking for "hangyo" (discount) is not seen as cheapness; it is an interpersonal icebreaker that acknowledges the vendor as a human being rather than an automated transaction. Always start with a friendly greeting like "Maayong adlaw, Nang!" before asking "Puyde hangyo gamay?".',
       quizQuestion: 'Why is "hangyo" culturally valued in Visayan public markets?',
-      options: ['It proves you have no money', 'It is an interpersonal rapport builder with the vendor', 'It is mandatory by local law', 'It replaces paying the base price'],
+      options: [
+        'It proves you have no money',
+        'It is an interpersonal rapport builder with the vendor',
+        'It is mandatory by local law',
+        'It replaces paying the base price',
+      ],
       correctIndex: 1,
     },
   ],
@@ -520,8 +1073,10 @@ const CULTURE_LORE = {
     {
       title: 'Tawad & the Concept of "Suki"',
       region: 'Metro Manila & Luzon',
-      loreText: 'In Filipino culture, "tawad" leads to becoming a "suki" (favored patron). When you become a vendor\'s suki, you receive extra portions ("dagdag") or discounts naturally as a token of mutual community loyalty.',
-      quizQuestion: 'What relationship is forged when a customer and vendor establish mutual loyalty?',
+      loreText:
+        'In Filipino culture, "tawad" leads to becoming a "suki" (favored patron). When you become a vendor\'s suki, you receive extra portions ("dagdag") or discounts naturally as a token of mutual community loyalty.',
+      quizQuestion:
+        'What relationship is forged when a customer and vendor establish mutual loyalty?',
       options: ['Barangay captain', 'Suki relationship', 'Kaklase', 'Kumpare'],
       correctIndex: 1,
     },
@@ -530,9 +1085,15 @@ const CULTURE_LORE = {
     {
       title: 'Philippine Market Etiquette for Foreigners',
       region: 'Philippines Nationwide',
-      loreText: 'When visiting traditional public markets, smiling, greeting elderly vendors with respectful honorifics ("Kuya", "Ate", "Manong", "Manang"), and using basic local phrases creates warm social connections that money alone cannot buy.',
+      loreText:
+        'When visiting traditional public markets, smiling, greeting elderly vendors with respectful honorifics ("Kuya", "Ate", "Manong", "Manang"), and using basic local phrases creates warm social connections that money alone cannot buy.',
       quizQuestion: 'What creates the warmest social connection in Philippine community spaces?',
-      options: ['Strict silent efficiency', 'Respectful honorifics and local language greetings', 'Demanding manager assistance', 'Walking away quickly'],
+      options: [
+        'Strict silent efficiency',
+        'Respectful honorifics and local language greetings',
+        'Demanding manager assistance',
+        'Walking away quickly',
+      ],
       correctIndex: 1,
     },
   ],
@@ -545,15 +1106,17 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
   onOpenSulti,
 }) => {
   // Category switcher: 'cebuano' | 'filipino' | 'english'
-  const [selectedCategory, setSelectedCategory] = useState<'cebuano' | 'filipino' | 'english'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('sultiai_selected_language');
-      if (saved === 'filipino' || saved === 'english' || saved === 'cebuano') {
-        return saved;
+  const [selectedCategory, setSelectedCategory] = useState<'cebuano' | 'filipino' | 'english'>(
+    () => {
+      if (typeof window !== 'undefined') {
+        const saved = localStorage.getItem('sultiai_selected_language');
+        if (saved === 'filipino' || saved === 'english' || saved === 'cebuano') {
+          return saved;
+        }
       }
+      return 'cebuano';
     }
-    return 'cebuano';
-  });
+  );
 
   // Keep category in sync with active journey selection when opened
   useEffect(() => {
@@ -581,7 +1144,13 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
   // 3. PHRASEBOOK: Search & Pin state
   const [searchPhrase, setSearchPhrase] = useState('');
-  const [pinnedPhrases, setPinnedPhrases] = useState<string[]>(['ph_1', 'ph_2', 'ph_4', 'ph_6', 'ph_8']);
+  const [pinnedPhrases, setPinnedPhrases] = useState<string[]>([
+    'ph_1',
+    'ph_2',
+    'ph_4',
+    'ph_6',
+    'ph_8',
+  ]);
   const [selectedPhraseCategory, setSelectedPhraseCategory] = useState<string>('All');
 
   // 4. FLASHCARDS: Spaced Repetition state
@@ -602,7 +1171,14 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
   // 7. VOCABULARY NOTEBOOK: Word Vault state
   const [selectedVaultTheme, setSelectedVaultTheme] = useState(0);
-  const [masteredWords, setMasteredWords] = useState<string[]>(['Sugba', 'Plete', 'Palihog', 'Inihaw', 'Bayad', 'Paki']);
+  const [masteredWords, setMasteredWords] = useState<string[]>([
+    'Sugba',
+    'Plete',
+    'Palihog',
+    'Inihaw',
+    'Bayad',
+    'Paki',
+  ]);
 
   // 8. LISTENING LAB: Audio Detective state
   const [listeningSelectedOption, setListeningSelectedOption] = useState<number | null>(null);
@@ -645,14 +1221,15 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
   const currentModule = TOOLKIT_MODULES.find((m) => m.id === tool);
   const gamificationSpec: ModuleGamificationSpec | undefined = MODULE_GAMIFICATION_MATRIX[tool];
-  
+
   const flashcards = FLASHCARDS_BY_CATEGORY[selectedCategory];
   const colloquialPhrases = PHRASES_BY_CATEGORY[selectedCategory];
   const currentFlashcard = flashcards[currentCardIndex % flashcards.length];
   const speakingLocations = SPEAKING_CITY_LOCATIONS[selectedCategory];
   const currentCityLocation = speakingLocations[selectedCityLocation % speakingLocations.length];
   const pronunciationDrills = PRONUNCIATION_DRILLS[selectedCategory];
-  const currentPronounceDrill = pronunciationDrills[selectedDrillIndex % pronunciationDrills.length];
+  const currentPronounceDrill =
+    pronunciationDrills[selectedDrillIndex % pronunciationDrills.length];
   const wordVaultThemes = THEMATIC_WORD_VAULTS[selectedCategory];
   const currentVaultTheme = wordVaultThemes[selectedVaultTheme % wordVaultThemes.length];
 
@@ -675,8 +1252,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
   // Filter phrases in phrasebook
   const filteredPhrases = colloquialPhrases.filter((p) => {
-    const matchesCategory = selectedPhraseCategory === 'All' || p.category === selectedPhraseCategory;
-    const matchesSearch = 
+    const matchesCategory =
+      selectedPhraseCategory === 'All' || p.category === selectedPhraseCategory;
+    const matchesSearch =
       p.native.toLowerCase().includes(searchPhrase.toLowerCase()) ||
       p.english.toLowerCase().includes(searchPhrase.toLowerCase()) ||
       p.category.toLowerCase().includes(searchPhrase.toLowerCase());
@@ -686,7 +1264,6 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 select-none">
       <div className="w-full max-w-lg max-h-[92vh] sm:max-h-[88vh] flex flex-col bg-white dark:bg-[#11222D] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-300 dark:border-white/15 overflow-hidden transition-all animate-in slide-in-from-bottom-4 duration-250">
-        
         {/* Mobile Drag Indicator */}
         <div className="flex sm:hidden justify-center pt-2 pb-1 shrink-0">
           <div className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700" />
@@ -738,7 +1315,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
           {gamificationSpec && (
             <div className="p-2 bg-white dark:bg-stone-900/90 rounded-xl border border-stone-200 dark:border-white/10 flex items-center justify-between gap-2 text-[10px]">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-teal-600 dark:text-teal-400 font-bold shrink-0">🎮 Gameplay:</span>
+                <span className="text-teal-600 dark:text-teal-400 font-bold shrink-0">
+                  🎮 Gameplay:
+                </span>
                 <span className="text-stone-700 dark:text-stone-300 font-medium truncate">
                   {gamificationSpec.gamificationMechanic}
                 </span>
@@ -803,7 +1382,6 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
         {/* Content Area */}
         <div className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4">
-          
           {/* ========================================================================= */}
           {/* MODULE 1: VOICE PRACTICE — The Speaking City (World Exploration)          */}
           {/* ========================================================================= */}
@@ -820,8 +1398,12 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 <div className="flex items-center gap-2.5 text-left">
                   <span className="text-2xl">🏙️</span>
                   <div>
-                    <div className="text-white text-xs font-black">Explore The Speaking City Map</div>
-                    <div className="text-[10px] text-teal-200 font-normal">All 5 districts & full interactive speaking missions</div>
+                    <div className="text-white text-xs font-black">
+                      Explore The Speaking City Map
+                    </div>
+                    <div className="text-[10px] text-teal-200 font-normal">
+                      All 5 districts & full interactive speaking missions
+                    </div>
                   </div>
                 </div>
                 <div className="px-2.5 py-1 rounded-xl bg-white/20 text-white text-[10px] font-mono font-bold flex items-center gap-1">
@@ -945,7 +1527,13 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     className="p-3.5 bg-stone-50 dark:bg-[#152B37] hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-2xl border border-stone-200 dark:border-white/10 hover:border-purple-300 dark:hover:border-purple-500/40 transition-all cursor-pointer group flex items-start gap-3"
                   >
                     <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 text-lg shadow-inner">
-                      {sc.id === 'sc_market' ? '🛒' : sc.id === 'sc_jeepney' ? '🚙' : sc.id === 'sc_dining' ? '🍲' : '🩺'}
+                      {sc.id === 'sc_market'
+                        ? '🛒'
+                        : sc.id === 'sc_jeepney'
+                          ? '🚙'
+                          : sc.id === 'sc_dining'
+                            ? '🍲'
+                            : '🩺'}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -953,7 +1541,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                         <h4 className="font-display font-black text-xs text-stone-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400">
                           {sc.title}
                         </h4>
-                        <span className="text-[10px] font-mono text-stone-400">{sc.difficulty}</span>
+                        <span className="text-[10px] font-mono text-stone-400">
+                          {sc.difficulty}
+                        </span>
                       </div>
                       <p className="text-[11px] text-stone-500 dark:text-stone-400 line-clamp-1 mt-0.5">
                         {sc.context}
@@ -1039,7 +1629,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                               }
                             }}
                             className={`p-1 rounded-lg cursor-pointer transition-colors ${
-                              isPinned ? 'text-amber-500 fill-amber-500' : 'text-stone-400 hover:text-amber-500'
+                              isPinned
+                                ? 'text-amber-500 fill-amber-500'
+                                : 'text-stone-400 hover:text-amber-500'
                             }`}
                             title={isPinned ? 'Pinned in Album' : 'Pin to Album'}
                           >
@@ -1077,7 +1669,10 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
           {tool === 'flashcards' && (
             <div className="space-y-4 py-2">
               <div className="flex items-center justify-between text-xs text-stone-400 px-1 font-mono">
-                <span>Card {currentCardIndex + 1} of {flashcards.length} ({selectedCategory === 'cebuano' ? 'Bisaya' : 'Filipino'})</span>
+                <span>
+                  Card {currentCardIndex + 1} of {flashcards.length} (
+                  {selectedCategory === 'cebuano' ? 'Bisaya' : 'Filipino'})
+                </span>
                 <span className="text-teal-600 dark:text-teal-400 font-bold flex items-center gap-1">
                   <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                   <span>Streak: {flashcardStreak} Cards</span>
@@ -1088,9 +1683,21 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
               <div className="p-2.5 bg-stone-100 dark:bg-stone-900 rounded-2xl flex items-center justify-between text-[11px] font-mono">
                 <span className="text-stone-500 dark:text-stone-400">Leitner Memory Tier:</span>
                 <div className="flex items-center gap-1.5">
-                  <span className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 1 ? 'bg-amber-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}>Box 1 (Daily)</span>
-                  <span className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 2 ? 'bg-teal-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}>Box 2 (3-Days)</span>
-                  <span className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 3 ? 'bg-emerald-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}>Box 3 (Permanent)</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 1 ? 'bg-amber-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}
+                  >
+                    Box 1 (Daily)
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 2 ? 'bg-teal-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}
+                  >
+                    Box 2 (3-Days)
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 3 ? 'bg-emerald-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}
+                  >
+                    Box 3 (Permanent)
+                  </span>
                 </div>
               </div>
 
@@ -1115,15 +1722,15 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     {isFlipped ? currentFlashcard.english : currentFlashcard.native}
                   </div>
                   {!isFlipped && (
-                    <div className="text-xs opacity-80 font-mono">
-                      {currentFlashcard.phonetics}
-                    </div>
+                    <div className="text-xs opacity-80 font-mono">{currentFlashcard.phonetics}</div>
                   )}
                 </div>
 
                 <div className="text-[11px] opacity-75 font-medium flex items-center justify-center gap-1">
                   <RotateCw className="w-3 h-3" />
-                  <span>{isFlipped ? 'Tap to see native phrase' : 'Tap to reveal English translation'}</span>
+                  <span>
+                    {isFlipped ? 'Tap to see native phrase' : 'Tap to reveal English translation'}
+                  </span>
                 </div>
               </div>
 
@@ -1212,19 +1819,23 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
                 {/* Simulated Acoustic Waveform / Spectrum */}
                 <div className="h-12 bg-blue-900/40 rounded-2xl border border-blue-700/50 flex items-center justify-center gap-1 px-4 overflow-hidden">
-                  {[30, 45, 60, 85, 95, 70, 85, 40, 65, 90, 75, 55, 80, 95, 60, 40, 70, 90, 50].map((h, i) => (
-                    <div
-                      key={i}
-                      className={`w-1 rounded-full transition-all duration-300 ${
-                        pronounceMicActive
-                          ? 'bg-rose-400 animate-pulse'
-                          : phoneticAnalysis
-                          ? 'bg-emerald-400'
-                          : 'bg-blue-400/60'
-                      }`}
-                      style={{ height: pronounceMicActive ? `${Math.random() * 80 + 20}%` : `${h}%` }}
-                    />
-                  ))}
+                  {[30, 45, 60, 85, 95, 70, 85, 40, 65, 90, 75, 55, 80, 95, 60, 40, 70, 90, 50].map(
+                    (h, i) => (
+                      <div
+                        key={i}
+                        className={`w-1 rounded-full transition-all duration-300 ${
+                          pronounceMicActive
+                            ? 'bg-rose-400 animate-pulse'
+                            : phoneticAnalysis
+                              ? 'bg-emerald-400'
+                              : 'bg-blue-400/60'
+                        }`}
+                        style={{
+                          height: pronounceMicActive ? `${Math.random() * 80 + 20}%` : `${h}%`,
+                        }}
+                      />
+                    )
+                  )}
                 </div>
 
                 {/* Glottal Breakdown Chips */}
@@ -1234,7 +1845,10 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {currentPronounceDrill.glottalBreakdown.map((part, i) => (
-                      <span key={i} className="text-[10px] font-mono bg-blue-900/80 text-blue-200 px-2 py-0.5 rounded-md border border-blue-700/60">
+                      <span
+                        key={i}
+                        className="text-[10px] font-mono bg-blue-900/80 text-blue-200 px-2 py-0.5 rounded-md border border-blue-700/60"
+                      >
                         {part}
                       </span>
                     ))}
@@ -1280,9 +1894,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 {phoneticAnalysis && (
                   <div className="p-3 bg-blue-950/60 border border-blue-700/60 rounded-2xl space-y-1 animate-in fade-in">
                     <div className="text-xs font-bold text-blue-200">Practice complete</div>
-                    <p className="text-[10px] font-mono text-blue-300">
-                      {phoneticAnalysis}
-                    </p>
+                    <p className="text-[10px] font-mono text-blue-300">{phoneticAnalysis}</p>
                   </div>
                 )}
               </div>
@@ -1309,7 +1921,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
               {/* Assembled Area */}
               <div className="min-h-[60px] p-3 rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 bg-stone-50 dark:bg-stone-900/50 flex flex-wrap items-center gap-1.5">
                 {assembledTokens.length === 0 ? (
-                  <span className="text-xs text-stone-400 italic">Tap words below to build the sentence...</span>
+                  <span className="text-xs text-stone-400 italic">
+                    Tap words below to build the sentence...
+                  </span>
                 ) : (
                   assembledTokens.map((w, idx) => (
                     <button
@@ -1365,12 +1979,16 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
               </button>
 
               {puzzleAnswered !== null && (
-                <div className={`p-3 rounded-2xl text-xs font-medium border ${
-                  puzzleAnswered 
-                    ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300' 
-                    : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300'
-                }`}>
-                  {puzzleAnswered ? '🎉 Sakto kaayo! Perfect sentence focus markers placement.' : '❌ Try again! Notice which noun is the topic (ang) versus the actor (ni/ko).'}
+                <div
+                  className={`p-3 rounded-2xl text-xs font-medium border ${
+                    puzzleAnswered
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300'
+                      : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300'
+                  }`}
+                >
+                  {puzzleAnswered
+                    ? '🎉 Sakto kaayo! Perfect sentence focus markers placement.'
+                    : '❌ Try again! Notice which noun is the topic (ang) versus the actor (ni/ko).'}
                 </div>
               )}
             </div>
@@ -1423,7 +2041,8 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                         <div className="flex items-center gap-1.5">
                           {/* 3-Star Mastery Indicator */}
                           <div className="flex text-amber-400 text-xs">
-                            {'★'.repeat(w.stars)}{'☆'.repeat(3 - w.stars)}
+                            {'★'.repeat(w.stars)}
+                            {'☆'.repeat(3 - w.stars)}
                           </div>
                           <button
                             onClick={() => handlePlayAudio(w.native)}
@@ -1483,7 +2102,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
                 <div className="flex items-center justify-center gap-2 pt-1">
                   <button
-                    onClick={() => handlePlayAudio(LISTENING_CHALLENGES[selectedCategory][0].audioPhrase)}
+                    onClick={() =>
+                      handlePlayAudio(LISTENING_CHALLENGES[selectedCategory][0].audioPhrase)
+                    }
                     className="px-4 py-2 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
                   >
                     <Volume2 className="w-4 h-4" />
@@ -1541,13 +2162,19 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 onClick={() => setListeningRevealed(!listeningRevealed)}
                 className="text-[11px] text-stone-500 dark:text-stone-400 underline cursor-pointer"
               >
-                {listeningRevealed ? 'Hide Audio Transcript' : 'Reveal Audio Transcript & Spoken Contractions'}
+                {listeningRevealed
+                  ? 'Hide Audio Transcript'
+                  : 'Reveal Audio Transcript & Spoken Contractions'}
               </button>
 
               {listeningRevealed && (
                 <div className="p-3 bg-stone-100 dark:bg-stone-800/80 rounded-2xl text-xs space-y-1">
-                  <p className="font-bold">"{LISTENING_CHALLENGES[selectedCategory][0].audioPhrase}"</p>
-                  <p className="italic text-stone-500">({LISTENING_CHALLENGES[selectedCategory][0].englishMeaning})</p>
+                  <p className="font-bold">
+                    "{LISTENING_CHALLENGES[selectedCategory][0].audioPhrase}"
+                  </p>
+                  <p className="italic text-stone-500">
+                    ({LISTENING_CHALLENGES[selectedCategory][0].englishMeaning})
+                  </p>
                   <p className="text-[10px] text-teal-600 dark:text-teal-400 font-mono">
                     {LISTENING_CHALLENGES[selectedCategory][0].accentNote}
                   </p>
@@ -1566,14 +2193,19 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   Writing Scribe Quest · SMS Invitation
                 </span>
                 <p className="text-xs text-stone-700 dark:text-stone-300">
-                  Write a short SMS message in {selectedCategory === 'cebuano' ? 'Bisaya' : 'Filipino'} inviting a friend for coffee (e.g. "Magkape ta unya?").
+                  Write a short SMS message in{' '}
+                  {selectedCategory === 'cebuano' ? 'Bisaya' : 'Filipino'} inviting a friend for
+                  coffee (e.g. "Magkape ta unya?").
                 </p>
               </div>
 
               {/* Conversational particle chips helpers */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[10px] font-mono text-stone-400">Helper Particles:</span>
-                {(selectedCategory === 'cebuano' ? ['ta', 'unya', 'gyud', 'ba', 'bitaw'] : ['tayo', 'mamaya', 'talaga', 'ba', 'po']).map((part) => (
+                {(selectedCategory === 'cebuano'
+                  ? ['ta', 'unya', 'gyud', 'ba', 'bitaw']
+                  : ['tayo', 'mamaya', 'talaga', 'ba', 'po']
+                ).map((part) => (
                   <button
                     key={part}
                     onClick={() => {
@@ -1591,7 +2223,11 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 value={writtenInput}
                 onChange={(e) => setWrittenInput(e.target.value)}
                 rows={3}
-                placeholder={selectedCategory === 'cebuano' ? 'Isuwat imong mensahe diri...' : 'Isulat ang iyong mensahe dito...'}
+                placeholder={
+                  selectedCategory === 'cebuano'
+                    ? 'Isuwat imong mensahe diri...'
+                    : 'Isulat ang iyong mensahe dito...'
+                }
                 className="w-full p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/70 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-amber-500"
               />
 
@@ -1633,10 +2269,12 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   Interactive Storybook · Graded Cultural Reading
                 </span>
                 <h4 className="font-display font-black text-sm text-stone-900 dark:text-white">
-                  {selectedCategory === 'cebuano' ? 'Ang Sugilanon sa Tabo sa Banwa' : 'Ang Araw ng Palengke sa Nayon'}
+                  {selectedCategory === 'cebuano'
+                    ? 'Ang Sugilanon sa Tabo sa Banwa'
+                    : 'Ang Araw ng Palengke sa Nayon'}
                 </h4>
                 <p className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed font-normal">
-                  {selectedCategory === 'cebuano' 
+                  {selectedCategory === 'cebuano'
                     ? 'Kada Domingo, magtapok ang mga mag-uuma sa plasa aron ibaligya ang ilang presko nga mga utanon, saging, ug isda gikan sa dagat. Ang mga tawo mag-estoryahanay ug magbinayloay og balita.'
                     : 'Tuwing Linggo, nagtitipon ang mga magsasaka sa plasa upang magbenta ng sariwang gulay, saging, at isda mula sa dagat. Masayang nagkukwentuhan ang mga tao.'}
                 </p>
@@ -1645,7 +2283,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 <div className="pt-1 flex items-center gap-1.5 text-[10px]">
                   <span className="text-stone-400">Glossary hint:</span>
                   <button
-                    onClick={() => setActiveStoryGlossaryWord('magtapok / nagtitipon = gather / convene')}
+                    onClick={() =>
+                      setActiveStoryGlossaryWord('magtapok / nagtitipon = gather / convene')
+                    }
                     className="px-2 py-0.5 rounded-md bg-stone-200 dark:bg-stone-800 text-teal-600 dark:text-teal-400 font-mono font-bold cursor-pointer"
                   >
                     magtapok 🔍
@@ -1677,7 +2317,9 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     awardXp(25);
                   }}
                   className={`w-full p-3 rounded-2xl border text-xs font-medium text-left cursor-pointer transition-all ${
-                    readingAnswered ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-stone-50 dark:bg-[#152B37] border-stone-200 hover:border-teal-400'
+                    readingAnswered
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : 'bg-stone-50 dark:bg-[#152B37] border-stone-200 hover:border-teal-400'
                   }`}
                 >
                   ✓ Every Sunday (Kada Domingo / Tuwing Linggo)
@@ -1710,7 +2352,11 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 </div>
 
                 <div className="font-display font-black text-base text-stone-900 dark:text-white">
-                  {SULTI_SWITCH_ITEMS[selectedCategory][switchIndex % SULTI_SWITCH_ITEMS[selectedCategory].length].prompt}
+                  {
+                    SULTI_SWITCH_ITEMS[selectedCategory][
+                      switchIndex % SULTI_SWITCH_ITEMS[selectedCategory].length
+                    ].prompt
+                  }
                 </div>
 
                 {/* Rapid timer countdown simulation */}
@@ -1829,20 +2475,38 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   <ShieldCheck className="w-4 h-4 text-rose-600" />
                   <span>Defeat Weak Points · Error Clean-Up</span>
                 </span>
-                
+
                 {/* Heart / Life Gauge */}
                 <div className="flex items-center gap-1 text-rose-500">
                   {[1, 2, 3].map((heart) => (
-                    <Heart key={heart} className={`w-3.5 h-3.5 ${heart <= reviewLives ? 'fill-rose-500' : 'opacity-30'}`} />
+                    <Heart
+                      key={heart}
+                      className={`w-3.5 h-3.5 ${heart <= reviewLives ? 'fill-rose-500' : 'opacity-30'}`}
+                    />
                   ))}
                 </div>
               </div>
 
               <div className="space-y-2">
                 {[
-                  { id: 'm1', phrase: 'Palihog ko sa plete, Nong', reason: 'Vowel stress on "palihog" needed calibration', xp: 20 },
-                  { id: 'm2', phrase: 'Tagpila man ni, Nang?', reason: 'Glottal stop on "man" softened', xp: 20 },
-                  { id: 'm3', phrase: 'Lugar lang sa kanto!', reason: 'Code-switch hesitation eliminated', xp: 25 },
+                  {
+                    id: 'm1',
+                    phrase: 'Palihog ko sa plete, Nong',
+                    reason: 'Vowel stress on "palihog" needed calibration',
+                    xp: 20,
+                  },
+                  {
+                    id: 'm2',
+                    phrase: 'Tagpila man ni, Nang?',
+                    reason: 'Glottal stop on "man" softened',
+                    xp: 20,
+                  },
+                  {
+                    id: 'm3',
+                    phrase: 'Lugar lang sa kanto!',
+                    reason: 'Code-switch hesitation eliminated',
+                    xp: 25,
+                  },
                 ].map((item) => (
                   <div
                     key={item.id}
@@ -1888,7 +2552,6 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
               )}
             </div>
           )}
-
         </div>
       </div>
 

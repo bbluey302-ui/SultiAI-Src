@@ -135,29 +135,35 @@ export function normalizeWearablePreferences(
   value: Partial<WearablePreferences> | null | undefined
 ): WearablePreferences {
   const input = value || {};
-  const watchTheme = String(input.watchTheme || DEFAULT_WEARABLE_PREFERENCES.watchTheme) as WatchTheme;
-  const defaultMode = String(input.defaultMode || DEFAULT_WEARABLE_PREFERENCES.defaultMode) as WearableTalkMode;
+  const watchTheme = String(
+    input.watchTheme || DEFAULT_WEARABLE_PREFERENCES.watchTheme
+  ) as WatchTheme;
+  const defaultMode = String(
+    input.defaultMode || DEFAULT_WEARABLE_PREFERENCES.defaultMode
+  ) as WearableTalkMode;
   const responseLength = input.responseLength === 'balanced' ? 'balanced' : 'short';
   const autoClockInterval =
-    input.autoClockInterval === 15 || input.autoClockInterval === 60
-      ? input.autoClockInterval
-      : 30;
+    input.autoClockInterval === 15 || input.autoClockInterval === 60 ? input.autoClockInterval : 30;
 
   return {
     ...DEFAULT_WEARABLE_PREFERENCES,
     ...input,
     watchTheme,
-    defaultMode:
-      defaultMode === 'talk_and_translate' ? 'talk_and_translate' : 'talk_to_ai',
-    sourceLanguage: cleanText(input.sourceLanguage, 32) || DEFAULT_WEARABLE_PREFERENCES.sourceLanguage,
-    targetLanguage: cleanText(input.targetLanguage, 32) || DEFAULT_WEARABLE_PREFERENCES.targetLanguage,
-    preferredVoice: cleanText(input.preferredVoice, 32) || DEFAULT_WEARABLE_PREFERENCES.preferredVoice,
+    defaultMode: defaultMode === 'talk_and_translate' ? 'talk_and_translate' : 'talk_to_ai',
+    sourceLanguage:
+      cleanText(input.sourceLanguage, 32) || DEFAULT_WEARABLE_PREFERENCES.sourceLanguage,
+    targetLanguage:
+      cleanText(input.targetLanguage, 32) || DEFAULT_WEARABLE_PREFERENCES.targetLanguage,
+    preferredVoice:
+      cleanText(input.preferredVoice, 32) || DEFAULT_WEARABLE_PREFERENCES.preferredVoice,
     timeFormat: input.timeFormat === '24h' ? '24h' : '12h',
     voicePlayback: input.voicePlayback !== false,
     responseLength,
     showDate: Boolean(input.showDate),
     showGreeting: input.showGreeting !== false,
-    timezone: isValidTimezone(input.timezone) ? input.timezone : DEFAULT_WEARABLE_PREFERENCES.timezone,
+    timezone: isValidTimezone(input.timezone)
+      ? input.timezone
+      : DEFAULT_WEARABLE_PREFERENCES.timezone,
     orbMotion: input.orbMotion === 'calm' ? 'calm' : 'full',
     autoTheme: Boolean(input.autoTheme),
     autoClockInterval,
@@ -224,7 +230,9 @@ export function broadcastWearablePreferences(prefs: WearablePreferences): void {
 
 export function loadLocalWearablePreferences(): Partial<WearablePreferences> {
   try {
-    const raw = JSON.parse(localStorage.getItem(LOCAL_SETTINGS_KEY) || '{}') as Partial<WearablePreferences>;
+    const raw = JSON.parse(
+      localStorage.getItem(LOCAL_SETTINGS_KEY) || '{}'
+    ) as Partial<WearablePreferences>;
     return normalizeWearablePreferences(raw);
   } catch {
     return {};

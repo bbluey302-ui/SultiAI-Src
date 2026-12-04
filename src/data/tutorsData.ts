@@ -48,8 +48,14 @@ export const INITIAL_TUTORS: Tutor[] = [
     totalStudents: 320,
     linkedinUrl: 'https://www.linkedin.com/in/thea-yap-cebuano-tutor',
     bio: 'Licensed Professional Teacher and native Cebuana. Specializes in helping expats, balikbayans, and beginners speak natural Cebuano with proper pitch and conversational rhythm.',
-    bioBisaya: 'Natawo ug nagdako sa Sugbo. Gitutokan nako ang tinuod nga adlaw-adlaw nga Sinugboanon para dali ka makasabot ug makatubag.',
-    specialties: ['Natural Conversation', 'Pronunciation & Pitch', 'Palengke & Commuting Practice', 'Expat Immersion'],
+    bioBisaya:
+      'Natawo ug nagdako sa Sugbo. Gitutokan nako ang tinuod nga adlaw-adlaw nga Sinugboanon para dali ka makasabot ug makatubag.',
+    specialties: [
+      'Natural Conversation',
+      'Pronunciation & Pitch',
+      'Palengke & Commuting Practice',
+      'Expat Immersion',
+    ],
     availability: 'Available Today · Morning & Evening slots',
     featured: true,
     avatarInitials: 'TY',
@@ -73,8 +79,14 @@ export const INITIAL_TUTORS: Tutor[] = [
     totalStudents: 410,
     linkedinUrl: 'https://www.linkedin.com/in/danilo-ramos-filipino-linguist',
     bio: 'UP Diliman Filipino language instructor. Focuses on conversational ease, grammatical clarity, and building real-world vocabulary for corporate professionals and travelers.',
-    bioBisaya: 'Eksperto sa Tagalog ug Filipino sentence construction. Sayon ra sundon ug praktikal ang matag sesyon.',
-    specialties: ['Conversational Filipino', 'Sentence Structure & Grammar', 'Business Tagalog', 'Heritage Learners'],
+    bioBisaya:
+      'Eksperto sa Tagalog ug Filipino sentence construction. Sayon ra sundon ug praktikal ang matag sesyon.',
+    specialties: [
+      'Conversational Filipino',
+      'Sentence Structure & Grammar',
+      'Business Tagalog',
+      'Heritage Learners',
+    ],
     availability: 'Available Tomorrow · Flexible schedule',
     featured: true,
     avatarInitials: 'DR',
@@ -98,8 +110,14 @@ export const INITIAL_TUTORS: Tutor[] = [
     totalStudents: 230,
     linkedinUrl: 'https://www.linkedin.com/in/kenjie-alcantara-davao-tutor',
     bio: 'Mindanao native fluent in both Southern Bisaya and conversational Filipino. Great for learners moving to Davao or wanting to understand Filipino and Bisaya nuances side-by-side.',
-    bioBisaya: 'Taga-Davao nga hanas sa Bisaya ug Tagalog. Mokat-on ta pinaagi sa tinuod nga istoryahay sa komunidad.',
-    specialties: ['Davao Bisaya Nuances', 'Filipino-Bisaya Code Switch', 'Street Smarts & Slang', 'Friendly Q&A'],
+    bioBisaya:
+      'Taga-Davao nga hanas sa Bisaya ug Tagalog. Mokat-on ta pinaagi sa tinuod nga istoryahay sa komunidad.',
+    specialties: [
+      'Davao Bisaya Nuances',
+      'Filipino-Bisaya Code Switch',
+      'Street Smarts & Slang',
+      'Friendly Q&A',
+    ],
     availability: 'Available Today · Afternoon slots',
     featured: true,
     avatarInitials: 'KA',
@@ -123,8 +141,14 @@ export const INITIAL_TUTORS: Tutor[] = [
     totalStudents: 275,
     linkedinUrl: 'https://www.linkedin.com/in/carmela-canete-bisaya-coach',
     bio: 'Patient and encouraging coach specializing in zero-level beginners. Learn how to speak Bisaya without feeling shy or self-conscious.',
-    bioBisaya: 'Mapailubon kaayo sa mga bag-o pa lang nagkat-on. Dili ka maikog o mahadlok masayop.',
-    specialties: ['Zero-Beginner Warmup', 'Everyday Greetings', 'Boholano Intonation', 'Travel Survival'],
+    bioBisaya:
+      'Mapailubon kaayo sa mga bag-o pa lang nagkat-on. Dili ka maikog o mahadlok masayop.',
+    specialties: [
+      'Zero-Beginner Warmup',
+      'Everyday Greetings',
+      'Boholano Intonation',
+      'Travel Survival',
+    ],
     availability: 'Available weekends & evenings',
     featured: false,
     avatarInitials: 'MC',
@@ -149,7 +173,12 @@ export const INITIAL_TUTORS: Tutor[] = [
     linkedinUrl: 'https://www.linkedin.com/in/janine-santos-tagalog-coach',
     bio: 'Modern communication trainer. Focuses on speaking Tagalog naturally like a local friend, getting rid of textbook awkwardness.',
     bioBisaya: 'Gitudlo ang tinuod nga paagi sa pag-istorya sa Tagalog nga natural paminawon.',
-    specialties: ['Natural Slang & Idioms', 'Pronunciation Tuning', 'Confidence Building', 'Mock Conversations'],
+    specialties: [
+      'Natural Slang & Idioms',
+      'Pronunciation Tuning',
+      'Confidence Building',
+      'Mock Conversations',
+    ],
     availability: 'Available Weekdays · Flexible',
     featured: false,
     avatarInitials: 'JS',
@@ -173,8 +202,14 @@ export const INITIAL_TUTORS: Tutor[] = [
     totalStudents: 190,
     linkedinUrl: 'https://www.linkedin.com/in/rodrigo-tan-bisaya-coach',
     bio: 'Practical language trainer emphasizing real-world usage in commerce, markets, and business setups in Northern Mindanao.',
-    bioBisaya: 'Praktikal nga Bisaya para sa negosyo, transaksyon sa merkado, ug pakighilambigit sa mga lokal.',
-    specialties: ['Market Haggling', 'CDO & Northern Dialects', 'Business Interaction', 'Survival Phrases'],
+    bioBisaya:
+      'Praktikal nga Bisaya para sa negosyo, transaksyon sa merkado, ug pakighilambigit sa mga lokal.',
+    specialties: [
+      'Market Haggling',
+      'CDO & Northern Dialects',
+      'Business Interaction',
+      'Survival Phrases',
+    ],
     availability: 'Available Evenings',
     featured: false,
     avatarInitials: 'RT',
@@ -182,7 +217,7 @@ export const INITIAL_TUTORS: Tutor[] = [
     academicVetted: true,
     approvedAt: '2026-09-22T16:20:00Z',
     reviewedBy: 'SultiAI Academic Panel',
-  }
+  },
 ];
 
 const LOCAL_STORAGE_CUSTOM_TUTORS_KEY = 'sulti_custom_tutors_v2';
@@ -200,8 +235,8 @@ export function getAllTutors(): Tutor[] {
       const customTutors: Tutor[] = parsed;
       // Combine custom with initial, without duplicating IDs
       const combined = [...customTutors];
-      INITIAL_TUTORS.forEach(init => {
-        if (!combined.some(c => c.id === init.id)) {
+      INITIAL_TUTORS.forEach((init) => {
+        if (!combined.some((c) => c.id === init.id)) {
           combined.push(init);
         }
       });
@@ -219,7 +254,7 @@ export function getAllTutors(): Tutor[] {
  */
 export function getApprovedTutors(): Tutor[] {
   const all = getAllTutors();
-  return all.filter(t => t.status === 'approved');
+  return all.filter((t) => t.status === 'approved');
 }
 
 /**
@@ -227,7 +262,7 @@ export function getApprovedTutors(): Tutor[] {
  */
 export function getUserApplications(): Tutor[] {
   const all = getAllTutors();
-  return all.filter(t => t.isUserApplicant);
+  return all.filter((t) => t.isUserApplicant);
 }
 
 /**
@@ -249,12 +284,13 @@ export function submitTutorApplication(applicant: {
   availability: string;
 }): Tutor {
   const all = getAllTutors();
-  const initials = applicant.name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(p => p[0].toUpperCase())
-    .join('') || 'TU';
+  const initials =
+    applicant.name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('') || 'TU';
 
   const newApplicant: Tutor = {
     ...applicant,
@@ -270,7 +306,7 @@ export function submitTutorApplication(applicant: {
   };
 
   try {
-    const customOnly = all.filter(t => t.id.startsWith('applicant-'));
+    const customOnly = all.filter((t) => t.id.startsWith('applicant-'));
     const updated = [newApplicant, ...customOnly];
     localStorage.setItem(LOCAL_STORAGE_CUSTOM_TUTORS_KEY, JSON.stringify(updated));
   } catch (err) {
@@ -283,10 +319,14 @@ export function submitTutorApplication(applicant: {
 /**
  * Admin action: Approve a tutor applicant.
  */
-export function approveTutorApplication(tutorId: string, reviewerName = 'Admin', notes = 'Approved after credentials verification'): boolean {
+export function approveTutorApplication(
+  tutorId: string,
+  reviewerName = 'Admin',
+  notes = 'Approved after credentials verification'
+): boolean {
   try {
     const all = getAllTutors();
-    const updated = all.map(t => {
+    const updated = all.map((t) => {
       if (t.id === tutorId) {
         return {
           ...t,
@@ -300,7 +340,7 @@ export function approveTutorApplication(tutorId: string, reviewerName = 'Admin',
       return t;
     });
 
-    const customOnly = updated.filter(t => t.id.startsWith('applicant-'));
+    const customOnly = updated.filter((t) => t.id.startsWith('applicant-'));
     localStorage.setItem(LOCAL_STORAGE_CUSTOM_TUTORS_KEY, JSON.stringify(customOnly));
     return true;
   } catch (err) {
@@ -312,10 +352,14 @@ export function approveTutorApplication(tutorId: string, reviewerName = 'Admin',
 /**
  * Admin action: Reject a tutor applicant with notes.
  */
-export function rejectTutorApplication(tutorId: string, reviewerName = 'Admin', reason = 'Incomplete credentials or requirements'): boolean {
+export function rejectTutorApplication(
+  tutorId: string,
+  reviewerName = 'Admin',
+  reason = 'Incomplete credentials or requirements'
+): boolean {
   try {
     const all = getAllTutors();
-    const updated = all.map(t => {
+    const updated = all.map((t) => {
       if (t.id === tutorId) {
         return {
           ...t,
@@ -328,7 +372,7 @@ export function rejectTutorApplication(tutorId: string, reviewerName = 'Admin', 
       return t;
     });
 
-    const customOnly = updated.filter(t => t.id.startsWith('applicant-'));
+    const customOnly = updated.filter((t) => t.id.startsWith('applicant-'));
     localStorage.setItem(LOCAL_STORAGE_CUSTOM_TUTORS_KEY, JSON.stringify(customOnly));
     return true;
   } catch (err) {
@@ -342,7 +386,7 @@ export function rejectTutorApplication(tutorId: string, reviewerName = 'Admin', 
  */
 export function seedDemoApplicantIfNeeded(): Tutor | null {
   const all = getAllTutors();
-  const hasPending = all.some(t => t.status === 'pending_review');
+  const hasPending = all.some((t) => t.status === 'pending_review');
   if (hasPending) return null;
 
   return submitTutorApplication({
@@ -381,7 +425,9 @@ export interface TutorBooking {
   status: 'pending' | 'confirmed';
 }
 
-export function saveTutorBooking(booking: Omit<TutorBooking, 'id' | 'createdAt' | 'status'>): TutorBooking {
+export function saveTutorBooking(
+  booking: Omit<TutorBooking, 'id' | 'createdAt' | 'status'>
+): TutorBooking {
   const newBooking: TutorBooking = {
     ...booking,
     id: `book-${Date.now()}`,

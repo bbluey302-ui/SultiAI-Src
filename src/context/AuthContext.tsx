@@ -31,8 +31,16 @@ interface AuthContextType {
   /** True while the initial Supabase session restore is in flight */
   isLoading: boolean;
   isSupabaseLive: boolean;
-  loginWithEmail: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signUpWithEmail: (email: string, password: string, displayName?: string, targetLanguage?: 'bisaya' | 'filipino') => Promise<{ success: boolean; error?: string; message?: string }>;
+  loginWithEmail: (
+    email: string,
+    password: string
+  ) => Promise<{ success: boolean; error?: string }>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    displayName?: string,
+    targetLanguage?: 'bisaya' | 'filipino'
+  ) => Promise<{ success: boolean; error?: string; message?: string }>;
   loginWithGoogle: () => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -74,7 +82,8 @@ function toAuthSession(supaSession: { user: any; access_token: string }): AuthSe
     user: {
       id: u.id,
       email: u.email || '',
-      name: u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Learner',
+      name:
+        u.user_metadata?.full_name || u.user_metadata?.name || u.email?.split('@')[0] || 'Learner',
       avatarUrl: getAvatarUrl(u),
       provider: (u.app_metadata?.provider === 'google' ? 'google' : 'email') as 'google' | 'email',
       createdAt: u.created_at || new Date().toISOString(),
@@ -159,10 +168,7 @@ export const AuthProvider: React.FC<{
         setSession(toAuthSession({ user: freshUser, access_token: data.session.access_token }));
         if (redirectResult.recovery) {
           setPasswordRecovery({
-            email:
-              freshUser.email ||
-              readPendingPasswordRecoveryEmail() ||
-              undefined,
+            email: freshUser.email || readPendingPasswordRecoveryEmail() || undefined,
           });
         }
       } else {
@@ -181,11 +187,11 @@ export const AuthProvider: React.FC<{
         if (!cancelled) setIsLoading(false);
       });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, supaSession) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, supaSession) => {
       if (
-        (event === 'SIGNED_IN' ||
-          event === 'TOKEN_REFRESHED' ||
-          event === 'USER_UPDATED') &&
+        (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') &&
         supaSession?.user
       ) {
         setSession(toAuthSession(supaSession));
@@ -220,7 +226,10 @@ export const AuthProvider: React.FC<{
     }
   };
 
-  const loginWithEmail = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+  const loginWithEmail = async (
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
     const cleanEmail = email.trim().toLowerCase();
 
@@ -265,7 +274,7 @@ export const AuthProvider: React.FC<{
           // Pick up the real role and merge it onto the session.
           refreshRoleFromDb(data.user.id).then((role) => {
             if (role) {
-              setSession((prev) => (prev ? { ...prev, role } as AuthSession : prev));
+              setSession((prev) => (prev ? ({ ...prev, role } as AuthSession) : prev));
             }
           });
 
@@ -298,7 +307,12 @@ export const AuthProvider: React.FC<{
   ): Promise<{ success: boolean; error?: string; message?: string }> => {
     setIsLoading(true);
     const cleanEmail = email.trim().toLowerCase();
-    const cleanName = displayName?.trim() || cleanEmail.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const cleanName =
+      displayName?.trim() ||
+      cleanEmail
+        .split('@')[0]
+        .replace(/[._]/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
 
     if (!cleanEmail.includes('@') || !cleanEmail.includes('.')) {
       setIsLoading(false);

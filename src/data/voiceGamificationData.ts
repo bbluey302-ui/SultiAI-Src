@@ -152,7 +152,8 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
         phraseEnglish: 'Pull over here, driver! I will disembark just ahead.',
         phoneticGuide: 'loo-GAHR lahng, NONG! sah oo-NAH-hahn rah koh mah-NAH-og.',
         contextTip: 'Say "Lugar lang!" 20 meters before your intended corner.',
-        dialectNuance: 'Crucial cultural marker: Bisaya speakers say "Lugar lang" instead of Tagalog "Para".',
+        dialectNuance:
+          'Crucial cultural marker: Bisaya speakers say "Lugar lang" instead of Tagalog "Para".',
         recommendedTone: 'Clear & assertive call',
         difficulty: 'Medium',
       },
@@ -192,8 +193,9 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
       {
         id: 'v_ceb_3_1',
         phraseNative: 'Tagpila ang kilo sa preskong mangga, Nang? Puyde hangyo?',
-        phraseEnglish: 'How much per kilo for the fresh mangoes, ma\'am? Can I get a discount?',
-        phoneticGuide: 'tag-PEE-lah ahng KEE-loh sah PREHS-kohng MAHN-gah, NAHNG? POOY-deh HAHNG-yoh?',
+        phraseEnglish: "How much per kilo for the fresh mangoes, ma'am? Can I get a discount?",
+        phoneticGuide:
+          'tag-PEE-lah ahng KEE-loh sah PREHS-kohng MAHN-gah, NAHNG? POOY-deh HAHNG-yoh?',
         contextTip: 'Blend respectful titles ("Nang") with a warm, pleading smile.',
         dialectNuance: '"Hangyo" is the quintessential Visayan art of friendly bargaining.',
         recommendedTone: 'Playful & respectful inquiry',
@@ -203,7 +205,8 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_ceb_3_2',
         phraseNative: 'Tagaan ko nimog dos kilos kung tag-otsenta pesos na lang?',
         phraseEnglish: 'Will you give me two kilos if we make it eighty pesos each?',
-        phoneticGuide: 'tah-gah-AHN koh NEE-mohg DOHS KEE-lohs koong tag-oht-SEHN-tah PEH-sohs nah lahng?',
+        phoneticGuide:
+          'tah-gah-AHN koh NEE-mohg DOHS KEE-lohs koong tag-oht-SEHN-tah PEH-sohs nah lahng?',
         contextTip: 'Maintain steady cadence when combining Spanish loan numbers with Bisaya.',
         dialectNuance: 'Davao wet markets routinely blend Spanish numbers for peso prices.',
         recommendedTone: 'Good-natured counter-offer',
@@ -212,7 +215,7 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
       {
         id: 'v_ceb_3_3',
         phraseNative: 'Paki-timbang palihog, Nang. Isagol ang hinog ug hilaw.',
-        phraseEnglish: 'Please weigh it, ma\'am. Mix the ripe and green ones.',
+        phraseEnglish: "Please weigh it, ma'am. Mix the ripe and green ones.",
         phoneticGuide: 'PAH-kee tim-BAHNG pah-LEE-hog, NAHNG. ee-SAH-gol ahng HEE-nog oog HEE-law.',
         contextTip: 'Clear terminal consonants on "hinog" and "hilaw".',
         dialectNuance: 'Vendor instruction standard in Bankerohan and Carbon markets.',
@@ -247,7 +250,8 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
         phraseNative: 'Basaha ang bag-ong basahon samtang basa pa ang salog.',
         phraseEnglish: 'Read the new book while the floor is still wet.',
         phoneticGuide: 'bah-sah-HAH ahng BAG-ong bah-sah-HOHN sahm-TAHNG BAH-sah pah ahng SAH-log.',
-        contextTip: 'Hard phoneme contrast: Notice the difference between "basa" (wet) and "basaha" (read it).',
+        contextTip:
+          'Hard phoneme contrast: Notice the difference between "basa" (wet) and "basaha" (read it).',
         dialectNuance: 'Minimal pair drill distinguishing open vs glottal vowels.',
         recommendedTone: 'Deliberate & crisp articulation',
         difficulty: 'Hard',
@@ -299,7 +303,8 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_ceb_5_1',
         phraseNative: 'Mao bitaw na akong giingon! Ngano gud tawn nga nagduha-duha pa ka?',
         phraseEnglish: 'That is exactly what I said! Why on earth were you still hesitating?',
-        phoneticGuide: 'MAH-oh bee-TAW nah AH-kong gee-EENG-on! NGAH-noh good tawn ngah nag-doo-hah-DOO-hah pah kah?',
+        phoneticGuide:
+          'MAH-oh bee-TAW nah AH-kong gee-EENG-on! NGAH-noh good tawn ngah nag-doo-hah-DOO-hah pah kah?',
         contextTip: 'Deliver "Mao bitaw na!" rapidly as a single rhythmic speech burst.',
         dialectNuance: '"Gud tawn" blends exasperation and playful affectionate emphasis.',
         recommendedTone: 'Expressive & impassioned friend banter',
@@ -309,7 +314,8 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_ceb_5_2',
         phraseNative: 'Grabeha ka lingaw didto sa baybayon, mura mig wa kaila ug kapoy!',
         phraseEnglish: 'It was so tremendously fun at the beach, as if we did not know exhaustion!',
-        phoneticGuide: 'grah-BEH-hah kah LEENG-aw DEED-toh sah by-BY-on, MOO-rah meeg wah kah-EE-lah oog KAH-poy!',
+        phoneticGuide:
+          'grah-BEH-hah kah LEENG-aw DEED-toh sah by-BY-on, MOO-rah meeg wah kah-EE-lah oog KAH-poy!',
         contextTip: 'Capture the joyful, animated Visayan storytelling cadence.',
         dialectNuance: '"Grabeha ka..." is the signature Southern superlative construction.',
         recommendedTone: 'Thrilled & animated narration',
@@ -319,7 +325,8 @@ export const CEBUANO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_ceb_5_3',
         phraseNative: 'Hala uy, ayaw kog binuangi kay kabalo gyud ko sa tinuod nga istorya!',
         phraseEnglish: 'Oh my, do not fool around with me because I truly know the real story!',
-        phoneticGuide: 'HAH-lah ooy, ah-YAW kog bee-NWANG-ee kye kah-BAH-loh gyood koh sah tee-NOO-od ngah ees-TOHR-yah!',
+        phoneticGuide:
+          'HAH-lah ooy, ah-YAW kog bee-NWANG-ee kye kah-BAH-loh gyood koh sah tee-NOO-od ngah ees-TOHR-yah!',
         contextTip: 'Rapid conversational flow with Davao particle "Hala uy" and emphasis "gyud".',
         dialectNuance: 'Playful confrontational banter between close peers.',
         recommendedTone: 'Feigned disbelief & teasing tone',
@@ -378,7 +385,8 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_fil_1_3',
         phraseNative: 'Walang anuman po, ikinagagalak ko pong makatulong.',
         phraseEnglish: 'You are welcome, I am pleased to be of help.',
-        phoneticGuide: 'wah-LAHNG ah-NOO-mahn poh, ee-kee-nah-gah-gah-LAK koh pohng mah-kah-TOO-long.',
+        phoneticGuide:
+          'wah-LAHNG ah-NOO-mahn poh, ee-kee-nah-gah-gah-LAK koh pohng mah-kah-TOO-long.',
         contextTip: 'Soft cadence on "walang anuman".',
         dialectNuance: 'Courteous customer service or neighborly reply.',
         recommendedTone: 'Polite & accommodating',
@@ -411,7 +419,8 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_fil_2_1',
         phraseNative: 'Makikisuyo po ng bayad, kuya. Isa lang po sa may kanto.',
         phraseEnglish: 'Please pass my fare, driver. Just one to the corner.',
-        phoneticGuide: 'mah-kee-kee-SOO-yoh poh ng BAH-yad, KOO-yah. EE-sah lahng poh sah my KAHN-toh.',
+        phoneticGuide:
+          'mah-kee-kee-SOO-yoh poh ng BAH-yad, KOO-yah. EE-sah lahng poh sah my KAHN-toh.',
         contextTip: '"Makikisuyo" is the polite Tagalog formula for requesting fare assistance.',
         dialectNuance: 'Universal across Metro Manila jeepneys and UV expresses.',
         recommendedTone: 'Clear & polite commuter voice',
@@ -423,7 +432,8 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
         phraseEnglish: 'Stop please! I will get off right by the curb.',
         phoneticGuide: 'PAH-rah poh! sah tah-BEE nah lahng poh ah-KOH bah-bah-BAH.',
         contextTip: 'Call out "Para po!" firmly with rising inflection before your stop.',
-        dialectNuance: 'Standard Tagalog vehicle stop command (contrasted with Bisaya "Lugar lang").',
+        dialectNuance:
+          'Standard Tagalog vehicle stop command (contrasted with Bisaya "Lugar lang").',
         recommendedTone: 'Decisive call',
         difficulty: 'Medium',
       },
@@ -463,8 +473,9 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
       {
         id: 'v_fil_3_1',
         phraseNative: 'Magkano po ang kilo ng mangga, ate? Pwede po bang tumawad?',
-        phraseEnglish: 'How much per kilo for the mangoes, ma\'am? Can I ask for a discount?',
-        phoneticGuide: 'mag-KAH-noh poh ahng KEE-loh ng MAHN-gah, AH-teh? PWEH-deh poh bahng too-MAH-wad?',
+        phraseEnglish: "How much per kilo for the mangoes, ma'am? Can I ask for a discount?",
+        phoneticGuide:
+          'mag-KAH-noh poh ahng KEE-loh ng MAHN-gah, AH-teh? PWEH-deh poh bahng too-MAH-wad?',
         contextTip: '"Tumawad" is the Tagalog equivalent of Bisaya "hangyo".',
         dialectNuance: 'Delivered with a courteous, warm tone.',
         recommendedTone: 'Friendly bargaining',
@@ -474,7 +485,8 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_fil_3_2',
         phraseNative: 'Pabili po ng dalawang kilong bangus, pakilinis na rin po.',
         phraseEnglish: 'I would like to buy two kilos of milkfish, please clean them as well.',
-        phoneticGuide: 'pah-bee-LEE poh ng dah-lah-WAHNG KEE-long bah-NGUS, pah-kee-lee-NEES nah reen poh.',
+        phoneticGuide:
+          'pah-bee-LEE poh ng dah-lah-WAHNG KEE-long bah-NGUS, pah-kee-lee-NEES nah reen poh.',
         contextTip: 'Prefix "Pabili" expresses intent to purchase with politeness.',
         dialectNuance: 'Wet market staple instruction.',
         recommendedTone: 'Clear customer instruction',
@@ -507,17 +519,20 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_fil_4_1',
         phraseNative: 'Bumili siya ng pito para sa pitong batang naglalaro sa kalsada.',
         phraseEnglish: 'He bought a whistle for the seven children playing in the street.',
-        phoneticGuide: 'boo-mee-LEE see-YAH ng PEE-toh PAH-rah sah pee-TONG BAH-tahng nag-lah-lah-ROH sah kal-SAH-dah.',
-        contextTip: 'Stress contrast: "pito" (whistle - stress on first syllable) vs "pitó" (seven - stress on last syllable).',
+        phoneticGuide:
+          'boo-mee-LEE see-YAH ng PEE-toh PAH-rah sah pee-TONG BAH-tahng nag-lah-lah-ROH sah kal-SAH-dah.',
+        contextTip:
+          'Stress contrast: "pito" (whistle - stress on first syllable) vs "pitó" (seven - stress on last syllable).',
         dialectNuance: 'Critical phonemic stress drill in Tagalog linguistics.',
         recommendedTone: 'Deliberate & distinct',
         difficulty: 'Hard',
       },
       {
         id: 'v_fil_4_2',
-        phraseNative: 'Hindi ba\'t sinabi ko nang huwag mong iiwan ang pinto na bukas?',
-        phraseEnglish: 'Didn\'t I already say not to leave the door open?',
-        phoneticGuide: 'heen-DEE ba\'t see-NAH-bee koh nahng HOO-wag mong ee-EE-wan ahng peen-TOH nah BOO-kas?',
+        phraseNative: "Hindi ba't sinabi ko nang huwag mong iiwan ang pinto na bukas?",
+        phraseEnglish: "Didn't I already say not to leave the door open?",
+        phoneticGuide:
+          "heen-DEE ba't see-NAH-bee koh nahng HOO-wag mong ee-EE-wan ahng peen-TOH nah BOO-kas?",
         contextTip: 'Crisp glottal stop on "Hindi ba\'t" and rapid negation particle delivery.',
         dialectNuance: 'Intonation carries emotional urgency without being rude.',
         recommendedTone: 'Firm & precise cadence',
@@ -527,7 +542,8 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_fil_4_3',
         phraseNative: 'Nais ko sanang magtanong kung may bakante pa sa susunod na klase.',
         phraseEnglish: 'I would like to inquire if there is still a vacancy in the next class.',
-        phoneticGuide: 'NAH-ees koh SAH-nahng mag-tah-NONG koong my bah-KAHN-teh pah sah soo-SOO-nod nah KLAH-seh.',
+        phoneticGuide:
+          'NAH-ees koh SAH-nahng mag-tah-NONG koong my bah-KAHN-teh pah sah soo-SOO-nod nah KLAH-seh.',
         contextTip: 'Express polite hesitation with conditional particle "sanang".',
         dialectNuance: 'Formal workplace & academic inquiry.',
         recommendedTone: 'Diplomatic & polished',
@@ -558,9 +574,10 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
     challenges: [
       {
         id: 'v_fil_5_1',
-        phraseNative: 'Susmaryosep! Akala ko ba napag-usapan na natin \'yan kahapon pa?',
+        phraseNative: "Susmaryosep! Akala ko ba napag-usapan na natin 'yan kahapon pa?",
         phraseEnglish: 'Goodness gracious! I thought we already talked about that yesterday?',
-        phoneticGuide: 'soos-mahr-YOH-sep! ah-KAH-lah koh bah nah-pag-oo-SAH-pahn nah NAH-teen \'yahn kah-hah-POHN pah?',
+        phoneticGuide:
+          "soos-mahr-YOH-sep! ah-KAH-lah koh bah nah-pag-oo-SAH-pahn nah NAH-teen 'yahn kah-hah-POHN pah?",
         contextTip: 'Exclamatory burst on "Susmaryosep!" with natural rhythmic flow.',
         dialectNuance: 'Colloquial dramatic emphasis shared among close Filipino peers.',
         recommendedTone: 'Animated & theatrical disbelief',
@@ -569,8 +586,10 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
       {
         id: 'v_fil_5_2',
         phraseNative: 'Sobrang ganda ng palabas, parang ayaw ko na ngang umuwi sa sobrang saya!',
-        phraseEnglish: 'The show was exceptionally wonderful, as if I did not even want to go home!',
-        phoneticGuide: 'SOB-rahng GAHN-dah ng pah-lah-BAS, PAH-rahng AH-yaw koh nah ngahtg oo-moo-WEE sah SOB-rahng SAH-yah!',
+        phraseEnglish:
+          'The show was exceptionally wonderful, as if I did not even want to go home!',
+        phoneticGuide:
+          'SOB-rahng GAHN-dah ng pah-lah-BAS, PAH-rahng AH-yaw koh nah ngahtg oo-moo-WEE sah SOB-rahng SAH-yah!',
         contextTip: 'Expressive enthusiasm with particle "ngang" and rhythmic cadence.',
         dialectNuance: 'Urban conversational Tagalog story sharing.',
         recommendedTone: 'Enthusiastic narration',
@@ -580,7 +599,8 @@ export const FILIPINO_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_fil_5_3',
         phraseNative: 'Hay naku, tara na nga bago pa tayo maunahan ng napakaraming tao!',
         phraseEnglish: 'Oh well, let us get going already before we are overtaken by a huge crowd!',
-        phoneticGuide: 'hye nah-KOO, TAH-rah nah ngah BAH-goh pah TAH-yoh mah-oo-nah-HAHN ng nah-pah-kah-RAH-meeng TAH-oh!',
+        phoneticGuide:
+          'hye nah-KOO, TAH-rah nah ngah BAH-goh pah TAH-yoh mah-oo-nah-HAHN ng nah-pah-kah-RAH-meeng TAH-oh!',
         contextTip: 'Rapid delivery of colloquial urge "tara na nga".',
         dialectNuance: 'Everyday peer invitation in bustling Manila districts.',
         recommendedTone: 'Urgent & lively camaraderie',
@@ -621,7 +641,8 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
         phraseEnglish: 'Standard friendly greeting inquiring about someone’s well-being.',
         phoneticGuide: 'hel-LOH THAIR! HOW have yoo been DOO-ing too-DAY?',
         contextTip: 'Keep a gentle rise on "today" to convey genuine interest and warmth.',
-        dialectNuance: 'Universal conversational greeting in both professional and social settings.',
+        dialectNuance:
+          'Universal conversational greeting in both professional and social settings.',
         recommendedTone: 'Warm & engaging',
         difficulty: 'Easy',
       },
@@ -723,10 +744,13 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
     challenges: [
       {
         id: 'v_eng_3_1',
-        phraseNative: 'From our research analysis, the user retention rate increased significantly.',
+        phraseNative:
+          'From our research analysis, the user retention rate increased significantly.',
         phraseEnglish: 'Presenting analytical findings with quantitative credibility.',
-        phoneticGuide: 'FRUM our ree-SURCH uh-NAL-uh-sis, thuh YOO-zer ree-TEN-shun rayt in-KREEST sig-NIF-ih-kunt-lee.',
-        contextTip: 'Stress the second syllable of "analysis" and third syllable of "significantly".',
+        phoneticGuide:
+          'FRUM our ree-SURCH uh-NAL-uh-sis, thuh YOO-zer ree-TEN-shun rayt in-KREEST sig-NIF-ih-kunt-lee.',
+        contextTip:
+          'Stress the second syllable of "analysis" and third syllable of "significantly".',
         dialectNuance: 'Academic and product presentation standard.',
         recommendedTone: 'Analytical & articulate',
         difficulty: 'Medium',
@@ -735,7 +759,8 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_eng_3_2',
         phraseNative: 'I agree with your perspective, though we should also consider the timeline.',
         phraseEnglish: 'Diplomatic agreement while introducing a constructive constraint.',
-        phoneticGuide: 'eye uh-GREE with yor per-SPEK-tiv, thoh wee shood AWL-soh kun-SID-er thuh TYME-lyne.',
+        phoneticGuide:
+          'eye uh-GREE with yor per-SPEK-tiv, thoh wee shood AWL-soh kun-SID-er thuh TYME-lyne.',
         contextTip: 'Soft transition on "though" to maintain constructive collaboration.',
         dialectNuance: 'Key diplomatic nuance in cross-functional meeting consensus.',
         recommendedTone: 'Diplomatic & constructive',
@@ -745,7 +770,8 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
         id: 'v_eng_3_3',
         phraseNative: 'Let us schedule a quick sync tomorrow morning to finalize the proposal.',
         phraseEnglish: 'Proposing an actionable follow-up meeting with stakeholders.',
-        phoneticGuide: 'LET us SKEDJ-ool uh KWIK SINK tuh-MOR-oh MOR-ning too FYNE-uh-lyze thuh pruh-POH-zul.',
+        phoneticGuide:
+          'LET us SKEDJ-ool uh KWIK SINK tuh-MOR-oh MOR-ning too FYNE-uh-lyze thuh pruh-POH-zul.',
         contextTip: 'Crisp rhythm on "quick sync tomorrow morning".',
         dialectNuance: 'Common collaborative terminology in modern knowledge workplaces.',
         recommendedTone: 'Proactive & decisive',
@@ -768,7 +794,8 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
       nameNative: 'Articulation Master 💎',
       tier: 'Platinum',
       icon: '💎',
-      description: 'Mastered tongue placement for complex consonant clusters and multi-clause statements.',
+      description:
+        'Mastered tongue placement for complex consonant clusters and multi-clause statements.',
       criteria: 'Pass all Level 4 drills with ≥85% accuracy',
       xpReward: 170,
       gemsReward: 55,
@@ -776,19 +803,24 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
     challenges: [
       {
         id: 'v_eng_4_1',
-        phraseNative: 'Although the prototype faced bandwidth bottlenecks, our architectural refactor resolved the latency.',
+        phraseNative:
+          'Although the prototype faced bandwidth bottlenecks, our architectural refactor resolved the latency.',
         phraseEnglish: 'Describing technical problem-solving with complex sub-clauses.',
-        phoneticGuide: 'awl-THOH thuh PROH-tuh-type fayst BAND-width BOT-ul-neks, our ahr-kih-TEK-cher-ul ree-FAK-ter ree-ZOLVD thuh LAY-ten-see.',
-        contextTip: 'Ensure crisp articulation of consonant clusters in "prototype", "bottlenecks", and "refactor".',
+        phoneticGuide:
+          'awl-THOH thuh PROH-tuh-type fayst BAND-width BOT-ul-neks, our ahr-kih-TEK-cher-ul ree-FAK-ter ree-ZOLVD thuh LAY-ten-see.',
+        contextTip:
+          'Ensure crisp articulation of consonant clusters in "prototype", "bottlenecks", and "refactor".',
         dialectNuance: 'Technical debrief requiring breath control across two subordinate clauses.',
         recommendedTone: 'Authoritative & precise',
         difficulty: 'Hard',
       },
       {
         id: 'v_eng_4_2',
-        phraseNative: 'The committee specifically prioritized sustainable infrastructure over short-term budgetary expedience.',
+        phraseNative:
+          'The committee specifically prioritized sustainable infrastructure over short-term budgetary expedience.',
         phraseEnglish: 'Articulating strategic policy decisions with multisyllabic vocabulary.',
-        phoneticGuide: 'thuh kuh-MIT-ee spuh-SIF-ik-lee pry-OR-ih-tyzd sus-TAYN-uh-bul IN-fruh-struk-cher OH-ver short-term BUJ-uh-tehr-ee ek-SPEE-dee-unss.',
+        phoneticGuide:
+          'thuh kuh-MIT-ee spuh-SIF-ik-lee pry-OR-ih-tyzd sus-TAYN-uh-bul IN-fruh-struk-cher OH-ver short-term BUJ-uh-tehr-ee ek-SPEE-dee-unss.',
         contextTip: 'Maintain rhythmic pacing so multisyllabic words remain crisp without rushing.',
         dialectNuance: 'Executive discourse requiring exact vowel timbre and stress placement.',
         recommendedTone: 'Deliberate & distinguished',
@@ -796,9 +828,12 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
       },
       {
         id: 'v_eng_4_3',
-        phraseNative: 'Notice how crisp vowel articulation prevents ambiguity between minimal pairs like sheep and ship.',
-        phraseEnglish: 'Pronunciation clinic drill emphasizing tense versus lax vowel distinctions.',
-        phoneticGuide: 'NOH-tis how KRISP VOW-ul ahr-tik-yuh-LAY-shun pree-VENTS am-bih-GYOO-ih-tee bee-TWEEN MIN-ih-mul PAIRZ lyke SHEEP und SHIP.',
+        phraseNative:
+          'Notice how crisp vowel articulation prevents ambiguity between minimal pairs like sheep and ship.',
+        phraseEnglish:
+          'Pronunciation clinic drill emphasizing tense versus lax vowel distinctions.',
+        phoneticGuide:
+          'NOH-tis how KRISP VOW-ul ahr-tik-yuh-LAY-shun pree-VENTS am-bih-GYOO-ih-tee bee-TWEEN MIN-ih-mul PAIRZ lyke SHEEP und SHIP.',
         contextTip: 'Elongate the /iː/ in "sheep" versus the crisp short /ɪ/ in "ship".',
         dialectNuance: 'Core acoustic phonetics distinction crucial for non-native fluency.',
         recommendedTone: 'Focused & educational',
@@ -821,7 +856,8 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
       nameNative: 'English Voice Master 👑',
       tier: 'Diamond',
       icon: '👑',
-      description: 'Mastered spontaneous native conversational pace with authentic idiomatic cadence.',
+      description:
+        'Mastered spontaneous native conversational pace with authentic idiomatic cadence.',
       criteria: 'Pass all Level 5 drills with ≥88% accuracy',
       xpReward: 220,
       gemsReward: 75,
@@ -829,9 +865,11 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
     challenges: [
       {
         id: 'v_eng_5_1',
-        phraseNative: 'To be completely honest, we hit the ground running and knocked it out of the park before the deadline!',
+        phraseNative:
+          'To be completely honest, we hit the ground running and knocked it out of the park before the deadline!',
         phraseEnglish: 'Expressing high achievement using vivid everyday idioms in rapid banter.',
-        phoneticGuide: 'too bee kum-PLEET-lee ON-ist, wee HIT thuh GROWND RUN-ing und NOKT it OWT uv thuh PARK bee-FOR thuh DED-lyne!',
+        phoneticGuide:
+          'too bee kum-PLEET-lee ON-ist, wee HIT thuh GROWND RUN-ing und NOKT it OWT uv thuh PARK bee-FOR thuh DED-lyne!',
         contextTip: 'Deliver "hit the ground running" as a single rapid rhythmic phrase.',
         dialectNuance: 'Idiomatic peer conversation demonstrating full native fluency.',
         recommendedTone: 'Energetic & triumphant',
@@ -839,19 +877,25 @@ export const ENGLISH_VOICE_LEVELS: VoiceLevel[] = [
       },
       {
         id: 'v_eng_5_2',
-        phraseNative: 'Do not beat around the bush; let us cut to the chase and find common ground that works for everyone.',
+        phraseNative:
+          'Do not beat around the bush; let us cut to the chase and find common ground that works for everyone.',
         phraseEnglish: 'Direct negotiation urging clarity and collaborative solutions.',
-        phoneticGuide: 'DOO not BEET uh-ROWND thuh BOOSH; LET us KUT too thuh CHAYS und FYND KOM-un GROWND that WURKS for EV-ree-wun.',
-        contextTip: 'Deliver the contrasting idioms "beat around the bush" and "cut to the chase" with sharp tempo.',
-        dialectNuance: 'High-stakes direct conversation commonly used in international partnerships.',
+        phoneticGuide:
+          'DOO not BEET uh-ROWND thuh BOOSH; LET us KUT too thuh CHAYS und FYND KOM-un GROWND that WURKS for EV-ree-wun.',
+        contextTip:
+          'Deliver the contrasting idioms "beat around the bush" and "cut to the chase" with sharp tempo.',
+        dialectNuance:
+          'High-stakes direct conversation commonly used in international partnerships.',
         recommendedTone: 'Direct & persuasive',
         difficulty: 'Hard',
       },
       {
         id: 'v_eng_5_3',
-        phraseNative: 'I was initially on the fence, but the convincing data completely turned the tide in their favor!',
+        phraseNative:
+          'I was initially on the fence, but the convincing data completely turned the tide in their favor!',
         phraseEnglish: 'Reflecting on an evolving viewpoint swayed by compelling evidence.',
-        phoneticGuide: 'eye wuz in-ISH-uh-lee ON thuh FENSS, but thuh kun-VIN-sing DAY-tuh kum-PLEET-lee TURND thuh TYDE in thair FAY-ver!',
+        phoneticGuide:
+          'eye wuz in-ISH-uh-lee ON thuh FENSS, but thuh kun-VIN-sing DAY-tuh kum-PLEET-lee TURND thuh TYDE in thair FAY-ver!',
         contextTip: 'Emphasize "turned the tide" with a dramatic, expressive vocal sweep.',
         dialectNuance: 'Storytelling idiom signifying a major shift in opinion or momentum.',
         recommendedTone: 'Expressive & animated',
@@ -874,7 +918,9 @@ export function getVoiceLevelsForCategory(category: VoiceLanguageCategory): Voic
   return VOICE_LEVELS_BY_CATEGORY[category] || CEBUANO_VOICE_LEVELS;
 }
 
-export function getStoredVoiceProgress(category: VoiceLanguageCategory = 'cebuano'): VoiceUserProgress {
+export function getStoredVoiceProgress(
+  category: VoiceLanguageCategory = 'cebuano'
+): VoiceUserProgress {
   if (typeof window === 'undefined') return INITIAL_VOICE_PROGRESS;
   try {
     const key = `sultiai_voice_progress_${category}`;
@@ -891,7 +937,10 @@ export function getStoredVoiceProgress(category: VoiceLanguageCategory = 'cebuan
   return INITIAL_VOICE_PROGRESS;
 }
 
-export function saveVoiceProgress(progress: VoiceUserProgress, category: VoiceLanguageCategory = 'cebuano'): void {
+export function saveVoiceProgress(
+  progress: VoiceUserProgress,
+  category: VoiceLanguageCategory = 'cebuano'
+): void {
   if (typeof window === 'undefined') return;
   try {
     const key = `sultiai_voice_progress_${category}`;

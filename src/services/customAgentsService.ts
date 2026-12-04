@@ -69,12 +69,10 @@ function normaliseCoach(raw: any): AiCoach | null {
   const primaryLanguage = normaliseLanguage(raw.primaryLanguage);
   if (!supportedLanguages.includes(primaryLanguage)) supportedLanguages.unshift(primaryLanguage);
 
-  const scope: CoachScope =
-    raw.scope === 'chat' || raw.scope === 'voice' ? raw.scope : 'both';
-  const voiceAgentId: BaseVoiceId =
-    CUSTOM_VOICES.some((voice) => voice.id === raw.voiceAgentId)
-      ? (raw.voiceAgentId as BaseVoiceId)
-      : 'jen';
+  const scope: CoachScope = raw.scope === 'chat' || raw.scope === 'voice' ? raw.scope : 'both';
+  const voiceAgentId: BaseVoiceId = CUSTOM_VOICES.some((voice) => voice.id === raw.voiceAgentId)
+    ? (raw.voiceAgentId as BaseVoiceId)
+    : 'jen';
 
   const persona = cleanText(raw.persona ?? raw.systemPromptIntro, 900);
   const greetingText = cleanText(raw.greetingMessage?.text, 400);
@@ -199,11 +197,7 @@ export function deleteCustomCoach(id: string): void {
 
 /** Resolve any coach id, including a learner-created bot. */
 export function resolveCoach(id: string): AiCoach {
-  return (
-    getCustomCoach(id) ||
-    AI_COACHES.find((coach) => coach.id === id) ||
-    AI_COACHES[0]
-  );
+  return getCustomCoach(id) || AI_COACHES.find((coach) => coach.id === id) || AI_COACHES[0];
 }
 
 export function useCustomCoaches(): AiCoach[] {
@@ -212,8 +206,6 @@ export function useCustomCoaches(): AiCoach[] {
 
 /** Built-in + custom coaches that belong on a given Sulti surface. */
 export function coachesForSurface(surface: 'chat' | 'voice'): AiCoach[] {
-  const custom = snapshot.filter(
-    (coach) => coach.scope === 'both' || coach.scope === surface
-  );
+  const custom = snapshot.filter((coach) => coach.scope === 'both' || coach.scope === surface);
   return [...AI_COACHES, ...custom];
 }

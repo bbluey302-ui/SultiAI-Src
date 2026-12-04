@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { ArrowRightLeft, Bookmark, Copy, Check, Languages, Loader2, Volume2, X } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  Bookmark,
+  Copy,
+  Check,
+  Languages,
+  Loader2,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { sounds } from '../../utils/soundEffects';
 import { speakBisaya } from '../../utils/audio';
 import {
@@ -72,7 +81,8 @@ export const TranslateModal: React.FC<TranslateModalProps> = ({ onClose }) => {
     setIsSaving(true);
     setError(null);
     const language =
-      result.detectedSourceLanguage || (result.sourceLanguage === 'auto' ? null : result.sourceLanguage);
+      result.detectedSourceLanguage ||
+      (result.sourceLanguage === 'auto' ? null : result.sourceLanguage);
     if (!language) {
       setError('Could not detect the source language. Choose it manually before saving.');
       setIsSaving(false);
@@ -107,7 +117,10 @@ export const TranslateModal: React.FC<TranslateModalProps> = ({ onClose }) => {
               <Languages className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="translate-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="translate-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Translate
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -168,7 +181,11 @@ export const TranslateModal: React.FC<TranslateModalProps> = ({ onClose }) => {
               disabled={isTranslating || !text.trim()}
               className="w-full min-h-[44px] rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              {isTranslating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Languages className="w-4 h-4" />}
+              {isTranslating ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Languages className="w-4 h-4" />
+              )}
               {isTranslating ? 'Translating…' : 'Translate'}
             </button>
           </form>
@@ -216,7 +233,11 @@ export const TranslateModal: React.FC<TranslateModalProps> = ({ onClose }) => {
                   disabled={isSaving || saved}
                   className="flex-1 min-h-[40px] rounded-xl bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
-                  {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Bookmark className="w-3.5 h-3.5" />}
+                  {isSaving ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Bookmark className="w-3.5 h-3.5" />
+                  )}
                   {saved ? 'Saved' : 'Save'}
                 </button>
               </div>

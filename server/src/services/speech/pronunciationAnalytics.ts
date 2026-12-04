@@ -41,7 +41,9 @@ function parseMistakes(raw: unknown): PhonemeMistake[] {
   try {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((m) => m && typeof m === 'object' && !Array.isArray(m)) as PhonemeMistake[];
+    return parsed.filter(
+      (m) => m && typeof m === 'object' && !Array.isArray(m)
+    ) as PhonemeMistake[];
   } catch {
     return [];
   }
@@ -232,7 +234,11 @@ export class PronunciationAnalyticsService {
 
       return Math.round((recentAvg - olderAvg) * 10) / 10;
     } catch (err) {
-      logger.warn('Failed to calculate improvement', { error: (err as Error).message, userId, days });
+      logger.warn('Failed to calculate improvement', {
+        error: (err as Error).message,
+        userId,
+        days,
+      });
       return 0;
     }
   }

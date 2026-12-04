@@ -4,9 +4,24 @@ import { OrbMotion, OrbState, SultiOrb } from './SultiOrb';
 export const WEARABLE_THEMES = {
   dark: { label: 'Dark', bg: '#04121c', fg: '#e6fffb', border: 'rgba(45,212,191,0.35)' },
   light: { label: 'Light', bg: '#f4fbfa', fg: '#0b2b2a', border: 'rgba(20,184,166,0.35)' },
-  ocean: { label: 'Ocean', bg: 'linear-gradient(160deg,#021b3a,#05547a)', fg: '#dff6ff', border: 'rgba(56,189,248,0.4)' },
-  sunset: { label: 'Sunset', bg: 'linear-gradient(160deg,#2b0a3d,#a8324a)', fg: '#fff1e6', border: 'rgba(251,146,60,0.4)' },
-  forest: { label: 'Forest', bg: 'linear-gradient(160deg,#04180f,#14532d)', fg: '#eafff1', border: 'rgba(52,211,153,0.4)' },
+  ocean: {
+    label: 'Ocean',
+    bg: 'linear-gradient(160deg,#021b3a,#05547a)',
+    fg: '#dff6ff',
+    border: 'rgba(56,189,248,0.4)',
+  },
+  sunset: {
+    label: 'Sunset',
+    bg: 'linear-gradient(160deg,#2b0a3d,#a8324a)',
+    fg: '#fff1e6',
+    border: 'rgba(251,146,60,0.4)',
+  },
+  forest: {
+    label: 'Forest',
+    bg: 'linear-gradient(160deg,#04180f,#14532d)',
+    fg: '#eafff1',
+    border: 'rgba(52,211,153,0.4)',
+  },
   neon: { label: 'Neon', bg: '#0a0014', fg: '#f0e6ff', border: 'rgba(232,121,249,0.5)' },
   amoled: { label: 'AMOLED', bg: '#000000', fg: '#ffffff', border: 'rgba(255,255,255,0.22)' },
 } as const;
@@ -33,11 +48,17 @@ export interface AvatarProps {
   ariaLabel?: string;
 }
 
-const BaseAvatarButton: React.FC<
-  AvatarProps & { children: React.ReactNode }
-> = ({ state, accentHex, size = 'md', onClick, ariaLabel, children }) => {
+const BaseAvatarButton: React.FC<AvatarProps & { children: React.ReactNode }> = ({
+  state,
+  accentHex,
+  size = 'md',
+  onClick,
+  ariaLabel,
+  children,
+}) => {
   const dims = size === 'sm' ? 'w-14 h-14' : 'w-20 h-20';
-  const ringColor = state === 'error' ? '#fb7185' : state === 'disconnected' ? '#78716c' : accentHex;
+  const ringColor =
+    state === 'error' ? '#fb7185' : state === 'disconnected' ? '#78716c' : accentHex;
   return (
     <button
       type="button"
@@ -94,8 +115,20 @@ export const FaceAvatar: React.FC<AvatarProps> = (props) => {
   return (
     <BaseAvatarButton {...props}>
       <svg viewBox="0 0 64 64" className="w-3/4 h-3/4 relative z-10" aria-hidden>
-        <path d="M16 19 Q22 15 27 19" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M37 19 Q42 15 48 19" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" />
+        <path
+          d="M16 19 Q22 15 27 19"
+          fill="none"
+          stroke={color}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M37 19 Q42 15 48 19"
+          fill="none"
+          stroke={color}
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
         <circle cx="22" cy="27" r={state === 'listening' ? 4.2 : 3.2} fill={color} />
         <circle cx="42" cy="27" r={state === 'listening' ? 4.2 : 3.2} fill={color} />
         <circle cx="15" cy="34" r="2.5" fill={color} opacity="0.35" />
@@ -103,9 +136,21 @@ export const FaceAvatar: React.FC<AvatarProps> = (props) => {
         {state === 'speaking' ? (
           <ellipse cx="32" cy="43" rx="6.5" ry="4.5" fill={color} className="animate-pulse" />
         ) : state === 'error' ? (
-          <path d="M24 45 Q32 39 40 45" fill="none" stroke={color} strokeWidth="2.8" strokeLinecap="round" />
+          <path
+            d="M24 45 Q32 39 40 45"
+            fill="none"
+            stroke={color}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
         ) : (
-          <path d="M23 41 Q32 48 41 41" fill="none" stroke={color} strokeWidth="2.8" strokeLinecap="round" />
+          <path
+            d="M23 41 Q32 48 41 41"
+            fill="none"
+            stroke={color}
+            strokeWidth="2.8"
+            strokeLinecap="round"
+          />
         )}
       </svg>
     </BaseAvatarButton>
@@ -144,7 +189,13 @@ export const CatAvatar: React.FC<AvatarProps> = (props) => {
         <polygon points="50,22 44,10 38,20" fill={color} opacity="0.8" />
         <circle cx="23" cy="29" r="3.5" fill={color} />
         <circle cx="41" cy="29" r="3.5" fill={color} />
-        <path d="M26 40 Q32 45 38 40" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" />
+        <path
+          d="M26 40 Q32 45 38 40"
+          fill="none"
+          stroke={color}
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
       </svg>
     </BaseAvatarButton>
   );
@@ -290,10 +341,31 @@ const AnalogFace: React.FC<ClockFaceProps & { roman?: boolean }> = ({
   const secHand = hand(secDeg, 72, 16);
 
   return (
-    <svg viewBox="0 0 200 200" className="block w-full h-full" role="img" aria-label={roman ? 'Roman numeral watch face' : 'Analog watch face'}>
+    <svg
+      viewBox="0 0 200 200"
+      className="block w-full h-full"
+      role="img"
+      aria-label={roman ? 'Roman numeral watch face' : 'Analog watch face'}
+    >
       <circle cx={cx} cy={cy} r="84" fill={accentHex} opacity="0.05" />
-      <circle cx={cx} cy={cy} r="84" fill="none" stroke="currentColor" strokeOpacity="0.28" strokeWidth="2" />
-      <circle cx={cx} cy={cy} r="76" fill="none" stroke="currentColor" strokeOpacity="0.12" strokeWidth="1" />
+      <circle
+        cx={cx}
+        cy={cy}
+        r="84"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.28"
+        strokeWidth="2"
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r="76"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.12"
+        strokeWidth="1"
+      />
 
       {roman
         ? ROMAN_NUMERALS.map((numeral, i) => {
@@ -358,12 +430,30 @@ const AnalogFace: React.FC<ClockFaceProps & { roman?: boolean }> = ({
 export const AnalogClock: React.FC<ClockFaceProps> = (props) => <AnalogFace {...props} />;
 export const RomanClock: React.FC<ClockFaceProps> = (props) => <AnalogFace {...props} roman />;
 
-export const DigitalClock: React.FC<ClockFaceProps> = ({ now, timeFormat, timezone, accentHex }) => {
+export const DigitalClock: React.FC<ClockFaceProps> = ({
+  now,
+  timeFormat,
+  timezone,
+  accentHex,
+}) => {
   const info = getClockInfo(now, timezone, timeFormat);
   return (
-    <svg viewBox="0 0 200 200" className="block w-full h-full" role="img" aria-label="Digital watch face">
+    <svg
+      viewBox="0 0 200 200"
+      className="block w-full h-full"
+      role="img"
+      aria-label="Digital watch face"
+    >
       <circle cx="100" cy="100" r="96" fill={accentHex} opacity="0.06" />
-      <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="1.5" />
+      <circle
+        cx="100"
+        cy="100"
+        r="96"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.18"
+        strokeWidth="1.5"
+      />
       <text
         x="100"
         y="90"
@@ -411,7 +501,12 @@ export const DigitalClock: React.FC<ClockFaceProps> = ({ now, timeFormat, timezo
 export const NeonClock: React.FC<ClockFaceProps> = ({ now, timeFormat, timezone, accentHex }) => {
   const info = getClockInfo(now, timezone, timeFormat);
   return (
-    <svg viewBox="0 0 200 200" className="block w-full h-full" role="img" aria-label="Neon watch face">
+    <svg
+      viewBox="0 0 200 200"
+      className="block w-full h-full"
+      role="img"
+      aria-label="Neon watch face"
+    >
       <circle cx="100" cy="100" r="96" fill="#070212" />
       <circle
         cx="100"
@@ -471,10 +566,20 @@ export const NeonClock: React.FC<ClockFaceProps> = ({ now, timeFormat, timezone,
   );
 };
 
-export const MinimalClock: React.FC<ClockFaceProps> = ({ now, timeFormat, timezone, accentHex }) => {
+export const MinimalClock: React.FC<ClockFaceProps> = ({
+  now,
+  timeFormat,
+  timezone,
+  accentHex,
+}) => {
   const info = getClockInfo(now, timezone, timeFormat);
   return (
-    <svg viewBox="0 0 200 200" className="block w-full h-full" role="img" aria-label="Minimal watch face">
+    <svg
+      viewBox="0 0 200 200"
+      className="block w-full h-full"
+      role="img"
+      aria-label="Minimal watch face"
+    >
       <text
         x="100"
         y="92"
@@ -526,8 +631,21 @@ export const RingClock: React.FC<ClockFaceProps> = ({ now, timeFormat, timezone,
   const circumference = 2 * Math.PI * r;
   const progress = (info.second / 60) * circumference;
   return (
-    <svg viewBox="0 0 200 200" className="block w-full h-full" role="img" aria-label="Ring watch face">
-      <circle cx="100" cy="100" r={r} fill="none" stroke="currentColor" strokeOpacity="0.16" strokeWidth="9" />
+    <svg
+      viewBox="0 0 200 200"
+      className="block w-full h-full"
+      role="img"
+      aria-label="Ring watch face"
+    >
+      <circle
+        cx="100"
+        cy="100"
+        r={r}
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.16"
+        strokeWidth="9"
+      />
       <circle
         cx="100"
         cy="100"
@@ -583,15 +701,23 @@ export const RingClock: React.FC<ClockFaceProps> = ({ now, timeFormat, timezone,
 };
 
 // Visual clock preview components for settings modal
-export const AnalogClockPreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const AnalogClockPreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   const now = new Date();
   const { h, m } = getTimeParts(now, 'Asia/Manila');
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-label="Analog clock preview">
-      <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2" />
+      <circle
+        cx="32"
+        cy="32"
+        r="28"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.2"
+        strokeWidth="2"
+      />
       {/* Hour marks */}
       {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((angle) => (
         <line
@@ -606,16 +732,34 @@ export const AnalogClockPreview: React.FC<{ accentHex: string; size?: number }> 
           transform={`rotate(${angle} 32 32)`}
         />
       ))}
-      <line x1="32" y1="32" x2="32" y2="16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" transform={`rotate(${(h % 12) * 30 + m * 0.5} 32 32)`} />
-      <line x1="32" y1="32" x2="32" y2="10" stroke={accentHex} strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${m * 6} 32 32)`} />
+      <line
+        x1="32"
+        y1="32"
+        x2="32"
+        y2="16"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        transform={`rotate(${(h % 12) * 30 + m * 0.5} 32 32)`}
+      />
+      <line
+        x1="32"
+        y1="32"
+        x2="32"
+        y2="10"
+        stroke={accentHex}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        transform={`rotate(${m * 6} 32 32)`}
+      />
       <circle cx="32" cy="32" r="3" fill={accentHex} />
     </svg>
   );
 };
 
-export const DigitalClockPreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const DigitalClockPreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   const now = new Date();
   const formatted = new Intl.DateTimeFormat('en-US', {
@@ -625,7 +769,11 @@ export const DigitalClockPreview: React.FC<{ accentHex: string; size?: number }>
     hour12: true,
   }).format(now);
   return (
-    <div style={{ width: size, height: size }} className="flex items-center justify-center" aria-label="Digital clock preview">
+    <div
+      style={{ width: size, height: size }}
+      className="flex items-center justify-center"
+      aria-label="Digital clock preview"
+    >
       <span
         style={{ color: accentHex, fontSize: `${size * 0.18}px` }}
         className="font-mono font-bold"
@@ -636,9 +784,9 @@ export const DigitalClockPreview: React.FC<{ accentHex: string; size?: number }>
   );
 };
 
-export const MinimalClockPreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const MinimalClockPreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   const now = new Date();
   const formatted = new Intl.DateTimeFormat('en-US', {
@@ -648,7 +796,11 @@ export const MinimalClockPreview: React.FC<{ accentHex: string; size?: number }>
     hour12: true,
   }).format(now);
   return (
-    <div style={{ width: size, height: size }} className="flex items-center justify-center" aria-label="Minimal clock preview">
+    <div
+      style={{ width: size, height: size }}
+      className="flex items-center justify-center"
+      aria-label="Minimal clock preview"
+    >
       <span className="font-mono font-semibold opacity-80" style={{ fontSize: `${size * 0.15}px` }}>
         {formatted}
       </span>
@@ -656,16 +808,24 @@ export const MinimalClockPreview: React.FC<{ accentHex: string; size?: number }>
   );
 };
 
-export const RomanClockPreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const RomanClockPreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   const now = new Date();
   const { h, m } = getTimeParts(now, 'Asia/Manila');
   const romanNumerals = ['Ⅻ', 'Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ', 'Ⅺ'];
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-label="Roman clock preview">
-      <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2" />
+      <circle
+        cx="32"
+        cy="32"
+        r="28"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.2"
+        strokeWidth="2"
+      />
       {/* Roman numerals */}
       {romanNumerals.map((numeral, i) => {
         const angle = i * 30 - 90;
@@ -688,16 +848,34 @@ export const RomanClockPreview: React.FC<{ accentHex: string; size?: number }> =
           </text>
         );
       })}
-      <line x1="32" y1="32" x2="32" y2="16" stroke="currentColor" strokeWidth="3" strokeLinecap="round" transform={`rotate(${(h % 12) * 30 + m * 0.5} 32 32)`} />
-      <line x1="32" y1="32" x2="32" y2="10" stroke={accentHex} strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${m * 6} 32 32)`} />
+      <line
+        x1="32"
+        y1="32"
+        x2="32"
+        y2="16"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        transform={`rotate(${(h % 12) * 30 + m * 0.5} 32 32)`}
+      />
+      <line
+        x1="32"
+        y1="32"
+        x2="32"
+        y2="10"
+        stroke={accentHex}
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        transform={`rotate(${m * 6} 32 32)`}
+      />
       <circle cx="32" cy="32" r="3" fill={accentHex} />
     </svg>
   );
 };
 
-export const NeonClockPreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const NeonClockPreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   const now = new Date();
   const formatted = new Intl.DateTimeFormat('en-US', {
@@ -707,7 +885,11 @@ export const NeonClockPreview: React.FC<{ accentHex: string; size?: number }> = 
     hour12: true,
   }).format(now);
   return (
-    <div style={{ width: size, height: size }} className="flex items-center justify-center" aria-label="Neon clock preview">
+    <div
+      style={{ width: size, height: size }}
+      className="flex items-center justify-center"
+      aria-label="Neon clock preview"
+    >
       <span
         style={{
           color: accentHex,
@@ -723,16 +905,24 @@ export const NeonClockPreview: React.FC<{ accentHex: string; size?: number }> = 
   );
 };
 
-export const RingClockPreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const RingClockPreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   const now = new Date();
   const { s } = getTimeParts(now, 'Asia/Manila');
   const dash = Math.round((s / 60) * 100);
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-label="Ring clock preview">
-      <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" strokeOpacity="0.15" strokeWidth="4" />
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.15"
+        strokeWidth="4"
+      />
       <circle
         cx="32"
         cy="32"
@@ -750,41 +940,88 @@ export const RingClockPreview: React.FC<{ accentHex: string; size?: number }> = 
   );
 };
 
-export const AutoRotatePreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const AutoRotatePreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-label="Auto rotate preview">
-      <circle cx="32" cy="32" r="26" fill="none" stroke={accentHex} strokeOpacity="0.3" strokeWidth="2" strokeDasharray="8,8" />
-      <path 
-        d="M32 10 L26 18 M32 10 L38 18" 
-        stroke={accentHex} 
-        strokeWidth="2.5" 
-        strokeLinecap="round" 
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        fill="none"
+        stroke={accentHex}
+        strokeOpacity="0.3"
+        strokeWidth="2"
+        strokeDasharray="8,8"
+      />
+      <path
+        d="M32 10 L26 18 M32 10 L38 18"
+        stroke={accentHex}
+        strokeWidth="2.5"
+        strokeLinecap="round"
         fill="none"
       />
-      <path 
-        d="M32 54 L26 46 M32 54 L38 46" 
-        stroke={accentHex} 
-        strokeWidth="2.5" 
-        strokeLinecap="round" 
+      <path
+        d="M32 54 L26 46 M32 54 L38 46"
+        stroke={accentHex}
+        strokeWidth="2.5"
+        strokeLinecap="round"
         fill="none"
       />
-      <text x="32" y="36" textAnchor="middle" dominantBaseline="middle" fill={accentHex} fontSize="10" fontWeight="bold">AUTO</text>
+      <text
+        x="32"
+        y="36"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fill={accentHex}
+        fontSize="10"
+        fontWeight="bold"
+      >
+        AUTO
+      </text>
     </svg>
   );
 };
 
-export const HiddenClockPreview: React.FC<{ accentHex: string; size?: number }> = ({ 
-  accentHex, 
-  size = 64 
+export const HiddenClockPreview: React.FC<{ accentHex: string; size?: number }> = ({
+  accentHex,
+  size = 64,
 }) => {
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-label="Hidden clock preview">
-      <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" strokeOpacity="0.1" strokeWidth="2" strokeDasharray="6,6" />
-      <line x1="16" y1="48" x2="48" y2="16" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2.5" strokeLinecap="round" />
-      <text x="32" y="36" textAnchor="middle" dominantBaseline="middle" fill="currentColor" fontSize="9" opacity="0.4">No Clock</text>
+      <circle
+        cx="32"
+        cy="32"
+        r="26"
+        fill="none"
+        stroke="currentColor"
+        strokeOpacity="0.1"
+        strokeWidth="2"
+        strokeDasharray="6,6"
+      />
+      <line
+        x1="16"
+        y1="48"
+        x2="48"
+        y2="16"
+        stroke="currentColor"
+        strokeOpacity="0.3"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <text
+        x="32"
+        y="36"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fill="currentColor"
+        fontSize="9"
+        opacity="0.4"
+      >
+        No Clock
+      </text>
     </svg>
   );
 };

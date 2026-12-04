@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { X, HelpCircle, ChevronDown, ChevronUp, AlertCircle, Send, Check, Mic, Volume2, Shield, Info } from 'lucide-react';
+import {
+  X,
+  HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  AlertCircle,
+  Send,
+  Check,
+  Mic,
+  Volume2,
+  Shield,
+  Info,
+} from 'lucide-react';
 import { sounds } from '../../utils/soundEffects';
 import { addNotification } from '../../utils/notificationService';
 
@@ -9,7 +21,9 @@ interface HelpSupportModalProps {
 
 export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) => {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
-  const [feedbackCategory, setFeedbackCategory] = useState<'audio' | 'speech' | 'content' | 'other'>('speech');
+  const [feedbackCategory, setFeedbackCategory] = useState<
+    'audio' | 'speech' | 'content' | 'other'
+  >('speech');
   const [feedbackText, setFeedbackText] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -55,7 +69,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="help-title"
@@ -67,7 +81,10 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
               <HelpCircle className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="help-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="help-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Help & Support Center
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -137,8 +154,14 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
               Microphone Troubleshooting
             </h3>
             <div className="text-[10.5px] text-stone-500 dark:text-stone-400 space-y-1 leading-normal">
-              <p>• If voice recording does not start, verify that microphone access is allowed in your browser permissions bar.</p>
-              <p>• Speak clearly into the microphone at a normal conversational volume for accurate acoustic concordance.</p>
+              <p>
+                • If voice recording does not start, verify that microphone access is allowed in
+                your browser permissions bar.
+              </p>
+              <p>
+                • Speak clearly into the microphone at a normal conversational volume for accurate
+                acoustic concordance.
+              </p>
             </div>
           </div>
 

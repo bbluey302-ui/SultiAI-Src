@@ -1,4 +1,11 @@
-import { LanguagePathData, JourneyLevel, JourneyChallenge, LearnerBadge, MajorLanguageId, UserProfile } from '../types';
+import {
+  LanguagePathData,
+  JourneyLevel,
+  JourneyChallenge,
+  LearnerBadge,
+  MajorLanguageId,
+  UserProfile,
+} from '../types';
 
 export const XP_REWARDS = {
   lesson: 20,
@@ -18,22 +25,26 @@ export const XP_REWARDS = {
 export const SULTI_COMPANION_TIPS = [
   {
     tag: 'Greeting Tip',
-    companionText: 'Nice! You used the correct greeting. In Bisaya, saying "Maayong adlaw" with a warm vocal tone builds instant rapport!',
+    companionText:
+      'Nice! You used the correct greeting. In Bisaya, saying "Maayong adlaw" with a warm vocal tone builds instant rapport!',
     audioHint: 'Mah-ah-YONG ad-LAW',
   },
   {
     tag: 'Pronunciation Tip',
-    companionText: 'Almost! Try saying it again with a crisp glottal stop on the final vowel. You are very close!',
+    companionText:
+      'Almost! Try saying it again with a crisp glottal stop on the final vowel. You are very close!',
     audioHint: 'Crisp glottal stop matching native Visayan acoustic patterns.',
   },
   {
     tag: 'Conversational Tip',
-    companionText: 'You\'ve mastered this phrase! Let\'s try using it in a real situation at the jeepney stop.',
+    companionText:
+      "You've mastered this phrase! Let's try using it in a real situation at the jeepney stop.",
     audioHint: 'Lugar lang, Nong!',
   },
   {
     tag: 'Encouragement',
-    companionText: 'Padayon lang! Every single minute of voice practice strengthens your neural fluency pathways.',
+    companionText:
+      'Padayon lang! Every single minute of voice practice strengthens your neural fluency pathways.',
     audioHint: 'Padayon = Keep going / continue',
   },
 ];
@@ -78,7 +89,8 @@ export const MASTER_BADGES: LearnerBadge[] = [
     id: 'good_listener',
     title: 'Good Listener',
     icon: '👂',
-    description: 'Complete every listening and ear-training challenge across the language journeys.',
+    description:
+      'Complete every listening and ear-training challenge across the language journeys.',
     criteria: 'Complete all listening challenges',
     unlocked: false,
     progressPercent: 0,
@@ -186,7 +198,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
   nativeName: 'Sinugboanong Binisaya',
   flag: '🇵🇭',
   tagline: 'The vibrant heart of Visayas & Mindanao daily life',
-  description: 'Master everyday Cebuano and Davao Bisaya through gamified conversational challenges, real-world commute drills, and voice practice.',
+  description:
+    'Master everyday Cebuano and Davao Bisaya through gamified conversational challenges, real-world commute drills, and voice practice.',
   levels: [
     {
       id: 'ceb_lvl_1',
@@ -199,7 +212,14 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 500,
       rewardBadgeId: 'cebuano_starter',
       unlockRequirements: [
-        { id: 'req_1_start', label: 'Open to all learners', targetCount: 1, currentCount: 1, completed: true, type: 'lessons' },
+        {
+          id: 'req_1_start',
+          label: 'Open to all learners',
+          targetCount: 1,
+          currentCount: 1,
+          completed: true,
+          type: 'lessons',
+        },
       ],
       challenges: [
         {
@@ -213,8 +233,16 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           xpReward: 20,
           estimatedMinutes: 4,
           targetPhrases: [
-            { native: 'Maayong buntag', english: 'Good morning', phonetics: 'Mah-ah-YONG boon-TAG' },
-            { native: 'Maayong hapon', english: 'Good afternoon', phonetics: 'Mah-ah-YONG HAH-pon' },
+            {
+              native: 'Maayong buntag',
+              english: 'Good morning',
+              phonetics: 'Mah-ah-YONG boon-TAG',
+            },
+            {
+              native: 'Maayong hapon',
+              english: 'Good afternoon',
+              phonetics: 'Mah-ah-YONG HAH-pon',
+            },
             { native: 'Kumusta ka?', english: 'How are you?', phonetics: 'Koo-MOOS-tah kah?' },
           ],
         },
@@ -230,8 +258,16 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           estimatedMinutes: 5,
           targetPhrases: [
             { native: 'Ako si...', english: 'My name is...', phonetics: 'Ah-KOH see...' },
-            { native: 'Taga-diin ka?', english: 'Where are you from?', phonetics: 'Tah-gah-DEE-in kah?' },
-            { native: 'Nalipay ko nga nagkaila ta', english: 'Nice to meet you', phonetics: 'Nah-lee-PAY koh ngah nag-kah-EE-lah tah' },
+            {
+              native: 'Taga-diin ka?',
+              english: 'Where are you from?',
+              phonetics: 'Tah-gah-DEE-in kah?',
+            },
+            {
+              native: 'Nalipay ko nga nagkaila ta',
+              english: 'Nice to meet you',
+              phonetics: 'Nah-lee-PAY koh ngah nag-kah-EE-lah tah',
+            },
           ],
         },
         {
@@ -239,15 +275,24 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '03',
           title: 'Common Polite Words',
           titleNative: 'Mga Pulong sa Pamatasan',
-          description: 'Polite essentials: Palihog (please), Salamat (thank you), Way sapayan (you are welcome).',
+          description:
+            'Polite essentials: Palihog (please), Salamat (thank you), Way sapayan (you are welcome).',
           type: 'listening',
           toolkitModuleId: 'listening',
           xpReward: 15,
           estimatedMinutes: 4,
           targetPhrases: [
             { native: 'Palihog', english: 'Please', phonetics: 'Pah-LEE-hog' },
-            { native: 'Daghang salamat', english: 'Thank you very much', phonetics: 'Dag-HANG sah-LAH-mat' },
-            { native: 'Way sapayan', english: 'You are welcome / no problem', phonetics: 'Why sah-pah-YAN' },
+            {
+              native: 'Daghang salamat',
+              english: 'Thank you very much',
+              phonetics: 'Dag-HANG sah-LAH-mat',
+            },
+            {
+              native: 'Way sapayan',
+              english: 'You are welcome / no problem',
+              phonetics: 'Why sah-pah-YAN',
+            },
           ],
         },
         {
@@ -255,13 +300,18 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '04',
           title: 'Pronunciation Lab',
           titleNative: 'Ensayo sa Pagsulti',
-          description: 'Whisper acoustic check: practice clear vowel lengths and warm Visayan cadence.',
+          description:
+            'Whisper acoustic check: practice clear vowel lengths and warm Visayan cadence.',
           type: 'pronunciation',
           toolkitModuleId: 'pronunciation',
           xpReward: 25,
           estimatedMinutes: 5,
           targetPhrases: [
-            { native: 'Maayong adlaw kaninyong tanan', english: 'Good day to all of you', phonetics: 'Mah-ah-YONG ad-LAW kah-neen-YONG TAH-nan' },
+            {
+              native: 'Maayong adlaw kaninyong tanan',
+              english: 'Good day to all of you',
+              phonetics: 'Mah-ah-YONG ad-LAW kah-neen-YONG TAH-nan',
+            },
           ],
         },
         {
@@ -275,7 +325,11 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           xpReward: 100,
           estimatedMinutes: 7,
           targetPhrases: [
-            { native: 'Maayong buntag, ako si Alex. Daghang salamat!', english: 'Good morning, I am Alex. Thank you very much!', phonetics: 'Comprehensive sentence' },
+            {
+              native: 'Maayong buntag, ako si Alex. Daghang salamat!',
+              english: 'Good morning, I am Alex. Thank you very much!',
+              phonetics: 'Comprehensive sentence',
+            },
           ],
         },
       ],
@@ -291,10 +345,38 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 600,
       rewardBadgeId: 'word_collector',
       unlockRequirements: [
-        { id: 'req_2_l1', label: 'Complete Level 01 challenges', targetCount: 5, currentCount: 5, completed: true, type: 'lessons' },
-        { id: 'req_2_score', label: 'Minimum 80% assessment score', targetCount: 80, currentCount: 91, completed: true, type: 'score' },
-        { id: 'req_2_vocab', label: 'Learn 30 vocabulary words', targetCount: 30, currentCount: 38, completed: true, type: 'vocab' },
-        { id: 'req_2_speaking', label: 'Complete 3 speaking practices', targetCount: 3, currentCount: 3, completed: true, type: 'speaking' },
+        {
+          id: 'req_2_l1',
+          label: 'Complete Level 01 challenges',
+          targetCount: 5,
+          currentCount: 5,
+          completed: true,
+          type: 'lessons',
+        },
+        {
+          id: 'req_2_score',
+          label: 'Minimum 80% assessment score',
+          targetCount: 80,
+          currentCount: 91,
+          completed: true,
+          type: 'score',
+        },
+        {
+          id: 'req_2_vocab',
+          label: 'Learn 30 vocabulary words',
+          targetCount: 30,
+          currentCount: 38,
+          completed: true,
+          type: 'vocab',
+        },
+        {
+          id: 'req_2_speaking',
+          label: 'Complete 3 speaking practices',
+          targetCount: 3,
+          currentCount: 3,
+          completed: true,
+          type: 'speaking',
+        },
       ],
       challenges: [
         {
@@ -302,14 +384,23 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Numbers & Counting',
           titleNative: 'Mga Numeros ug Pag-ihap',
-          description: 'Learn native numbers: usa, duha, tulo, upat, lima, unom, pito, walo, siyam, napulo.',
+          description:
+            'Learn native numbers: usa, duha, tulo, upat, lima, unom, pito, walo, siyam, napulo.',
           type: 'vocabulary',
           toolkitModuleId: 'vocabulary',
           xpReward: 15,
           estimatedMinutes: 5,
           targetPhrases: [
-            { native: 'Usa, duha, tulo', english: 'One, two, three', phonetics: 'Oo-SAH, doo-HAH, too-LOH' },
-            { native: 'Pila kabuok?', english: 'How many pieces?', phonetics: 'PEE-lah kah-boo-OK?' },
+            {
+              native: 'Usa, duha, tulo',
+              english: 'One, two, three',
+              phonetics: 'Oo-SAH, doo-HAH, too-LOH',
+            },
+            {
+              native: 'Pila kabuok?',
+              english: 'How many pieces?',
+              phonetics: 'PEE-lah kah-boo-OK?',
+            },
           ],
         },
         {
@@ -324,7 +415,11 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           estimatedMinutes: 6,
           targetPhrases: [
             { native: 'Gutom na ko', english: 'I am hungry now', phonetics: 'GOO-tom nah koh' },
-            { native: 'Palihog kog usa ka kan-on', english: 'One order of rice please', phonetics: 'Pah-LEE-hog kog oo-SAH kah KAN-on' },
+            {
+              native: 'Palihog kog usa ka kan-on',
+              english: 'One order of rice please',
+              phonetics: 'Pah-LEE-hog kog oo-SAH kah KAN-on',
+            },
           ],
         },
         {
@@ -338,8 +433,16 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           xpReward: 15,
           estimatedMinutes: 5,
           targetPhrases: [
-            { native: 'Unsang orasa karon?', english: 'What time is it now?', phonetics: 'OON-sang oh-RAH-sah KAH-ron?' },
-            { native: 'Magkita ta ugma', english: 'Let us meet tomorrow', phonetics: 'Mag-KEE-tah tah OOG-mah' },
+            {
+              native: 'Unsang orasa karon?',
+              english: 'What time is it now?',
+              phonetics: 'OON-sang oh-RAH-sah KAH-ron?',
+            },
+            {
+              native: 'Magkita ta ugma',
+              english: 'Let us meet tomorrow',
+              phonetics: 'Mag-KEE-tah tah OOG-mah',
+            },
           ],
         },
         {
@@ -347,13 +450,18 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '04',
           title: 'Sulti Switch Translation Drill',
           titleNative: 'Paspas nga Hubad',
-          description: 'Fast bidirectional thinking: instantly translate everyday phrases without stuttering.',
+          description:
+            'Fast bidirectional thinking: instantly translate everyday phrases without stuttering.',
           type: 'sulti_switch',
           toolkitModuleId: 'sulti_switch',
           xpReward: 20,
           estimatedMinutes: 6,
           targetPhrases: [
-            { native: 'Asa ang banyo?', english: 'Where is the restroom?', phonetics: 'AH-sah ang BAHN-yoh?' },
+            {
+              native: 'Asa ang banyo?',
+              english: 'Where is the restroom?',
+              phonetics: 'AH-sah ang BAHN-yoh?',
+            },
           ],
         },
         {
@@ -361,13 +469,17 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '05',
           title: 'Level 2 Challenge',
           titleNative: 'Pagsulay sa Adlaw-adlaw',
-          description: 'Complete the Everyday Words gauntlet to unlock Level 3: Basic Conversations.',
+          description:
+            'Complete the Everyday Words gauntlet to unlock Level 3: Basic Conversations.',
           type: 'challenge',
           toolkitModuleId: 'review_center',
           xpReward: 100,
           estimatedMinutes: 7,
           targetPhrases: [
-            { native: 'Usa ka kan-on ug usa ka basong tubig palihog', english: 'One rice and one glass of water please' },
+            {
+              native: 'Usa ka kan-on ug usa ka basong tubig palihog',
+              english: 'One rice and one glass of water please',
+            },
           ],
         },
       ],
@@ -383,10 +495,38 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 700,
       rewardBadgeId: 'first_conversation',
       unlockRequirements: [
-        { id: 'req_3_l2', label: 'Complete Level 02 challenges', targetCount: 5, currentCount: 2, completed: false, type: 'lessons' },
-        { id: 'req_3_score', label: 'Minimum 85% speech score', targetCount: 85, currentCount: 91, completed: true, type: 'score' },
-        { id: 'req_3_vocab', label: 'Learn 50 vocabulary words', targetCount: 50, currentCount: 38, completed: false, type: 'vocab' },
-        { id: 'req_3_speaking', label: 'Complete 5 speaking practices', targetCount: 5, currentCount: 4, completed: false, type: 'speaking' },
+        {
+          id: 'req_3_l2',
+          label: 'Complete Level 02 challenges',
+          targetCount: 5,
+          currentCount: 2,
+          completed: false,
+          type: 'lessons',
+        },
+        {
+          id: 'req_3_score',
+          label: 'Minimum 85% speech score',
+          targetCount: 85,
+          currentCount: 91,
+          completed: true,
+          type: 'score',
+        },
+        {
+          id: 'req_3_vocab',
+          label: 'Learn 50 vocabulary words',
+          targetCount: 50,
+          currentCount: 38,
+          completed: false,
+          type: 'vocab',
+        },
+        {
+          id: 'req_3_speaking',
+          label: 'Complete 5 speaking practices',
+          targetCount: 5,
+          currentCount: 4,
+          completed: false,
+          type: 'speaking',
+        },
       ],
       challenges: [
         {
@@ -394,14 +534,23 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Jeepney Fare & Stops',
           titleNative: 'Sakay sa Jeepney ug Plete',
-          description: 'Pass fare: "Palihog ko sa plete, Nong." and disembark: "Lugar lang sa eskina!"',
+          description:
+            'Pass fare: "Palihog ko sa plete, Nong." and disembark: "Lugar lang sa eskina!"',
           type: 'lesson',
           toolkitModuleId: 'phrasebook',
           xpReward: 20,
           estimatedMinutes: 6,
           targetPhrases: [
-            { native: 'Palihog ko sa plete, Nong', english: 'Please pass my fare, sir', phonetics: 'Pah-LEE-hog koh sah PLEH-teh, NONG' },
-            { native: 'Lugar lang sa kanto!', english: 'Pull over at the corner!', phonetics: 'LOO-gar lang sah KAN-toh!' },
+            {
+              native: 'Palihog ko sa plete, Nong',
+              english: 'Please pass my fare, sir',
+              phonetics: 'Pah-LEE-hog koh sah PLEH-teh, NONG',
+            },
+            {
+              native: 'Lugar lang sa kanto!',
+              english: 'Pull over at the corner!',
+              phonetics: 'LOO-gar lang sah KAN-toh!',
+            },
           ],
         },
         {
@@ -409,14 +558,23 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '02',
           title: 'Asking for Directions',
           titleNative: 'Pangutana sa Dalan',
-          description: 'Navigating unfamiliar streets: asa dapit, diretso lang, liko sa tuo / wala.',
+          description:
+            'Navigating unfamiliar streets: asa dapit, diretso lang, liko sa tuo / wala.',
           type: 'vocabulary',
           toolkitModuleId: 'vocabulary',
           xpReward: 15,
           estimatedMinutes: 5,
           targetPhrases: [
-            { native: 'Asa dapit ang merkado?', english: 'Where is the market located?', phonetics: 'AH-sah DAH-pit ang mer-KAH-doh?' },
-            { native: 'Liko sa tuo / wala', english: 'Turn right / left', phonetics: 'LEE-koh sah TOO-oh / WAH-lah' },
+            {
+              native: 'Asa dapit ang merkado?',
+              english: 'Where is the market located?',
+              phonetics: 'AH-sah DAH-pit ang mer-KAH-doh?',
+            },
+            {
+              native: 'Liko sa tuo / wala',
+              english: 'Turn right / left',
+              phonetics: 'LEE-koh sah TOO-oh / WAH-lah',
+            },
           ],
         },
         {
@@ -424,7 +582,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '03',
           title: 'Commuter Ear Training',
           titleNative: 'Paminaw sa Sakayan',
-          description: 'Listen to dispatchers, jeepney drivers, and passenger calls across Cebu & Davao.',
+          description:
+            'Listen to dispatchers, jeepney drivers, and passenger calls across Cebu & Davao.',
           type: 'listening',
           toolkitModuleId: 'listening',
           xpReward: 15,
@@ -465,9 +624,30 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 800,
       rewardBadgeId: 'real_world_ready',
       unlockRequirements: [
-        { id: 'req_4_l3', label: 'Complete Level 03 challenges', targetCount: 5, currentCount: 0, completed: false, type: 'lessons' },
-        { id: 'req_4_score', label: 'Minimum 85% speech score', targetCount: 85, currentCount: 91, completed: true, type: 'score' },
-        { id: 'req_4_vocab', label: 'Learn 70 vocabulary words', targetCount: 70, currentCount: 38, completed: false, type: 'vocab' },
+        {
+          id: 'req_4_l3',
+          label: 'Complete Level 03 challenges',
+          targetCount: 5,
+          currentCount: 0,
+          completed: false,
+          type: 'lessons',
+        },
+        {
+          id: 'req_4_score',
+          label: 'Minimum 85% speech score',
+          targetCount: 85,
+          currentCount: 91,
+          completed: true,
+          type: 'score',
+        },
+        {
+          id: 'req_4_vocab',
+          label: 'Learn 70 vocabulary words',
+          targetCount: 70,
+          currentCount: 38,
+          completed: false,
+          type: 'vocab',
+        },
       ],
       challenges: [
         {
@@ -538,9 +718,30 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 900,
       rewardBadgeId: 'confident_speaker',
       unlockRequirements: [
-        { id: 'req_5_l4', label: 'Complete Level 04 challenges', targetCount: 5, currentCount: 0, completed: false, type: 'lessons' },
-        { id: 'req_5_score', label: 'Minimum 88% Whisper WER score', targetCount: 88, currentCount: 91, completed: true, type: 'score' },
-        { id: 'req_5_speaking', label: 'Complete 10 speaking practices', targetCount: 10, currentCount: 4, completed: false, type: 'speaking' },
+        {
+          id: 'req_5_l4',
+          label: 'Complete Level 04 challenges',
+          targetCount: 5,
+          currentCount: 0,
+          completed: false,
+          type: 'lessons',
+        },
+        {
+          id: 'req_5_score',
+          label: 'Minimum 88% Whisper WER score',
+          targetCount: 88,
+          currentCount: 91,
+          completed: true,
+          type: 'score',
+        },
+        {
+          id: 'req_5_speaking',
+          label: 'Complete 10 speaking practices',
+          targetCount: 10,
+          currentCount: 4,
+          completed: false,
+          type: 'speaking',
+        },
       ],
       challenges: [
         {
@@ -548,7 +749,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Glottal Stops & Vowel Lengths',
           titleNative: 'Tukma nga Tingog sa Vowel',
-          description: 'Contrast similar words: basa (read) vs basâ (wet); sala (living room) vs salâ (sin/strain).',
+          description:
+            'Contrast similar words: basa (read) vs basâ (wet); sala (living room) vs salâ (sin/strain).',
           type: 'pronunciation',
           toolkitModuleId: 'pronunciation',
           xpReward: 25,
@@ -570,7 +772,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '03',
           title: 'Ear-Training: Dialect Shifts',
           titleNative: 'Paminaw sa Cebuano vs Davao Bisaya',
-          description: 'Detect linguistic nuances between Cebu City and Davao City Bisaya spoken patterns.',
+          description:
+            'Detect linguistic nuances between Cebu City and Davao City Bisaya spoken patterns.',
           type: 'listening',
           toolkitModuleId: 'listening',
           xpReward: 15,
@@ -592,7 +795,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '05',
           title: 'Level 5 Challenge',
           titleNative: 'Pagsulay sa Pagsulti',
-          description: 'Achieve 90%+ acoustic score across 5 rapid tongue-twister and dialogue tests.',
+          description:
+            'Achieve 90%+ acoustic score across 5 rapid tongue-twister and dialogue tests.',
           type: 'challenge',
           toolkitModuleId: 'review_center',
           xpReward: 100,
@@ -611,8 +815,22 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 1000,
       rewardBadgeId: 'cebuano_explorer',
       unlockRequirements: [
-        { id: 'req_6_l5', label: 'Complete Level 05 challenges', targetCount: 5, currentCount: 0, completed: false, type: 'lessons' },
-        { id: 'req_6_vocab', label: 'Learn 85 vocabulary words', targetCount: 85, currentCount: 38, completed: false, type: 'vocab' },
+        {
+          id: 'req_6_l5',
+          label: 'Complete Level 05 challenges',
+          targetCount: 5,
+          currentCount: 0,
+          completed: false,
+          type: 'lessons',
+        },
+        {
+          id: 'req_6_vocab',
+          label: 'Learn 85 vocabulary words',
+          targetCount: 85,
+          currentCount: 38,
+          completed: false,
+          type: 'vocab',
+        },
       ],
       challenges: [
         {
@@ -620,7 +838,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Topic Markers: Ang, Sa, Ug',
           titleNative: 'Mga Marker sa Bisaya',
-          description: 'Distinguish direct topics (ang), locations/goals (sa), and indefinite objects (ug).',
+          description:
+            'Distinguish direct topics (ang), locations/goals (sa), and indefinite objects (ug).',
           type: 'grammar',
           toolkitModuleId: 'grammar',
           xpReward: 20,
@@ -631,7 +850,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '02',
           title: 'Actor Focus vs Object Focus',
           titleNative: 'Nikaon (Actor) vs Gikaon (Object)',
-          description: 'Understand the Philippine Austronesian voice system: who performed the action vs what was affected.',
+          description:
+            'Understand the Philippine Austronesian voice system: who performed the action vs what was affected.',
           type: 'lesson',
           toolkitModuleId: 'grammar',
           xpReward: 20,
@@ -642,7 +862,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '03',
           title: 'Sentence Assembly Laboratory',
           titleNative: 'Pagtukod og mga Pahayag',
-          description: 'Drag and build complex sentences with correct predicate-initial Bisaya word order.',
+          description:
+            'Drag and build complex sentences with correct predicate-initial Bisaya word order.',
           type: 'writing',
           toolkitModuleId: 'writing',
           xpReward: 20,
@@ -653,7 +874,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '04',
           title: 'Reading Bisaya Passages',
           titleNative: 'Pagbasa sa mga Sugilanon',
-          description: 'Read short stories, identify root words, and decipher affixes (mo-, ni-, mag-, pag-).',
+          description:
+            'Read short stories, identify root words, and decipher affixes (mo-, ni-, mag-, pag-).',
           type: 'reading',
           toolkitModuleId: 'reading',
           xpReward: 15,
@@ -683,8 +905,22 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 1100,
       rewardBadgeId: 'culture_explorer',
       unlockRequirements: [
-        { id: 'req_7_l6', label: 'Complete Level 06 challenges', targetCount: 5, currentCount: 0, completed: false, type: 'lessons' },
-        { id: 'req_7_culture', label: 'Complete 15 culture notes', targetCount: 15, currentCount: 15, completed: true, type: 'vocab' },
+        {
+          id: 'req_7_l6',
+          label: 'Complete Level 06 challenges',
+          targetCount: 5,
+          currentCount: 0,
+          completed: false,
+          type: 'lessons',
+        },
+        {
+          id: 'req_7_culture',
+          label: 'Complete 15 culture notes',
+          targetCount: 15,
+          currentCount: 15,
+          completed: true,
+          type: 'vocab',
+        },
       ],
       challenges: [
         {
@@ -692,7 +928,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Titles of Respect: Nong, Nang, Bai',
           titleNative: 'Pagtahod sa Katilingban',
-          description: 'Use titles correctly without making someone feel too old: Kuya, Ate, Nong, Nang, Dong, Day, Bai.',
+          description:
+            'Use titles correctly without making someone feel too old: Kuya, Ate, Nong, Nang, Dong, Day, Bai.',
           type: 'culture',
           toolkitModuleId: 'culture',
           xpReward: 15,
@@ -703,7 +940,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '02',
           title: 'Slang, Texting & Colloquialisms',
           titleNative: 'Modernong Sulti sa Kadalanan',
-          description: 'Street Bisaya: char, bitaw, petmalu, lodi, sabot, wa gyud, grabeng lingawa.',
+          description:
+            'Street Bisaya: char, bitaw, petmalu, lodi, sabot, wa gyud, grabeng lingawa.',
           type: 'vocabulary',
           toolkitModuleId: 'phrasebook',
           xpReward: 15,
@@ -714,7 +952,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '03',
           title: 'Visayan Hospitality & Celebrations',
           titleNative: 'Kultura sa Pista ug Pakig-uban',
-          description: 'Fiesta etiquette, bring-house (taking food home), sharing meals, and warm communal spirit.',
+          description:
+            'Fiesta etiquette, bring-house (taking food home), sharing meals, and warm communal spirit.',
           type: 'reading',
           toolkitModuleId: 'culture',
           xpReward: 15,
@@ -725,7 +964,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '04',
           title: 'Bilingual Banter (Sulti Switch)',
           titleNative: 'Paspas nga Panag-istorya',
-          description: 'Fluidly mix Bisaya and English like local college students and young professionals.',
+          description:
+            'Fluidly mix Bisaya and English like local college students and young professionals.',
           type: 'sulti_switch',
           toolkitModuleId: 'sulti_switch',
           xpReward: 20,
@@ -755,8 +995,22 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 1200,
       rewardBadgeId: 'cebuano_master',
       unlockRequirements: [
-        { id: 'req_8_l7', label: 'Complete Level 07 challenges', targetCount: 5, currentCount: 0, completed: false, type: 'lessons' },
-        { id: 'req_8_score', label: 'Minimum 90% conversational concordance', targetCount: 90, currentCount: 91, completed: true, type: 'score' },
+        {
+          id: 'req_8_l7',
+          label: 'Complete Level 07 challenges',
+          targetCount: 5,
+          currentCount: 0,
+          completed: false,
+          type: 'lessons',
+        },
+        {
+          id: 'req_8_score',
+          label: 'Minimum 90% conversational concordance',
+          targetCount: 90,
+          currentCount: 91,
+          completed: true,
+          type: 'score',
+        },
       ],
       challenges: [
         {
@@ -764,7 +1018,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Unscripted Conversation with SULTI',
           titleNative: 'Walay Script nga Panag-istorya',
-          description: 'Hold a 5-minute unprompted conversation covering hobbies, plans, and daily experiences.',
+          description:
+            'Hold a 5-minute unprompted conversation covering hobbies, plans, and daily experiences.',
           type: 'voice',
           toolkitModuleId: 'voice',
           xpReward: 25,
@@ -775,7 +1030,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '02',
           title: 'Storytelling in Bisaya',
           titleNative: 'Pagsugilon og Kaagi',
-          description: 'Narrate a memorable trip or childhood memory with temporal connectors (sa dihang, unya, pagkahuman).',
+          description:
+            'Narrate a memorable trip or childhood memory with temporal connectors (sa dihang, unya, pagkahuman).',
           type: 'writing',
           toolkitModuleId: 'writing',
           xpReward: 20,
@@ -797,7 +1053,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '04',
           title: 'Complex Debate & Opinions',
           titleNative: 'Pagpaambit sa Imong Baruganan',
-          description: 'Politely express agreement or polite disagreement: "Sa akong tan-aw...", "Tinuod man, pero...".',
+          description:
+            'Politely express agreement or polite disagreement: "Sa akong tan-aw...", "Tinuod man, pero...".',
           type: 'scenario',
           toolkitModuleId: 'scenario',
           xpReward: 30,
@@ -808,7 +1065,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '05',
           title: 'Level 8 Challenge',
           titleNative: 'Katapusang Pagsulay sa Panagsulti',
-          description: '10-turn multi-topic dialogue evaluated in real time by BERT intent analysis & Whisper.',
+          description:
+            '10-turn multi-topic dialogue evaluated in real time by BERT intent analysis & Whisper.',
           type: 'challenge',
           toolkitModuleId: 'review_center',
           xpReward: 100,
@@ -827,9 +1085,30 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
       targetXp: 1500,
       rewardBadgeId: 'cebuano_master',
       unlockRequirements: [
-        { id: 'req_final_all', label: 'Complete all 8 Levels', targetCount: 8, currentCount: 2, completed: false, type: 'lessons' },
-        { id: 'req_final_vocab', label: 'Master 100 vocabulary words', targetCount: 100, currentCount: 38, completed: false, type: 'vocab' },
-        { id: 'req_final_wer', label: 'Whisper WER concordance < 15%', targetCount: 15, currentCount: 11, completed: true, type: 'score' },
+        {
+          id: 'req_final_all',
+          label: 'Complete all 8 Levels',
+          targetCount: 8,
+          currentCount: 2,
+          completed: false,
+          type: 'lessons',
+        },
+        {
+          id: 'req_final_vocab',
+          label: 'Master 100 vocabulary words',
+          targetCount: 100,
+          currentCount: 38,
+          completed: false,
+          type: 'vocab',
+        },
+        {
+          id: 'req_final_wer',
+          label: 'Whisper WER concordance < 15%',
+          targetCount: 15,
+          currentCount: 11,
+          completed: true,
+          type: 'score',
+        },
       ],
       challenges: [
         {
@@ -837,7 +1116,8 @@ export const CEBUANO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Capstone Oral Fluency Assessment',
           titleNative: 'Katapusang Pagsusi sa Kaabtik',
-          description: 'Comprehensive 15-question evaluation testing oral production, listening comprehension, and pragmatic response.',
+          description:
+            'Comprehensive 15-question evaluation testing oral production, listening comprehension, and pragmatic response.',
           type: 'assessment',
           toolkitModuleId: 'review_center',
           xpReward: 250,
@@ -854,7 +1134,8 @@ export const FILIPINO_JOURNEY: LanguagePathData = {
   nativeName: 'Wikang Filipino',
   flag: '🇵🇭',
   tagline: 'The national lingua franca across the Philippine archipelago',
-  description: 'Learn modern standard Filipino and conversational Manila Tagalog with rich vocabulary, polite honorifics (po/opo), and voice drills.',
+  description:
+    'Learn modern standard Filipino and conversational Manila Tagalog with rich vocabulary, polite honorifics (po/opo), and voice drills.',
   levels: [
     {
       id: 'fil_lvl_1',
@@ -867,7 +1148,14 @@ export const FILIPINO_JOURNEY: LanguagePathData = {
       targetXp: 500,
       rewardBadgeId: 'filipino_starter',
       unlockRequirements: [
-        { id: 'req_fil_1', label: 'Open to all learners', targetCount: 1, currentCount: 1, completed: true, type: 'lessons' },
+        {
+          id: 'req_fil_1',
+          label: 'Open to all learners',
+          targetCount: 1,
+          currentCount: 1,
+          completed: true,
+          type: 'lessons',
+        },
       ],
       challenges: [
         {
@@ -875,14 +1163,23 @@ export const FILIPINO_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Greetings & Politeness (Po / Opo)',
           titleNative: 'Magandang Araw at Paggalang',
-          description: 'Learn Magandang umaga, hapon, gabi, and the essential respectful particles "po" and "opo".',
+          description:
+            'Learn Magandang umaga, hapon, gabi, and the essential respectful particles "po" and "opo".',
           type: 'lesson',
           toolkitModuleId: 'phrasebook',
           xpReward: 20,
           estimatedMinutes: 4,
           targetPhrases: [
-            { native: 'Magandang umaga po', english: 'Good morning (polite)', phonetics: 'Mah-gan-DANG oo-MAH-gah poh' },
-            { native: 'Kumusta po kayo?', english: 'How are you? (polite)', phonetics: 'Koo-MOOS-tah poh kah-YOH?' },
+            {
+              native: 'Magandang umaga po',
+              english: 'Good morning (polite)',
+              phonetics: 'Mah-gan-DANG oo-MAH-gah poh',
+            },
+            {
+              native: 'Kumusta po kayo?',
+              english: 'How are you? (polite)',
+              phonetics: 'Koo-MOOS-tah poh kah-YOH?',
+            },
             { native: 'Salamat po', english: 'Thank you', phonetics: 'Sah-LAH-mat poh' },
           ],
         },
@@ -902,7 +1199,8 @@ export const FILIPINO_JOURNEY: LanguagePathData = {
           orderNumber: '03',
           title: 'Common Courtesies',
           titleNative: 'Mga Magagalang na Salita',
-          description: 'Pakiusap (please), Maraming salamat (thank you very much), Walang anuman (you are welcome).',
+          description:
+            'Pakiusap (please), Maraming salamat (thank you very much), Walang anuman (you are welcome).',
           type: 'listening',
           toolkitModuleId: 'listening',
           xpReward: 15,
@@ -943,7 +1241,14 @@ export const FILIPINO_JOURNEY: LanguagePathData = {
       targetXp: 600,
       rewardBadgeId: 'word_collector',
       unlockRequirements: [
-        { id: 'req_fil_2', label: 'Complete Filipino Level 01', targetCount: 5, currentCount: 1, completed: false, type: 'lessons' },
+        {
+          id: 'req_fil_2',
+          label: 'Complete Filipino Level 01',
+          targetCount: 5,
+          currentCount: 1,
+          completed: false,
+          type: 'lessons',
+        },
       ],
       challenges: [
         {
@@ -1012,7 +1317,8 @@ export const ENGLISH_JOURNEY: LanguagePathData = {
   nativeName: 'English',
   flag: '🌎',
   tagline: 'Fluency for academic, workplace & global communication',
-  description: 'Refine professional and conversational English with pronunciation drills, vocabulary expansion, and real-world scenario practice.',
+  description:
+    'Refine professional and conversational English with pronunciation drills, vocabulary expansion, and real-world scenario practice.',
   levels: [
     {
       id: 'eng_lvl_1',
@@ -1025,7 +1331,14 @@ export const ENGLISH_JOURNEY: LanguagePathData = {
       targetXp: 500,
       rewardBadgeId: 'english_starter',
       unlockRequirements: [
-        { id: 'req_eng_1', label: 'Open to all learners', targetCount: 1, currentCount: 1, completed: true, type: 'lessons' },
+        {
+          id: 'req_eng_1',
+          label: 'Open to all learners',
+          targetCount: 1,
+          currentCount: 1,
+          completed: true,
+          type: 'lessons',
+        },
       ],
       challenges: [
         {
@@ -1033,14 +1346,23 @@ export const ENGLISH_JOURNEY: LanguagePathData = {
           orderNumber: '01',
           title: 'Everyday Greetings & Small Talk',
           titleNative: 'Pang-araw-araw na Pagbati',
-          description: 'Natural greetings: "How have you been?", "Great to see you!", "What brings you here?".',
+          description:
+            'Natural greetings: "How have you been?", "Great to see you!", "What brings you here?".',
           type: 'lesson',
           toolkitModuleId: 'phrasebook',
           xpReward: 20,
           estimatedMinutes: 4,
           targetPhrases: [
-            { native: 'How have you been doing?', english: 'Kumusta ka na?', phonetics: 'How have you been DO-ing?' },
-            { native: 'I appreciate your help.', english: 'Salamat sa tulong mo.', phonetics: 'I ap-PRE-ci-ate your help.' },
+            {
+              native: 'How have you been doing?',
+              english: 'Kumusta ka na?',
+              phonetics: 'How have you been DO-ing?',
+            },
+            {
+              native: 'I appreciate your help.',
+              english: 'Salamat sa tulong mo.',
+              phonetics: 'I ap-PRE-ci-ate your help.',
+            },
           ],
         },
         {
@@ -1100,7 +1422,14 @@ export const ENGLISH_JOURNEY: LanguagePathData = {
       targetXp: 600,
       rewardBadgeId: 'word_collector',
       unlockRequirements: [
-        { id: 'req_eng_2', label: 'Complete English Level 01', targetCount: 5, currentCount: 2, completed: false, type: 'lessons' },
+        {
+          id: 'req_eng_2',
+          label: 'Complete English Level 01',
+          targetCount: 5,
+          currentCount: 2,
+          completed: false,
+          type: 'lessons',
+        },
       ],
       challenges: [
         {

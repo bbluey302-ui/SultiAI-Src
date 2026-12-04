@@ -1,12 +1,50 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  User, Award, Flame, BookOpen, Mic, CheckCircle2, Shield, 
-  Settings, ChevronRight, BarChart2, Gem, Heart, 
-  Trophy, Sparkles, Database, Check, Copy, Volume2, ShieldCheck, 
-  Activity, ArrowUpRight, Sun, Moon, Monitor, Edit3, Camera,
-  Sliders, Bell, Lock, HelpCircle, LogOut, ArrowRight, Compass,
-  Laptop, Download, MessageSquare, Zap, RefreshCw, KeyRound,
-  Trash2, AlertTriangle, ExternalLink, Upload, Bookmark, Languages
+import {
+  User,
+  Award,
+  Flame,
+  BookOpen,
+  Mic,
+  CheckCircle2,
+  Shield,
+  Settings,
+  ChevronRight,
+  BarChart2,
+  Gem,
+  Heart,
+  Trophy,
+  Sparkles,
+  Database,
+  Check,
+  Copy,
+  Volume2,
+  ShieldCheck,
+  Activity,
+  ArrowUpRight,
+  Sun,
+  Moon,
+  Monitor,
+  Edit3,
+  Camera,
+  Sliders,
+  Bell,
+  Lock,
+  HelpCircle,
+  LogOut,
+  ArrowRight,
+  Compass,
+  Laptop,
+  Download,
+  MessageSquare,
+  Zap,
+  RefreshCw,
+  KeyRound,
+  Trash2,
+  AlertTriangle,
+  ExternalLink,
+  Upload,
+  Bookmark,
+  Languages,
 } from 'lucide-react';
 import { UserProfile, TargetDialect, MajorLanguageId, LearnerBadgeState } from '../types';
 import { buildCurrentWeek, LearnerActivityMonth } from '../services/activityService';
@@ -90,10 +128,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const completedSet = new Set(profile.completedLessons);
   const toolkitProgress = getToolkitProgress(profile.completedLessons);
   const cebuanoChallenges = ALL_LANGUAGE_PATHS.cebuano.levels.flatMap((level) => level.challenges);
-  const completedCebuano = cebuanoChallenges.filter((challenge) => completedSet.has(challenge.id)).length;
-  const coreProgress = cebuanoChallenges.length > 0
-    ? Math.min(100, Math.round((completedCebuano / cebuanoChallenges.length) * 100))
-    : 0;
+  const completedCebuano = cebuanoChallenges.filter((challenge) =>
+    completedSet.has(challenge.id)
+  ).length;
+  const coreProgress =
+    cebuanoChallenges.length > 0
+      ? Math.min(100, Math.round((completedCebuano / cebuanoChallenges.length) * 100))
+      : 0;
 
   const currentLanguageLabel = (() => {
     if (selectedLanguage === 'filipino') return 'Filipino (Tagalog)';
@@ -154,7 +195,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         category: 'system',
         title: '☁️ Cloud Sync Completed',
         titleBisaya: 'Na-synchronize sa Supabase',
-        message: 'Your profile preferences are synced. XP, badges and certificates are saved by the server-owned lesson API.',
+        message:
+          'Your profile preferences are synced. XP, badges and certificates are saved by the server-owned lesson API.',
         iconType: 'sparkles',
       });
 
@@ -217,7 +259,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               className="text-[10px] font-mono font-bold uppercase tracking-wider bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 px-2 py-1 rounded-full border border-stone-200 dark:border-white/10 flex items-center gap-1 hover:border-teal-500/50 transition-colors cursor-pointer"
               title="Click to sync your records to Supabase now"
             >
-              <RefreshCw className={`w-2.5 h-2.5 text-teal-500 ${isSyncing ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`w-2.5 h-2.5 text-teal-500 ${isSyncing ? 'animate-spin' : ''}`}
+              />
               <span>{syncFeedback || (isSupabaseConfigured ? 'Cloud Synced' : 'Sync Saved')}</span>
             </button>
           </div>
@@ -248,8 +292,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
         {/* Identity Details */}
         <div className="flex flex-col items-center text-center space-y-2 relative z-10">
-          <div 
-            className="relative group cursor-pointer" 
+          <div
+            className="relative group cursor-pointer"
             onClick={() => {
               sounds.playTap();
               setActiveModal('avatar_picker');
@@ -282,9 +326,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <CheckCircle2 className="w-4 h-4 fill-teal-500/20" />
               </span>
             </div>
-            <p className="text-xs text-stone-500 dark:text-stone-400 font-mono">
-              {profile.email}
-            </p>
+            <p className="text-xs text-stone-500 dark:text-stone-400 font-mono">{profile.email}</p>
             <div className="flex items-center justify-center gap-2 text-[10px] text-stone-400 mt-0.5">
               <span>Member since {profile.joinedDate}</span>
               <span>•</span>
@@ -294,7 +336,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         </div>
 
         {/* Target Dialect & Learning Level Strip */}
-        <div 
+        <div
           onClick={() => {
             sounds.playTap();
             setActiveTab('preferences');
@@ -328,25 +370,33 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="text-base font-black font-mono text-amber-900 dark:text-amber-200 tabular-nums">
               {profile.streakDays}d
             </div>
-            <div className="text-[10px] text-amber-800 dark:text-amber-300 font-bold uppercase tracking-wider">Streak</div>
+            <div className="text-[10px] text-amber-800 dark:text-amber-300 font-bold uppercase tracking-wider">
+              Streak
+            </div>
           </div>
           <div className="p-2.5 bg-teal-50/70 dark:bg-teal-950/40 rounded-2xl border border-teal-200/60 dark:border-teal-500/30">
             <div className="text-base font-black font-mono text-teal-900 dark:text-teal-200 tabular-nums">
               {profile.xp}
             </div>
-            <div className="text-[10px] text-teal-800 dark:text-teal-300 font-bold uppercase tracking-wider">Total XP</div>
+            <div className="text-[10px] text-teal-800 dark:text-teal-300 font-bold uppercase tracking-wider">
+              Total XP
+            </div>
           </div>
           <div className="p-2.5 bg-sky-50/70 dark:bg-sky-950/40 rounded-2xl border border-sky-200/60 dark:border-sky-500/30">
             <div className="text-base font-black font-mono text-sky-900 dark:text-sky-200 tabular-nums">
               {profile.gems || 240}
             </div>
-            <div className="text-[10px] text-sky-800 dark:text-sky-300 font-bold uppercase tracking-wider">Gems</div>
+            <div className="text-[10px] text-sky-800 dark:text-sky-300 font-bold uppercase tracking-wider">
+              Gems
+            </div>
           </div>
           <div className="p-2.5 bg-indigo-50/70 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200/60 dark:border-indigo-500/30">
             <div className="text-base font-black font-mono text-indigo-900 dark:text-indigo-200 tabular-nums">
               {profile.speechScoreAverage}%
             </div>
-            <div className="text-[10px] text-indigo-800 dark:text-indigo-300 font-bold uppercase tracking-wider">Whisper</div>
+            <div className="text-[10px] text-indigo-800 dark:text-indigo-300 font-bold uppercase tracking-wider">
+              Whisper
+            </div>
           </div>
         </div>
       </div>
@@ -433,9 +483,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400 font-bold uppercase tracking-wider">
                 Quick Shortcuts
               </span>
-              <span className="text-[10px] text-stone-400">
-                Learning Hub
-              </span>
+              <span className="text-[10px] text-stone-400">Learning Hub</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -563,10 +611,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="font-display font-black text-sm text-stone-900 dark:text-white">
-                  {voiceProgress.earnedBadges.length > 0 ? 'Dila sa Sugbo (Confident Speaker)' : 'Bag-ong Magsusulti (Beginner)'}
+                  {voiceProgress.earnedBadges.length > 0
+                    ? 'Dila sa Sugbo (Confident Speaker)'
+                    : 'Bag-ong Magsusulti (Beginner)'}
                 </h4>
                 <p className="text-[11px] text-stone-500 dark:text-stone-400">
-                  {profile.speechScoreAverage}% Whisper Concordance · {profile.vocabularyMastered} Words Mastered
+                  {profile.speechScoreAverage}% Whisper Concordance · {profile.vocabularyMastered}{' '}
+                  Words Mastered
                 </p>
               </div>
               <button
@@ -611,15 +662,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="space-y-2 text-xs divide-y divide-stone-100 dark:divide-white/5">
               <div className="pt-1.5 flex items-center justify-between">
                 <span className="text-stone-500 dark:text-stone-400">Display Name</span>
-                <span className="font-bold text-stone-900 dark:text-white font-display">{profile.name}</span>
+                <span className="font-bold text-stone-900 dark:text-white font-display">
+                  {profile.name}
+                </span>
               </div>
               <div className="pt-2 flex items-center justify-between">
                 <span className="text-stone-500 dark:text-stone-400">Email Address</span>
-                <span className="font-mono text-stone-700 dark:text-stone-300">{profile.email}</span>
+                <span className="font-mono text-stone-700 dark:text-stone-300">
+                  {profile.email}
+                </span>
               </div>
               <div className="pt-2 flex items-center justify-between">
                 <span className="text-stone-500 dark:text-stone-400">Account ID</span>
-                <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">{profile.id}</span>
+                <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">
+                  {profile.id}
+                </span>
               </div>
               <div className="pt-2 flex items-center justify-between">
                 <span className="text-stone-500 dark:text-stone-400">Sign-in Provider</span>
@@ -688,7 +745,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       sounds.playTap();
                       onUpdateProfile?.({ avatar: av.url });
                       if (supabase && profile.id) {
-                        Promise.resolve(supabase.from('profiles').update({ avatar_url: av.url }).eq('id', profile.id)).catch(() => {});
+                        Promise.resolve(
+                          supabase
+                            .from('profiles')
+                            .update({ avatar_url: av.url })
+                            .eq('id', profile.id)
+                        ).catch(() => {});
                       }
                       sounds.playCorrect();
                     }}
@@ -741,7 +803,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200/70 dark:border-white/5 flex items-center justify-between text-xs">
               <div className="space-y-0.5">
                 <div className="font-bold text-stone-800 dark:text-stone-200 text-[11px]">
-                  Connected Table: <span className="font-mono text-teal-600 dark:text-teal-400">learner_accounts</span>
+                  Connected Table:{' '}
+                  <span className="font-mono text-teal-600 dark:text-teal-400">
+                    learner_accounts
+                  </span>
                 </div>
                 <div className="text-[10px] text-stone-400">
                   Last synchronized: {lastSyncedTime}
@@ -805,13 +870,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <span className="text-lg font-black font-mono text-teal-800 dark:text-teal-200">
                   {coreProgress}%
                 </span>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block">Core Progress</span>
+                <span className="text-[10px] text-stone-500 dark:text-stone-400 block">
+                  Core Progress
+                </span>
               </div>
             </div>
 
             {/* Progress Bar */}
             <div className="w-full h-2.5 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden p-0.5">
-              <div 
+              <div
                 className="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-500"
                 style={{ width: `${Math.max(8, coreProgress)}%` }}
               />
@@ -840,9 +907,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <span className="text-[11px] font-mono text-stone-500 dark:text-stone-400 font-bold uppercase tracking-wider">
                 13 SultiAI Learning Modules
               </span>
-              <span className="text-[10px] text-stone-400">
-                Course Tracks
-              </span>
+              <span className="text-[10px] text-stone-400">Course Tracks</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -913,9 +978,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                         : 'bg-stone-50 dark:bg-stone-900/30 border-stone-200/60 dark:border-white/5 opacity-60'
                     }`}
                   >
-                    <div className="text-xl shrink-0">
-                      {isEarned ? level.badge.icon : '🔒'}
-                    </div>
+                    <div className="text-xl shrink-0">{isEarned ? level.badge.icon : '🔒'}</div>
                     <div className="min-w-0">
                       <div className="font-display font-black text-xs text-stone-900 dark:text-white truncate">
                         {level.badge.nameBisaya}
@@ -937,33 +1000,33 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <BarChart2 className="w-4 h-4 text-indigo-500" />
                 Weekly Learning Activity
               </h3>
-              <span className="text-[10px] font-mono text-stone-400">
-                Daily Minutes
-              </span>
+              <span className="text-[10px] font-mono text-stone-400">Daily Minutes</span>
             </div>
 
             <div className="grid grid-cols-7 gap-1.5 pt-2 text-center">
-              {(profile.weeklyActivity || buildCurrentWeek(profile.dailyGoalMinutes)).slice(-7).map((d, i) => (
-                <div key={i} className="flex flex-col items-center gap-1.5">
-                  <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-lg h-16 flex items-end p-1 justify-center">
-                    <div
-                      className={`w-full rounded-md transition-all ${
-                        d.goalMet ? 'bg-teal-500' : 'bg-amber-400'
-                      }`}
-                      style={{
-                        height: `${Math.min(100, Math.max(15, (d.minutes / (d.goalMinutes || 15)) * 100))}%`,
-                      }}
-                      title={`${d.dayBisaya || d.dayOfWeek}: ${d.minutes} mins`}
-                    />
+              {(profile.weeklyActivity || buildCurrentWeek(profile.dailyGoalMinutes))
+                .slice(-7)
+                .map((d, i) => (
+                  <div key={i} className="flex flex-col items-center gap-1.5">
+                    <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-lg h-16 flex items-end p-1 justify-center">
+                      <div
+                        className={`w-full rounded-md transition-all ${
+                          d.goalMet ? 'bg-teal-500' : 'bg-amber-400'
+                        }`}
+                        style={{
+                          height: `${Math.min(100, Math.max(15, (d.minutes / (d.goalMinutes || 15)) * 100))}%`,
+                        }}
+                        title={`${d.dayBisaya || d.dayOfWeek}: ${d.minutes} mins`}
+                      />
+                    </div>
+                    <span className="text-[10px] font-bold text-stone-600 dark:text-stone-400">
+                      {d.dayBisaya || d.dayOfWeek}
+                    </span>
+                    <span className="text-[9px] font-mono text-stone-400 tabular-nums">
+                      {d.minutes}m
+                    </span>
                   </div>
-                  <span className="text-[10px] font-bold text-stone-600 dark:text-stone-400">
-                    {d.dayBisaya || d.dayOfWeek}
-                  </span>
-                  <span className="text-[9px] font-mono text-stone-400 tabular-nums">
-                    {d.minutes}m
-                  </span>
-                </div>
-              ))}
+                ))}
             </div>
           </div>
         </div>
@@ -982,12 +1045,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 Appearance & Theme
               </h3>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-bold border border-teal-200/60 dark:border-teal-500/30">
-                {themeMode === 'light' ? 'Light Theme' : themeMode === 'dark' ? 'Dark Navy' : 'Device System'}
+                {themeMode === 'light'
+                  ? 'Light Theme'
+                  : themeMode === 'dark'
+                    ? 'Dark Navy'
+                    : 'Device System'}
               </span>
             </div>
 
             <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-              Customize the visual interface of SultiAI. Choose between crisp daylight light mode, midnight dark navy, or synchronize automatically with your device system preferences.
+              Customize the visual interface of SultiAI. Choose between crisp daylight light mode,
+              midnight dark navy, or synchronize automatically with your device system preferences.
             </p>
 
             <div className="grid grid-cols-3 gap-2 pt-1">
@@ -1061,7 +1129,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-stone-500 dark:text-stone-400">Registered Email</span>
-                <span className="font-mono font-bold text-stone-800 dark:text-stone-200">{profile.email}</span>
+                <span className="font-mono font-bold text-stone-800 dark:text-stone-200">
+                  {profile.email}
+                </span>
               </div>
 
               {pwdResetSent ? (
@@ -1099,11 +1169,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-stone-500 dark:text-stone-400">Current Device</span>
-                <span className="font-bold text-stone-900 dark:text-white">Web Applet (Vite SPA)</span>
+                <span className="font-bold text-stone-900 dark:text-white">
+                  Web Applet (Vite SPA)
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-stone-500 dark:text-stone-400">Authentication</span>
-                <span className="font-mono text-teal-600 dark:text-teal-400 font-bold">Supabase Persistent Session</span>
+                <span className="font-mono text-teal-600 dark:text-teal-400 font-bold">
+                  Supabase Persistent Session
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-stone-500 dark:text-stone-400">Status</span>
@@ -1132,7 +1206,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-white/10 text-left hover:border-teal-500/40 transition-colors cursor-pointer group"
               >
                 <Download className="w-4 h-4 text-teal-500 mb-1 group-hover:scale-110 transition-transform" />
-                <div className="font-bold text-xs text-stone-900 dark:text-white">Export My Data</div>
+                <div className="font-bold text-xs text-stone-900 dark:text-white">
+                  Export My Data
+                </div>
                 <div className="text-[10px] text-stone-400">Download JSON records</div>
               </button>
 
@@ -1145,7 +1221,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-white/10 text-left hover:border-teal-500/40 transition-colors cursor-pointer group"
               >
                 <Trash2 className="w-4 h-4 text-amber-500 mb-1 group-hover:scale-110 transition-transform" />
-                <div className="font-bold text-xs text-stone-900 dark:text-white">Clear AI History</div>
+                <div className="font-bold text-xs text-stone-900 dark:text-white">
+                  Clear AI History
+                </div>
                 <div className="text-[10px] text-stone-400">Erase chat transcripts</div>
               </button>
             </div>
@@ -1271,9 +1349,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* Notification Preferences Modal */}
       {activeModal === 'notifications' && (
-        <NotificationSettingsModal
-          onClose={() => setActiveModal(null)}
-        />
+        <NotificationSettingsModal onClose={() => setActiveModal(null)} />
       )}
 
       {/* Wearable Settings Modal */}
@@ -1297,25 +1373,16 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
       {/* Privacy & Data Management Modal */}
       {activeModal === 'privacy' && (
-        <PrivacyDataModal
-          profile={profile}
-          onClose={() => setActiveModal(null)}
-        />
+        <PrivacyDataModal profile={profile} onClose={() => setActiveModal(null)} />
       )}
 
       {/* Subscription & Usage Modal */}
       {activeModal === 'subscription' && (
-        <SubscriptionUsageModal
-          onClose={() => setActiveModal(null)}
-        />
+        <SubscriptionUsageModal onClose={() => setActiveModal(null)} />
       )}
 
       {/* Help & Support Modal */}
-      {activeModal === 'help_support' && (
-        <HelpSupportModal
-          onClose={() => setActiveModal(null)}
-        />
-      )}
+      {activeModal === 'help_support' && <HelpSupportModal onClose={() => setActiveModal(null)} />}
 
       {/* Saved Phrases Modal */}
       {activeModal === 'saved_phrases' && (
@@ -1323,9 +1390,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       )}
 
       {/* Translation Modal */}
-      {activeModal === 'translate' && (
-        <TranslateModal onClose={() => setActiveModal(null)} />
-      )}
+      {activeModal === 'translate' && <TranslateModal onClose={() => setActiveModal(null)} />}
 
       {/* Logout Confirmation Dialog */}
       {activeModal === 'logout_confirm' && (

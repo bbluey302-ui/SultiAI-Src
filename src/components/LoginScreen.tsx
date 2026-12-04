@@ -1,8 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Sparkles, Mail, Lock, User, ArrowRight, Eye, EyeOff, 
-  CheckCircle2, AlertCircle, Shield, Globe, BookOpen, 
-  Volume2, Compass, Heart, Loader2
+import {
+  Sparkles,
+  Mail,
+  Lock,
+  User,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle,
+  Shield,
+  Globe,
+  BookOpen,
+  Volume2,
+  Compass,
+  Heart,
+  Loader2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { sounds } from '../utils/soundEffects';
@@ -14,10 +27,10 @@ interface LoginScreenProps {
 }
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
-  const { 
-    loginWithEmail, 
-    signUpWithEmail, 
-    loginWithGoogle, 
+  const {
+    loginWithEmail,
+    signUpWithEmail,
+    loginWithGoogle,
     resetPassword,
     resendConfirmationEmail,
     isLoading,
@@ -26,7 +39,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
     clearAuthError,
     passwordRecovery,
     completePasswordRecovery,
-    cancelPasswordRecovery
+    cancelPasswordRecovery,
   } = useAuth();
 
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
@@ -137,9 +150,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
       <header className="w-full max-w-md mx-auto px-3 pt-3 pb-1 sm:px-5 sm:pt-6 sm:pb-2 flex items-center justify-between gap-2 relative z-10">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-2xl overflow-hidden border border-teal-500/30 bg-teal-50 dark:bg-teal-950/60 p-0.5 shadow-md flex items-center justify-center">
-            <img 
-              src={ASSETS.logo} 
-              alt="SultiAI logo" 
+            <img
+              src={ASSETS.logo}
+              alt="SultiAI logo"
               className="w-full h-full object-cover rounded-xl"
             />
           </div>
@@ -158,7 +171,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
 
         {/* Supabase Status Indicator */}
         <div className="hidden min-[300px]:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-stone-200 text-[10px] font-mono text-stone-500 shadow-sm dark:bg-[#0F1A24] dark:border-white/10 dark:text-stone-400 dark:shadow-none">
-          <span className={`w-2 h-2 rounded-full ${isSupabaseLive ? 'bg-emerald-400 animate-pulse' : 'bg-teal-400'}`} />
+          <span
+            className={`w-2 h-2 rounded-full ${isSupabaseLive ? 'bg-emerald-400 animate-pulse' : 'bg-teal-400'}`}
+          />
           <span>{isSupabaseLive ? 'Supabase Live' : 'Cloud Ready'}</span>
         </div>
       </header>
@@ -179,7 +194,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
           <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-xs mx-auto">
             {mode === 'login' && 'Practice conversational language with your AI voice companion.'}
             {mode === 'signup' && 'Track streaks, save vocabulary, and earn gems across devices.'}
-            {mode === 'forgot' && 'Enter your email address and we will dispatch a password recovery link.'}
+            {mode === 'forgot' &&
+              'Enter your email address and we will dispatch a password recovery link.'}
           </p>
         </div>
 
@@ -357,7 +373,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                   }}
                   className="font-bold text-teal-600 hover:text-teal-500 underline cursor-pointer dark:text-teal-400 dark:hover:text-teal-300"
                 >
-                  Sign Up 
+                  Sign Up
                 </button>
               </p>
             ) : (
@@ -388,41 +404,37 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
               : 'bg-rose-50 border-rose-200/40 dark:bg-rose-500/40 dark:border-rose-400/30'
           }`}
         >
-          
-         <div className="flex w-full items-center justify-center rounded-xl border border-stone-200 bg-white p-4 dark:border-white/10 dark:bg-[#060e17]">
-  {/* Bag-ong wrapper para magkuyog jud ang icon ug text sa tunga */}
-  <div className="flex items-center gap-3">
-    {/* Icon Container */}
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 p-2 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
-      <svg 
-        xmlns="http://w3.org" 
-        fill="none" 
-        viewBox="0 0 24 24" 
-        strokeWidth={1.5} 
-        stroke="currentColor" 
-        className="h-6 w-6"
-      >
-        <path 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" 
-        />
-      </svg>
-    </div>
+          <div className="flex w-full items-center justify-center rounded-xl border border-stone-200 bg-white p-4 dark:border-white/10 dark:bg-[#060e17]">
+            {/* Bag-ong wrapper para magkuyog jud ang icon ug text sa tunga */}
+            <div className="flex items-center gap-3">
+              {/* Icon Container */}
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-teal-100 p-2 text-teal-600 dark:bg-teal-950/50 dark:text-teal-400">
+                <svg
+                  xmlns="http://w3.org"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.5}
+                  stroke="currentColor"
+                  className="h-6 w-6"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
+                  />
+                </svg>
+              </div>
 
-    {/* Text Container */}
-    <div className="whitespace-nowrap">
-      <div className="text-[11px] font-bold text-stone-900 dark:text-white">
-        {isSupabaseLive ? 'Secured by Sulti AI' : 'Authentication unavailable'}
-      </div>
-    </div>
-  </div>
-</div>
-
-      </div>
-    </main>
-
-    
+              {/* Text Container */}
+              <div className="whitespace-nowrap">
+                <div className="text-[11px] font-bold text-stone-900 dark:text-white">
+                  {isSupabaseLive ? 'Secured by Sulti AI' : 'Authentication unavailable'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
 
       {notice && (
         <AuthNoticeModal

@@ -62,7 +62,20 @@ const WEEKDAY_BISAYA: Record<(typeof WEEKDAY_NAMES)[number], string> = {
   Fri: 'Biy',
   Sat: 'Sab',
 };
-const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
 const MONTH_LONG = [
   'January',
   'February',
@@ -79,7 +92,12 @@ const MONTH_LONG = [
 ];
 
 /** Parse a `YYYY-MM-DD` string without timezone drift. */
-function parseDateParts(iso: string): { year: number; month: number; day: number; weekday: number } {
+function parseDateParts(iso: string): {
+  year: number;
+  month: number;
+  day: number;
+  weekday: number;
+} {
   const [year, month, day] = iso.split('-').map(Number);
   const date = new Date(Date.UTC(year, (month || 1) - 1, day || 1, 12, 0, 0));
   return { year, month, day, weekday: date.getUTCDay() };
@@ -142,7 +160,10 @@ export function buildCurrentWeek(goalMinutes = 15, reference: Date = new Date())
 }
 
 /** Current month grid with zero progress (used before the first fetch). */
-export function buildCurrentMonth(goalMinutes = 15, reference: Date = new Date()): LearnerActivityMonth {
+export function buildCurrentMonth(
+  goalMinutes = 15,
+  reference: Date = new Date()
+): LearnerActivityMonth {
   const today = getLocalDateString(reference);
   const { year, month } = parseDateParts(today);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -189,15 +210,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload as T;
 }
 
-export async function fetchActivitySummary(
-  goalMinutes = 15,
-): Promise<LearnerActivitySummary> {
+export async function fetchActivitySummary(goalMinutes = 15): Promise<LearnerActivitySummary> {
   const params = new URLSearchParams({ goalMinutes: String(goalMinutes) });
   return request<LearnerActivitySummary>(`/api/learner/activity?${params.toString()}`);
 }
 
 export async function logLearnerActivity(
-  increment: ActivityIncrement,
+  increment: ActivityIncrement
 ): Promise<LearnerActivitySummary> {
   // Stage 1: the browser may report practice minutes and a goal preference
   // only. XP and lesson completion are server-awarded, so they are not sent

@@ -195,7 +195,11 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   const isCurrent = (generation: number) =>
     generationRef.current === generation && sessionActiveRef.current;
 
-  const pushTurn = (speaker: 'coach' | 'user', text: string, extras?: Omit<Turn, 'speaker' | 'text'>) => {
+  const pushTurn = (
+    speaker: 'coach' | 'user',
+    text: string,
+    extras?: Omit<Turn, 'speaker' | 'text'>
+  ) => {
     const clean = text.trim();
     if (!clean) return;
     const next = [...turnsRef.current, { speaker, text: clean, ...extras }];
@@ -318,10 +322,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
     }
   };
 
-  const requestReply = async (
-    message: string,
-    generation: number
-  ): Promise<CoachReply | null> => {
+  const requestReply = async (message: string, generation: number): Promise<CoachReply | null> => {
     // Only the last few turns are relevant for a 2-minute drill. The current
     // learner turn is sent as `message`, so leave it out of the history.
     const turns = turnsRef.current;
@@ -756,8 +757,9 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
           data.summary ||
           `${reason === 'timeout' ? 'Time is up!' : 'Session complete.'} Great effort speaking with ${coach.name}!`,
         feedback: data.feedback || ['Keep practising out loud — every turn builds fluency.'],
-        recommendations:
-          data.recommendations || ['Try the same scenario again and add one longer sentence.'],
+        recommendations: data.recommendations || [
+          'Try the same scenario again and add one longer sentence.',
+        ],
       });
 
       await onSaveSession({
@@ -775,8 +777,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
         userTranscriptSnippet: (learnerTranscript || 'No speech captured').substring(0, 140),
         transcriptCount: turnsRef.current.filter((turn) => turn.speaker === 'user').length,
         speechScoreAverage: data.speechScore ?? 0,
-        wordCount:
-          data.wordsSpoken ?? learnerTranscript.split(/\s+/).filter(Boolean).length,
+        wordCount: data.wordsSpoken ?? learnerTranscript.split(/\s+/).filter(Boolean).length,
         xpEarned: data.earnedXp ?? 0,
         feedbackSummary: data.summary,
         corrections: data.feedback,
@@ -847,8 +848,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
         return;
       }
       if (!loop) {
-        micErrorRef.current =
-          `${microphoneUnavailableMessage()} You can type your reply below.`;
+        micErrorRef.current = `${microphoneUnavailableMessage()} You can type your reply below.`;
         setMicError(micErrorRef.current);
         setPhase('listening');
         setStatusText('Microphone unavailable — type your reply');
@@ -1015,7 +1015,9 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                       {turn.speaker === 'user' && turn.intent && (
                         <div className="mt-1 pt-1 border-t border-cyan-500/20 flex flex-wrap items-center justify-end gap-1 text-[8.5px] font-mono text-cyan-300/80">
                           <span className="uppercase tracking-wider font-bold">Understood</span>
-                          <span>{INTENT_LABELS[turn.intent] || turn.intent.replace(/_/g, ' ')}</span>
+                          <span>
+                            {INTENT_LABELS[turn.intent] || turn.intent.replace(/_/g, ' ')}
+                          </span>
                           {typeof turn.intentConfidence === 'number' && (
                             <span>· {Math.round(turn.intentConfidence * 100)}%</span>
                           )}

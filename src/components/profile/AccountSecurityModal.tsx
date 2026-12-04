@@ -1,5 +1,18 @@
 import React, { useState } from 'react';
-import { X, Shield, Lock, Mail, KeyRound, AlertTriangle, CheckCircle2, Laptop, LogOut, Trash2, Check, ExternalLink } from 'lucide-react';
+import {
+  X,
+  Shield,
+  Lock,
+  Mail,
+  KeyRound,
+  AlertTriangle,
+  CheckCircle2,
+  Laptop,
+  LogOut,
+  Trash2,
+  Check,
+  ExternalLink,
+} from 'lucide-react';
 import { UserProfile } from '../../types';
 import { sounds } from '../../utils/soundEffects';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
@@ -65,7 +78,7 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="security-title"
@@ -77,7 +90,10 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
               <Shield className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="security-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="security-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Account & Security
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -117,7 +133,9 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
             <div className="flex items-center gap-1.5 pt-0.5">
               <span className="text-[10px] text-stone-400">Sign-in Provider:</span>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-[10px] font-mono font-bold">
-                {profile.authProvider === 'google' ? 'Google OAuth Provider' : 'Email & Password Provider'}
+                {profile.authProvider === 'google'
+                  ? 'Google OAuth Provider'
+                  : 'Email & Password Provider'}
               </span>
             </div>
             <p className="text-[10px] text-stone-400 leading-tight">
@@ -132,9 +150,7 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
                 <KeyRound className="w-3.5 h-3.5 text-indigo-500" />
                 Password & Authentication
               </span>
-              <span className="text-[9.5px] font-mono text-stone-400">
-                Encrypted with bcrypt
-              </span>
+              <span className="text-[9.5px] font-mono text-stone-400">Encrypted with bcrypt</span>
             </div>
 
             {resetSent ? (
@@ -175,7 +191,9 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
             <div className="text-[11px] text-stone-600 dark:text-stone-300 space-y-1">
               <div className="flex justify-between">
                 <span className="text-stone-400">Environment:</span>
-                <span className="font-mono text-stone-700 dark:text-stone-200">AI Studio Web Container (Node.js 22)</span>
+                <span className="font-mono text-stone-700 dark:text-stone-200">
+                  AI Studio Web Container (Node.js 22)
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-stone-400">Database Connection:</span>
@@ -185,7 +203,9 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
               </div>
               <div className="flex justify-between">
                 <span className="text-stone-400">Row Level Security:</span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">Enforced (auth.uid = id)</span>
+                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                  Enforced (auth.uid = id)
+                </span>
               </div>
             </div>
           </div>
@@ -225,7 +245,8 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
                   <span>Permanent Account Deletion Warning</span>
                 </div>
                 <p className="text-[10.5px] text-rose-800 dark:text-rose-300 leading-tight">
-                  This will permanently delete your learner profile, Whisper recordings, streak history, and badges. Type <strong>DELETE</strong> below to confirm.
+                  This will permanently delete your learner profile, Whisper recordings, streak
+                  history, and badges. Type <strong>DELETE</strong> below to confirm.
                 </p>
 
                 {deleteError && (

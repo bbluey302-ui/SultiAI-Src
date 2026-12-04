@@ -1,10 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { authMiddleware } from '../middleware/auth';
-import {
-  getNotifications,
-  markAsRead,
-  markAllAsRead,
-} from '../db/repositories/notification.repo';
+import { getNotifications, markAsRead, markAllAsRead } from '../db/repositories/notification.repo';
 
 const router = Router();
 

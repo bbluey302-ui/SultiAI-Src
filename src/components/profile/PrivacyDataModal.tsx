@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, Download, Trash2, Check, FileText, Database, Lock, AlertCircle } from 'lucide-react';
+import {
+  X,
+  ShieldCheck,
+  Download,
+  Trash2,
+  Check,
+  FileText,
+  Database,
+  Lock,
+  AlertCircle,
+} from 'lucide-react';
 import { UserProfile } from '../../types';
 import { sounds } from '../../utils/soundEffects';
 import { addNotification } from '../../utils/notificationService';
@@ -9,10 +19,7 @@ interface PrivacyDataModalProps {
   onClose: () => void;
 }
 
-export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
-  profile,
-  onClose,
-}) => {
+export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onClose }) => {
   const [exported, setExported] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearedNotice, setClearedNotice] = useState(false);
@@ -47,13 +54,18 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
         },
         localMediaHistory: JSON.parse(localStorage.getItem('sultiai_generated_media') || '[]'),
         voiceSessionsHistory: JSON.parse(localStorage.getItem('sultiai_ai_voice_sessions') || '[]'),
-        conversationsCount: (JSON.parse(localStorage.getItem('sultiai_ai_conversations') || '[]')).length,
+        conversationsCount: JSON.parse(localStorage.getItem('sultiai_ai_conversations') || '[]')
+          .length,
       };
 
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportObject, null, 2));
+      const dataStr =
+        'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportObject, null, 2));
       const downloadAnchor = document.createElement('a');
       downloadAnchor.setAttribute('href', dataStr);
-      downloadAnchor.setAttribute('download', `sultiai-data-export-${profile.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}.json`);
+      downloadAnchor.setAttribute(
+        'download',
+        `sultiai-data-export-${profile.name.toLowerCase().replace(/\s+/g, '-')}-${Date.now()}.json`
+      );
       document.body.appendChild(downloadAnchor);
       downloadAnchor.click();
       downloadAnchor.remove();
@@ -99,7 +111,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="privacy-modal-title"
@@ -111,7 +123,10 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="privacy-modal-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="privacy-modal-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Privacy & Data Management
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -140,10 +155,21 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
               What SultiAI Stores About You
             </h3>
             <ul className="text-[11px] text-stone-600 dark:text-stone-300 space-y-1.5 list-disc list-inside">
-              <li><strong>Profile Metadata:</strong> Display name, verified email, target dialect.</li>
-              <li><strong>Speech Telemetry:</strong> Whisper Word Error Rate (WER) intonation scores and practice duration.</li>
-              <li><strong>Curriculum Progress:</strong> Completed lesson IDs, XP earned, and unlocked badges.</li>
-              <li><strong>Roleplay Transcripts:</strong> Multi-turn conversations generated during practice.</li>
+              <li>
+                <strong>Profile Metadata:</strong> Display name, verified email, target dialect.
+              </li>
+              <li>
+                <strong>Speech Telemetry:</strong> Whisper Word Error Rate (WER) intonation scores
+                and practice duration.
+              </li>
+              <li>
+                <strong>Curriculum Progress:</strong> Completed lesson IDs, XP earned, and unlocked
+                badges.
+              </li>
+              <li>
+                <strong>Roleplay Transcripts:</strong> Multi-turn conversations generated during
+                practice.
+              </li>
             </ul>
           </div>
 
@@ -161,7 +187,8 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
               )}
             </div>
             <p className="text-[10.5px] text-stone-600 dark:text-stone-300 leading-tight">
-              Download a machine-readable JSON copy of your complete learner profile, progress benchmarks, and activity records.
+              Download a machine-readable JSON copy of your complete learner profile, progress
+              benchmarks, and activity records.
             </p>
             <button
               onClick={handleExportData}
@@ -179,7 +206,8 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
               Manage Conversation Transcripts
             </h3>
             <p className="text-[10.5px] text-stone-500 dark:text-stone-400 leading-tight">
-              Erase cached dialogue and speaking session transcripts while keeping your XP, streak, and badges intact.
+              Erase cached dialogue and speaking session transcripts while keeping your XP, streak,
+              and badges intact.
             </p>
             {clearedNotice ? (
               <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
@@ -200,7 +228,9 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({
 
           {/* Section 4: Data Privacy Notice */}
           <div className="p-3 bg-stone-100 dark:bg-stone-900/60 rounded-2xl border border-stone-200 dark:border-white/5 text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
-            🛡️ <strong>Data Privacy Guarantee:</strong> SultiAI adheres to the Philippine Data Privacy Act of 2012 (RA 10173). All speech telemetry and conversation transcripts are encrypted and never shared with third parties.
+            🛡️ <strong>Data Privacy Guarantee:</strong> SultiAI adheres to the Philippine Data
+            Privacy Act of 2012 (RA 10173). All speech telemetry and conversation transcripts are
+            encrypted and never shared with third parties.
           </div>
         </div>
 

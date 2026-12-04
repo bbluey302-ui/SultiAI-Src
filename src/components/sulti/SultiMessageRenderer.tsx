@@ -1,8 +1,19 @@
 import React, { useState } from 'react';
-import { 
-  Volume2, Copy, Check, ExternalLink, MapPin, Sparkles, 
-  CheckCircle2, XCircle, Lightbulb, BookOpen, AlertTriangle, 
-  RotateCcw, Code, Table as TableIcon 
+import {
+  Volume2,
+  Copy,
+  Check,
+  ExternalLink,
+  MapPin,
+  Sparkles,
+  CheckCircle2,
+  XCircle,
+  Lightbulb,
+  BookOpen,
+  AlertTriangle,
+  RotateCcw,
+  Code,
+  Table as TableIcon,
 } from 'lucide-react';
 import { speakBisaya } from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
@@ -13,7 +24,13 @@ interface SultiMessageRendererProps {
   phoneticGuide?: string;
   role?: 'user' | 'assistant' | 'system';
   targetLanguage?: string;
-  vocabularyBreakdown?: { term?: string; bisaya?: string; meaning?: string; english?: string; pos?: string }[];
+  vocabularyBreakdown?: {
+    term?: string;
+    bisaya?: string;
+    meaning?: string;
+    english?: string;
+    pos?: string;
+  }[];
   corrections?: {
     original?: string;
     improved?: string;
@@ -100,7 +117,10 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
         ].join('\n');
 
         elements.push(
-          <div key={`table-${keyIdx}`} className="my-2.5 w-full max-w-full overflow-hidden rounded-xl border border-line bg-elevated/50">
+          <div
+            key={`table-${keyIdx}`}
+            className="my-2.5 w-full max-w-full overflow-hidden rounded-xl border border-line bg-elevated/50"
+          >
             <div className="flex items-center justify-between gap-2 border-b border-line bg-elevated px-3 py-1.5 text-[11px] font-mono font-semibold text-muted">
               <span className="flex items-center gap-1.5">
                 <TableIcon className="h-3.5 w-3.5 text-brand" />
@@ -113,7 +133,11 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
                 title="Copy table as Markdown"
                 aria-label="Copy table as Markdown"
               >
-                {copiedTable ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                {copiedTable ? (
+                  <Check className="h-3 w-3 text-emerald-500" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
                 <span>{copiedTable ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
@@ -122,7 +146,10 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
                 <thead>
                   <tr className="bg-surface">
                     {tableHeaders.map((th, hIdx) => (
-                      <th key={hIdx} className="whitespace-nowrap border-b border-line p-2 font-bold text-ink">
+                      <th
+                        key={hIdx}
+                        className="whitespace-nowrap border-b border-line p-2 font-bold text-ink"
+                      >
                         {th.trim()}
                       </th>
                     ))}
@@ -154,7 +181,10 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
 
       // Table row detection (| col1 | col2 |)
       if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
-        const cells = line.split('|').map((s) => s.trim()).filter((s, idx, arr) => idx > 0 && idx < arr.length - 1);
+        const cells = line
+          .split('|')
+          .map((s) => s.trim())
+          .filter((s, idx, arr) => idx > 0 && idx < arr.length - 1);
         // Skip separator row (|---|---|)
         if (cells.every((c) => /^[-:]+$/.test(c))) {
           continue;
@@ -173,7 +203,10 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
       // Headings
       if (line.startsWith('### ')) {
         elements.push(
-          <h4 key={i} className="mt-2.5 mb-1 text-[13px] font-bold font-display text-brand sm:text-sm">
+          <h4
+            key={i}
+            className="mt-2.5 mb-1 text-[13px] font-bold font-display text-brand sm:text-sm"
+          >
             {parseInlineFormatting(line.replace('### ', ''))}
           </h4>
         );
@@ -181,7 +214,10 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
       }
       if (line.startsWith('## ')) {
         elements.push(
-          <h3 key={i} className="mt-3 mb-1.5 text-sm font-extrabold font-display text-ink sm:text-[15px]">
+          <h3
+            key={i}
+            className="mt-3 mb-1.5 text-sm font-extrabold font-display text-ink sm:text-[15px]"
+          >
             {parseInlineFormatting(line.replace('## ', ''))}
           </h3>
         );
@@ -199,7 +235,10 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
       // Blockquote (> ...)
       if (line.startsWith('> ')) {
         elements.push(
-          <blockquote key={i} className="my-1.5 rounded-r-lg border-l-2 border-brand bg-brand-soft py-1 pl-3 text-[13px] italic text-muted">
+          <blockquote
+            key={i}
+            className="my-1.5 rounded-r-lg border-l-2 border-brand bg-brand-soft py-1 pl-3 text-[13px] italic text-muted"
+          >
             {parseInlineFormatting(line.replace('> ', ''))}
           </blockquote>
         );
@@ -210,8 +249,13 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
       if (/^[-*]\s+/.test(line)) {
         const text = line.replace(/^[-*]\s+/, '');
         elements.push(
-          <div key={i} className="my-0.5 flex items-start gap-2 text-[13.5px] leading-relaxed text-ink">
-            <span className="mt-0.5 shrink-0 font-bold text-brand" aria-hidden>•</span>
+          <div
+            key={i}
+            className="my-0.5 flex items-start gap-2 text-[13.5px] leading-relaxed text-ink"
+          >
+            <span className="mt-0.5 shrink-0 font-bold text-brand" aria-hidden>
+              •
+            </span>
             <span className="min-w-0">{parseInlineFormatting(text)}</span>
           </div>
         );
@@ -223,7 +267,10 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
         const match = line.match(/^(\d+)\.\s+(.*)/);
         if (match) {
           elements.push(
-            <div key={i} className="my-1 flex items-start gap-2 text-[13.5px] leading-relaxed text-ink">
+            <div
+              key={i}
+              className="my-1 flex items-start gap-2 text-[13.5px] leading-relaxed text-ink"
+            >
               <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand-soft font-mono text-[10px] font-bold text-brand">
                 {match[1]}
               </span>
@@ -256,7 +303,11 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
     const parts = text.split(/(\*\*.*?\*\*|\*.*?\*|`[^`]+`)/g);
     return parts.map((part, index) => {
       if (part.startsWith('**') && part.endsWith('**')) {
-        return <strong key={index} className="font-bold text-ink">{part.slice(2, -2)}</strong>;
+        return (
+          <strong key={index} className="font-bold text-ink">
+            {part.slice(2, -2)}
+          </strong>
+        );
       }
       if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
         return (
@@ -269,7 +320,11 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
         );
       }
       if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
-        return <em key={index} className="italic text-brand">{part.slice(1, -1)}</em>;
+        return (
+          <em key={index} className="italic text-brand">
+            {part.slice(1, -1)}
+          </em>
+        );
       }
       return part;
     });
@@ -280,9 +335,7 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
       {/* Primary Message Content */}
       <div className="min-w-0 text-[13.5px] leading-relaxed sm:text-sm">
         <div
-          className={`relative min-w-0 ${
-            contentVisible ? '' : 'max-h-[7.5rem] overflow-hidden'
-          }`}
+          className={`relative min-w-0 ${contentVisible ? '' : 'max-h-[7.5rem] overflow-hidden'}`}
         >
           {renderFormattedMarkdown(content)}
           {!contentVisible && (
@@ -513,7 +566,11 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
               className="flex items-center gap-1 transition-colors hover:text-white"
               aria-label="Copy code"
             >
-              {copiedCode ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+              {copiedCode ? (
+                <Check className="h-3 w-3 text-emerald-400" />
+              ) : (
+                <Copy className="h-3 w-3" />
+              )}
               <span>{copiedCode ? 'Copied' : 'Copy'}</span>
             </button>
           </div>

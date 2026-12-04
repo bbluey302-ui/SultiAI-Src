@@ -8,10 +8,6 @@ const schema = getSchema();
 
 const router = Router();
 
-interface AuthRequest extends Omit<Request, 'user'> {
-  user?: { id: number; email: string };
-}
-
 const DAILY_CHALLENGES = [
   {
     id: 'daily_1',
@@ -105,10 +101,10 @@ async function getCompletedIds(userId: number, type: 'daily' | 'weekly', sinceDa
   return new Set(rows.map((r: any) => r.challengeId));
 }
 
-router.get('/daily', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.get('/daily', authMiddleware, async (req: Request, res: Response) => {
   try {
     const today = new Date().toISOString().split('T')[0];
-    const completedIds = await getCompletedIds(req.user!.id, 'daily', today);
+    const completedIds = await getCompletedIds(req.user!.userId, 'daily', today);
     const challenges = DAILY_CHALLENGES.map((c) => ({
       ...c,
       completed: completedIds.has(c.id),
@@ -120,10 +116,10 @@ router.get('/daily', authMiddleware, async (req: AuthRequest, res: Response) => 
   }
 });
 
-router.get('/weekly', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.get('/weekly', authMiddleware, async (req: Request, res: Response) => {
   try {
     const weekStart = getWeekStart();
-    const completedIds = await getCompletedIds(req.user!.id, 'weekly', weekStart);
+    const completedIds = await getCompletedIds(req.user!.userId, 'weekly', weekStart);
     const challenges = WEEKLY_CHALLENGES.map((c) => ({
       ...c,
       completed: completedIds.has(c.id),
@@ -175,10 +171,10 @@ async function verifyCompletion(
   return true; // not yet verifiable server-side; trust the client's claim
 }
 
-router.post('/:id/complete', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/:id/complete', authMiddleware, async (req: Request, res: Response) => {
   try {
-    const challengeId = req.params.id;
-    const userId = req.user!.id;
+    const challengeId = String(req.params.id);
+    const userId = req.user!.userId;
     const now = new Date().toISOString();
     const today = now.split('T')[0];
     const type: 'daily' | 'weekly' = challengeId.startsWith('weekly') ? 'weekly' : 'daily';

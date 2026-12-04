@@ -105,7 +105,7 @@ router.get('/variations', authMiddleware, async (req: Request, res: Response) =>
 
 router.put('/:id/verify', authMiddleware, async (req: Request, res: Response) => {
   try {
-    const wordId = parseInt(req.params.id);
+    const wordId = parseInt(String(req.params.id));
     const { status } = req.body || {};
     if (!status || !['approved', 'rejected'].includes(status)) {
       res.status(400).json({ error: 'Status must be "approved" or "rejected"' });

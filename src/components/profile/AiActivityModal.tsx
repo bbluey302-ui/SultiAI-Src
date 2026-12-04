@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { X, Bot, Mic, MessageSquare, Clock, Award, Shield, Sparkles, ArrowRight, ExternalLink } from 'lucide-react';
+import {
+  X,
+  Bot,
+  Mic,
+  MessageSquare,
+  Clock,
+  Award,
+  Shield,
+  Sparkles,
+  ArrowRight,
+  ExternalLink,
+} from 'lucide-react';
 import { fetchUserConversations, fetchUserVoiceSessions } from '../../services/aiHubService';
 import { AiConversation, AiVoiceSession } from '../../types/aiHub';
 import { resolveCoach } from '../../services/customAgentsService';
@@ -52,7 +63,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="ai-activity-title"
@@ -64,7 +75,10 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
               <Bot className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="ai-activity-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="ai-activity-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 AI Coach & Voice History
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -134,7 +148,8 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
                     No Voice Sessions Yet
                   </h4>
                   <p className="text-xs text-stone-500 dark:text-stone-400 max-w-xs mx-auto">
-                    Start a 2-minute live speaking practice with Coach Jen or Coach Adam to receive Whisper acoustic evaluation.
+                    Start a 2-minute live speaking practice with Coach Jen or Coach Adam to receive
+                    Whisper acoustic evaluation.
                   </p>
                 </div>
                 <button
@@ -161,7 +176,10 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <img
-                            src={coach?.avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=260&q=80'}
+                            src={
+                              coach?.avatar ||
+                              'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=260&q=80'
+                            }
                             alt={coach?.name || 'Coach'}
                             className="w-8 h-8 rounded-full object-cover"
                           />
@@ -201,68 +219,70 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
                 })}
               </div>
             )
-          ) : (
-            conversations.length === 0 ? (
-              <div className="py-10 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 mx-auto flex items-center justify-center text-xl">
-                  💬
-                </div>
-                <div className="space-y-1">
-                  <h4 className="font-display font-black text-sm text-stone-900 dark:text-white">
-                    No Chat History Yet
-                  </h4>
-                  <p className="text-xs text-stone-500 dark:text-stone-400 max-w-xs mx-auto">
-                    Roleplay market bargaining, asking directions, or daily greetings with our BERT NLP-guided AI coaches.
-                  </p>
-                </div>
-                <button
-                  onClick={() => {
-                    sounds.playTap();
-                    onClose();
-                    onOpenSultiChat();
-                  }}
-                  className="px-4 py-2 rounded-xl bg-teal-500 text-stone-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-md cursor-pointer"
-                >
-                  <Bot className="w-3.5 h-3.5" />
-                  <span>Open Sulti AI Hub</span>
-                </button>
+          ) : conversations.length === 0 ? (
+            <div className="py-10 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 mx-auto flex items-center justify-center text-xl">
+                💬
               </div>
-            ) : (
-              <div className="space-y-2.5">
-                {conversations.map((c) => {
-                  const coach = resolveCoach(c.agentId);
-                  return (
-                    <div
-                      key={c.id}
-                      onClick={() => {
-                        sounds.playTap();
-                        onClose();
-                        onOpenSultiChat(c.title);
-                      }}
-                      className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 hover:border-teal-400/50 cursor-pointer transition-all flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <img
-                          src={coach?.avatar || 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=260&q=80'}
-                          alt={coach?.name || 'Coach'}
-                          className="w-8 h-8 rounded-full object-cover shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <div className="font-display font-black text-xs text-stone-900 dark:text-white truncate">
-                            {c.title}
-                          </div>
-                          <div className="text-[10px] text-stone-500 dark:text-stone-400 truncate">
-                            {coach?.name} · {c.messageCount} messages · {c.targetLanguage}
-                          </div>
+              <div className="space-y-1">
+                <h4 className="font-display font-black text-sm text-stone-900 dark:text-white">
+                  No Chat History Yet
+                </h4>
+                <p className="text-xs text-stone-500 dark:text-stone-400 max-w-xs mx-auto">
+                  Roleplay market bargaining, asking directions, or daily greetings with our BERT
+                  NLP-guided AI coaches.
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  sounds.playTap();
+                  onClose();
+                  onOpenSultiChat();
+                }}
+                className="px-4 py-2 rounded-xl bg-teal-500 text-stone-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-md cursor-pointer"
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>Open Sulti AI Hub</span>
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {conversations.map((c) => {
+                const coach = resolveCoach(c.agentId);
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => {
+                      sounds.playTap();
+                      onClose();
+                      onOpenSultiChat(c.title);
+                    }}
+                    className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 hover:border-teal-400/50 cursor-pointer transition-all flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src={
+                          coach?.avatar ||
+                          'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=260&q=80'
+                        }
+                        alt={coach?.name || 'Coach'}
+                        className="w-8 h-8 rounded-full object-cover shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <div className="font-display font-black text-xs text-stone-900 dark:text-white truncate">
+                          {c.title}
+                        </div>
+                        <div className="text-[10px] text-stone-500 dark:text-stone-400 truncate">
+                          {coach?.name} · {c.messageCount} messages · {c.targetLanguage}
                         </div>
                       </div>
-
-                      <ArrowRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                     </div>
-                  );
-                })}
-              </div>
-            )
+
+                    <ArrowRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
 

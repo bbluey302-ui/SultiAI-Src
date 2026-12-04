@@ -4,7 +4,10 @@ import { sounds } from '../../utils/soundEffects';
 
 export type ExperienceAccent = 'brand' | 'cyan' | 'teal';
 
-const ACCENT: Record<ExperienceAccent, { tile: string; badge: string; action: string; hoverBorder: string }> = {
+const ACCENT: Record<
+  ExperienceAccent,
+  { tile: string; badge: string; action: string; hoverBorder: string }
+> = {
   brand: {
     tile: 'border-brand/20 bg-brand/10 text-brand',
     badge: 'border-brand/20 bg-brand/10 text-brand',
@@ -81,7 +84,10 @@ export const FeaturedExperienceCard: React.FC<FeaturedExperienceCardProps> = ({
 
     <span className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-12)] bg-brand px-4 text-sm font-bold text-on-brand shadow-[var(--shadow-1)] transition-transform group-active:scale-[0.99]">
       {actionLabel}
-      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+      <ArrowRight
+        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
     </span>
   </button>
 );
@@ -217,7 +223,10 @@ export const ExperienceRow: React.FC<ExperienceRowProps> = ({
           className={`hidden shrink-0 items-center gap-1 text-[11px] font-bold sm:flex ${theme.action}`}
         >
           {actionLabel}
-          <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
+          <ArrowRight
+            className="h-3 w-3 transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
         </span>
       )}
       <ChevronRight

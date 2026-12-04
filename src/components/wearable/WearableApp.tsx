@@ -58,11 +58,7 @@ interface WearableAppProps {
   onWearableLogout?: () => void;
 }
 
-type WearableScreen =
-  | 'menu'
-  | 'talking_ai'
-  | 'settings'
-  | 'watch_face';
+type WearableScreen = 'menu' | 'talking_ai' | 'settings' | 'watch_face';
 
 type ChatTurn = { role: 'user' | 'assistant'; content: string };
 type WatchedLanguage = 'adam' | 'jen' | 'kevin' | 'mika' | 'gentech';
@@ -70,10 +66,30 @@ type WatchedLanguage = 'adam' | 'jen' | 'kevin' | 'mika' | 'gentech';
 const WATCH_THEME_LIST: { id: WatchTheme; label: string; desc: string; swatch: string }[] = [
   { id: 'dark', label: 'Dark', desc: 'Deep navy', swatch: '#04121c' },
   { id: 'light', label: 'Light', desc: 'Bright surface', swatch: '#f4fbfa' },
-  { id: 'system', label: 'System', desc: 'Device default', swatch: 'linear-gradient(135deg,#04121c 50%,#f4fbfa 50%)' },
-  { id: 'ocean', label: 'Ocean', desc: 'Sea blue', swatch: 'linear-gradient(160deg,#021b3a,#05547a)' },
-  { id: 'sunset', label: 'Sunset', desc: 'Warm dusk', swatch: 'linear-gradient(160deg,#2b0a3d,#a8324a)' },
-  { id: 'forest', label: 'Forest', desc: 'Emerald', swatch: 'linear-gradient(160deg,#04180f,#14532d)' },
+  {
+    id: 'system',
+    label: 'System',
+    desc: 'Device default',
+    swatch: 'linear-gradient(135deg,#04121c 50%,#f4fbfa 50%)',
+  },
+  {
+    id: 'ocean',
+    label: 'Ocean',
+    desc: 'Sea blue',
+    swatch: 'linear-gradient(160deg,#021b3a,#05547a)',
+  },
+  {
+    id: 'sunset',
+    label: 'Sunset',
+    desc: 'Warm dusk',
+    swatch: 'linear-gradient(160deg,#2b0a3d,#a8324a)',
+  },
+  {
+    id: 'forest',
+    label: 'Forest',
+    desc: 'Emerald',
+    swatch: 'linear-gradient(160deg,#04180f,#14532d)',
+  },
   { id: 'neon', label: 'Neon', desc: 'Cyber glow', swatch: '#0a0014' },
   { id: 'amoled', label: 'AMOLED', desc: 'Pure black', swatch: '#000000' },
 ];
@@ -187,11 +203,7 @@ export const WearableApp: React.FC<WearableAppProps> = ({
       if (isSimulated) {
         hasRegisteredDeviceRef.current = true;
         try {
-          await registerWearableDevice(
-            deviceKeyRef.current,
-            'Simulated Wearable Preview',
-            true
-          );
+          await registerWearableDevice(deviceKeyRef.current, 'Simulated Wearable Preview', true);
         } catch {
           // non-blocking
         }
@@ -257,39 +269,35 @@ export const WearableApp: React.FC<WearableAppProps> = ({
     };
   }, []);
 
-  const playTts = useCallback(
-    async (text: string, lang: string, force = false) => {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-      if (!force && prefsRef.current.voicePlayback === false) return;
-      if (!languageSupportsTts(lang)) {
-        setVoiceNotice(`Voice playback is not available for ${languageLabel(lang)}. The text is shown instead.`);
-        return;
-      }
-      setVoiceNotice(null);
-      setSpeaking(true);
-      try {
-        const preferred = prefsRef.current.preferredVoice || 'adam';
-        const agentId = isWearableVoice(preferred) ? preferred : 'adam';
-        await speakBisaya(trimmed, 0.9, lang, agentId);
-      } finally {
-        if (mountedRef.current) setSpeaking(false);
-      }
-    },
-    []
-  );
+  const playTts = useCallback(async (text: string, lang: string, force = false) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    if (!force && prefsRef.current.voicePlayback === false) return;
+    if (!languageSupportsTts(lang)) {
+      setVoiceNotice(
+        `Voice playback is not available for ${languageLabel(lang)}. The text is shown instead.`
+      );
+      return;
+    }
+    setVoiceNotice(null);
+    setSpeaking(true);
+    try {
+      const preferred = prefsRef.current.preferredVoice || 'adam';
+      const agentId = isWearableVoice(preferred) ? preferred : 'adam';
+      await speakBisaya(trimmed, 0.9, lang, agentId);
+    } finally {
+      if (mountedRef.current) setSpeaking(false);
+    }
+  }, []);
 
-  const updatePreferences = useCallback(
-    (patch: Partial<WearablePreferences>) => {
-      const nextPrefs = { ...prefsRef.current, ...patch };
-      setPrefs(nextPrefs);
-      broadcastWearablePreferences(nextPrefs);
-      saveWearablePreferences(nextPrefs).catch(() => {
-        // ignore
-      });
-    },
-    []
-  );
+  const updatePreferences = useCallback((patch: Partial<WearablePreferences>) => {
+    const nextPrefs = { ...prefsRef.current, ...patch };
+    setPrefs(nextPrefs);
+    broadcastWearablePreferences(nextPrefs);
+    saveWearablePreferences(nextPrefs).catch(() => {
+      // ignore
+    });
+  }, []);
 
   const appendTurn = useCallback((userText: string, assistantText: string) => {
     turnsRef.current = [
@@ -516,7 +524,6 @@ export const WearableApp: React.FC<WearableAppProps> = ({
     });
   };
 
-
   const handleSelectWatchTheme = async (theme: WatchTheme) => {
     const nextPrefs = { ...prefsRef.current, watchTheme: theme };
     setPrefs(nextPrefs);
@@ -633,12 +640,20 @@ export const WearableApp: React.FC<WearableAppProps> = ({
         style={{ background: themeTokens.bg, color: themeTokens.fg }}
         className="min-h-screen w-full flex items-center justify-center p-4 overflow-y-auto"
       >
-        <div className="w-full max-w-xs rounded-3xl border p-6 flex flex-col items-center gap-4 text-center"
+        <div
+          className="w-full max-w-xs rounded-3xl border p-6 flex flex-col items-center gap-4 text-center"
           style={{ borderColor: themeTokens.border, background: `${themeTokens.bg}cc` }}
         >
           <div className="flex items-center justify-center gap-1.5">
-            <img src={ASSETS.logo} alt="" className="w-7 h-7 rounded-lg object-cover border border-brand/30" />
-            <span className="font-display font-black tracking-tight text-sm" style={{ color: accentHex }}>
+            <img
+              src={ASSETS.logo}
+              alt=""
+              className="w-7 h-7 rounded-lg object-cover border border-brand/30"
+            />
+            <span
+              className="font-display font-black tracking-tight text-sm"
+              style={{ color: accentHex }}
+            >
               Sulti<span className="text-brand">AI</span>
             </span>
           </div>
@@ -694,7 +709,10 @@ export const WearableApp: React.FC<WearableAppProps> = ({
                 alt=""
                 className="w-6 h-6 rounded-lg object-cover border border-brand/30"
               />
-              <span className="font-display font-black tracking-tight text-[13px] leading-none" style={{ color: accentHex }}>
+              <span
+                className="font-display font-black tracking-tight text-[13px] leading-none"
+                style={{ color: accentHex }}
+              >
                 Sulti<span className="text-brand">AI</span>
               </span>
             </div>
@@ -780,17 +798,19 @@ export const WearableApp: React.FC<WearableAppProps> = ({
               </div>
 
               <AvatarComponent
-                state={!isOnline
-                  ? 'disconnected'
-                  : error
-                  ? 'error'
-                  : recording
-                  ? 'listening'
-                  : processing
-                  ? 'thinking'
-                  : speaking
-                  ? 'speaking'
-                  : 'idle'}
+                state={
+                  !isOnline
+                    ? 'disconnected'
+                    : error
+                      ? 'error'
+                      : recording
+                        ? 'listening'
+                        : processing
+                          ? 'thinking'
+                          : speaking
+                            ? 'speaking'
+                            : 'idle'
+                }
                 accentHex={accentHex}
                 size="md"
                 motion={prefs.orbMotion || 'full'}
@@ -805,13 +825,16 @@ export const WearableApp: React.FC<WearableAppProps> = ({
                 </p>
               )}
 
-              {error && <p className="text-[9px] text-rose-400 text-center leading-tight">{error}</p>}
+              {error && (
+                <p className="text-[9px] text-rose-400 text-center leading-tight">{error}</p>
+              )}
               {voiceNotice && !error && (
                 <p className="text-[8px] text-amber-300 text-center leading-tight">{voiceNotice}</p>
               )}
               {transcript && !error && (
                 <p className="text-[9px] opacity-65 text-center line-clamp-2 leading-tight">
-                  {mode === 'talk_and_translate' ? `${languageLabel(sourceLang)}: ` : ''}“{transcript}”
+                  {mode === 'talk_and_translate' ? `${languageLabel(sourceLang)}: ` : ''}“
+                  {transcript}”
                 </p>
               )}
               {outputText && !error && (
@@ -820,7 +843,9 @@ export const WearableApp: React.FC<WearableAppProps> = ({
                     {outputText}
                   </p>
                   {outputTranslation && (
-                    <p className="text-[9px] opacity-60 line-clamp-3 leading-tight">{outputTranslation}</p>
+                    <p className="text-[9px] opacity-60 line-clamp-3 leading-tight">
+                      {outputTranslation}
+                    </p>
                   )}
                   <button
                     type="button"

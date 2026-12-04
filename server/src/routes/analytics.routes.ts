@@ -4,15 +4,11 @@ import { authMiddleware } from '../middleware/auth';
 
 const router = Router();
 
-interface AuthRequest extends Omit<Request, 'user'> {
-  user?: { id: number; email: string };
-}
-
-router.get('/learning', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.get('/learning', authMiddleware, async (req: Request, res: Response) => {
   try {
     const { getDb } = await import('../db/connection');
     const db = getDb();
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const rows = await (db as any).all(sql`
       SELECT
         COALESCE(SUM(lp.completion_percent), 0) as total_progress,
@@ -30,11 +26,11 @@ router.get('/learning', authMiddleware, async (req: AuthRequest, res: Response) 
   }
 });
 
-router.get('/weekly', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.get('/weekly', authMiddleware, async (req: Request, res: Response) => {
   try {
     const { getDb } = await import('../db/connection');
     const db = getDb();
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
     const sessions = await (db as any).all(sql`
       SELECT DATE(started_at) as date, COUNT(*) as sessions, COALESCE(SUM(xp_earned), 0) as xp
@@ -49,11 +45,11 @@ router.get('/weekly', authMiddleware, async (req: AuthRequest, res: Response) =>
   }
 });
 
-router.get('/streak', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.get('/streak', authMiddleware, async (req: Request, res: Response) => {
   try {
     const { getDb } = await import('../db/connection');
     const db = getDb();
-    const userId = req.user!.id;
+    const userId = req.user!.userId;
     const sessions = (await (db as any).all(sql`
       SELECT DISTINCT DATE(started_at) as date
       FROM tutor_sessions

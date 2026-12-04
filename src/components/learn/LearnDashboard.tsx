@@ -30,13 +30,15 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
   const [courseCategoryFilter, setCourseCategoryFilter] = useLearningLanguage();
 
   // Filter courses by selected language category
-  const filteredCourses = courses.filter((course) => course.languageCategory === courseCategoryFilter);
+  const filteredCourses = courses.filter(
+    (course) => course.languageCategory === courseCategoryFilter
+  );
 
   // Certificate is shown only for the language that legitimately earned it.
   const certificateReady = Boolean(
     certificate &&
-      (certificate.eligible || certificate.code) &&
-      certificate.language === courseCategoryFilter
+    (certificate.eligible || certificate.code) &&
+    certificate.language === courseCategoryFilter
   );
 
   // Tutor Hub State
@@ -72,10 +74,7 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
         </div>
 
         {/* Shared Learning Language Selector */}
-        <LearningLanguageSelector
-          value={courseCategoryFilter}
-          onChange={setCourseCategoryFilter}
-        />
+        <LearningLanguageSelector value={courseCategoryFilter} onChange={setCourseCategoryFilter} />
 
         {/* Dynamic Categorized Course Cards with Rich Roadmap Previews */}
         <div className="space-y-3">
@@ -84,8 +83,8 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
               courseItem.languageCategory === 'filipino'
                 ? '🇵🇭'
                 : courseItem.languageCategory === 'english'
-                ? '🌎'
-                : '🇵🇭';
+                  ? '🌎'
+                  : '🇵🇭';
 
             return (
               <div
@@ -170,7 +169,9 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
                   </div>
 
                   <div className="flex items-center justify-between text-[11px] font-mono text-stone-400">
-                    <span>{courseItem.totalLessons} Lessons · {courseItem.estimatedHours}</span>
+                    <span>
+                      {courseItem.totalLessons} Lessons · {courseItem.estimatedHours}
+                    </span>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -216,7 +217,8 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
                 {certificate?.code ? 'Verified Certificate' : 'Certificate Ready'}
               </span>
               <p className="font-display font-black text-xs text-stone-900 dark:text-white truncate">
-                {certificate?.completedChallenges || 0} / {certificate?.totalChallenges || 0} challenges verified
+                {certificate?.completedChallenges || 0} / {certificate?.totalChallenges || 0}{' '}
+                challenges verified
               </p>
             </div>
           </div>

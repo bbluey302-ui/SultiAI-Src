@@ -22,7 +22,9 @@ export function initSentry(): void {
 }
 
 export function sentryErrorHandler() {
-  return Sentry.Handlers?.errorHandler?.() ?? ((_err: any, _req: any, _res: any, next: any) => next());
+  return (
+    (Sentry as any).Handlers?.errorHandler?.() ?? ((_err: any, _req: any, _res: any, next: any) => next())
+  );
 }
 
 export function captureException(error: Error, context?: Record<string, any>): void {

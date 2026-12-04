@@ -141,8 +141,8 @@ export const AgentSettingsSheet: React.FC<AgentSettingsSheetProps> = ({ onClose 
                 Speak Bisaya, then English
               </span>
               <span className="block text-[10.5px] text-stone-500 dark:text-stone-400 leading-snug mt-0.5">
-                The coach speaks the target language, then its English translation, and
-                shows key words with meanings.
+                The coach speaks the target language, then its English translation, and shows key
+                words with meanings.
               </span>
             </span>
             <span

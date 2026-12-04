@@ -99,7 +99,9 @@ export async function chat(req: Request, res: Response): Promise<void> {
         sessionId = String(id);
       }
     } catch (err) {
-      logger.warn('Session persistence failed (chat still succeeded)', { error: (err as Error).message });
+      logger.warn('Session persistence failed (chat still succeeded)', {
+        error: (err as Error).message,
+      });
     }
 
     try {
@@ -127,7 +129,10 @@ export async function chat(req: Request, res: Response): Promise<void> {
       'Chat response generated'
     );
   } catch (err) {
-    logger.error('Tutor chat error', { error: (err as Error).message, stack: (err as Error).stack });
+    logger.error('Tutor chat error', {
+      error: (err as Error).message,
+      stack: (err as Error).stack,
+    });
     errors.aiError(res, `Tutor chat failed: ${(err as Error).message}`);
   }
 }

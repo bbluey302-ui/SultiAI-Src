@@ -53,16 +53,8 @@ export const SultiOrb: React.FC<SultiOrbProps> = ({
   }, []);
 
   const baseColor = ACCENT_STYLES[accent]?.color || ACCENT_STYLES.turquoise.color;
-  const color =
-    accentColor && /^#[0-9a-f]{3,8}$/i.test(accentColor)
-      ? accentColor
-      : baseColor;
-  const stateColor =
-    state === 'error'
-      ? '#fb7185'
-      : state === 'disconnected'
-        ? '#78716c'
-        : color;
+  const color = accentColor && /^#[0-9a-f]{3,8}$/i.test(accentColor) ? accentColor : baseColor;
+  const stateColor = state === 'error' ? '#fb7185' : state === 'disconnected' ? '#78716c' : color;
   const paused = pageHidden || motion === 'calm';
 
   const style = {
@@ -129,15 +121,51 @@ export const SultiOrb: React.FC<SultiOrbProps> = ({
 
         {state === 'error' ? (
           <>
-            <path d="M20 38 L36 47 M36 38 L20 47" fill="none" stroke="#fb7185" strokeWidth="4.4" strokeLinecap="round" />
-            <path d="M64 38 L80 47 M80 38 L64 47" fill="none" stroke="#fb7185" strokeWidth="4.4" strokeLinecap="round" />
-            <path d="M35 74 Q50 62 65 74" fill="none" stroke="#fb7185" strokeWidth="4" strokeLinecap="round" />
+            <path
+              d="M20 38 L36 47 M36 38 L20 47"
+              fill="none"
+              stroke="#fb7185"
+              strokeWidth="4.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M64 38 L80 47 M80 38 L64 47"
+              fill="none"
+              stroke="#fb7185"
+              strokeWidth="4.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M35 74 Q50 62 65 74"
+              fill="none"
+              stroke="#fb7185"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
           </>
         ) : state === 'disconnected' ? (
           <>
-            <path d="M18 43 Q29 36 40 43" fill="none" stroke="#a8a29e" strokeWidth="3.4" strokeLinecap="round" />
-            <path d="M60 43 Q71 36 82 43" fill="none" stroke="#a8a29e" strokeWidth="3.4" strokeLinecap="round" />
-            <path d="M38 70 H62" fill="none" stroke="#a8a29e" strokeWidth="3.4" strokeLinecap="round" />
+            <path
+              d="M18 43 Q29 36 40 43"
+              fill="none"
+              stroke="#a8a29e"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M60 43 Q71 36 82 43"
+              fill="none"
+              stroke="#a8a29e"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M38 70 H62"
+              fill="none"
+              stroke="#a8a29e"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
           </>
         ) : (
           <>
@@ -163,20 +191,54 @@ export const SultiOrb: React.FC<SultiOrbProps> = ({
               {/* Almond-shaped eyes with a luminous iris. */}
               <path d="M17 44 Q28 32 41 44 Q29 54 17 44 Z" fill={`url(#${uid}-white)`} />
               <path d="M59 44 Q72 32 83 44 Q71 54 59 44 Z" fill={`url(#${uid}-white)`} />
-              <path d="M17 44 Q28 32 41 44" fill="none" stroke="#04413f" strokeWidth="2.4" strokeLinecap="round" />
-              <path d="M59 44 Q72 32 83 44" fill="none" stroke="#04413f" strokeWidth="2.4" strokeLinecap="round" />
+              <path
+                d="M17 44 Q28 32 41 44"
+                fill="none"
+                stroke="#04413f"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M59 44 Q72 32 83 44"
+                fill="none"
+                stroke="#04413f"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
 
               <g transform={state === 'thinking' ? 'translate(3 -3)' : undefined}>
-                <circle cx="30" cy="43" r={state === 'listening' ? 6.8 : 6.1} fill={`url(#${uid}-iris)`} />
-                <circle cx="70" cy="43" r={state === 'listening' ? 6.8 : 6.1} fill={`url(#${uid}-iris)`} />
+                <circle
+                  cx="30"
+                  cy="43"
+                  r={state === 'listening' ? 6.8 : 6.1}
+                  fill={`url(#${uid}-iris)`}
+                />
+                <circle
+                  cx="70"
+                  cy="43"
+                  r={state === 'listening' ? 6.8 : 6.1}
+                  fill={`url(#${uid}-iris)`}
+                />
                 <circle cx="30" cy="43" r="3.1" fill="#031f24" />
                 <circle cx="70" cy="43" r="3.1" fill="#031f24" />
                 <circle cx="32" cy="40.6" r="1.7" fill="#ffffff" opacity="0.95" />
                 <circle cx="72" cy="40.6" r="1.7" fill="#ffffff" opacity="0.95" />
               </g>
 
-              <path d="M18 44 Q28 37 40 44" fill="none" stroke="#021b20" strokeWidth="1.4" opacity="0.55" />
-              <path d="M60 44 Q72 37 82 44" fill="none" stroke="#021b20" strokeWidth="1.4" opacity="0.55" />
+              <path
+                d="M18 44 Q28 37 40 44"
+                fill="none"
+                stroke="#021b20"
+                strokeWidth="1.4"
+                opacity="0.55"
+              />
+              <path
+                d="M60 44 Q72 37 82 44"
+                fill="none"
+                stroke="#021b20"
+                strokeWidth="1.4"
+                opacity="0.55"
+              />
             </g>
 
             {state === 'speaking' ? (
@@ -193,9 +255,28 @@ export const SultiOrb: React.FC<SultiOrbProps> = ({
               <circle cx="50" cy="69" r="4.4" fill={stateColor} filter={`url(#${uid}-soft-glow)`} />
             ) : state === 'thinking' ? (
               <>
-                <path d="M39 69 H61" fill="none" stroke={stateColor} strokeWidth="4" strokeLinecap="round" />
-                <circle cx="68" cy="69" r="2" fill={stateColor} className="sulti-orb-thinking-dot" />
-                <circle cx="74" cy="69" r="1.6" fill={stateColor} className="sulti-orb-thinking-dot" style={{ animationDelay: '0.3s' }} />
+                <path
+                  d="M39 69 H61"
+                  fill="none"
+                  stroke={stateColor}
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <circle
+                  cx="68"
+                  cy="69"
+                  r="2"
+                  fill={stateColor}
+                  className="sulti-orb-thinking-dot"
+                />
+                <circle
+                  cx="74"
+                  cy="69"
+                  r="1.6"
+                  fill={stateColor}
+                  className="sulti-orb-thinking-dot"
+                  style={{ animationDelay: '0.3s' }}
+                />
               </>
             ) : (
               <path

@@ -13,28 +13,37 @@ export const DialectModal: React.FC<DialectModalProps> = ({
   onSelect,
   onClose,
 }) => {
-  const dialects: { id: TargetDialect; name: string; region: string; description: string; sample: string }[] = [
+  const dialects: {
+    id: TargetDialect;
+    name: string;
+    region: string;
+    description: string;
+    sample: string;
+  }[] = [
     {
       id: 'davao_bisaya',
       name: 'Davao Bisaya',
       region: 'Southern Mindanao (Davao Region)',
-      description: 'Widely spoken in Davao City. Features unique expressive discourse particles ("gud", "bitaw", "gani") and seamless colloquial blending.',
-      sample: 'Asa ka mag-adto karon? Kaon tag durian!'
+      description:
+        'Widely spoken in Davao City. Features unique expressive discourse particles ("gud", "bitaw", "gani") and seamless colloquial blending.',
+      sample: 'Asa ka mag-adto karon? Kaon tag durian!',
     },
     {
       id: 'cebuano_standard',
       name: 'Standard Cebuano',
       region: 'Central Visayas (Cebu, Negros Oriental)',
-      description: 'The standard literary and educational variety of Cebuano with classic verbal morphology and rich traditional vocabulary.',
-      sample: 'Asa ka moadto karon? Mangaon ta!'
+      description:
+        'The standard literary and educational variety of Cebuano with classic verbal morphology and rich traditional vocabulary.',
+      sample: 'Asa ka moadto karon? Mangaon ta!',
     },
     {
       id: 'boholano',
       name: 'Boholano (Bol-anon)',
       region: 'Bohol Province',
-      description: 'Known for distinct phonological features, where certain "y" sounds replace standard consonants (e.g. "iya" / "sija").',
-      sample: 'Maajong buntag sa tanan!'
-    }
+      description:
+        'Known for distinct phonological features, where certain "y" sounds replace standard consonants (e.g. "iya" / "sija").',
+      sample: 'Maajong buntag sa tanan!',
+    },
   ];
 
   return (
@@ -81,7 +90,9 @@ export const DialectModal: React.FC<DialectModalProps> = ({
                   <span className="font-bold text-xs text-stone-900 dark:text-white">{d.name}</span>
                   {isSelected && <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" />}
                 </div>
-                <div className="text-[10px] text-teal-700 dark:text-teal-300 font-semibold">{d.region}</div>
+                <div className="text-[10px] text-teal-700 dark:text-teal-300 font-semibold">
+                  {d.region}
+                </div>
                 <p className="text-[11px] text-stone-600 dark:text-stone-400 mt-1 leading-normal">
                   {d.description}
                 </p>

@@ -27,7 +27,11 @@ interface PasswordRecoveryScreenProps {
 
 const rules = [
   { id: 'length', label: 'At least 8 characters', test: (v: string) => v.length >= 8 },
-  { id: 'case', label: 'Upper & lowercase letters', test: (v: string) => /[a-z]/.test(v) && /[A-Z]/.test(v) },
+  {
+    id: 'case',
+    label: 'Upper & lowercase letters',
+    test: (v: string) => /[a-z]/.test(v) && /[A-Z]/.test(v),
+  },
   { id: 'number', label: 'At least one number', test: (v: string) => /\d/.test(v) },
   { id: 'symbol', label: 'At least one symbol', test: (v: string) => /[^A-Za-z0-9]/.test(v) },
 ];
@@ -46,10 +50,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
 
-  const passedRules = useMemo(
-    () => rules.filter((rule) => rule.test(password)).length,
-    [password]
-  );
+  const passedRules = useMemo(() => rules.filter((rule) => rule.test(password)).length, [password]);
   const strength = Math.round((passedRules / rules.length) * 100);
   const strengthLabel =
     strength >= 100 ? 'Strong' : strength >= 75 ? 'Good' : strength >= 50 ? 'Fair' : 'Weak';
@@ -106,7 +107,11 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
       <header className="w-full max-w-md mx-auto px-5 pt-6 pb-2 flex items-center justify-between relative z-10">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-2xl overflow-hidden border border-teal-500/30 bg-teal-950/60 p-0.5 shadow-md flex items-center justify-center">
-            <img src={ASSETS.logo} alt="SultiAI logo" className="w-full h-full object-cover rounded-xl" />
+            <img
+              src={ASSETS.logo}
+              alt="SultiAI logo"
+              className="w-full h-full object-cover rounded-xl"
+            />
           </div>
           <div>
             <div className="font-display font-black text-lg tracking-tight leading-none text-white">
@@ -255,7 +260,9 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
               {password.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-stone-400 uppercase tracking-wider">Password strength</span>
+                    <span className="text-stone-400 uppercase tracking-wider">
+                      Password strength
+                    </span>
                     <span
                       className={
                         strength >= 75 ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'

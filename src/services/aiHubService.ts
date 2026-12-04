@@ -1,5 +1,11 @@
 import { supabase } from './supabaseClient';
-import { AiConversation, AiChatMessage, AiVoiceSession, AiCoachId, MajorAiLanguage } from '../types/aiHub';
+import {
+  AiConversation,
+  AiChatMessage,
+  AiVoiceSession,
+  AiCoachId,
+  MajorAiLanguage,
+} from '../types/aiHub';
 
 const STORAGE_KEY_CONVERSATIONS = 'sultiai_ai_conversations';
 const STORAGE_KEY_MESSAGES = 'sultiai_ai_messages_map';
@@ -96,7 +102,9 @@ export async function fetchUserConversations(userId: string): Promise<AiConversa
 
   // Fallback to local storage
   const localList = getLocalConversations().filter((c) => !c.userId || c.userId === userId);
-  return localList.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  return localList.sort(
+    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+  );
 }
 
 export async function createConversation(data: {
@@ -139,19 +147,23 @@ export async function createConversation(data: {
   // Try Supabase insert
   if (supabase && userId) {
     try {
-      const { data: dbData, error } = await supabase.from('ai_conversations').insert([
-        {
-          id: newId,
-          user_id: userId,
-          title: data.title,
-          scenario_id: data.scenarioId || null,
-          agent_id: data.agentId,
-          target_language: data.targetLanguage,
-          supporting_language: data.supportingLanguage || 'english',
-          status: 'active',
-          message_count: data.initialMessage ? 1 : 0,
-        },
-      ]).select().single();
+      const { data: dbData, error } = await supabase
+        .from('ai_conversations')
+        .insert([
+          {
+            id: newId,
+            user_id: userId,
+            title: data.title,
+            scenario_id: data.scenarioId || null,
+            agent_id: data.agentId,
+            target_language: data.targetLanguage,
+            supporting_language: data.supportingLanguage || 'english',
+            status: 'active',
+            message_count: data.initialMessage ? 1 : 0,
+          },
+        ])
+        .select()
+        .single();
 
       if (!error && dbData) {
         newConvo.id = dbData.id;
@@ -271,7 +283,9 @@ export async function fetchConversationMessages(convoId: string): Promise<AiChat
   return map[convoId] || [];
 }
 
-export async function saveChatMessage(msg: Omit<AiChatMessage, 'id' | 'createdAt'> & { userId?: string }): Promise<AiChatMessage> {
+export async function saveChatMessage(
+  msg: Omit<AiChatMessage, 'id' | 'createdAt'> & { userId?: string }
+): Promise<AiChatMessage> {
   const newMsgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
   const now = new Date().toISOString();
 
@@ -357,7 +371,9 @@ export async function saveChatMessage(msg: Omit<AiChatMessage, 'id' | 'createdAt
 // Voice Sessions API (Enforces 2-minute limits & records evaluations)
 // ----------------------------------------------------------------------------
 
-export async function recordVoiceSession(session: Omit<AiVoiceSession, 'id'>): Promise<AiVoiceSession> {
+export async function recordVoiceSession(
+  session: Omit<AiVoiceSession, 'id'>
+): Promise<AiVoiceSession> {
   const newSessionId = 'vses_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
   const now = new Date().toISOString();
 
@@ -369,7 +385,7 @@ export async function recordVoiceSession(session: Omit<AiVoiceSession, 'id'>): P
     id: newSessionId,
     durationSeconds: cappedDuration,
     maxAllowedSeconds: 120,
-    status: cappedDuration >= 120 ? 'timeout' : (session.status || 'completed'),
+    status: cappedDuration >= 120 ? 'timeout' : session.status || 'completed',
     endedAt: session.endedAt || now,
   };
 

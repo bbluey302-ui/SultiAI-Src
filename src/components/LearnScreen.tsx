@@ -1,10 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  X, GraduationCap, Check, Share2, Sparkles, Map, BookOpen, Wrench
-} from 'lucide-react';
-import {
-  Module, Lesson, UserProfile, LearnerBadgeState, LearnerCertificateState
-} from '../types';
+import { X, GraduationCap, Check, Share2, Sparkles, Map, BookOpen, Wrench } from 'lucide-react';
+import { Module, Lesson, UserProfile, LearnerBadgeState, LearnerCertificateState } from '../types';
 import { CourseData, COURSES } from '../data/coursesData';
 import { LanguageJourneyMap } from './learn/LanguageJourneyMap';
 import { LearnDashboard } from './learn/LearnDashboard';
@@ -47,7 +43,9 @@ interface LearnScreenProps {
   onGoToProfile?: () => void;
   badgeStates?: LearnerBadgeState[];
   certificate?: LearnerCertificateState | null;
-  onClaimCertificate?: (language: LearnerCertificateState['language']) => Promise<LearnerCertificateState>;
+  onClaimCertificate?: (
+    language: LearnerCertificateState['language']
+  ) => Promise<LearnerCertificateState>;
 }
 
 export const LearnScreen: React.FC<LearnScreenProps> = ({
@@ -74,7 +72,9 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   const [activeQuickTool, setActiveQuickTool] = useState<string | null>(null);
   const [showCertificateModal, setShowCertificateModal] = useState(false);
   const [copiedCert, setCopiedCert] = useState(false);
-  const [certificateState, setCertificateState] = useState<LearnerCertificateState | null>(certificate);
+  const [certificateState, setCertificateState] = useState<LearnerCertificateState | null>(
+    certificate
+  );
   const [certLoading, setCertLoading] = useState(false);
   const [certError, setCertError] = useState<string | null>(null);
 
@@ -87,13 +87,16 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
     activeCertificate?.language === 'filipino'
       ? 'Filipino'
       : activeCertificate?.language === 'english'
-      ? 'English'
-      : 'Cebuano';
+        ? 'English'
+        : 'Cebuano';
 
   // Course progress comes from the learner's completed lessons, not static literals
-  const liveCourses = COURSES.map((course) => withLiveCourseProgress(course, modules, completedLessons));
-  const selectedCourseLive = liveCourses.find((course) => course.id === selectedCourse.id)
-    || withLiveCourseProgress(selectedCourse, modules, completedLessons);
+  const liveCourses = COURSES.map((course) =>
+    withLiveCourseProgress(course, modules, completedLessons)
+  );
+  const selectedCourseLive =
+    liveCourses.find((course) => course.id === selectedCourse.id) ||
+    withLiveCourseProgress(selectedCourse, modules, completedLessons);
 
   const handleSelectSection = (section: LearnSection) => {
     sounds.playTap();
@@ -199,8 +202,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       {/* ========================================================================= */}
       {/* 3. CURRICULUM HUB (course list or one course roadmap)                     */}
       {/* ========================================================================= */}
-      {currentSection === 'curriculum' && (
-        curriculumView === 'course_view' ? (
+      {currentSection === 'curriculum' &&
+        (curriculumView === 'course_view' ? (
           <CourseRoadmapView
             course={selectedCourseLive}
             modules={modules}
@@ -218,17 +221,13 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
             certificate={activeCertificate}
             onOpenCertificateModal={handleOpenCertificate}
           />
-        )
-      )}
+        ))}
 
       {/* ========================================================================= */}
       {/* 4. 13 LEARNING TOOLS                                                      */}
       {/* ========================================================================= */}
       {currentSection === 'tools' && (
-        <LearningToolsHub
-          profile={profile}
-          onOpenTool={(toolId) => setActiveQuickTool(toolId)}
-        />
+        <LearningToolsHub profile={profile} onOpenTool={(toolId) => setActiveQuickTool(toolId)} />
       )}
 
       {/* ========================================================================= */}
@@ -270,7 +269,12 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                 Certificate of {certificateLanguageLabel} Completion
               </h3>
               <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-                Conferred to <span className="font-bold text-stone-900 dark:text-white">{profile?.name || 'Learner'}</span> for completing every server-verified challenge in the {certificateLanguageLabel} Journey.
+                Conferred to{' '}
+                <span className="font-bold text-stone-900 dark:text-white">
+                  {profile?.name || 'Learner'}
+                </span>{' '}
+                for completing every server-verified challenge in the {certificateLanguageLabel}{' '}
+                Journey.
               </p>
             </div>
 
@@ -279,13 +283,15 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               <div className="flex justify-between text-stone-600 dark:text-stone-300">
                 <span>Curriculum:</span>
                 <span className="font-bold text-stone-900 dark:text-white">
-                  {activeCertificate?.completedChallenges || 0} / {activeCertificate?.totalChallenges || 0} Challenges
+                  {activeCertificate?.completedChallenges || 0} /{' '}
+                  {activeCertificate?.totalChallenges || 0} Challenges
                 </span>
               </div>
               <div className="flex justify-between text-stone-600 dark:text-stone-300">
                 <span>Average Score:</span>
                 <span className="font-bold text-teal-600 dark:text-teal-400">
-                  {activeCertificate?.averageScore === null || activeCertificate?.averageScore === undefined
+                  {activeCertificate?.averageScore === null ||
+                  activeCertificate?.averageScore === undefined
                     ? 'Not scored'
                     : `${activeCertificate.averageScore}%`}
                 </span>

@@ -29,7 +29,7 @@ class SoundFX {
       osc.frequency.setValueAtTime(523.25, now); // C5
       osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
       osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
-      osc.frequency.setValueAtTime(1046.50, now + 0.24); // C6
+      osc.frequency.setValueAtTime(1046.5, now + 0.24); // C6
 
       gain.gain.setValueAtTime(0.18, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
@@ -101,7 +101,7 @@ class SoundFX {
     const ctx = this.getContext();
     if (!ctx) return;
     try {
-      const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();

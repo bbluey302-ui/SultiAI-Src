@@ -21,7 +21,9 @@ export const CompactStreakStrip: React.FC<CompactStreakStripProps> = ({
   onViewStreakDetails,
 }) => {
   const isTodayGoalMet = todayMinutes >= dailyGoalMinutes;
-  const completedCount = weeklyActivity.filter((d) => d.goalMet || (d.isToday && isTodayGoalMet)).length;
+  const completedCount = weeklyActivity.filter(
+    (d) => d.goalMet || (d.isToday && isTodayGoalMet)
+  ).length;
 
   const handleClick = () => {
     sounds.playTap();
@@ -63,7 +65,7 @@ export const CompactStreakStrip: React.FC<CompactStreakStripProps> = ({
       </div>
 
       {/* Compressed 7-Day Dot Strip (M T W T F S S) */}
-      <div 
+      <div
         onClick={handleClick}
         className="grid grid-cols-7 gap-1 pt-1.5 border-t border-stone-100 dark:border-white/10 cursor-pointer group"
         title="Click to view full Visual Streak Calendar"
@@ -77,17 +79,21 @@ export const CompactStreakStrip: React.FC<CompactStreakStripProps> = ({
             <div
               key={day.id}
               className={`flex flex-col items-center py-1.5 px-0.5 rounded-xl transition-all ${
-                isToday 
-                  ? 'bg-teal-50/80 dark:bg-teal-950/70 border border-teal-200/90 dark:border-teal-500/40' 
+                isToday
+                  ? 'bg-teal-50/80 dark:bg-teal-950/70 border border-teal-200/90 dark:border-teal-500/40'
                   : goalMet
-                  ? 'bg-amber-50/40 dark:bg-amber-950/30 hover:bg-amber-50/80 dark:hover:bg-amber-950/50'
-                  : 'bg-stone-50/60 dark:bg-stone-800/40'
+                    ? 'bg-amber-50/40 dark:bg-amber-950/30 hover:bg-amber-50/80 dark:hover:bg-amber-950/50'
+                    : 'bg-stone-50/60 dark:bg-stone-800/40'
               }`}
             >
               {/* Day Initial: M, T, W, T, F, S, S */}
-              <span className={`text-[10px] font-black uppercase ${
-                isToday ? 'text-teal-800 dark:text-teal-300' : 'text-stone-500 dark:text-stone-400'
-              }`}>
+              <span
+                className={`text-[10px] font-black uppercase ${
+                  isToday
+                    ? 'text-teal-800 dark:text-teal-300'
+                    : 'text-stone-500 dark:text-stone-400'
+                }`}
+              >
                 {dayInitial}
               </span>
 

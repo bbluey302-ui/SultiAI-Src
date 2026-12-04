@@ -25,7 +25,9 @@
     "mock:survey": "node scripts/generate-mock-survey.mjs",
     "validate:survey": "node scripts/validate-survey-data.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
-    "check:secrets:staged": "node scripts/check-secrets.mjs --staged"
+    "check:secrets:staged": "node scripts/check-secrets.mjs --staged",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\""
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -52,6 +54,7 @@
     "@types/ws": "^8.18.2",
     "autoprefixer": "^10.4.21",
     "esbuild": "^0.28.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

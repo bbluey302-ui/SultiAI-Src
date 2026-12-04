@@ -1,9 +1,15 @@
 import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { NavTab, Navigation } from './components/Navigation';
 import { TopHeader } from './components/TopHeader';
-import { 
-  UserProfile, Lesson, TargetDialect, Module, DayActivity,
-  LearnerProgressSnapshot, LearnerCertificateState, LessonCompletionResult,
+import {
+  UserProfile,
+  Lesson,
+  TargetDialect,
+  Module,
+  DayActivity,
+  LearnerProgressSnapshot,
+  LearnerCertificateState,
+  LessonCompletionResult,
 } from './types';
 import { INITIAL_MODULES } from './data/curriculumData';
 import {
@@ -38,24 +44,44 @@ import {
 } from './services/navigationState';
 
 // Heavy screens load on demand so the first paint stays small on mobile data.
-const HomeScreen = lazy(() => import('./components/HomeScreen').then((m) => ({ default: m.HomeScreen })));
-const LearnScreen = lazy(() => import('./components/LearnScreen').then((m) => ({ default: m.LearnScreen })));
-const SultiScreen = lazy(() => import('./components/SultiScreen').then((m) => ({ default: m.SultiScreen })));
-const CommunityScreen = lazy(() => import('./components/CommunityScreen').then((m) => ({ default: m.CommunityScreen })));
-const ProfileScreen = lazy(() => import('./components/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
-const LessonPlayer = lazy(() => import('./components/LessonPlayer').then((m) => ({ default: m.LessonPlayer })));
+const HomeScreen = lazy(() =>
+  import('./components/HomeScreen').then((m) => ({ default: m.HomeScreen }))
+);
+const LearnScreen = lazy(() =>
+  import('./components/LearnScreen').then((m) => ({ default: m.LearnScreen }))
+);
+const SultiScreen = lazy(() =>
+  import('./components/SultiScreen').then((m) => ({ default: m.SultiScreen }))
+);
+const CommunityScreen = lazy(() =>
+  import('./components/CommunityScreen').then((m) => ({ default: m.CommunityScreen }))
+);
+const ProfileScreen = lazy(() =>
+  import('./components/ProfileScreen').then((m) => ({ default: m.ProfileScreen }))
+);
+const LessonPlayer = lazy(() =>
+  import('./components/LessonPlayer').then((m) => ({ default: m.LessonPlayer }))
+);
 const LiveTranslationScreen = lazy(() =>
   import('./components/liveTranslation/LiveTranslationScreen').then((m) => ({
     default: m.LiveTranslationScreen,
   }))
 );
-const CapstoneAuditModal = lazy(() => import('./components/CapstoneAuditModal').then((m) => ({ default: m.CapstoneAuditModal })));
-const DialectModal = lazy(() => import('./components/DialectModal').then((m) => ({ default: m.DialectModal })));
+const CapstoneAuditModal = lazy(() =>
+  import('./components/CapstoneAuditModal').then((m) => ({ default: m.CapstoneAuditModal }))
+);
+const DialectModal = lazy(() =>
+  import('./components/DialectModal').then((m) => ({ default: m.DialectModal }))
+);
 const WearableSettingsModal = lazy(() =>
-  import('./components/profile/WearableSettingsModal').then((m) => ({ default: m.WearableSettingsModal }))
+  import('./components/profile/WearableSettingsModal').then((m) => ({
+    default: m.WearableSettingsModal,
+  }))
 );
 import { classifyDevice } from './utils/deviceDetection';
-const WearableApp = lazy(() => import('./components/wearable/WearableApp').then((m) => ({ default: m.WearableApp })));
+const WearableApp = lazy(() =>
+  import('./components/wearable/WearableApp').then((m) => ({ default: m.WearableApp }))
+);
 const WearableSignIn = lazy(() =>
   import('./components/wearable/WearableSignIn').then((m) => ({ default: m.WearableSignIn }))
 );
@@ -115,7 +141,7 @@ const isWeekCurrent = (week?: DayActivity[]) =>
 /** Add practice to today's cached week entry (optimistic, before server sync). */
 const bumpDailyActivity = (
   prev: UserProfile,
-  add: { minutes?: number; xp?: number; lessons?: number },
+  add: { minutes?: number; xp?: number; lessons?: number }
 ): Pick<UserProfile, 'todayMinutes' | 'streakDays' | 'weeklyActivity'> => {
   const minutes = Math.max(0, Math.round(add.minutes || 0));
   const xp = Math.max(0, Math.round(add.xp || 0));
@@ -159,7 +185,9 @@ export default function App() {
   const [showDialectModal, setShowDialectModal] = useState(false);
   const [showLiveTranslation, setShowLiveTranslation] = useState(false);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
-  const [sultiInitialViewMode, setSultiInitialViewMode] = useState<'hub' | 'chat_hub' | 'text_translator'>('hub');
+  const [sultiInitialViewMode, setSultiInitialViewMode] = useState<
+    'hub' | 'chat_hub' | 'text_translator'
+  >('hub');
   const [sultiHubResetNonce, setSultiHubResetNonce] = useState(0);
   const [showWearableControlCenter, setShowWearableControlCenter] = useState(false);
   const [showWearableRoute, setShowWearableRoute] = useState(() => {
@@ -177,9 +205,7 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       setShowWearableRoute(window.location.pathname.startsWith('/wearable'));
-      setIsSimulatedWearable(
-        new URLSearchParams(window.location.search).get('simulated') === '1'
-      );
+      setIsSimulatedWearable(new URLSearchParams(window.location.search).get('simulated') === '1');
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -456,7 +482,10 @@ export default function App() {
 
   // Find the next recommended incomplete lesson
   const allLessons = modules.flatMap((m) => m.lessons || []);
-  const nextLesson = allLessons.find((l) => !profile.completedLessons.includes(l.id)) || allLessons[0] || INITIAL_MODULES[0].lessons[0];
+  const nextLesson =
+    allLessons.find((l) => !profile.completedLessons.includes(l.id)) ||
+    allLessons[0] ||
+    INITIAL_MODULES[0].lessons[0];
 
   // Handle lesson start
   const handleStartLesson = (lesson: Lesson) => {
@@ -467,11 +496,12 @@ export default function App() {
   // badge unlocks and certificate eligibility.
   const handleCompleteLesson = async (
     lessonId: string,
-    score?: number | null,
+    score?: number | null
   ): Promise<LessonCompletionResult> => {
-    const normalizedScore = typeof score === 'number' && Number.isFinite(score)
-      ? Math.max(0, Math.min(100, Math.round(score)))
-      : null;
+    const normalizedScore =
+      typeof score === 'number' && Number.isFinite(score)
+        ? Math.max(0, Math.min(100, Math.round(score)))
+        : null;
 
     const seq = ++progressMutationSeq.current;
     completionInFlight.current += 1;
@@ -497,13 +527,13 @@ export default function App() {
 
       addNotification({
         category: 'achievement',
-        title: result.xpAwarded > 0
-          ? `Leksyon Nalampos! +${result.xpAwarded} XP`
-          : 'Leksyon Nalampos!',
+        title:
+          result.xpAwarded > 0 ? `Leksyon Nalampos! +${result.xpAwarded} XP` : 'Leksyon Nalampos!',
         titleBisaya: 'Maayo Kaayong Pag-uswag!',
-        message: result.score === null
-          ? 'Your lesson was saved to your verified progress. Practice XP is not awarded without a scored response.'
-          : `Your lesson was saved with ${result.score}% accuracy. Badge progress is now updated.`,
+        message:
+          result.score === null
+            ? 'Your lesson was saved to your verified progress. Practice XP is not awarded without a scored response.'
+            : `Your lesson was saved with ${result.score}% accuracy. Badge progress is now updated.`,
         actionLabel: 'Tan-awa ang Profile',
         actionType: 'profile',
         iconType: 'trophy',
@@ -523,7 +553,7 @@ export default function App() {
   };
 
   const handleClaimCertificate = async (
-    language: LearnerCertificateState['language'],
+    language: LearnerCertificateState['language']
   ): Promise<LearnerCertificateState> => {
     const seq = ++progressMutationSeq.current;
     completionInFlight.current += 1;
@@ -556,7 +586,11 @@ export default function App() {
   };
 
   // Award Voice Practice & Gamification Rewards
-  const handleAwardVoiceReward = (_earnedXp: number, earnedGems: number = 10, speechScore: number = 90) => {
+  const handleAwardVoiceReward = (
+    _earnedXp: number,
+    earnedGems: number = 10,
+    speechScore: number = 90
+  ) => {
     // Voice conversation is practice. It records minutes, but it cannot mint
     // authoritative XP or lesson completions.
     setProfile((prev) => ({
@@ -600,7 +634,8 @@ export default function App() {
       category: 'admin',
       title: `🌐 Target Dialect Set: ${newDialect === 'davao_bisaya' ? 'Davao Bisaya' : 'Standard Cebuano'}`,
       titleBisaya: 'Giusab ang Imong Dialect',
-      message: 'Pronunciation drills, speech recognition tolerances, and cultural phrases adapted to your dialect.',
+      message:
+        'Pronunciation drills, speech recognition tolerances, and cultural phrases adapted to your dialect.',
       iconType: 'sliders',
       actionLabel: 'Browse Lessons',
       actionType: 'learn',
@@ -623,7 +658,7 @@ export default function App() {
               goalMinutes: mins,
               goalMet: day.minutes > 0 && day.minutes >= mins,
             }
-          : day,
+          : day
       ),
     }));
   };
@@ -724,25 +759,25 @@ export default function App() {
       >
         {showWearableRoute && authReady ? (
           authSession ? (
-          <Suspense fallback={<ScreenLoader label="Loading wearable view…" />}>
-            <WearableApp
-              userName={profile.name}
-              isSimulated={isSimulatedWearable}
-              onExitWearable={() => {
-                window.history.pushState({}, '', '/');
-                setShowWearableRoute(false);
-                setIsSimulatedWearable(false);
-              }}
-              onWearableLogout={() => {
-                // Unpair keeps the account signed in and stays on /wearable;
-                // WearableApp swaps to its pair screen internally.
-              }}
-            />
-          </Suspense>
+            <Suspense fallback={<ScreenLoader label="Loading wearable view…" />}>
+              <WearableApp
+                userName={profile.name}
+                isSimulated={isSimulatedWearable}
+                onExitWearable={() => {
+                  window.history.pushState({}, '', '/');
+                  setShowWearableRoute(false);
+                  setIsSimulatedWearable(false);
+                }}
+                onWearableLogout={() => {
+                  // Unpair keeps the account signed in and stays on /wearable;
+                  // WearableApp swaps to its pair screen internally.
+                }}
+              />
+            </Suspense>
           ) : (
-          <Suspense fallback={<ScreenLoader label="Loading sign-in…" />}>
-            <WearableSignIn />
-          </Suspense>
+            <Suspense fallback={<ScreenLoader label="Loading sign-in…" />}>
+              <WearableSignIn />
+            </Suspense>
           )
         ) : !authReady ? (
           /* Restoring the real Supabase session (JWT) before deciding */
@@ -789,91 +824,93 @@ export default function App() {
             <main className="flex-1 w-full">
               <Suspense fallback={<ScreenLoader label="Loading screen…" />}>
                 {currentTab === 'home' && (
-                <HomeScreen
-                  profile={profile}
-                  weeklyActivity={profile.weeklyActivity || buildCurrentWeek(profile.dailyGoalMinutes)}
-                  monthActivity={monthActivity}
-                  nextLesson={nextLesson}
-                  onStartLesson={handleStartLesson}
-                  onOpenSulti={(prompt?: string) => {
-                    setSultiPrefillPrompt(prompt);
-                    setSultiInitialViewMode('hub');
-                    navigateToTab('sulti');
-                  }}
-                  onOpenSultiChat={() => {
-                    setSultiPrefillPrompt(undefined);
-                    setSultiInitialViewMode('chat_hub');
-                    navigateToTab('sulti');
-                  }}
-                  onOpenTextTranslator={() => {
-                    setSultiPrefillPrompt(undefined);
-                    setSultiInitialViewMode('text_translator');
-                    navigateToTab('sulti');
-                  }}
-                  onOpenWearableControlCenter={() => setShowWearableControlCenter(true)}
-                  onOpenLiveTranslation={() => setShowLiveTranslation(true)}
-                  onGoToLearn={() => navigateToTab('learn')}
-                  onGoToProfile={() => navigateToTab('profile')}
-                  onUseStreakFreeze={handleUseStreakFreeze}
-                  onOpenDialectModal={() => setShowDialectModal(true)}
-                  onAwardReward={handleAwardVoiceReward}
-                />
-              )}
+                  <HomeScreen
+                    profile={profile}
+                    weeklyActivity={
+                      profile.weeklyActivity || buildCurrentWeek(profile.dailyGoalMinutes)
+                    }
+                    monthActivity={monthActivity}
+                    nextLesson={nextLesson}
+                    onStartLesson={handleStartLesson}
+                    onOpenSulti={(prompt?: string) => {
+                      setSultiPrefillPrompt(prompt);
+                      setSultiInitialViewMode('hub');
+                      navigateToTab('sulti');
+                    }}
+                    onOpenSultiChat={() => {
+                      setSultiPrefillPrompt(undefined);
+                      setSultiInitialViewMode('chat_hub');
+                      navigateToTab('sulti');
+                    }}
+                    onOpenTextTranslator={() => {
+                      setSultiPrefillPrompt(undefined);
+                      setSultiInitialViewMode('text_translator');
+                      navigateToTab('sulti');
+                    }}
+                    onOpenWearableControlCenter={() => setShowWearableControlCenter(true)}
+                    onOpenLiveTranslation={() => setShowLiveTranslation(true)}
+                    onGoToLearn={() => navigateToTab('learn')}
+                    onGoToProfile={() => navigateToTab('profile')}
+                    onUseStreakFreeze={handleUseStreakFreeze}
+                    onOpenDialectModal={() => setShowDialectModal(true)}
+                    onAwardReward={handleAwardVoiceReward}
+                  />
+                )}
 
-              {currentTab === 'learn' && (
-                <LearnScreen
-                  modules={modules}
-                  completedLessons={profile.completedLessons}
-                  onStartLesson={handleStartLesson}
-                  profile={profile}
-                  onAddPracticeMinutes={handleAddPracticeMinutes}
-                  onOpenSulti={(prompt?: string) => {
-                    setSultiPrefillPrompt(prompt);
-                    setSultiInitialViewMode('hub');
-                    navigateToTab('sulti');
-                  }}
-                  onGoToProfile={() => navigateToTab('profile')}
-                  badgeStates={learnerProgress?.badges || []}
-                  certificate={learnerProgress?.certificate || null}
-                  onClaimCertificate={handleClaimCertificate}
-                />
-              )}
+                {currentTab === 'learn' && (
+                  <LearnScreen
+                    modules={modules}
+                    completedLessons={profile.completedLessons}
+                    onStartLesson={handleStartLesson}
+                    profile={profile}
+                    onAddPracticeMinutes={handleAddPracticeMinutes}
+                    onOpenSulti={(prompt?: string) => {
+                      setSultiPrefillPrompt(prompt);
+                      setSultiInitialViewMode('hub');
+                      navigateToTab('sulti');
+                    }}
+                    onGoToProfile={() => navigateToTab('profile')}
+                    badgeStates={learnerProgress?.badges || []}
+                    certificate={learnerProgress?.certificate || null}
+                    onClaimCertificate={handleClaimCertificate}
+                  />
+                )}
 
-              {currentTab === 'sulti' && (
-                <SultiScreen
-                  userId={profile.id}
-                  authToken={authSession.token}
-                  userName={profile.name}
-                  targetDialect={profile.targetDialect}
-                  onActivityPerformed={handleSultiActivity}
-                  initialPrompt={sultiPrefillPrompt}
-                  initialViewMode={sultiInitialViewMode}
-                  hubResetNonce={sultiHubResetNonce}
-                />
-              )}
+                {currentTab === 'sulti' && (
+                  <SultiScreen
+                    userId={profile.id}
+                    authToken={authSession.token}
+                    userName={profile.name}
+                    targetDialect={profile.targetDialect}
+                    onActivityPerformed={handleSultiActivity}
+                    initialPrompt={sultiPrefillPrompt}
+                    initialViewMode={sultiInitialViewMode}
+                    hubResetNonce={sultiHubResetNonce}
+                  />
+                )}
 
-              {currentTab === 'community' && (
-                <CommunityScreen userName={profile.name} userAvatar={profile.avatar} />
-              )}
+                {currentTab === 'community' && (
+                  <CommunityScreen userName={profile.name} userAvatar={profile.avatar} />
+                )}
 
-              {currentTab === 'profile' && (
-                <ProfileScreen
-                  profile={profile}
-                  monthActivity={monthActivity}
-                  onUpdateDialect={handleUpdateDialect}
-                  onUpdateDailyGoal={handleUpdateDailyGoal}
-                  onOpenAuditModal={() => setShowAuditModal(true)}
-                  onUpdateProfile={handleUpdateProfile}
-                  onNavigateToLearn={() => navigateToTab('learn')}
-                  onOpenSultiChat={(prompt) => {
-                    setSultiPrefillPrompt(prompt);
-                    navigateToTab('sulti');
-                  }}
-                  onLogout={handleLogout}
-                  onOpenLogin={handleLogout}
-                  badgeStates={learnerProgress?.badges || []}
-                />
-              )}
+                {currentTab === 'profile' && (
+                  <ProfileScreen
+                    profile={profile}
+                    monthActivity={monthActivity}
+                    onUpdateDialect={handleUpdateDialect}
+                    onUpdateDailyGoal={handleUpdateDailyGoal}
+                    onOpenAuditModal={() => setShowAuditModal(true)}
+                    onUpdateProfile={handleUpdateProfile}
+                    onNavigateToLearn={() => navigateToTab('learn')}
+                    onOpenSultiChat={(prompt) => {
+                      setSultiPrefillPrompt(prompt);
+                      navigateToTab('sulti');
+                    }}
+                    onLogout={handleLogout}
+                    onOpenLogin={handleLogout}
+                    badgeStates={learnerProgress?.badges || []}
+                  />
+                )}
               </Suspense>
             </main>
 
@@ -900,9 +937,7 @@ export default function App() {
               )}
 
               {/* Capstone Project Blueprint & Audit Modal */}
-              {showAuditModal && (
-                <CapstoneAuditModal onClose={() => setShowAuditModal(false)} />
-              )}
+              {showAuditModal && <CapstoneAuditModal onClose={() => setShowAuditModal(false)} />}
 
               {/* Regional Dialect Selector Modal */}
               {showDialectModal && (

@@ -41,8 +41,7 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
   statsLoading = false,
 }) => {
   const firstName = userName.split(' ')[0] || 'Learner';
-  const displayTokens =
-    typeof tokenBalance === 'number' ? formatTokens(tokenBalance) : '—';
+  const displayTokens = typeof tokenBalance === 'number' ? formatTokens(tokenBalance) : '—';
 
   const tokenCell = (
     <>
@@ -69,8 +68,14 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
   return (
     <header className="hero-surface relative w-full overflow-hidden border-b border-line/70">
       {/* Ambient light, intentionally low contrast in both themes */}
-      <div className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-brand/10 blur-3xl" aria-hidden />
-      <div className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-cyan-400/10 blur-3xl" aria-hidden />
+      <div
+        className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-brand/10 blur-3xl"
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-cyan-400/10 blur-3xl"
+        aria-hidden
+      />
 
       <div className="sulti-container relative z-10 pb-5 pt-4">
         <div className="flex items-start justify-between gap-3">
@@ -129,9 +134,7 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
                   </span>
                 )}
               </span>
-              <span className="mt-1 text-xs font-medium leading-none text-muted">
-                {stat.label}
-              </span>
+              <span className="mt-1 text-xs font-medium leading-none text-muted">{stat.label}</span>
             </div>
           ))}
         </div>

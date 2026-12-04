@@ -49,10 +49,7 @@ const voiceMinutes = (session: AiVoiceSession) =>
   Math.max(1, Math.round((session.durationSeconds || 0) / 60));
 
 /** Compact SVG progress ring used inside the resume card. */
-const ProgressRing: React.FC<{ percent: number; accent: RecentKind }> = ({
-  percent,
-  accent,
-}) => {
+const ProgressRing: React.FC<{ percent: number; accent: RecentKind }> = ({ percent, accent }) => {
   const clamped = Math.max(0, Math.min(100, percent));
   const offset = RING_CIRCUMFERENCE - (clamped / 100) * RING_CIRCUMFERENCE;
   const stroke = accent === 'chat' ? 'var(--accent-primary)' : '#22D3EE';
@@ -173,10 +170,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-12)] bg-brand-soft text-brand">
             <History className="h-4 w-4" aria-hidden />
           </span>
-          <h2
-            id="continue-learning-heading"
-            className="truncate text-base font-extrabold text-ink"
-          >
+          <h2 id="continue-learning-heading" className="truncate text-base font-extrabold text-ink">
             Continue learning
           </h2>
         </div>
@@ -209,10 +203,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
           </div>
           <div className="flex gap-2 overflow-hidden pb-1">
             {[0, 1, 2].map((index) => (
-              <div
-                key={index}
-                className="surface-card h-[112px] w-[160px] shrink-0 p-3"
-              >
+              <div key={index} className="surface-card h-[112px] w-[160px] shrink-0 p-3">
                 <div className="skeleton h-3 w-14" />
                 <div className="skeleton mt-2 h-4 w-4/5" />
                 <div className="skeleton mt-2 h-3 w-2/3" />
@@ -228,9 +219,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
             onClick={openPrimary}
             disabled={!primary}
             aria-label={
-              primary
-                ? `Resume ${primary.title}. ${primary.meta}`
-                : 'No recent Sulti activity yet'
+              primary ? `Resume ${primary.title}. ${primary.meta}` : 'No recent Sulti activity yet'
             }
             className={`surface-card press flex w-full items-center gap-3.5 p-3.5 text-left ${
               primary ? 'cursor-pointer hover:border-brand/40' : 'cursor-default opacity-90'

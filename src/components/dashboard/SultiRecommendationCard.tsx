@@ -15,7 +15,7 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
     title: 'Market Hesitation Detected',
     rationale: 'You understand most phrases but hesitate when speaking numbers and unit prices.',
     targetPhrase: 'Tagpila ni, Nang? Puyde hangyo?',
-    targetPhraseEnglish: 'How much is this, ma\'am? Can I ask for a discount?',
+    targetPhraseEnglish: "How much is this, ma'am? Can I ask for a discount?",
     contextScenario: 'Inquiring about mango prices at Bankerohan Public Market',
     actionPrompt: 'Gusto kong magpraktis unsaon paghangyo sa merkado.',
   },
@@ -84,7 +84,9 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
             onClick={handlePlay}
             disabled={isPlaying}
             className={`p-2 rounded-xl text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-900/50 min-h-[38px] min-w-[38px] flex items-center justify-center transition-all cursor-pointer border border-transparent dark:border-purple-500/20 ${
-              isPlaying ? 'bg-purple-100 dark:bg-purple-900/80 animate-pulse text-purple-900 dark:text-purple-100' : 'bg-purple-50/80 dark:bg-purple-950/60'
+              isPlaying
+                ? 'bg-purple-100 dark:bg-purple-900/80 animate-pulse text-purple-900 dark:text-purple-100'
+                : 'bg-purple-50/80 dark:bg-purple-950/60'
             }`}
             title="Hear native pronunciation"
           >
@@ -93,7 +95,8 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
         </div>
 
         <div className="text-[11px] text-purple-900/80 dark:text-purple-200/90 pt-1 border-t border-purple-50 dark:border-purple-500/20 font-medium">
-          💡 <span className="font-bold text-purple-950 dark:text-purple-100">Context:</span> {recommendation.contextScenario}
+          💡 <span className="font-bold text-purple-950 dark:text-purple-100">Context:</span>{' '}
+          {recommendation.contextScenario}
         </div>
       </div>
 

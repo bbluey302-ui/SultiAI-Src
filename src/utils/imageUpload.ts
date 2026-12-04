@@ -8,7 +8,8 @@ const readFileAsDataUrl = (file: File): Promise<string> =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('Could not read that image. Please try a different file.'));
+    reader.onerror = () =>
+      reject(new Error('Could not read that image. Please try a different file.'));
     reader.readAsDataURL(file);
   });
 
@@ -16,7 +17,8 @@ const loadImage = (src: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error('That image could not be opened. Please try a JPG, PNG, or WEBP file.'));
+    image.onerror = () =>
+      reject(new Error('That image could not be opened. Please try a JPG, PNG, or WEBP file.'));
     image.src = src;
   });
 

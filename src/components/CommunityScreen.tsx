@@ -1,8 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { 
-  Heart, MessageCircle, Flag, Plus, Send, AlertTriangle, 
-  CheckCircle, Sparkles, Volume2, Search, Filter, ShieldCheck, 
-  HelpCircle, MessageSquare, Loader2
+import {
+  Heart,
+  MessageCircle,
+  Flag,
+  Plus,
+  Send,
+  AlertTriangle,
+  CheckCircle,
+  Sparkles,
+  Volume2,
+  Search,
+  Filter,
+  ShieldCheck,
+  HelpCircle,
+  MessageSquare,
+  Loader2,
 } from 'lucide-react';
 import { CommunityPost, CommunityComment } from '../types';
 import { playAudioUrl, speakBisaya, stopBisayaPlayback } from '../utils/audio';
@@ -41,7 +53,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   const [newPostTitle, setNewPostTitle] = useState('');
   const [newPostBisaya, setNewPostBisaya] = useState('');
   const [newPostEnglish, setNewPostEnglish] = useState('');
-  const [newPostCategory, setNewPostCategory] = useState<'Expression' | 'Question' | 'Cultural Tip'>('Expression');
+  const [newPostCategory, setNewPostCategory] = useState<
+    'Expression' | 'Question' | 'Cultural Tip'
+  >('Expression');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [reportedPostIds, setReportedPostIds] = useState<string[]>([]);
@@ -196,7 +210,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   // Filter posts
   const filteredPosts = posts.filter((p) => {
     const matchesCat = selectedCategoryFilter === 'All' || p.category === selectedCategoryFilter;
-    const matchesSearch = !searchQuery || 
+    const matchesSearch =
+      !searchQuery ||
       p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.contentBisaya.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.contentEnglish.toLowerCase().includes(searchQuery.toLowerCase());
@@ -297,7 +312,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     <div className="text-[10px] text-teal-700 dark:text-teal-400 font-semibold flex items-center gap-1">
                       <span>{post.authorTag}</span>
                       <span>·</span>
-                      <span className="text-stone-400 dark:text-stone-500 font-normal">{post.timestamp}</span>
+                      <span className="text-stone-400 dark:text-stone-500 font-normal">
+                        {post.timestamp}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -326,7 +343,9 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <button
                     onClick={() => handlePlayAudio(post.id, post.contentBisaya)}
                     className={`p-1.5 rounded-xl shrink-0 transition-all cursor-pointer ${
-                      isPlayingAudio ? 'bg-teal-500 text-white animate-pulse' : 'bg-teal-50 dark:bg-teal-950/80 hover:bg-teal-100 dark:hover:bg-teal-900/80 text-teal-700 dark:text-teal-300'
+                      isPlayingAudio
+                        ? 'bg-teal-500 text-white animate-pulse'
+                        : 'bg-teal-50 dark:bg-teal-950/80 hover:bg-teal-100 dark:hover:bg-teal-900/80 text-teal-700 dark:text-teal-300'
                     }`}
                     title={isPlayingAudio ? 'Stop playback' : 'Listen to phrase'}
                     aria-label={isPlayingAudio ? 'Stop phrase playback' : 'Play phrase'}
@@ -351,10 +370,14 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   <button
                     onClick={() => handleToggleLike(post.id)}
                     className={`flex items-center gap-1.5 font-bold transition-all min-h-[36px] cursor-pointer ${
-                      post.likedByMe ? 'text-rose-500' : 'hover:text-stone-800 dark:hover:text-stone-200'
+                      post.likedByMe
+                        ? 'text-rose-500'
+                        : 'hover:text-stone-800 dark:hover:text-stone-200'
                     }`}
                   >
-                    <Heart className={`w-4 h-4 ${post.likedByMe ? 'fill-rose-500 animate-heart' : ''}`} />
+                    <Heart
+                      className={`w-4 h-4 ${post.likedByMe ? 'fill-rose-500 animate-heart' : ''}`}
+                    />
                     <span className="font-mono tabular-nums">{post.likes}</span>
                   </button>
 
@@ -382,15 +405,26 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 <div className="pt-2 border-t border-stone-100 dark:border-white/5 space-y-2.5 animate-in fade-in duration-200">
                   <div className="space-y-2">
                     {post.comments.length === 0 ? (
-                      <p className="text-[11px] text-stone-400 dark:text-stone-500 italic">No comments yet. Be the first to share an answer!</p>
+                      <p className="text-[11px] text-stone-400 dark:text-stone-500 italic">
+                        No comments yet. Be the first to share an answer!
+                      </p>
                     ) : (
                       post.comments.map((c) => (
-                        <div key={c.id} className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl space-y-1 text-xs border border-stone-100 dark:border-stone-700/50">
+                        <div
+                          key={c.id}
+                          className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl space-y-1 text-xs border border-stone-100 dark:border-stone-700/50"
+                        >
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-bold text-stone-900 dark:text-white font-display">{c.authorName}</span>
-                            <span className="text-stone-400 dark:text-stone-500 font-mono text-[10px]">{c.timestamp}</span>
+                            <span className="font-bold text-stone-900 dark:text-white font-display">
+                              {c.authorName}
+                            </span>
+                            <span className="text-stone-400 dark:text-stone-500 font-mono text-[10px]">
+                              {c.timestamp}
+                            </span>
                           </div>
-                          <p className="text-stone-700 dark:text-stone-300 text-xs font-normal leading-relaxed">{c.text}</p>
+                          <p className="text-stone-700 dark:text-stone-300 text-xs font-normal leading-relaxed">
+                            {c.text}
+                          </p>
                         </div>
                       ))
                     )}
@@ -411,7 +445,11 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       disabled={isSubmitting || !newCommentText.trim()}
                       className="min-h-[42px] px-3.5 bg-teal-600 hover:bg-teal-500 text-white rounded-2xl text-xs font-black flex items-center justify-center btn-3d-teal shadow-sm cursor-pointer disabled:opacity-50"
                     >
-                      {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                      {isSubmitting ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Send className="w-3.5 h-3.5" />
+                      )}
                     </button>
                   </div>
                 </div>

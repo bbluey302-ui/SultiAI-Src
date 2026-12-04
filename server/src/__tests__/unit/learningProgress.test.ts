@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { eq, and } from 'drizzle-orm';
 import { connect, closeAll, getDb } from '../../db/connection';
 import * as schema from '../../db/schema-pg';
-import { upsertProgress, getProgress, getLessonItems, getModuleByKey } from '../../db/repositories/learning.repo';
+import {
+  upsertProgress,
+  getProgress,
+  getLessonItems,
+  getModuleByKey,
+} from '../../db/repositories/learning.repo';
 
 let db: any;
 let grammarModuleId: number;
@@ -67,7 +72,8 @@ after(async () => {
   }
   for (const email of ['alice.learning.test@sultiai.com', 'bob.learning.test@sultiai.com']) {
     const rows = await db.select().from(schema.users).where(eq(schema.users.email, email)).limit(1);
-    if (rows[0]) await db.delete(schema.users).where(eq(schema.users.userId, Number(rows[0].userId)));
+    if (rows[0])
+      await db.delete(schema.users).where(eq(schema.users.userId, Number(rows[0].userId)));
   }
   await closeAll();
 });

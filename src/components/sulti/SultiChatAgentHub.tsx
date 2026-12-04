@@ -1,11 +1,36 @@
 import React, { useMemo, useState } from 'react';
-import { 
-  Search, Plus, ArrowLeft, MessageSquare, ChevronRight, 
-  Sparkles, BookOpen, Trash2, Edit2, Archive, ArchiveRestore, 
-  X, Check, AlertCircle, Clock, Settings2, Pencil, Bot
+import {
+  Search,
+  Plus,
+  ArrowLeft,
+  MessageSquare,
+  ChevronRight,
+  Sparkles,
+  BookOpen,
+  Trash2,
+  Edit2,
+  Archive,
+  ArchiveRestore,
+  X,
+  Check,
+  AlertCircle,
+  Clock,
+  Settings2,
+  Pencil,
+  Bot,
 } from 'lucide-react';
-import { AiCoach, AiConversation, ChatScenario, MajorAiLanguage, AiCoachId } from '../../types/aiHub';
-import { SCENARIO_CATEGORIES, CHAT_SCENARIOS, ScenarioCategory } from '../../data/chatScenariosData';
+import {
+  AiCoach,
+  AiConversation,
+  ChatScenario,
+  MajorAiLanguage,
+  AiCoachId,
+} from '../../types/aiHub';
+import {
+  SCENARIO_CATEGORIES,
+  CHAT_SCENARIOS,
+  ScenarioCategory,
+} from '../../data/chatScenariosData';
 import { resolveCoach, useCustomCoaches } from '../../services/customAgentsService';
 import { AgentSettingsSheet } from './AgentSettingsSheet';
 import { CustomBotBuilderModal } from './CustomBotBuilderModal';
@@ -45,7 +70,9 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
   const [historyFilter, setHistoryFilter] = useState<'all' | 'active' | 'archived'>('active');
 
   // Modal dialog states
-  const [renamingConvo, setRenamingConvo] = useState<{ id: string; currentTitle: string } | null>(null);
+  const [renamingConvo, setRenamingConvo] = useState<{ id: string; currentTitle: string } | null>(
+    null
+  );
   const [renameInput, setRenameInput] = useState('');
   const [deletingConvoId, setDeletingConvoId] = useState<string | null>(null);
 
@@ -82,7 +109,8 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
   // Filtered scenarios
   const filteredScenarios = CHAT_SCENARIOS.filter((scen) => {
     const matchesCategory = selectedCategory === 'all' || scen.category === selectedCategory;
-    const matchesSearch = !searchQuery || 
+    const matchesSearch =
+      !searchQuery ||
       scen.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       scen.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
       scen.categoryLabel.toLowerCase().includes(searchQuery.toLowerCase());
@@ -92,9 +120,11 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
   // Filtered conversations
   const filteredConversations = conversations.filter((convo) => {
     const matchesStatus = historyFilter === 'all' || convo.status === historyFilter;
-    const matchesSearch = !searchQuery || 
+    const matchesSearch =
+      !searchQuery ||
       convo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (convo.lastMessagePreview && convo.lastMessagePreview.toLowerCase().includes(searchQuery.toLowerCase()));
+      (convo.lastMessagePreview &&
+        convo.lastMessagePreview.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesStatus && matchesSearch;
   });
 
@@ -114,7 +144,8 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
     sounds.playTap();
     onStartNewConversation({
       title: `General Chat (${targetLanguage === 'cebuano' ? 'Bisaya' : targetLanguage})`,
-      agentId: targetLanguage === 'filipino' ? 'mika' : (targetLanguage === 'english' ? 'adam' : 'jen'),
+      agentId:
+        targetLanguage === 'filipino' ? 'mika' : targetLanguage === 'english' ? 'adam' : 'jen',
       targetLanguage,
     });
   };
@@ -347,7 +378,9 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
           {filteredScenarios.length === 0 ? (
             <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/10 space-y-2">
               <p className="text-sm font-bold text-stone-900 dark:text-white">No scenarios found</p>
-              <p className="text-xs text-stone-500 dark:text-stone-400">Try adjusting your search query or category filter.</p>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                Try adjusting your search query or category filter.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5">
@@ -365,13 +398,15 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                           <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-teal-500/10 text-teal-400 font-bold uppercase tracking-wider">
                             {scen.categoryLabel}
                           </span>
-                          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-lg font-bold ${
-                            scen.difficulty === 'Beginner'
-                              ? 'bg-emerald-500/10 text-emerald-400'
-                              : scen.difficulty === 'Intermediate'
-                              ? 'bg-amber-500/10 text-amber-400'
-                              : 'bg-rose-500/10 text-rose-400'
-                          }`}>
+                          <span
+                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-lg font-bold ${
+                              scen.difficulty === 'Beginner'
+                                ? 'bg-emerald-500/10 text-emerald-400'
+                                : scen.difficulty === 'Intermediate'
+                                  ? 'bg-amber-500/10 text-amber-400'
+                                  : 'bg-rose-500/10 text-rose-400'
+                            }`}
+                          >
                             {scen.difficulty}
                           </span>
                         </div>
@@ -449,7 +484,8 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                   No {historyFilter !== 'all' ? historyFilter : ''} conversations found
                 </p>
                 <p className="text-xs text-stone-500 dark:text-stone-400">
-                  Start a scenario or general chat above to begin your persistent conversation history.
+                  Start a scenario or general chat above to begin your persistent conversation
+                  history.
                 </p>
               </div>
               <button
@@ -538,7 +574,11 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                         className="p-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/10 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white cursor-pointer"
                         title={isArchived ? 'Restore conversation' : 'Archive conversation'}
                       >
-                        {isArchived ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
+                        {isArchived ? (
+                          <ArchiveRestore className="w-3.5 h-3.5" />
+                        ) : (
+                          <Archive className="w-3.5 h-3.5" />
+                        )}
                       </button>
 
                       <button
@@ -606,7 +646,8 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
               <span>Delete Conversation?</span>
             </div>
             <p className="text-xs text-stone-600 dark:text-stone-300 leading-relaxed">
-              Are you sure you want to delete this conversation workspace? This action cannot be undone and will permanently remove all message history for this session.
+              Are you sure you want to delete this conversation workspace? This action cannot be
+              undone and will permanently remove all message history for this session.
             </p>
             <div className="flex items-center justify-end gap-2 pt-2">
               <button

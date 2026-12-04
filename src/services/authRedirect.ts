@@ -66,10 +66,7 @@ const PENDING_RECOVERY_TTL_MS = 30 * 60 * 1000;
 
 function markPendingPasswordRecovery(email: string): void {
   try {
-    localStorage.setItem(
-      PENDING_RECOVERY_KEY,
-      JSON.stringify({ email, requestedAt: Date.now() })
-    );
+    localStorage.setItem(PENDING_RECOVERY_KEY, JSON.stringify({ email, requestedAt: Date.now() }));
   } catch {
     // ignore (private mode / storage disabled)
   }
@@ -117,9 +114,12 @@ export async function sendPasswordResetEmail(
   }
 
   try {
-    const { error } = await emailLinkSupabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: getAuthRedirectUrl(),
-    });
+    const { error } = await emailLinkSupabase.auth.resetPasswordForEmail(
+      email.trim().toLowerCase(),
+      {
+        redirectTo: getAuthRedirectUrl(),
+      }
+    );
     if (error) return { success: false, error: describeAuthApiError(error.message) };
     markPendingPasswordRecovery(email.trim().toLowerCase());
     return { success: true };
@@ -174,7 +174,10 @@ function describeError(error: string, description?: string): string {
     case 'server_error':
       return 'Supabase could not complete the sign-in. Check Auth → URL Configuration in your Supabase project.';
     case 'invalid_request':
-      return description || 'Supabase rejected the callback. The redirect URL is probably not allow-listed.';
+      return (
+        description ||
+        'Supabase rejected the callback. The redirect URL is probably not allow-listed.'
+      );
     default:
       return description ? `${description} (${error})` : error;
   }

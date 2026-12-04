@@ -122,7 +122,8 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
 
   const balance = summary?.wallet.balance ?? 0;
   const allowance = summary?.plan?.monthlyTokens || 5000;
-  const usedPct = allowance > 0 ? Math.min(100, Math.round(((allowance - balance) / allowance) * 100)) : 0;
+  const usedPct =
+    allowance > 0 ? Math.min(100, Math.round(((allowance - balance) / allowance) * 100)) : 0;
 
   const choosePlan = (planId: string) => {
     sounds.playTap();
@@ -277,7 +278,9 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                   />
                 </div>
                 <div className="mt-1.5 flex items-center justify-between text-[10px] font-semibold text-teal-50/80">
-                  <span>{usedPct}% of {formatTokens(allowance)} used</span>
+                  <span>
+                    {usedPct}% of {formatTokens(allowance)} used
+                  </span>
                   <span>Today: {formatTokens(summary?.usage.todayTokens ?? 0)}</span>
                 </div>
               </div>
@@ -286,10 +289,30 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
             {/* Cost legend */}
             <div className="grid grid-cols-2 gap-2">
               {[
-                { icon: MessageSquare, label: 'Chat turn', value: summary?.costs.chatTurn ?? 1, unit: 'tok' },
-                { icon: Mic, label: 'Voice / min', value: summary?.costs.voiceMinute ?? 25, unit: 'tok' },
-                { icon: Volume2, label: 'Coach voice / 1k', value: summary?.costs.tts1kChars ?? 5, unit: 'tok' },
-                { icon: Zap, label: 'Speech-to-text / min', value: summary?.costs.sttMinute ?? 10, unit: 'tok' },
+                {
+                  icon: MessageSquare,
+                  label: 'Chat turn',
+                  value: summary?.costs.chatTurn ?? 1,
+                  unit: 'tok',
+                },
+                {
+                  icon: Mic,
+                  label: 'Voice / min',
+                  value: summary?.costs.voiceMinute ?? 25,
+                  unit: 'tok',
+                },
+                {
+                  icon: Volume2,
+                  label: 'Coach voice / 1k',
+                  value: summary?.costs.tts1kChars ?? 5,
+                  unit: 'tok',
+                },
+                {
+                  icon: Zap,
+                  label: 'Speech-to-text / min',
+                  value: summary?.costs.sttMinute ?? 10,
+                  unit: 'tok',
+                },
               ].map((cost) => (
                 <div
                   key={cost.label}
@@ -335,7 +358,9 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-black text-stone-900 dark:text-white">{plan.name}</p>
+                          <p className="text-xs font-black text-stone-900 dark:text-white">
+                            {plan.name}
+                          </p>
                           {active && (
                             <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-300" />
                           )}
@@ -359,14 +384,27 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
               <div className="flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-300 shrink-0 mt-0.5" />
                 <p className="text-[10.5px] leading-relaxed font-medium text-stone-600 dark:text-stone-300">
-                  Pay via GCash{GCASH_NUMBER ? <> to <span className="font-black text-stone-900 dark:text-white">{GCASH_NUMBER}</span></> : ' using the number given by your admin'}
+                  Pay via GCash
+                  {GCASH_NUMBER ? (
+                    <>
+                      {' '}
+                      to{' '}
+                      <span className="font-black text-stone-900 dark:text-white">
+                        {GCASH_NUMBER}
+                      </span>
+                    </>
+                  ) : (
+                    ' using the number given by your admin'
+                  )}
                   , then enter the reference number. Tokens are added once an admin approves.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <label className="block">
-                  <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400">Tokens</span>
+                  <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400">
+                    Tokens
+                  </span>
                   <input
                     value={tokens}
                     onChange={(event) => setTokens(event.target.value.replace(/[^0-9]/g, ''))}
@@ -375,7 +413,9 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                   />
                 </label>
                 <label className="block">
-                  <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400">Amount (PHP)</span>
+                  <span className="text-[10px] font-bold text-stone-500 dark:text-stone-400">
+                    Amount (PHP)
+                  </span>
                   <input
                     value={amount}
                     onChange={(event) => setAmount(event.target.value.replace(/[^0-9.]/g, ''))}
@@ -436,7 +476,9 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
               </label>
 
               {formError && (
-                <p className="text-[10.5px] font-bold text-rose-600 dark:text-rose-300">{formError}</p>
+                <p className="text-[10.5px] font-bold text-rose-600 dark:text-rose-300">
+                  {formError}
+                </p>
               )}
               {submitted && (
                 <p className="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-600 dark:text-emerald-300">

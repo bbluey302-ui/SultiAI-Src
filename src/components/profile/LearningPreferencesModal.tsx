@@ -65,7 +65,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="learning-prefs-title"
@@ -77,7 +77,10 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="learning-prefs-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="learning-prefs-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Learning Preferences
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -184,9 +187,11 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                     }`}
                   >
                     <div className="pt-0.5">
-                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                        isSelected ? 'border-teal-500 bg-teal-500 text-white' : 'border-stone-400'
-                      }`}>
+                      <div
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                          isSelected ? 'border-teal-500 bg-teal-500 text-white' : 'border-stone-400'
+                        }`}
+                      >
                         {isSelected && <span className="text-[10px] font-bold">✓</span>}
                       </div>
                     </div>
@@ -288,9 +293,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
 
         {/* Footer */}
         <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
-          <span className="text-[10px] text-stone-400">
-            Changes take effect immediately
-          </span>
+          <span className="text-[10px] text-stone-400">Changes take effect immediately</span>
           <div className="flex items-center gap-2">
             <button
               onClick={() => {

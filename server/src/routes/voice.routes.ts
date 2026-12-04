@@ -52,7 +52,9 @@ router.post('/chat', authMiddleware, async (req: Request, res: Response) => {
         }
         text = await groqTranscribeAudio(audio, filename, mimeType);
         transcription = text;
-        console.log(`[VoicePipeline] Groq STT done in ${Date.now() - sttStart}ms: "${text.substring(0, 80)}"`);
+        console.log(
+          `[VoicePipeline] Groq STT done in ${Date.now() - sttStart}ms: "${text.substring(0, 80)}"`
+        );
         logger.ai('voice-pipeline', 'stt', Date.now() - sttStart, true);
       } catch (err) {
         logger.ai('voice-pipeline', 'stt', Date.now() - sttStart, false);
@@ -89,7 +91,9 @@ router.post('/chat', authMiddleware, async (req: Request, res: Response) => {
         ],
         { temperature: 0.9, maxTokens: 512, reasoningEffort: 'low' }
       );
-      console.log(`[VoicePipeline] LLM done in ${Date.now() - llmStart}ms: "${reply.substring(0, 80)}"`);
+      console.log(
+        `[VoicePipeline] LLM done in ${Date.now() - llmStart}ms: "${reply.substring(0, 80)}"`
+      );
       logger.ai('voice-pipeline', 'llm', Date.now() - llmStart, true);
     } catch (err) {
       logger.ai('voice-pipeline', 'llm', Date.now() - llmStart, false);
@@ -106,7 +110,9 @@ router.post('/chat', authMiddleware, async (req: Request, res: Response) => {
       try {
         const ttsResult = await ttsService.synthesize(reply, characterId, 0.9);
         ttsUrl = ttsResult.url;
-        console.log(`[VoicePipeline] TTS done in ${Date.now() - ttsStart}ms character=${characterId} provider=${ttsResult.provider}`);
+        console.log(
+          `[VoicePipeline] TTS done in ${Date.now() - ttsStart}ms character=${characterId} provider=${ttsResult.provider}`
+        );
         logger.ai('voice-pipeline', 'tts', Date.now() - ttsStart, true);
       } catch (err) {
         console.error(`[VoicePipeline] TTS error: ${(err as Error).message}`);
@@ -117,7 +123,9 @@ router.post('/chat', authMiddleware, async (req: Request, res: Response) => {
     }
 
     const totalMs = Date.now() - startTime;
-    console.log(`[VoicePipeline] total=${totalMs}ms stt=${transcription ? 'yes' : 'text'} tts=${ttsUrl ? 'yes' : 'no'}`);
+    console.log(
+      `[VoicePipeline] total=${totalMs}ms stt=${transcription ? 'yes' : 'text'} tts=${ttsUrl ? 'yes' : 'no'}`
+    );
 
     success(res, {
       transcription,
@@ -129,7 +137,10 @@ router.post('/chat', authMiddleware, async (req: Request, res: Response) => {
     });
   } catch (err) {
     console.error(`[VoicePipeline] Fatal error: ${(err as Error).message}`, (err as Error).stack);
-    logger.error('Voice chat error', { error: (err as Error).message, stack: (err as Error).stack });
+    logger.error('Voice chat error', {
+      error: (err as Error).message,
+      stack: (err as Error).stack,
+    });
     errors.internal(res, 'Voice chat failed');
   }
 });

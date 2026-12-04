@@ -38,9 +38,7 @@ export const TokenWalletPill: React.FC<TokenWalletPillProps> = ({
     >
       <span
         className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 ${
-          low
-            ? 'bg-amber-400/20 text-amber-700 dark:text-amber-300'
-            : 'bg-brand/15 text-brand'
+          low ? 'bg-amber-400/20 text-amber-700 dark:text-amber-300' : 'bg-brand/15 text-brand'
         }`}
       >
         <Coins className="w-3 h-3" />
@@ -49,9 +47,7 @@ export const TokenWalletPill: React.FC<TokenWalletPillProps> = ({
       {loading ? (
         <span className="w-8 h-2.5 rounded-full bg-muted/30 animate-pulse" />
       ) : (
-        <span className="text-[12px] font-black leading-none text-ink tabular-nums">
-          {display}
-        </span>
+        <span className="text-[12px] font-black leading-none text-ink tabular-nums">{display}</span>
       )}
 
       <span className="text-[9px] font-mono font-bold uppercase tracking-wider leading-none text-muted">

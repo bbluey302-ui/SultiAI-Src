@@ -9,7 +9,7 @@ interface SubscriptionUsageModalProps {
 export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ onClose }) => {
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="subscription-title"
@@ -21,7 +21,10 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
               <Award className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="subscription-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="subscription-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Subscription & Usage Quotas
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -57,7 +60,8 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
               SultiAI Scholar Plan
             </h3>
             <p className="text-xs text-stone-600 dark:text-stone-300 leading-tight">
-              Full premium access granted: unlimited lesson modules, conversational roleplays, and daily AI voice practice sessions.
+              Full premium access granted: unlimited lesson modules, conversational roleplays, and
+              daily AI voice practice sessions.
             </p>
           </div>
 
@@ -81,7 +85,8 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
                 </span>
               </div>
               <p className="text-[10.5px] text-stone-500 dark:text-stone-400 leading-tight">
-                Free speaking drills are strictly capped at 120 seconds per session on the server to prevent fatigue and support acoustic evaluation.
+                Free speaking drills are strictly capped at 120 seconds per session on the server to
+                prevent fatigue and support acoustic evaluation.
               </p>
             </div>
 
@@ -99,7 +104,8 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
                 </span>
               </div>
               <p className="text-[10.5px] text-stone-500 dark:text-stone-400 leading-tight">
-                Unlimited text roleplays with mBERT intent classification and Google Search / Maps grounding.
+                Unlimited text roleplays with mBERT intent classification and Google Search / Maps
+                grounding.
               </p>
             </div>
 
@@ -117,14 +123,17 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
                 </span>
               </div>
               <p className="text-[10.5px] text-stone-500 dark:text-stone-400 leading-tight">
-                All grammar, flashcard decks, phrasebook entries, and cultural notes are fully available.
+                All grammar, flashcard decks, phrasebook entries, and cultural notes are fully
+                available.
               </p>
             </div>
           </div>
 
           {/* Honest Monetization Disclosure */}
           <div className="p-3 bg-stone-100 dark:bg-stone-900/60 rounded-2xl border border-stone-200 dark:border-white/5 text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
-            💡 <strong>Tier Transparency:</strong> SultiAI does not charge learners or store credit cards. The application is developed as open educational technology for non-native Bisaya speakers.
+            💡 <strong>Tier Transparency:</strong> SultiAI does not charge learners or store credit
+            cards. The application is developed as open educational technology for non-native Bisaya
+            speakers.
           </div>
         </div>
 

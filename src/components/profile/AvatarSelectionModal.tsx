@@ -64,10 +64,13 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
       // Sync to Supabase profiles table if available.
       if (supabase && userId) {
         try {
-          await supabase.from('profiles').update({
-            avatar_url: finalUrl,
-            updated_at: new Date().toISOString(),
-          }).eq('id', userId);
+          await supabase
+            .from('profiles')
+            .update({
+              avatar_url: finalUrl,
+              updated_at: new Date().toISOString(),
+            })
+            .eq('id', userId);
         } catch (err) {
           console.warn('Avatar update warning:', err);
         }
@@ -103,7 +106,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="avatar-picker-title"
@@ -115,7 +118,10 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="avatar-picker-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="avatar-picker-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Profile Photo & Avatar
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -164,7 +170,8 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
               {selectedPreset?.name || (isCustomPhoto ? 'Your Profile Photo' : 'SultiAI Learner')}
             </div>
             <div className="text-[11px] text-stone-500 dark:text-stone-400">
-              {selectedPreset?.role || (isCustomPhoto ? 'Uploaded from your device' : 'SultiAI Learner')}
+              {selectedPreset?.role ||
+                (isCustomPhoto ? 'Uploaded from your device' : 'SultiAI Learner')}
             </div>
           </div>
         </div>
@@ -188,11 +195,19 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
             className="w-full flex items-center gap-3 p-3 rounded-2xl border border-dashed border-teal-500/60 bg-teal-50/60 dark:bg-teal-950/30 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition-colors cursor-pointer text-left disabled:opacity-60 disabled:cursor-wait"
           >
             <span className="w-10 h-10 shrink-0 rounded-xl bg-teal-500 text-stone-950 flex items-center justify-center shadow-sm">
-              {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Upload className="w-5 h-5" />}
+              {processing ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Upload className="w-5 h-5" />
+              )}
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[11.5px] font-black text-stone-900 dark:text-white">
-                {processing ? 'Processing photo…' : isCustomPhoto ? 'Change profile photo' : 'Upload photo from device'}
+                {processing
+                  ? 'Processing photo…'
+                  : isCustomPhoto
+                    ? 'Change profile photo'
+                    : 'Upload photo from device'}
               </span>
               <span className="block text-[10px] text-stone-500 dark:text-stone-400">
                 JPG, PNG, WEBP or GIF · up to 10 MB
@@ -278,7 +293,11 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
               disabled={saving || processing || !selectedUrl}
               className="px-4 py-2 rounded-xl text-xs font-bold bg-teal-500 hover:bg-teal-400 text-stone-950 flex items-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
-              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+              {saving ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Check className="w-3.5 h-3.5" />
+              )}
               <span>{saving ? 'Saving…' : 'Save Photo'}</span>
             </button>
           </div>

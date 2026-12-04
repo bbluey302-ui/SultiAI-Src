@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
-import { 
-  Sparkles, Volume2, Gift, X, Flame 
-} from 'lucide-react';
-import { UserProfile, Lesson, DayActivity, ContinueLearningActivity, SultiRecommendation } from '../types';
+import { Sparkles, Volume2, Gift, X, Flame } from 'lucide-react';
+import {
+  UserProfile,
+  Lesson,
+  DayActivity,
+  ContinueLearningActivity,
+  SultiRecommendation,
+} from '../types';
 import { speakBisaya } from '../utils/audio';
 import { sounds } from '../utils/soundEffects';
 import { StreakCalendar } from './StreakCalendar';
@@ -81,10 +85,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     title: nextLesson.title,
     titleBisaya: nextLesson.titleBisaya,
     description: nextLesson.description,
-    type: nextLesson.title.toLowerCase().includes('speak') || nextLesson.title.toLowerCase().includes('conversation') 
-      ? 'voice' 
-      : 'lesson',
-    categoryLabel: nextLesson.level === 'Beginner' ? 'Fundamental Bisaya' : 'Conversational Fluency',
+    type:
+      nextLesson.title.toLowerCase().includes('speak') ||
+      nextLesson.title.toLowerCase().includes('conversation')
+        ? 'voice'
+        : 'lesson',
+    categoryLabel:
+      nextLesson.level === 'Beginner' ? 'Fundamental Bisaya' : 'Conversational Fluency',
     level: nextLesson.level,
     progressPercent: profile.completedLessons.includes(nextLesson.id) ? 100 : 0,
     estimatedMinutes: nextLesson.estimatedMinutes,
@@ -95,9 +102,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const sultiRecommendation: SultiRecommendation = {
     id: 'rec_market_bargain',
     title: 'Speaking Fluency Recommendation',
-    rationale: 'You recognize common vocabulary accurately, but hesitate on conversational bargaining phrases.',
+    rationale:
+      'You recognize common vocabulary accurately, but hesitate on conversational bargaining phrases.',
     targetPhrase: 'Tagpila ni, Nang? Puyde hangyo gamay?',
-    targetPhraseEnglish: 'How much is this, ma\'am? May I ask for a small discount?',
+    targetPhraseEnglish: "How much is this, ma'am? May I ask for a small discount?",
     contextScenario: 'Inquiring about fruit prices at Bankerohan Public Market',
     actionPrompt: 'Gusto kong magpraktis unsaon paghangyo sa merkado.',
   };
@@ -118,8 +126,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <span>{showRewardToast}</span>
         </div>
       )}
-
-
 
       {/* ZONE 3: REAL-WORLD COMMUNICATION */}
       <LiveTranslationCard onStart={onOpenLiveTranslation} />
@@ -181,7 +187,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* Visual Streak Calendar Modal */}
       {showStreakModal && (
-        <div 
+        <div
           className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200"
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowStreakModal(false);
@@ -270,11 +276,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               Bisaya Expression of the Day
             </span>
           </div>
-          <button 
+          <button
             onClick={handlePlayExpression}
             disabled={isPlayingExpression}
             className={`p-1.5 rounded-xl text-stone-700 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-700 min-h-[36px] min-w-[36px] flex items-center justify-center transition-all cursor-pointer glass-touch ${
-              isPlayingExpression ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-200 animate-pulse' : 'bg-white dark:bg-stone-800 border border-stone-200 dark:border-white/10'
+              isPlayingExpression
+                ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-200 animate-pulse'
+                : 'bg-white dark:bg-stone-800 border border-stone-200 dark:border-white/10'
             }`}
             title="Listen to native audio"
           >
@@ -290,7 +298,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             "You can do it! Don't lose heart."
           </div>
           <p className="text-[10px] text-stone-500 dark:text-stone-400 leading-relaxed pt-1">
-            <span className="font-bold text-stone-700 dark:text-stone-200">Cultural Etiquette:</span> Warm encouragement common before tests and challenges in Mindanao and Central Visayas.
+            <span className="font-bold text-stone-700 dark:text-stone-200">
+              Cultural Etiquette:
+            </span>{' '}
+            Warm encouragement common before tests and challenges in Mindanao and Central Visayas.
           </p>
         </div>
       </div>

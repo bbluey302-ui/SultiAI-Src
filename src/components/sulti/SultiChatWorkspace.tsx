@@ -92,8 +92,8 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
           <div className="rounded-2xl border border-line bg-elevated p-6 text-center">
             <p className="text-sm font-bold text-ink">Start the conversation</p>
             <p className="mt-1 text-xs text-muted">
-              Ask in English or try a {targetLabel} phrase — SULTI explains in English and replies in{' '}
-              {targetLabel}.
+              Ask in English or try a {targetLabel} phrase — SULTI explains in English and replies
+              in {targetLabel}.
             </p>
           </div>
         )}
@@ -104,9 +104,7 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
             <div
               key={msg.id}
               className={`rounded-2xl border p-3 ${
-                isUser
-                  ? 'border-brand/25 bg-brand-soft/60'
-                  : 'border-line bg-elevated'
+                isUser ? 'border-brand/25 bg-brand-soft/60' : 'border-line bg-elevated'
               }`}
             >
               <div className="mb-1.5 flex items-center justify-between gap-2 text-[10.5px] text-muted">

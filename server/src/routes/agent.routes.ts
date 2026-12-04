@@ -39,8 +39,11 @@ router.get('/status', async (_req, res) => {
 // can connect to the Agent API directly without ever seeing the API key.
 router.get('/deepgram-token', authMiddleware, async (req, res) => {
   try {
-    const { mintDeepgramAccessToken, buildDeepgramAgentSettings, DEEPGRAM_AGENT_URL } =
-      require('../utils/deepgram');
+    const {
+      mintDeepgramAccessToken,
+      buildDeepgramAgentSettings,
+      DEEPGRAM_AGENT_URL,
+    } = require('../utils/deepgram');
 
     if (!isDeepgramConfigured()) {
       res.status(500).json({

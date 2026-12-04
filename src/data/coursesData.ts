@@ -39,7 +39,8 @@ export const COURSES: CourseData[] = [
     title: 'Beginner Bisaya',
     titleBisaya: 'Panugod nga Bisaya',
     subtitle: 'Build your confidence in everyday Cebuano & Davao Bisaya.',
-    description: 'Master essential greetings, polite forms of address, asking for help, and basic questions with confidence.',
+    description:
+      'Master essential greetings, polite forms of address, asking for help, and basic questions with confidence.',
     level: 'Beginner',
     tag: 'Core Foundation',
     accentColor: 'teal',
@@ -53,7 +54,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '01',
         title: 'Foundations & Greetings',
         titleBisaya: 'Mga Pangumusta ug Pamatasan',
-        description: 'Morning, afternoon, and evening greetings, asking "Kumusta ka?", and respectful polite address.',
+        description:
+          'Morning, afternoon, and evening greetings, asking "Kumusta ka?", and respectful polite address.',
         lessonsCount: 2,
         moduleId: 'mod_1',
       },
@@ -62,7 +64,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '02',
         title: 'Everyday Life & Commute',
         titleBisaya: 'Sakay sa Jeepney ug Pagbiyahe',
-        description: 'Passing fares inside jeepneys, saying "Lugar lang!", asking fare prices, and basic directions.',
+        description:
+          'Passing fares inside jeepneys, saying "Lugar lang!", asking fare prices, and basic directions.',
         lessonsCount: 2,
         moduleId: 'mod_2',
       },
@@ -71,7 +74,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '03',
         title: 'Real Conversations & Market',
         titleBisaya: 'Pamalit sa Merkado ug Carenderia',
-        description: 'Inquiring about fruit prices, polite "Hangyo" bargaining etiquette, and ordering rice & viands.',
+        description:
+          'Inquiring about fruit prices, polite "Hangyo" bargaining etiquette, and ordering rice & viands.',
         lessonsCount: 2,
         moduleId: 'mod_3',
       },
@@ -80,7 +84,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '04',
         title: 'Real-World Situations & Directions',
         titleBisaya: 'Pangutana sa Dalan ug Lokasyon',
-        description: 'Asking where landmarks, banks, and passenger terminals are located without getting lost.',
+        description:
+          'Asking where landmarks, banks, and passenger terminals are located without getting lost.',
         lessonsCount: 2,
       },
       {
@@ -96,7 +101,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '06',
         title: 'Final Assessment',
         titleBisaya: 'Katapusang Pagsusi sa Kaabtik',
-        description: 'Comprehensive oral comprehension test to evaluate pronunciation concordance and vocabulary recall.',
+        description:
+          'Comprehensive oral comprehension test to evaluate pronunciation concordance and vocabulary recall.',
         lessonsCount: 1,
         isAssessment: true,
       },
@@ -105,7 +111,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '07',
         title: 'Certificate of Fluency',
         titleBisaya: 'Sertipiko sa Pagkahanas',
-        description: 'Official SultiAI Beginner Bisaya Credential accredited with speech concordance metrics.',
+        description:
+          'Official SultiAI Beginner Bisaya Credential accredited with speech concordance metrics.',
         lessonsCount: 0,
         isCertificate: true,
       },
@@ -117,7 +124,8 @@ export const COURSES: CourseData[] = [
     title: 'Everyday Bisaya',
     titleBisaya: 'Adlaw-Adlaw nga Bisaya',
     subtitle: 'Practical Visayas & Mindanao daily interactions.',
-    description: 'Handle wet markets, pharmacy inquiries, clinic visits, transportation transfers, and friendly neighborhood chitchat.',
+    description:
+      'Handle wet markets, pharmacy inquiries, clinic visits, transportation transfers, and friendly neighborhood chitchat.',
     level: 'Elementary',
     tag: 'Survival Fluency',
     accentColor: 'amber',
@@ -131,7 +139,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '01',
         title: 'Bankerohan Market Bargaining',
         titleBisaya: 'Diskwento sa Merkado Publiko',
-        description: 'Bargaining for fish, vegetables, and fruit per kilo with native vendor jargon.',
+        description:
+          'Bargaining for fish, vegetables, and fruit per kilo with native vendor jargon.',
         lessonsCount: 2,
       },
       {
@@ -139,7 +148,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '02',
         title: 'Carenderia & Local Dining',
         titleBisaya: 'Kaon sa Carenderia ug Kapehan',
-        description: 'Ordering "sud-an", asking for extra soup ("sabaw"), and settling bills ("pila tanan?").',
+        description:
+          'Ordering "sud-an", asking for extra soup ("sabaw"), and settling bills ("pila tanan?").',
         lessonsCount: 2,
       },
       {
@@ -155,7 +165,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '04',
         title: 'Pharmacy & Health Symptoms',
         titleBisaya: 'Palit Tambal ug Sakit sa Lawas',
-        description: 'Explaining headaches, fever, stomach aches, and dosage inquiries in Visayan terms.',
+        description:
+          'Explaining headaches, fever, stomach aches, and dosage inquiries in Visayan terms.',
         lessonsCount: 2,
       },
       {
@@ -192,7 +203,8 @@ export const COURSES: CourseData[] = [
     title: 'Conversational Bisaya',
     titleBisaya: 'Madasigong Panagsulti',
     subtitle: 'Expressive discourse particles, humor & colloquial banter.',
-    description: 'Sound like a genuine local using emotive particles (gud, bitaw, diay, ba, man, kuno), jokes, storytelling, and Mindanao colloquial flow.',
+    description:
+      'Sound like a genuine local using emotive particles (gud, bitaw, diay, ba, man, kuno), jokes, storytelling, and Mindanao colloquial flow.',
     level: 'Intermediate',
     tag: 'Native Nuance',
     accentColor: 'indigo',
@@ -206,7 +218,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '01',
         title: 'Expressive Particles: Gud, Bitaw, Diay',
         titleBisaya: 'Paggamit sa Gud, Bitaw, ug Diay',
-        description: 'Express agreement ("Bitaw no!"), surprise ("Mao diay!"), and emphasis ("Ngano gud?").',
+        description:
+          'Express agreement ("Bitaw no!"), surprise ("Mao diay!"), and emphasis ("Ngano gud?").',
         lessonsCount: 2,
       },
       {
@@ -237,7 +250,8 @@ export const COURSES: CourseData[] = [
     title: 'Beginner Filipino',
     titleBisaya: 'Panimulang Filipino',
     subtitle: 'Build confidence in standard Filipino & Tagalog expressions.',
-    description: 'Master respectful greetings (po / opo), introducing yourself, simple questions, and everyday Metro Manila communication.',
+    description:
+      'Master respectful greetings (po / opo), introducing yourself, simple questions, and everyday Metro Manila communication.',
     level: 'Beginner',
     tag: 'Core Foundation',
     accentColor: 'rose',
@@ -259,7 +273,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '02',
         title: 'Pagsakay sa Jeep at MRT',
         titleBisaya: 'Sakay sa Jeep at Tren',
-        description: 'Passing fares ("Makikisuyo po"), calling stops ("Para po!"), and asking train routes.',
+        description:
+          'Passing fares ("Makikisuyo po"), calling stops ("Para po!"), and asking train routes.',
         lessonsCount: 2,
       },
       {
@@ -267,7 +282,8 @@ export const COURSES: CourseData[] = [
         stepNumber: '03',
         title: 'Pamilihan at Pagtawad',
         titleBisaya: 'Pamimili sa Palengke',
-        description: 'Asking prices ("Magkano po?"), bargaining courteously ("Pwede pong tumawad?").',
+        description:
+          'Asking prices ("Magkano po?"), bargaining courteously ("Pwede pong tumawad?").',
         lessonsCount: 2,
       },
       {
@@ -296,7 +312,8 @@ export const COURSES: CourseData[] = [
     title: 'Everyday Filipino',
     titleBisaya: 'Pang-araw-araw na Filipino',
     subtitle: 'Fluid conversations, street directions, dining, and culture.',
-    description: 'Order food, ask directions, navigate emergency needs, and converse with colleagues comfortably.',
+    description:
+      'Order food, ask directions, navigate emergency needs, and converse with colleagues comfortably.',
     level: 'Elementary',
     tag: 'Survival Fluency',
     accentColor: 'purple',
@@ -333,7 +350,8 @@ export const COURSES: CourseData[] = [
     title: 'English Fluency & Communication',
     titleBisaya: 'Pagsulti sa Iningles',
     subtitle: 'Conversational, workplace & academic English fluency.',
-    description: 'Clear pronunciation, stress-timed rhythm, workplace discussions, and international everyday conversation.',
+    description:
+      'Clear pronunciation, stress-timed rhythm, workplace discussions, and international everyday conversation.',
     level: 'Intermediate',
     tag: 'English Mastery',
     accentColor: 'blue',

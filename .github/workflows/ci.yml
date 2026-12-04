@@ -41,10 +41,8 @@ jobs:
       - name: Run Prettier check (root)
         run: npm run format:check
 
-      - name: Run ESLint (server)
-        run: npm run lint
-        working-directory: server
-
+      # server/ has no ESLint config or dependency — type-checking is covered
+      # by `tsc` in the Build job and formatting by the Prettier step below.
       - name: Run Prettier check (server)
         run: npm run format:check
         working-directory: server

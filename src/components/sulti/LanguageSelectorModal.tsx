@@ -72,7 +72,10 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
   );
 
   const filteredWorldwide = useMemo(
-    () => (scope === 'philippine' ? [] : WORLDWIDE_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery))),
+    () =>
+      scope === 'philippine'
+        ? []
+        : WORLDWIDE_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery)),
     [scope, trimmedQuery]
   );
 

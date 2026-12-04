@@ -1,7 +1,7 @@
 import { TargetDialect, UserProfile } from '../../types';
 import { ASSETS } from '../../assets/images';
 
-export type ProfileActiveModal = 
+export type ProfileActiveModal =
   | null
   | 'edit_profile'
   | 'avatar_picker'

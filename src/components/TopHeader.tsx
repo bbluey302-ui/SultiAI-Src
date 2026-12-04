@@ -1,22 +1,33 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Flame, ShieldCheck, Gem, Volume2, Globe, ChevronRight, 
-  Award, Sun, Moon, Sparkles, Sliders, Bell, LogIn 
+import {
+  Flame,
+  ShieldCheck,
+  Gem,
+  Volume2,
+  Globe,
+  ChevronRight,
+  Award,
+  Sun,
+  Moon,
+  Sparkles,
+  Sliders,
+  Bell,
+  LogIn,
 } from 'lucide-react';
 import { TargetDialect, NotificationCategory } from '../types';
 import { sounds } from '../utils/soundEffects';
 import { speakBisaya } from '../utils/audio';
 import { ASSETS } from '../assets/images';
 import { useTheme } from '../context/ThemeContext';
-import { 
-  getStoredNotifications, 
-  markNotificationAsRead, 
-  markAllNotificationsAsRead, 
-  deleteNotification, 
-  clearAllNotifications, 
-  resetToDefaultNotifications, 
-  addNotification, 
-  subscribeNotifications 
+import {
+  getStoredNotifications,
+  markNotificationAsRead,
+  markAllNotificationsAsRead,
+  deleteNotification,
+  clearAllNotifications,
+  resetToDefaultNotifications,
+  addNotification,
+  subscribeNotifications,
 } from '../utils/notificationService';
 import { NotificationModal } from './NotificationModal';
 import { UserAvatar } from './shared/UserAvatar';
@@ -85,31 +96,58 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
     if (activeLang === 'filipino') {
       if (hour < 12) {
-        return { text: `Magandang umaga, ${name}! 👋`, subtext: 'Ready for your Filipino communication practice today?' };
+        return {
+          text: `Magandang umaga, ${name}! 👋`,
+          subtext: 'Ready for your Filipino communication practice today?',
+        };
       } else if (hour < 18) {
-        return { text: `Magandang hapon, ${name}! 👋`, subtext: 'Ready for your Filipino communication practice today?' };
+        return {
+          text: `Magandang hapon, ${name}! 👋`,
+          subtext: 'Ready for your Filipino communication practice today?',
+        };
       } else {
-        return { text: `Magandang gabi, ${name}! 👋`, subtext: 'Ready for your Filipino communication practice today?' };
+        return {
+          text: `Magandang gabi, ${name}! 👋`,
+          subtext: 'Ready for your Filipino communication practice today?',
+        };
       }
     }
 
     if (activeLang === 'english') {
       if (hour < 12) {
-        return { text: `Good morning, ${name}! 👋`, subtext: 'Ready for your English communication practice today?' };
+        return {
+          text: `Good morning, ${name}! 👋`,
+          subtext: 'Ready for your English communication practice today?',
+        };
       } else if (hour < 18) {
-        return { text: `Good afternoon, ${name}! 👋`, subtext: 'Ready for your English communication practice today?' };
+        return {
+          text: `Good afternoon, ${name}! 👋`,
+          subtext: 'Ready for your English communication practice today?',
+        };
       } else {
-        return { text: `Good evening, ${name}! 👋`, subtext: 'Ready for your English communication practice today?' };
+        return {
+          text: `Good evening, ${name}! 👋`,
+          subtext: 'Ready for your English communication practice today?',
+        };
       }
     }
 
     // Default: Cebuano / Bisaya
     if (hour < 12) {
-      return { text: `Maayong buntag, ${name} 👋`, subtext: 'Ready for your Bisaya communication practice today?' };
+      return {
+        text: `Maayong buntag, ${name} 👋`,
+        subtext: 'Ready for your Bisaya communication practice today?',
+      };
     } else if (hour < 18) {
-      return { text: `Maayong hapon, ${name} 👋`, subtext: 'Ready for your Bisaya communication practice today?' };
+      return {
+        text: `Maayong hapon, ${name} 👋`,
+        subtext: 'Ready for your Bisaya communication practice today?',
+      };
     } else {
-      return { text: `Maayong gabii, ${name} 👋`, subtext: 'Ready for your Bisaya communication practice today?' };
+      return {
+        text: `Maayong gabii, ${name} 👋`,
+        subtext: 'Ready for your Bisaya communication practice today?',
+      };
     }
   };
 
@@ -128,7 +166,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         category: 'achievement',
         title: '🎉 New Achievement: Quick Practice Master',
         titleBisaya: 'Nakuha ang Pasidungog sa Pagsulti!',
-        message: 'Completed a rapid Bisaya conversation drill with 95% pronunciation clarity. +40 XP earned!',
+        message:
+          'Completed a rapid Bisaya conversation drill with 95% pronunciation clarity. +40 XP earned!',
         iconType: 'trophy',
         actionLabel: 'View Progress',
         actionType: 'profile',
@@ -138,7 +177,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         category: 'admin',
         title: '📢 Admin Notice: Mindanao Lexicon Updated',
         titleBisaya: 'Bag-ong Bokabularyo gikan sa Admin',
-        message: 'New regional idioms from Davao and Bukidnon are now active in the phrasebook and Sulti AI prompts.',
+        message:
+          'New regional idioms from Davao and Bukidnon are now active in the phrasebook and Sulti AI prompts.',
         iconType: 'sliders',
         actionLabel: 'Learn Phrases',
         actionType: 'learn',
@@ -148,7 +188,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         category: 'security',
         title: '🛡️ Security Check: Cloud Session Verified',
         titleBisaya: 'Gipamatud-an ang Session Security',
-        message: 'Supabase TLS 1.3 handshake verified. Audio recording buffers safely cleaned from memory.',
+        message:
+          'Supabase TLS 1.3 handshake verified. Audio recording buffers safely cleaned from memory.',
         iconType: 'shield',
         actionLabel: 'View Audit',
         actionType: 'audit',
@@ -177,11 +218,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           >
             <div className="relative shrink-0">
               <div className="w-8 h-8 rounded-xl overflow-hidden border border-brand/30 bg-brand-soft shadow-xs flex items-center justify-center group-hover:border-brand transition-colors">
-                <img
-                  src={ASSETS.logo}
-                  alt="SultiAI logo"
-                  className="w-full h-full object-cover"
-                />
+                <img src={ASSETS.logo} alt="SultiAI logo" className="w-full h-full object-cover" />
               </div>
               <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-surface shadow-xs" />
             </div>
@@ -244,7 +281,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 }
               }}
               className="press flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-line"
-              title={isLoggedIn ? `Account: ${userName}. Tap to view profile or switch account.` : 'Sign In to SultiAI'}
+              title={
+                isLoggedIn
+                  ? `Account: ${userName}. Tap to view profile or switch account.`
+                  : 'Sign In to SultiAI'
+              }
               aria-label={isLoggedIn ? `Open profile for ${userName}` : 'Sign in to SultiAI'}
             >
               <UserAvatar
@@ -254,9 +295,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 className="h-full w-full"
                 fallbackClassName="text-base"
                 loading="eager"
-                fallback={
-                  isLoggedIn ? undefined : <LogIn className="h-4 w-4 text-brand" />
-                }
+                fallback={isLoggedIn ? undefined : <LogIn className="h-4 w-4 text-brand" />}
               />
             </button>
           </div>
@@ -276,7 +315,11 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 <div className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400 animate-pulse shrink-0" />
                   <span className="inline-flex items-center px-2 py-0.5 rounded text-[9.5px] font-mono font-black uppercase tracking-wider bg-teal-50 dark:bg-teal-950/80 text-teal-900 dark:text-teal-200 border border-teal-200 dark:border-teal-800 shrink-0">
-                    {activeLang === 'filipino' ? '🇵🇭 Filipino Journey' : activeLang === 'english' ? '🌎 English Journey' : '🇵🇭 Bisaya Journey'}
+                    {activeLang === 'filipino'
+                      ? '🇵🇭 Filipino Journey'
+                      : activeLang === 'english'
+                        ? '🌎 English Journey'
+                        : '🇵🇭 Bisaya Journey'}
                   </span>
                 </div>
                 <h1 className="font-display font-black text-lg sm:text-xl text-stone-950 dark:text-white tracking-tight leading-snug break-words">
@@ -292,7 +335,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 className="p-2 sm:p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-900 dark:text-stone-100 hover:text-teal-700 dark:hover:text-teal-300 border border-stone-300 dark:border-stone-700 shadow-2xs active:scale-95 transition-all cursor-pointer shrink-0 mt-0.5"
                 title="Paminawa ang Bisaya nga pagtimbaya (Listen to native pronunciation)"
               >
-                <Volume2 className={`w-4 h-4 ${isPlayingGreeting ? 'animate-pulse text-teal-600 dark:text-teal-400' : ''}`} />
+                <Volume2
+                  className={`w-4 h-4 ${isPlayingGreeting ? 'animate-pulse text-teal-600 dark:text-teal-400' : ''}`}
+                />
               </button>
             </div>
 

@@ -50,7 +50,8 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
             </span>
           ) : (
             <span className="text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 px-2.5 py-0.5 rounded-full border border-stone-200 dark:border-white/10">
-              <span className="text-teal-700 dark:text-teal-400 font-black">{todayMinutes}</span> / {goalMinutes} min
+              <span className="text-teal-700 dark:text-teal-400 font-black">{todayMinutes}</span> /{' '}
+              {goalMinutes} min
             </span>
           )}
         </div>
@@ -65,7 +66,7 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
         </h2>
         <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed font-normal">
           {isGoalMet
-            ? "Your Bisaya retention is accelerating. Continue with extra drills or conversational practice."
+            ? 'Your Bisaya retention is accelerating. Continue with extra drills or conversational practice.'
             : `${Math.max(0, goalMinutes - todayMinutes)} minutes remaining to maintain your ${streakDays}-day streak.`}
         </p>
       </div>
@@ -83,7 +84,9 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
           />
         </div>
         <div className="flex items-center justify-between text-[11px] font-mono text-stone-500 dark:text-stone-400">
-          <span>{todayMinutes} of {goalMinutes} mins</span>
+          <span>
+            {todayMinutes} of {goalMinutes} mins
+          </span>
           <span className="font-bold text-stone-800 dark:text-stone-200">{progressPercent}%</span>
         </div>
       </div>
@@ -93,7 +96,7 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
         onClick={handleClick}
         className="w-full min-h-[48px] bg-teal-600 hover:bg-teal-500 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-stone-950 rounded-2xl text-xs font-black py-3 px-4 flex items-center justify-center gap-2 transition-all btn-3d-teal shadow-sm cursor-pointer relative z-10"
       >
-        <span>{isGoalMet ? 'Keep Practicing (Bonus XP)' : 'Continue Today\'s Mission'}</span>
+        <span>{isGoalMet ? 'Keep Practicing (Bonus XP)' : "Continue Today's Mission"}</span>
         <ArrowRight className="w-4 h-4" />
       </button>
     </div>

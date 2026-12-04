@@ -1,8 +1,21 @@
 import React, { useState } from 'react';
-import { 
-  X, CheckCircle2, AlertCircle, Sparkles, User, Briefcase, 
-  MapPin, DollarSign, Globe, Award, ShieldCheck, ArrowRight,
-  Clock, ExternalLink, Info, Check
+import {
+  X,
+  CheckCircle2,
+  AlertCircle,
+  Sparkles,
+  User,
+  Briefcase,
+  MapPin,
+  DollarSign,
+  Globe,
+  Award,
+  ShieldCheck,
+  ArrowRight,
+  Clock,
+  ExternalLink,
+  Info,
+  Check,
 } from 'lucide-react';
 import { Tutor, TutorLanguage, submitTutorApplication } from '../../data/tutorsData';
 import { LinkedInIcon } from './LinkedInIcon';
@@ -35,8 +48,10 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
   ]);
   const [customSpecialty, setCustomSpecialty] = useState('');
   const [bio, setBio] = useState('');
-  const [availability, setAvailability] = useState('Available Weekdays & Weekends · Flexible hours');
-  
+  const [availability, setAvailability] = useState(
+    'Available Weekdays & Weekends · Flexible hours'
+  );
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [showSuccessCard, setShowSuccessCard] = useState(false);
@@ -58,7 +73,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
   const toggleSpecialty = (item: string) => {
     sounds.playTap();
     if (selectedSpecialties.includes(item)) {
-      setSelectedSpecialties(selectedSpecialties.filter(s => s !== item));
+      setSelectedSpecialties(selectedSpecialties.filter((s) => s !== item));
     } else {
       setSelectedSpecialties([...selectedSpecialties, item]);
     }
@@ -89,13 +104,17 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
     }
 
     if (!linkedinUrl.trim()) {
-      setErrorMsg('Palihug ibutang ang imong LinkedIn profile URL para sa credential vetting sa Academic Panel.');
+      setErrorMsg(
+        'Palihug ibutang ang imong LinkedIn profile URL para sa credential vetting sa Academic Panel.'
+      );
       return;
     }
 
     const formattedLinkedin = cleanLinkedinUrl(linkedinUrl);
     if (!formattedLinkedin.includes('linkedin.com/')) {
-      setErrorMsg('Palihug pagsulod og saktong LinkedIn URL (pananglitan: https://linkedin.com/in/imong-username).');
+      setErrorMsg(
+        'Palihug pagsulod og saktong LinkedIn URL (pananglitan: https://linkedin.com/in/imong-username).'
+      );
       return;
     }
 
@@ -126,8 +145,11 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
         hourlyRatePhp: rate,
         experienceYears: parseInt(experienceYears, 10) || 1,
         linkedinUrl: formattedLinkedin,
-        bio: bio.trim() || `Kumusta! Ako si ${fullName.trim()}. Andam motabang nimo nga makasulti og ${languageLabels[language]} nga walay kahadlok.`,
-        specialties: selectedSpecialties.length > 0 ? selectedSpecialties : ['Conversational Fluency'],
+        bio:
+          bio.trim() ||
+          `Kumusta! Ako si ${fullName.trim()}. Andam motabang nimo nga makasulti og ${languageLabels[language]} nga walay kahadlok.`,
+        specialties:
+          selectedSpecialties.length > 0 ? selectedSpecialties : ['Conversational Fluency'],
         availability: availability.trim() || 'Flexible scheduling',
       });
 
@@ -153,7 +175,6 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/70 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white dark:bg-[#11222D] rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
-        
         {/* Header */}
         <div className="px-5 py-4 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
           <div className="flex items-center gap-2.5">
@@ -194,7 +215,9 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                   Aplikasyon Napadala para sa Pagsusi! ⏳
                 </h4>
                 <p className="text-xs text-stone-600 dark:text-stone-300 max-w-sm mx-auto leading-relaxed">
-                  Salamat sa pagsumite, <strong>{createdTutor.name}</strong>. Ang imong aplikasyon gipahimutang sa <strong>Pending Admin Review</strong>. Susihon sa Academic Board ang imong background sa dili pa kini i-publish sa publikong Tutor Directory.
+                  Salamat sa pagsumite, <strong>{createdTutor.name}</strong>. Ang imong aplikasyon
+                  gipahimutang sa <strong>Pending Admin Review</strong>. Susihon sa Academic Board
+                  ang imong background sa dili pa kini i-publish sa publikong Tutor Directory.
                 </p>
               </div>
 
@@ -247,7 +270,8 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                 <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-700/30 text-[11px] text-amber-800 dark:text-amber-300 flex items-start gap-2">
                   <Info className="w-4 h-4 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
-                    Dili pa kini makita sa publikong listahan sa mga estudyante samtang nagpaabot sa pag-aprobar sa admin.
+                    Dili pa kini makita sa publikong listahan sa mga estudyante samtang nagpaabot sa
+                    pag-aprobar sa admin.
                   </p>
                 </div>
               </div>
@@ -266,7 +290,6 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              
               {/* Vetting explanation banner */}
               <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300 space-y-1.5">
                 <div className="flex items-center gap-1.5 font-bold text-[11px] text-stone-900 dark:text-white">
@@ -274,7 +297,9 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                   <span>SultiAI Two-Stage Review Process</span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-stone-500 dark:text-stone-400">
-                  Ang matag magtutudlo moagi og academic evaluation. Inig submit, ang aplikasyon mosulod sa <strong>Admin Review</strong>. Human ma-verify ang kasinatian ug credentials, i-publish kini sa publikong Tutor Hub.
+                  Ang matag magtutudlo moagi og academic evaluation. Inig submit, ang aplikasyon
+                  mosulod sa <strong>Admin Review</strong>. Human ma-verify ang kasinatian ug
+                  credentials, i-publish kini sa publikong Tutor Hub.
                 </p>
               </div>
 
@@ -396,7 +421,8 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                   )}
                 </div>
                 <p className="text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
-                  Gamiton sa academic reviewers aron masusi ang imong edukasyon ug kasinatian. (Pahinumdom: Ang SultiAI wala mag-isyu og opisyal nga LinkedIn verification).
+                  Gamiton sa academic reviewers aron masusi ang imong edukasyon ug kasinatian.
+                  (Pahinumdom: Ang SultiAI wala mag-isyu og opisyal nga LinkedIn verification).
                 </p>
               </div>
 

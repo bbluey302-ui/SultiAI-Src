@@ -20,20 +20,56 @@ export const AdminReset: React.FC = () => {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed');
-      setStatus('done'); setMsg('Password reset for ' + email);
+      setStatus('done');
+      setMsg('Password reset for ' + email);
     } catch (err: any) {
-      setStatus('error'); setMsg(err.message || 'Failed');
+      setStatus('error');
+      setMsg(err.message || 'Failed');
     }
   };
 
   return (
-    <form method="post" onSubmit={submit} className="max-w-xs mx-auto space-y-3 p-4 bg-stone-50 dark:bg-[#11222D] rounded-2xl border border-stone-200 dark:border-white/10">
-      <h3 className="font-black text-sm text-stone-900 dark:text-white flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-amber-500" /> Admin Password Reset</h3>
-      <input type="email" placeholder="User email" value={email} onChange={e => setEmail(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#11222D] border border-stone-200 text-sm" required />
-      <input type="password" placeholder="New password" value={pw} onChange={e => setPw(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#11222D] border border-stone-200 text-sm" required />
-      {status === 'error' && <div className="text-red-500 text-xs font-bold flex items-center gap-1"><AlertCircle className="w-3 h-3" /> {msg}</div>}
-      {status === 'done' && <div className="text-teal-600 text-xs font-bold flex items-center gap-1"><Check className="w-3 h-3" /> {msg}</div>}
-      <button type="submit" disabled={status === 'loading'} className="w-full py-2.5 bg-teal-600 text-white rounded-xl font-bold text-sm">{status === 'loading' ? 'Saving...' : 'Reset Password'}</button>
+    <form
+      method="post"
+      onSubmit={submit}
+      className="max-w-xs mx-auto space-y-3 p-4 bg-stone-50 dark:bg-[#11222D] rounded-2xl border border-stone-200 dark:border-white/10"
+    >
+      <h3 className="font-black text-sm text-stone-900 dark:text-white flex items-center gap-2">
+        <ShieldCheck className="w-4 h-4 text-amber-500" /> Admin Password Reset
+      </h3>
+      <input
+        type="email"
+        placeholder="User email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#11222D] border border-stone-200 text-sm"
+        required
+      />
+      <input
+        type="password"
+        placeholder="New password"
+        value={pw}
+        onChange={(e) => setPw(e.target.value)}
+        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#11222D] border border-stone-200 text-sm"
+        required
+      />
+      {status === 'error' && (
+        <div className="text-red-500 text-xs font-bold flex items-center gap-1">
+          <AlertCircle className="w-3 h-3" /> {msg}
+        </div>
+      )}
+      {status === 'done' && (
+        <div className="text-teal-600 text-xs font-bold flex items-center gap-1">
+          <Check className="w-3 h-3" /> {msg}
+        </div>
+      )}
+      <button
+        type="submit"
+        disabled={status === 'loading'}
+        className="w-full py-2.5 bg-teal-600 text-white rounded-xl font-bold text-sm"
+      >
+        {status === 'loading' ? 'Saving...' : 'Reset Password'}
+      </button>
     </form>
   );
 };

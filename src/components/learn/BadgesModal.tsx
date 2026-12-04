@@ -10,11 +10,7 @@ interface BadgesModalProps {
   userBadges?: LearnerBadge[];
 }
 
-export const BadgesModal: React.FC<BadgesModalProps> = ({
-  isOpen,
-  onClose,
-  userBadges = [],
-}) => {
+export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, userBadges = [] }) => {
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'unlocked' | 'locked'>('all');
   const [selectedBadge, setSelectedBadge] = useState<LearnerBadge | null>(null);
 
@@ -42,7 +38,6 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in select-none">
       <div className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl p-5 shadow-2xl border border-stone-200 dark:border-white/10 space-y-4 max-h-[90vh] flex flex-col relative overflow-hidden">
-        
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-stone-100 dark:border-white/5">
           <div className="flex items-center gap-2">
@@ -205,7 +200,8 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({
         {/* Footer */}
         <div className="pt-2 border-t border-stone-100 dark:border-white/5 text-center">
           <p className="text-[11px] text-stone-400">
-            Earn badges by practicing with SULTI, completing daily challenges & mastering vocabulary!
+            Earn badges by practicing with SULTI, completing daily challenges & mastering
+            vocabulary!
           </p>
         </div>
       </div>

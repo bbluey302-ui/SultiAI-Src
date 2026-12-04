@@ -130,9 +130,7 @@ export interface DeepgramAccessToken {
   expires_in: number;
 }
 
-export async function mintDeepgramAccessToken(
-  ttlSeconds = 300
-): Promise<DeepgramAccessToken> {
+export async function mintDeepgramAccessToken(ttlSeconds = 300): Promise<DeepgramAccessToken> {
   if (!isDeepgramConfigured()) {
     throw new Error('DEEPGRAM_API_KEY not configured');
   }

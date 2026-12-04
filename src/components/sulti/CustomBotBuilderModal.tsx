@@ -97,9 +97,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
   const [primaryLanguage, setPrimaryLanguage] = useState<MajorAiLanguage>(
     initialAgent?.primaryLanguage ?? 'cebuano'
   );
-  const [greetingText, setGreetingText] = useState(
-    initialAgent?.greetingMessage.text ?? ''
-  );
+  const [greetingText, setGreetingText] = useState(initialAgent?.greetingMessage.text ?? '');
   const [greetingTranslation, setGreetingTranslation] = useState(
     initialAgent?.greetingMessage.translation ?? ''
   );
@@ -108,9 +106,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
   );
   const [avatar, setAvatar] = useState(initialAgent?.avatar ?? CUSTOM_AVATARS[0]);
   const [flag, setFlag] = useState(initialAgent?.flag ?? '🇵🇭');
-  const [accentColor, setAccentColor] = useState(
-    initialAgent?.accentColor ?? CUSTOM_ACCENTS[0]
-  );
+  const [accentColor, setAccentColor] = useState(initialAgent?.accentColor ?? CUSTOM_ACCENTS[0]);
   const [voiceAgentId, setVoiceAgentId] = useState<BaseVoiceId>(
     initialAgent?.voiceAgentId ?? 'jen'
   );
@@ -301,7 +297,9 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                   }}
                   aria-label={`Use accent ${color}`}
                   className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                    accentColor === color ? 'border-stone-900 dark:border-white' : 'border-transparent'
+                    accentColor === color
+                      ? 'border-stone-900 dark:border-white'
+                      : 'border-transparent'
                   }`}
                   style={{ backgroundColor: color }}
                 />
@@ -375,9 +373,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               <span className="text-[11px] text-stone-500 dark:text-stone-400">Teaches in</span>
               <select
                 value={primaryLanguage}
-                onChange={(event) =>
-                  setPrimaryLanguage(event.target.value as MajorAiLanguage)
-                }
+                onChange={(event) => setPrimaryLanguage(event.target.value as MajorAiLanguage)}
                 aria-label="Primary teaching language"
                 className="flex-1 min-h-[36px] px-2 rounded-xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-[11px] font-bold text-stone-900 dark:text-white focus:outline-none focus:border-cyan-500"
               >
@@ -419,7 +415,9 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               value={practiceExamples}
               onChange={(event) => setPracticeExamples(event.target.value)}
               rows={3}
-              placeholder={'Scenarios, one per line\ne.g. Ordering at a carenderia\nRiding a jeepney'}
+              placeholder={
+                'Scenarios, one per line\ne.g. Ordering at a carenderia\nRiding a jeepney'
+              }
               aria-label="Practice scenarios"
               className="w-full px-3 py-2 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
             />

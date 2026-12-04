@@ -94,7 +94,10 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
               <Bookmark className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="saved-phrases-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="saved-phrases-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Saved Phrases
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -115,8 +118,13 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
         </div>
 
         <div className="p-4 space-y-3 overflow-y-auto">
-          <form onSubmit={handleSave} className="space-y-2 p-3 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/80 dark:border-white/10">
-            <div className="text-[11px] font-bold text-stone-700 dark:text-stone-300">Add a phrase</div>
+          <form
+            onSubmit={handleSave}
+            className="space-y-2 p-3 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/80 dark:border-white/10"
+          >
+            <div className="text-[11px] font-bold text-stone-700 dark:text-stone-300">
+              Add a phrase
+            </div>
             <input
               value={phrase}
               onChange={(e) => setPhrase(e.target.value)}
@@ -147,7 +155,11 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
               disabled={isSaving || !phrase.trim()}
               className="w-full min-h-[42px] rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
-              {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+              {isSaving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Plus className="w-4 h-4" />
+              )}
               Save phrase
             </button>
           </form>

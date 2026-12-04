@@ -11,14 +11,12 @@ import { Module } from '../../types';
 export function withLiveCourseProgress(
   course: CourseData,
   modules: Module[],
-  completedLessons: string[],
+  completedLessons: string[]
 ): CourseData {
   const moduleIds = new Set(
-    course.roadmapSteps.map((s) => s.moduleId).filter((id): id is string => Boolean(id)),
+    course.roadmapSteps.map((s) => s.moduleId).filter((id): id is string => Boolean(id))
   );
-  const lessons = modules
-    .filter((m) => moduleIds.has(m.id))
-    .flatMap((m) => m.lessons || []);
+  const lessons = modules.filter((m) => moduleIds.has(m.id)).flatMap((m) => m.lessons || []);
   const completedSet = new Set(completedLessons);
   const completedCount = lessons.filter((l) => completedSet.has(l.id)).length;
   const total = lessons.length;

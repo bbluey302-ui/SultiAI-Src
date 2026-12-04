@@ -57,7 +57,9 @@ export const ProgressSnapshot: React.FC<ProgressSnapshotProps> = ({
               <Mic className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               Speaking Accuracy
             </span>
-            <span className="font-mono font-bold text-stone-900 dark:text-white">{speechAccuracy}%</span>
+            <span className="font-mono font-bold text-stone-900 dark:text-white">
+              {speechAccuracy}%
+            </span>
           </div>
           <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 p-0.5 overflow-hidden border border-stone-200/40 dark:border-white/10">
             <div
@@ -74,7 +76,9 @@ export const ProgressSnapshot: React.FC<ProgressSnapshotProps> = ({
               <BookOpen className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               Vocabulary Mastered
             </span>
-            <span className="font-mono font-bold text-stone-900 dark:text-white">{vocabularyCount} words</span>
+            <span className="font-mono font-bold text-stone-900 dark:text-white">
+              {vocabularyCount} words
+            </span>
           </div>
           <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 p-0.5 overflow-hidden border border-stone-200/40 dark:border-white/10">
             <div

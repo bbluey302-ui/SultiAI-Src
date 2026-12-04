@@ -87,9 +87,7 @@ const ClockStyleBadge: React.FC<{
 }> = ({ id, accentHex, timeFormat, timezone }) => {
   const [now] = useState(() => new Date());
   const Face =
-    id !== 'auto' && id !== 'hidden'
-      ? WEARABLE_CLOCKS[id as keyof typeof WEARABLE_CLOCKS]
-      : null;
+    id !== 'auto' && id !== 'hidden' ? WEARABLE_CLOCKS[id as keyof typeof WEARABLE_CLOCKS] : null;
   return (
     <span
       className="w-12 h-12 rounded-full border border-line bg-[#04121c] overflow-hidden shrink-0 flex items-center justify-center"
@@ -265,8 +263,7 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
     }));
   };
 
-  const catalogLanguageName = (id: string) =>
-    ALL_LANGUAGES.find((l) => l.id === id)?.name || id;
+  const catalogLanguageName = (id: string) => ALL_LANGUAGES.find((l) => l.id === id)?.name || id;
 
   const rememberLanguage = (id: string) => {
     setRecentLangIds((prev) => {
@@ -292,10 +289,26 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
   const THEME_DESCRIPTIONS: Record<WatchTheme, { label: string; desc: string; swatch: string }> = {
     dark: { label: 'Dark', desc: 'Deep navy AMOLED-friendly', swatch: '#04121c' },
     light: { label: 'Light', desc: 'Clean bright surface', swatch: '#f4fbfa' },
-    system: { label: 'System', desc: 'Matches device appearance', swatch: 'linear-gradient(135deg,#04121c 50%,#f4fbfa 50%)' },
-    ocean: { label: 'Ocean', desc: 'Deep sea blue gradient', swatch: 'linear-gradient(160deg,#021b3a,#05547a)' },
-    sunset: { label: 'Sunset', desc: 'Warm dusk violet & rose', swatch: 'linear-gradient(160deg,#2b0a3d,#a8324a)' },
-    forest: { label: 'Forest', desc: 'Calm emerald woodland', swatch: 'linear-gradient(160deg,#04180f,#14532d)' },
+    system: {
+      label: 'System',
+      desc: 'Matches device appearance',
+      swatch: 'linear-gradient(135deg,#04121c 50%,#f4fbfa 50%)',
+    },
+    ocean: {
+      label: 'Ocean',
+      desc: 'Deep sea blue gradient',
+      swatch: 'linear-gradient(160deg,#021b3a,#05547a)',
+    },
+    sunset: {
+      label: 'Sunset',
+      desc: 'Warm dusk violet & rose',
+      swatch: 'linear-gradient(160deg,#2b0a3d,#a8324a)',
+    },
+    forest: {
+      label: 'Forest',
+      desc: 'Calm emerald woodland',
+      swatch: 'linear-gradient(160deg,#04180f,#14532d)',
+    },
     neon: { label: 'Neon', desc: 'High-contrast cyber glow', swatch: '#0a0014' },
     amoled: { label: 'AMOLED', desc: 'Pure black battery saver', swatch: '#000000' },
   };
@@ -459,7 +472,9 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
                           style={{ backgroundColor: hex }}
                           className="w-10 h-10 rounded-full border-2 border-white/30 shrink-0 shadow-sm"
                         />
-                        <span className="text-[10px] font-bold capitalize leading-none text-center">{acc}</span>
+                        <span className="text-[10px] font-bold capitalize leading-none text-center">
+                          {acc}
+                        </span>
                       </button>
                     );
                   })}
@@ -532,7 +547,11 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-ink">Sulti AI</p>
                       <p className="text-[11px] text-muted capitalize truncate">
-                        {(prefs.avatar || 'orb').charAt(0).toUpperCase() + (prefs.avatar || 'orb').slice(1)} Avatar · {(prefs.orbAccent || 'turquoise').charAt(0).toUpperCase() + (prefs.orbAccent || 'turquoise').slice(1)}
+                        {(prefs.avatar || 'orb').charAt(0).toUpperCase() +
+                          (prefs.avatar || 'orb').slice(1)}{' '}
+                        Avatar ·{' '}
+                        {(prefs.orbAccent || 'turquoise').charAt(0).toUpperCase() +
+                          (prefs.orbAccent || 'turquoise').slice(1)}
                       </p>
                     </div>
                   </div>
@@ -680,7 +699,10 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
                   <select
                     value={prefs.timeFormat || '12h'}
                     onChange={(e) =>
-                      updatePrefs((p) => ({ ...p, timeFormat: e.target.value === '24h' ? '24h' : '12h' }))
+                      updatePrefs((p) => ({
+                        ...p,
+                        timeFormat: e.target.value === '24h' ? '24h' : '12h',
+                      }))
                     }
                     className="w-full bg-canvas border border-line rounded-xl px-2.5 py-2 text-xs text-ink"
                   >
@@ -745,7 +767,9 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Mic className="w-4 h-4 text-brand" />
-                  <p className="text-xs font-bold text-muted uppercase tracking-wider">Quick phrases</p>
+                  <p className="text-xs font-bold text-muted uppercase tracking-wider">
+                    Quick phrases
+                  </p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {(prefs.quickPhrases || []).map((phrase) => (
@@ -801,9 +825,7 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
                   {(prefs.recentTranslations || []).length > 0 && (
                     <button
                       type="button"
-                      onClick={() =>
-                        updatePrefs((p) => ({ ...p, recentTranslations: [] }))
-                      }
+                      onClick={() => updatePrefs((p) => ({ ...p, recentTranslations: [] }))}
                       className="text-[10px] font-bold text-muted hover:text-rose-500 cursor-pointer"
                     >
                       Clear all
@@ -811,7 +833,9 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
                   )}
                 </div>
                 {(prefs.recentTranslations || []).length === 0 ? (
-                  <p className="text-xs text-muted">Translations made on the watch will appear here.</p>
+                  <p className="text-xs text-muted">
+                    Translations made on the watch will appear here.
+                  </p>
                 ) : (
                   <div className="space-y-1.5">
                     {(prefs.recentTranslations || []).map((item) => (
@@ -881,7 +905,6 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
                   </div>
                 )}
               </div>
-
             </>
           )}
         </div>
@@ -889,9 +912,7 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
         <LanguageSelectorModal
           open={langPicker !== null}
           title={langPicker === 'target' ? 'Select Target Language' : 'Select Source Language'}
-          selectedId={
-            langPicker === 'target' ? prefs.targetLanguage : prefs.sourceLanguage
-          }
+          selectedId={langPicker === 'target' ? prefs.targetLanguage : prefs.sourceLanguage}
           recentIds={recentLangIds.length > 0 ? recentLangIds : FALLBACK_RECENT_LANGS}
           scope={langPicker === 'target' ? 'philippine' : 'all'}
           onSelect={handlePickLanguage}

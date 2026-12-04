@@ -24,10 +24,7 @@ import {
   microphoneUnavailableMessage,
   type VoiceLoopRecorder,
 } from '../../utils/audio';
-import {
-  translateLearnerText,
-  type ContentLanguage,
-} from '../../services/learnerContentService';
+import { translateLearnerText, type ContentLanguage } from '../../services/learnerContentService';
 import { authHeaders } from '../../services/tokenService';
 import {
   LiveTranslationError,
@@ -199,7 +196,11 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    sourceRef.current = autoDetect ? 'auto' : sourceLanguage === 'auto' ? 'cebuano' : sourceLanguage;
+    sourceRef.current = autoDetect
+      ? 'auto'
+      : sourceLanguage === 'auto'
+        ? 'cebuano'
+        : sourceLanguage;
   }, [autoDetect, sourceLanguage]);
 
   useEffect(() => {
@@ -416,9 +417,7 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
 
       if (!sessionActiveRef.current) return;
 
-      const detected =
-        result.detectedSourceLanguage ||
-        (turnSource === 'auto' ? null : turnSource);
+      const detected = result.detectedSourceLanguage || (turnSource === 'auto' ? null : turnSource);
       const turnSpeaker = speakerRef.current;
       const wantsSuggestion = suggestRepliesRef.current;
       const turn: LiveTurn = {
@@ -621,7 +620,11 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
     sounds.playTap();
     const currentTarget = targetLanguage;
     const currentSource =
-      sourceLanguage === 'auto' ? (targetLanguage === 'english' ? 'cebuano' : 'english') : sourceLanguage;
+      sourceLanguage === 'auto'
+        ? targetLanguage === 'english'
+          ? 'cebuano'
+          : 'english'
+        : sourceLanguage;
     setSourceLanguage(currentTarget);
     setTargetLanguage(currentSource as LiveTranslationLanguage);
     setAutoDetect(false);
@@ -705,14 +708,20 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-muted">
-                <Radio className={`h-3 w-3 ${isListening ? 'animate-pulse text-emerald-500' : ''}`} />
+                <Radio
+                  className={`h-3 w-3 ${isListening ? 'animate-pulse text-emerald-500' : ''}`}
+                />
                 <span>{statusCopy.title}</span>
               </div>
               <p className="mt-1 text-[10.5px] leading-snug text-muted">{statusCopy.detail}</p>
             </div>
             <div className="shrink-0 text-right">
-              <div className="font-mono text-lg font-black text-ink">{formatElapsed(elapsedSeconds)}</div>
-              <div className="text-[9px] font-mono uppercase tracking-wider text-muted">Session</div>
+              <div className="font-mono text-lg font-black text-ink">
+                {formatElapsed(elapsedSeconds)}
+              </div>
+              <div className="text-[9px] font-mono uppercase tracking-wider text-muted">
+                Session
+              </div>
             </div>
           </div>
 
@@ -850,7 +859,9 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
               </span>
               <select
                 value={targetLanguage}
-                onChange={(event) => setTargetLanguage(event.target.value as LiveTranslationLanguage)}
+                onChange={(event) =>
+                  setTargetLanguage(event.target.value as LiveTranslationLanguage)
+                }
                 className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-2 text-[11px] font-bold text-ink outline-none focus:border-brand"
               >
                 {LANGUAGE_OPTIONS.map((option) => (
@@ -977,9 +988,7 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                     <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-black uppercase tracking-wider text-ink">
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] ${
-                          turn.speaker === 'A'
-                            ? 'bg-brand text-on-brand'
-                            : 'bg-cyan-600 text-white'
+                          turn.speaker === 'A' ? 'bg-brand text-on-brand' : 'bg-cyan-600 text-white'
                         }`}
                       >
                         {turn.speaker}
@@ -994,11 +1003,15 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                     </span>
                   </div>
 
-                  <p className="mt-2 text-[13px] font-bold leading-snug text-ink">{turn.original}</p>
+                  <p className="mt-2 text-[13px] font-bold leading-snug text-ink">
+                    {turn.original}
+                  </p>
 
                   {turn.detectedLanguage && (
                     <p className="mt-1 text-[9.5px] font-mono uppercase tracking-wider text-muted">
-                      Detected: {LANGUAGE_LABELS[turn.detectedLanguage as LiveTranslationLanguage] || turn.detectedLanguage}
+                      Detected:{' '}
+                      {LANGUAGE_LABELS[turn.detectedLanguage as LiveTranslationLanguage] ||
+                        turn.detectedLanguage}
                     </p>
                   )}
 
@@ -1111,10 +1124,7 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                           <button
                             type="button"
                             onClick={() =>
-                              void playTranslation(
-                                turn.suggestion!.text,
-                                turn.targetLanguage
-                              )
+                              void playTranslation(turn.suggestion!.text, turn.targetLanguage)
                             }
                             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-brand transition-all active:scale-90"
                             aria-label="Play suggested reply"
@@ -1126,7 +1136,9 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                     </div>
                   )}
 
-                  <p className="mt-1.5 truncate text-[8.5px] font-mono text-muted">{turn.provider}</p>
+                  <p className="mt-1.5 truncate text-[8.5px] font-mono text-muted">
+                    {turn.provider}
+                  </p>
                 </article>
               ))}
               <div ref={transcriptEndRef} />

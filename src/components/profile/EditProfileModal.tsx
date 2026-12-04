@@ -56,12 +56,15 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
       // Sync to Supabase profiles table if available. PostgREST reports RLS and
       // constraint failures in `error` instead of throwing.
       if (supabase && profile.id) {
-        const { error: dbError } = await supabase.from('profiles').update({
-          full_name: trimmed,
-          daily_goal_minutes: dailyGoalMinutes,
-          target_dialect: targetDialect,
-          updated_at: new Date().toISOString(),
-        }).eq('id', profile.id);
+        const { error: dbError } = await supabase
+          .from('profiles')
+          .update({
+            full_name: trimmed,
+            daily_goal_minutes: dailyGoalMinutes,
+            target_dialect: targetDialect,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', profile.id);
         if (dbError) throw dbError;
       }
 
@@ -78,7 +81,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         }),
       });
       if (!syncResponse.ok) {
-        throw new Error(`Profile saved locally, but cloud sync failed (HTTP ${syncResponse.status}).`);
+        throw new Error(
+          `Profile saved locally, but cloud sync failed (HTTP ${syncResponse.status}).`
+        );
       }
 
       onSave(updates);
@@ -102,7 +107,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="edit-profile-title"
@@ -114,7 +119,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               <User className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="edit-profile-title" className="font-display font-black text-sm text-stone-900 dark:text-white">
+              <h2
+                id="edit-profile-title"
+                className="font-display font-black text-sm text-stone-900 dark:text-white"
+              >
                 Edit Profile
               </h2>
               <p className="text-[10px] text-stone-500 dark:text-stone-400">
@@ -146,10 +154,13 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
 
           {/* Avatar preview with trigger */}
           <div className="flex flex-col items-center justify-center py-2 space-y-2">
-            <div className="relative group cursor-pointer" onClick={() => {
-              sounds.playTap();
-              onOpenAvatarPicker();
-            }}>
+            <div
+              className="relative group cursor-pointer"
+              onClick={() => {
+                sounds.playTap();
+                onOpenAvatarPicker();
+              }}
+            >
               <UserAvatar
                 src={profile.avatar}
                 name={profile.name}
@@ -256,7 +267,6 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               ))}
             </div>
           </div>
-
 
           {/* Actions */}
           <div className="pt-2 flex items-center justify-end gap-2">

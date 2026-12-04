@@ -17,7 +17,10 @@ export interface AudioFormat {
 
 const DEFAULT_FORMAT: AudioFormat = { filename: 'recording.webm', mimeType: 'audio/webm' };
 
-export function detectAudioFormat(base64: string, fallback: AudioFormat = DEFAULT_FORMAT): AudioFormat {
+export function detectAudioFormat(
+  base64: string,
+  fallback: AudioFormat = DEFAULT_FORMAT
+): AudioFormat {
   if (base64.startsWith('Ukl') || base64.startsWith('SUk')) {
     return { filename: 'recording.wav', mimeType: 'audio/wav' };
   }

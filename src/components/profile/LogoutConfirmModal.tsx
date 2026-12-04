@@ -29,7 +29,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div 
+      <div
         className="w-full max-w-sm bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl p-6 space-y-4"
         role="dialog"
         aria-labelledby="logout-title"
@@ -39,11 +39,15 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
         </div>
 
         <div className="text-center space-y-1">
-          <h2 id="logout-title" className="font-display font-black text-base text-stone-900 dark:text-white">
+          <h2
+            id="logout-title"
+            className="font-display font-black text-base text-stone-900 dark:text-white"
+          >
             Log Out of SultiAI?
           </h2>
           <p className="text-xs text-stone-500 dark:text-stone-400">
-            Are you sure you want to log out, <strong>{userName}</strong>? Your learning progress and badges are securely stored.
+            Are you sure you want to log out, <strong>{userName}</strong>? Your learning progress
+            and badges are securely stored.
           </p>
         </div>
 

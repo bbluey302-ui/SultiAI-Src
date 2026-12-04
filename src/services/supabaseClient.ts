@@ -79,19 +79,23 @@ export async function saveGeneratedMediaToSupabase(
   // If Supabase is connected, persist into Supabase
   if (supabase) {
     try {
-      const { data, error } = await supabase.from('generated_media').insert([
-        {
-          media_type: media.mediaType,
-          title: media.title,
-          prompt: media.prompt,
-          target_dialect: media.targetDialect,
-          media_url: media.mediaUrl,
-          status: media.status,
-          aspect_ratio: media.aspectRatio || '1:1',
-          duration_seconds: media.durationSeconds || 0,
-          metadata: media.metadata || {},
-        },
-      ]).select().single();
+      const { data, error } = await supabase
+        .from('generated_media')
+        .insert([
+          {
+            media_type: media.mediaType,
+            title: media.title,
+            prompt: media.prompt,
+            target_dialect: media.targetDialect,
+            media_url: media.mediaUrl,
+            status: media.status,
+            aspect_ratio: media.aspectRatio || '1:1',
+            duration_seconds: media.durationSeconds || 0,
+            metadata: media.metadata || {},
+          },
+        ])
+        .select()
+        .single();
 
       if (!error && data) {
         return {
@@ -342,4 +346,3 @@ export async function syncScenarioProgressToSupabase(
     console.warn('Supabase scenario progress upsert error:', err);
   }
 }
-

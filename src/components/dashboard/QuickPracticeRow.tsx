@@ -19,7 +19,9 @@ export const QuickPracticeRow: React.FC<QuickPracticeRowProps> = ({
         <span className="font-display font-extrabold uppercase tracking-wider text-stone-500 dark:text-stone-400 text-[11px]">
           START PRACTICE
         </span>
-        <span className="text-[10px] text-stone-400 dark:text-stone-500 font-medium">Fast 3-5 min drills</span>
+        <span className="text-[10px] text-stone-400 dark:text-stone-500 font-medium">
+          Fast 3-5 min drills
+        </span>
       </div>
 
       {/* Core Daily Drills */}

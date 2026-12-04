@@ -102,11 +102,7 @@ export async function speakBisaya(
  * Web Speech API playback with a Philippine-locale voice. Exported behavior is
  * shared by speakBisaya's fallback and its Filipino-first path.
  */
-async function speakViaWebSpeech(
-  text: string,
-  language: string,
-  rate: number
-): Promise<void> {
+async function speakViaWebSpeech(text: string, language: string, rate: number): Promise<void> {
   if (!('speechSynthesis' in window)) {
     console.warn('Speech synthesis not supported in this browser');
     return;
@@ -213,7 +209,9 @@ export async function startAudioRecording(): Promise<AudioRecorderController | n
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const mimeType = MediaRecorder.isTypeSupported('audio/webm')
       ? 'audio/webm'
-      : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 'audio/ogg');
+      : MediaRecorder.isTypeSupported('audio/mp4')
+        ? 'audio/mp4'
+        : 'audio/ogg';
 
     const mediaRecorder = new MediaRecorder(stream, { mimeType });
     const chunks: Blob[] = [];
@@ -320,7 +318,8 @@ export async function createVoiceLoopRecorder(): Promise<VoiceLoopRecorder | nul
   let analyser: AnalyserNode | null = null;
   let timeData: Uint8Array<ArrayBuffer> | null = null;
   try {
-    const AudioCtxCtor: typeof AudioContext | undefined = (window as any).AudioContext || (window as any).webkitAudioContext;
+    const AudioCtxCtor: typeof AudioContext | undefined =
+      (window as any).AudioContext || (window as any).webkitAudioContext;
     if (AudioCtxCtor) {
       audioCtx = new AudioCtxCtor();
       const source = audioCtx.createMediaStreamSource(stream);
@@ -455,10 +454,13 @@ export function startSpeechRecognition(
   onError: (err: string) => void,
   onEnd: () => void
 ): { stop: () => void } | null {
-  const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  const SpeechRecognition =
+    (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    onError('Speech recognition is not supported in this browser. You can type or tap the quick phrases.');
+    onError(
+      'Speech recognition is not supported in this browser. You can type or tap the quick phrases.'
+    );
     return null;
   }
 

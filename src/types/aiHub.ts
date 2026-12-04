@@ -6,13 +6,7 @@ export type MajorAiLanguage = 'cebuano' | 'filipino' | 'english';
  * Built-in coach ids stay autocompleted, while `(string & {})` lets learner-made
  * bots use their own `custom_*` ids without a second parallel type.
  */
-export type AiCoachId =
-  | 'jen'
-  | 'adam'
-  | 'gentech'
-  | 'kevin'
-  | 'mika'
-  | (string & {});
+export type AiCoachId = 'jen' | 'adam' | 'gentech' | 'kevin' | 'mika' | (string & {});
 
 /** Built-in coach whose ElevenLabs voice a custom bot borrows. */
 export type BaseVoiceId = 'jen' | 'adam' | 'gentech' | 'kevin' | 'mika';
@@ -49,7 +43,6 @@ export interface AiCoach {
   persona?: string;
   createdAt?: string;
 }
-
 
 export interface ChatScenario {
   id: string;

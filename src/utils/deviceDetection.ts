@@ -19,8 +19,7 @@ export const WEARABLE_SCREEN_CONFIG = {
 
 const WEARABLE_UA_PATTERN =
   /wear\s?os|android\s+wear|galaxy\s+watch|pixel\s+watch|tizen|harmonyos|smartwatch|watchos|applewatch/i;
-const MOBILE_UA_PATTERN =
-  /android|iphone|ipod|ipad|mobile|blackberry|iemobile|opera mini/i;
+const MOBILE_UA_PATTERN = /android|iphone|ipod|ipad|mobile|blackberry|iemobile|opera mini/i;
 
 export function classifyDevice(): DeviceClassification {
   if (typeof window === 'undefined') {

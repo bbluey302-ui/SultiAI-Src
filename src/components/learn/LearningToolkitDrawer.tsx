@@ -29,7 +29,6 @@ export const LearningToolkitDrawer: React.FC<LearningToolkitDrawerProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in select-none">
       <div className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl p-5 shadow-2xl border border-stone-200 dark:border-white/10 space-y-4 max-h-[90vh] flex flex-col relative overflow-hidden">
-        
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-stone-100 dark:border-white/5">
           <div className="flex items-center gap-2">
@@ -110,9 +109,7 @@ export const LearningToolkitDrawer: React.FC<LearningToolkitDrawerProps> = ({
                   <span className="font-display font-black text-xs text-stone-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
                     {tool.title}
                   </span>
-                  <span className="text-[10px] font-mono text-stone-400">
-                    #{tool.num}
-                  </span>
+                  <span className="text-[10px] font-mono text-stone-400">#{tool.num}</span>
                 </div>
                 <p className="text-[11px] text-stone-600 dark:text-stone-300 font-medium line-clamp-1 mt-0.5">
                   {tool.purpose}
