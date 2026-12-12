@@ -16,11 +16,18 @@ android {
         jvmToolchain(17)
     }
 
-    // Read local.properties
+    // Read local.properties, then Gradle -P properties, then environment
+    // variables (used by CI builds where local.properties is not committed).
     val localProperties = Properties()
     val localPropertiesFile = rootProject.file("local.properties")
     if (localPropertiesFile.exists()) {
         localPropertiesFile.inputStream().use { localProperties.load(it) }
+    }
+
+    fun configValue(localKey: String, envKey: String, fallback: String = ""): String {
+        localProperties.getProperty(localKey)?.takeIf { it.isNotBlank() }?.let { return it }
+        (project.findProperty(localKey) as? String)?.takeIf { it.isNotBlank() }?.let { return it }
+        return System.getenv(envKey)?.takeIf { it.isNotBlank() } ?: fallback
     }
 
     defaultConfig {
@@ -33,10 +40,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Add Supabase config to BuildConfig
-        buildConfigField("String", "SUPABASE_URL", "\"${localProperties.getProperty("supabase.url", "")}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${localProperties.getProperty("supabase.anon.key", "")}\"")
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${localProperties.getProperty("google.web.client.id", "")}\"")
-        buildConfigField("String", "API_BASE_URL", "\"${localProperties.getProperty("api.base.url", "http://10.0.2.2:3000")}\"")
+        buildConfigField("String", "SUPABASE_URL", "\"${configValue("supabase.url", "SUPABASE_URL")}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${configValue("supabase.anon.key", "SUPABASE_ANON_KEY")}\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${configValue("google.web.client.id", "GOOGLE_WEB_CLIENT_ID")}\"")
+        buildConfigField("String", "API_BASE_URL", "\"${configValue("api.base.url", "API_BASE_URL", "http://10.0.2.2:3000")}\"")
     }
 
     buildTypes {
