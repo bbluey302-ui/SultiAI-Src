@@ -6,16 +6,12 @@
 import type { AgentId, AiSettings, LlmProvider, ProviderAccount } from './types';
 
 const DEFAULT_CHAINS: Record<AgentId, LlmProvider[]> = {
-  // Bisaya coach leans on Groq for fast, cheap turns.
-  jen: ['groq', 'openrouter', 'nvidia', 'gemini'],
-  // Interview coach needs the strongest English reasoning first.
-  adam: ['openrouter', 'nvidia', 'groq', 'gemini'],
-  // Technical coach gets the NVIDIA reasoning slot.
-  gentech: ['nvidia', 'openrouter', 'groq', 'gemini'],
-  // Everyday banter is latency sensitive.
-  kevin: ['groq', 'nvidia', 'openrouter', 'gemini'],
-  // Filipino coach shares the second OpenRouter account.
-  mika: ['openrouter', 'groq', 'nvidia', 'gemini'],
+  // NVIDIA NIM is retired — Groq/OpenRouter/Gemini serve every coach.
+  jen: ['groq', 'openrouter', 'gemini'],
+  adam: ['openrouter', 'groq', 'gemini'],
+  gentech: ['openrouter', 'groq', 'gemini'],
+  kevin: ['groq', 'openrouter', 'gemini'],
+  mika: ['openrouter', 'groq', 'gemini'],
 };
 
 const DEFAULT_SETTINGS: AiSettings = {
@@ -156,7 +152,12 @@ export const VOICE_FALLBACKS: Record<AgentId, string[]> = {
 
 export function elevenLabsVoiceId(agentId: AgentId, language: string): string {
   const lang = (language || 'english').toLowerCase();
-  const suffix = lang === 'cebuano' || lang === 'bisaya' ? 'CEBUANO' : lang === 'filipino' ? 'FILIPINO' : 'ENGLISH';
+  const suffix =
+    lang === 'cebuano' || lang === 'bisaya'
+      ? 'CEBUANO'
+      : lang === 'filipino'
+        ? 'FILIPINO'
+        : 'ENGLISH';
   const specific = env(`ELEVENLABS_VOICE_${agentId.toUpperCase()}_${suffix}`);
   if (specific) return specific;
   const perAgent = env(`ELEVENLABS_VOICE_${agentId.toUpperCase()}`);
@@ -166,7 +167,8 @@ export function elevenLabsVoiceId(agentId: AgentId, language: string): string {
 
 export function elevenLabsTtsModel(language: string): string {
   const lang = (language || '').toLowerCase();
-  if (lang === 'english') return env('ELEVENLABS_TTS_MODEL_EN', env('ELEVENLABS_TTS_MODEL', 'eleven_turbo_v2_5'));
+  if (lang === 'english')
+    return env('ELEVENLABS_TTS_MODEL_EN', env('ELEVENLABS_TTS_MODEL', 'eleven_turbo_v2_5'));
   return env('ELEVENLABS_TTS_MODEL', 'eleven_multilingual_v2');
 }
 

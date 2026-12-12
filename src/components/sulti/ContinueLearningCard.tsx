@@ -167,10 +167,13 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
     <section className="space-y-3" aria-labelledby="continue-learning-heading">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-12)] bg-brand-soft text-brand">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
             <History className="h-4 w-4" aria-hidden />
           </span>
-          <h2 id="continue-learning-heading" className="truncate text-base font-extrabold text-ink">
+          <h2
+            id="continue-learning-heading"
+            className="truncate text-base font-extrabold tracking-tight text-ink"
+          >
             Continue learning
           </h2>
         </div>
@@ -221,7 +224,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
             aria-label={
               primary ? `Resume ${primary.title}. ${primary.meta}` : 'No recent Sulti activity yet'
             }
-            className={`surface-card press flex w-full items-center gap-3.5 p-3.5 text-left ${
+            className={`surface-card press flex w-full items-center gap-3.5 p-4 text-left ${
               primary ? 'cursor-pointer hover:border-brand/40' : 'cursor-default opacity-90'
             }`}
           >
@@ -281,7 +284,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
                   type="button"
                   onClick={() => openRecent(item)}
                   title={`${item.title} — ${item.meta}`}
-                  className="surface-card press flex h-[112px] w-[160px] shrink-0 snap-start flex-col items-start p-3 text-left hover:border-brand/40"
+                  className="surface-card press flex h-[112px] w-[164px] shrink-0 snap-start flex-col items-start p-3 text-left hover:border-brand/40"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
                     {item.kind === 'voice' ? (

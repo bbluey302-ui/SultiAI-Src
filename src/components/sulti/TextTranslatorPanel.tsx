@@ -660,6 +660,7 @@ export const TextTranslatorPanel: React.FC = () => {
         title={selectorTarget === 'source' ? 'Select Source Language' : 'Select Target Language'}
         selectedId={selectorTarget === 'source' ? sourceLanguage : targetLanguage}
         recentIds={recentIds}
+        selectionMode={selectorTarget === 'target' ? 'target' : 'all'}
         onSelect={handleSelectLanguage}
         onClose={() => setSelectorTarget(null)}
       />

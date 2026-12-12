@@ -50,6 +50,7 @@ interface SultiScreenProps {
   initialVoiceMode?: boolean;
   initialViewMode?: SultiViewMode;
   hubResetNonce?: number;
+  onOpenScanner?: () => void;
 }
 
 export type SultiViewMode =
@@ -71,6 +72,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   initialVoiceMode = false,
   initialViewMode,
   hubResetNonce = 0,
+  onOpenScanner,
 }) => {
   const [viewMode, setViewMode] = useState<SultiViewMode>(
     initialViewMode ?? (initialVoiceMode ? 'voice_hub' : 'hub')
@@ -428,6 +430,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
           onNavigateToVoice={() => setViewMode('voice_hub')}
           onNavigateToTranslation={() => setViewMode('live_translation')}
           onNavigateToTextTranslator={() => setViewMode('text_translator')}
+          onNavigateToScanner={onOpenScanner}
           onOpenConversation={handleOpenConversation}
           recentConversations={conversations}
           recentVoiceSessions={voiceSessions}

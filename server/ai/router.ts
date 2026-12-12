@@ -26,7 +26,8 @@ function inCooldown(accountId: string): boolean {
 
 function cool(accountId: string, status?: number) {
   // Auth/quota failures get the full minute; transient errors a shorter break.
-  const duration = status === 401 || status === 403 || status === 429 ? COOLDOWN_MS : COOLDOWN_MS / 2;
+  const duration =
+    status === 401 || status === 403 || status === 429 ? COOLDOWN_MS : COOLDOWN_MS / 2;
   cooldowns.set(accountId, Date.now() + duration);
 }
 
@@ -44,10 +45,10 @@ function normalizeForCache(messages: ChatOptions['messages']) {
 export async function chatComplete(options: ChatOptions): Promise<ChatResult> {
   const startedAt = Date.now();
   const settings = await getAiSettings();
-  const chain: LlmProvider[] =
+  const chain: LlmProvider[] = (
     (settings.providerChains?.[options.agentId] as LlmProvider[] | undefined) ||
-    DEFAULT_PROVIDER_CHAINS[options.agentId] ||
-    ['groq', 'openrouter', 'nvidia', 'gemini'];
+    DEFAULT_PROVIDER_CHAINS[options.agentId] || ['groq', 'openrouter', 'gemini']
+  ).filter((provider) => provider !== 'nvidia');
 
   const shouldCache = options.cache !== false && (options.temperature ?? 0.7) <= 0.85;
   const key = cacheKey({
@@ -184,7 +185,11 @@ export async function chatJson<T>(options: ChatOptions): Promise<{ data: T; resu
   });
   const repaired = parseJsonLoose<T>(repair.content);
   if (repaired === null) {
-    throw new ProviderError('Model did not return valid JSON after repair attempt', 2, repair.provider);
+    throw new ProviderError(
+      'Model did not return valid JSON after repair attempt',
+      2,
+      repair.provider
+    );
   }
   return { data: repaired, result: repair };
 }

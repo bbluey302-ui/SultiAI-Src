@@ -4,8 +4,11 @@
 
 import { authHeaders } from './tokenService';
 
-export type LiveTranslationLanguage = 'cebuano' | 'filipino' | 'english';
-export type LiveSourceLanguage = LiveTranslationLanguage | 'auto';
+// Language ids come from src/data/languageCatalog.ts — the backend accepts any
+// catalog id for translation, and Whisper auto-detects anything outside the
+// Filipino/English hints.
+export type LiveTranslationLanguage = string;
+export type LiveSourceLanguage = string;
 
 export class LiveTranslationError extends Error {
   code: string;

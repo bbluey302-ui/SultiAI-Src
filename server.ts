@@ -95,12 +95,12 @@ const SECURITY_CSP = [
   "object-src 'none'",
   "frame-ancestors 'none'",
   "form-action 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https: http:",
   "media-src 'self' data: blob: https: http:",
-  "connect-src 'self' https: wss: ws:",
+  "connect-src 'self' https: wss: ws: data: blob:",
   "worker-src 'self' blob:",
   "manifest-src 'self'",
 ].join('; ');
@@ -112,8 +112,9 @@ app.use((req: Request, res: Response, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  // camera/geolocation stay off; microphone is needed by Sulti voice/speech features.
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
+  // microphone is needed by Sulti voice/speech features; camera is needed by
+  // the on-device Scan & Translate OCR feature.
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
   res.setHeader('Content-Security-Policy', SECURITY_CSP);
   // HSTS is served in production; Render terminates TLS at the edge.
   if (IS_PRODUCTION) {
@@ -460,11 +461,11 @@ function sendContentError(res: Response, error: unknown) {
 
 // SULTI Conversational AI Endpoint (Multi-turn Chat, Search Grounding, Maps Grounding, Multi-Coach Personas)
 app.post('/api/sulti/chat', async (req: Request, res: Response) => {
-  const { 
-    message, 
-    history = [], 
-    scenario, 
-    targetDialect = 'davao_bisaya', 
+  const {
+    message,
+    history = [],
+    scenario,
+    targetDialect = 'davao_bisaya',
     userLevel = 'Beginner',
     agentId = 'jen',
     agentName,
@@ -480,10 +481,7 @@ app.post('/api/sulti/chat', async (req: Request, res: Response) => {
   const identity = await resolveIdentity(req);
   if (!requireVerifiedUser(identity, res)) return;
   const aiSettings = await getAiSettings();
-  const rate = checkRateLimit(
-    `chat:${identity.userId || req.ip}`,
-    aiSettings.rateLimitPerMin
-  );
+  const rate = checkRateLimit(`chat:${identity.userId || req.ip}`, aiSettings.rateLimitPerMin);
   if (!rate.ok) {
     return res.status(429).json({
       error: `Hinay-hinay lang! Try again in ${rate.retryAfterSeconds}s.`,
@@ -496,7 +494,13 @@ app.post('/api/sulti/chat', async (req: Request, res: Response) => {
   let chargedForTurn = false;
   if (identity.userId) {
     try {
-      await spendTokens(identity.userId, chatCost, 'chat_turn', { agentId, targetLanguage }, 'chat');
+      await spendTokens(
+        identity.userId,
+        chatCost,
+        'chat_turn',
+        { agentId, targetLanguage },
+        'chat'
+      );
       chargedForTurn = true;
     } catch (error) {
       if (error instanceof InsufficientTokensError) {
@@ -529,11 +533,17 @@ app.post('/api/sulti/chat', async (req: Request, res: Response) => {
   // control characters, and never let it replace the language rules below.
   const customCoachName =
     !isBuiltInAgent && typeof agentName === 'string'
-      ? agentName.replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 60)
+      ? agentName
+          .replace(/[\u0000-\u001f]+/g, ' ')
+          .trim()
+          .slice(0, 60)
       : '';
   const customCoachPersona =
     !isBuiltInAgent && typeof agentPersona === 'string'
-      ? agentPersona.replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, 700)
+      ? agentPersona
+          .replace(/[\u0000-\u001f]+/g, ' ')
+          .trim()
+          .slice(0, 700)
       : '';
 
   // Local ONNX BERT is tried first with a short timeout (BERT_CHAT_TIMEOUT_MS).
@@ -563,13 +573,17 @@ app.post('/api/sulti/chat', async (req: Request, res: Response) => {
       targetDialect,
       agentId,
       targetLanguage,
-    }
+    },
   });
 
   // Check if query is looking for real-time external info (Google Search Grounding)
-  const isSearchQuery = /karon|today|happening|event|news|kadayawan|weather|karon adlawa|current/.test(lowerMsg);
+  const isSearchQuery =
+    /karon|today|happening|event|news|kadayawan|weather|karon adlawa|current/.test(lowerMsg);
   // Check if query is looking for places in Davao/Visayas (Google Maps Grounding)
-  const isMapsQuery = /asa dapit|where is|location|market|bankerohan|roxas|terminal|restaurant|kan-anan|lugar|duol|nearby|place/.test(lowerMsg);
+  const isMapsQuery =
+    /asa dapit|where is|location|market|bankerohan|roxas|terminal|restaurant|kan-anan|lugar|duol|nearby|place/.test(
+      lowerMsg
+    );
 
   {
     try {
@@ -593,10 +607,13 @@ Question: "${message}"`,
           },
         });
 
-        const mapsText = mapsResponse.text || 'Ania ang mga sikat nga lugar sa Davao nga puyde nimo bisitahon!';
+        const mapsText =
+          mapsResponse.text || 'Ania ang mga sikat nga lugar sa Davao nga puyde nimo bisitahon!';
         const mapsChunks = mapsResponse.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
         const mapsLinks = mapsChunks
-          .map((chunk: any) => chunk.maps ? { uri: chunk.maps.uri, title: chunk.maps.title } : null)
+          .map((chunk: any) =>
+            chunk.maps ? { uri: chunk.maps.uri, title: chunk.maps.title } : null
+          )
           .filter(Boolean);
 
         aiServed = true;
@@ -609,11 +626,12 @@ Question: "${message}"`,
             { bisaya: 'duol', english: 'near / close', pos: 'adjective' },
             { bisaya: 'adto', english: 'to go there', pos: 'verb' },
           ],
-          culturalTip: 'In Davao jeepneys, say "Lugar lang sa kanto!" with a polite tone when you want to alight near your destination.',
+          culturalTip:
+            'In Davao jeepneys, say "Lugar lang sa kanto!" with a polite tone when you want to alight near your destination.',
           suggestedReplies: [
             'Unsaon pag-adto didto gikan sa Roxas? (How to get there from Roxas?)',
             'Tagpila ang plete sa jeep padulong didto? (How much is the jeepney fare there?)',
-            'Unsay lami kaonon duol didto? (What is delicious to eat near there?)'
+            'Unsay lami kaonon duol didto? (What is delicious to eat near there?)',
           ],
           grammarCorrection: 'Maayo kaayo! Natural paminawon.',
           bertAnalysis,
@@ -634,10 +652,12 @@ Question: "${message}"`,
           },
         });
 
-        const searchText = searchResponse.text || 'Mao kini ang pinakabag-ong balita ug impormasyon!';
-        const searchChunks = searchResponse.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const searchText =
+          searchResponse.text || 'Mao kini ang pinakabag-ong balita ug impormasyon!';
+        const searchChunks =
+          searchResponse.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
         const searchSources = searchChunks
-          .map((chunk: any) => chunk.web ? { uri: chunk.web.uri, title: chunk.web.title } : null)
+          .map((chunk: any) => (chunk.web ? { uri: chunk.web.uri, title: chunk.web.title } : null))
           .filter(Boolean);
 
         aiServed = true;
@@ -653,7 +673,7 @@ Question: "${message}"`,
           suggestedReplies: [
             'Unsay maayong buhaton karon? (What is good to do today?)',
             'Kanus-a magsugod ang kalihukan? (When does the activity start?)',
-            'Asa ta magkita? (Where shall we meet?)'
+            'Asa ta magkita? (Where shall we meet?)',
           ],
           grammarCorrection: 'Maayo kaayo! Natural paminawon.',
           bertAnalysis,
@@ -786,70 +806,78 @@ Respond strictly in valid JSON matching this schema:
   await refundTurn();
 
   // Contextual fallback response engine when API key is not present or offline
-  let replyBisaya = 'Maayong adlaw! Nalipay ko nga makig-estorya nimo. Unsay gusto nimong tun-an karon?';
+  let replyBisaya =
+    'Maayong adlaw! Nalipay ko nga makig-estorya nimo. Unsay gusto nimong tun-an karon?';
   let replyEnglish = 'Good day! I am glad to chat with you. What would you like to learn today?';
   let phoneticGuide = 'Mah-ah-YONG ad-LAW! Nah-lee-PAY koh ngah mah-kig-es-TOR-yah NEE-moh.';
   let breakdown = [
     { bisaya: 'Maayong', english: 'Good', pos: 'adjective' },
     { bisaya: 'adlaw', english: 'day', pos: 'noun' },
     { bisaya: 'nalipay', english: 'glad / happy', pos: 'adjective' },
-    { bisaya: 'makig-estorya', english: 'to converse / talk', pos: 'verb' }
+    { bisaya: 'makig-estorya', english: 'to converse / talk', pos: 'verb' },
   ];
-  let culturalTip = 'In Bisaya, greetings do not use "po" or "opo". Politeness is conveyed through warm vocal tone and words like "palihog" (please).';
+  let culturalTip =
+    'In Bisaya, greetings do not use "po" or "opo". Politeness is conveyed through warm vocal tone and words like "palihog" (please).';
   let suggestedReplies = [
     'Gusto kong magtuon ug pamalit sa merkado. (I want to learn market bargaining.)',
     'Unsaon pagsulti ug "Where are you going?" (How do you say "Where are you going?")',
-    'Palihog tudlo-i ko sa jeepney phrases. (Please teach me jeepney phrases.)'
+    'Palihog tudlo-i ko sa jeepney phrases. (Please teach me jeepney phrases.)',
   ];
   let grammarCorrection = 'Maayo kaayo! Natural paminawon imong sulti.';
 
   if (bertAnalysis.predictedIntent === 'greeting_inquiry') {
-    replyBisaya = 'Maayong buntag sab kanimo! Kumusta imong adlaw? Andam na ba ka magpraktis og Bisaya?';
+    replyBisaya =
+      'Maayong buntag sab kanimo! Kumusta imong adlaw? Andam na ba ka magpraktis og Bisaya?';
     replyEnglish = 'Good morning to you too! How is your day? Are you ready to practice Bisaya?';
     phoneticGuide = 'Mah-ah-YONG boon-TAG sab kah-NEE-moh! Koo-MOOS-tah EE-mong ad-LAW?';
     breakdown = [
       { bisaya: 'sab', english: 'also / too', pos: 'particle' },
       { bisaya: 'kanimo', english: 'to you', pos: 'pronoun' },
       { bisaya: 'andam', english: 'ready', pos: 'adjective' },
-      { bisaya: 'magpraktis', english: 'to practice', pos: 'verb' }
+      { bisaya: 'magpraktis', english: 'to practice', pos: 'verb' },
     ];
-    culturalTip = 'Saying "sab kanimo" is the natural way to return a greeting, meaning "to you as well".';
+    culturalTip =
+      'Saying "sab kanimo" is the natural way to return a greeting, meaning "to you as well".';
     suggestedReplies = [
       'Oo, andam na kaayo ko! (Yes, I am very ready!)',
       'Maayo man, ikaw kumusta? (I am fine, how about you?)',
-      'Unsay atong unang tun-an karon? (What shall we study first today?)'
+      'Unsay atong unang tun-an karon? (What shall we study first today?)',
     ];
   } else if (bertAnalysis.predictedIntent === 'fare_navigation_jeepney') {
     replyBisaya = 'Madawat ra ang imong plete! Pila kabuok manaog sa kanto?';
     replyEnglish = 'Your fare is received! How many passengers are getting off at the corner?';
-    phoneticGuide = 'Mah-dah-WAT rah ang EE-mong PLEH-teh! PEE-lah kah-boo-OK mah-nah-OG sah KAN-toh?';
+    phoneticGuide =
+      'Mah-dah-WAT rah ang EE-mong PLEH-teh! PEE-lah kah-boo-OK mah-nah-OG sah KAN-toh?';
     breakdown = [
       { bisaya: 'madawat', english: 'received', pos: 'verb' },
       { bisaya: 'plete', english: 'fare', pos: 'noun' },
       { bisaya: 'kabuok', english: 'count / pieces', pos: 'counter' },
-      { bisaya: 'manaog', english: 'to alight / disembark', pos: 'verb' }
+      { bisaya: 'manaog', english: 'to alight / disembark', pos: 'verb' },
     ];
-    culturalTip = 'Always use "Lugar lang!" instead of Tagalog "Para po" when stopping a Bisaya jeepney.';
+    culturalTip =
+      'Always use "Lugar lang!" instead of Tagalog "Para po" when stopping a Bisaya jeepney.';
     suggestedReplies = [
       'Usa lang, nong. Naa bay sukli? (Just one, sir. Is there change?)',
       'Lugar lang ko sa unahan! (Pull over for me just ahead!)',
-      'Salamat kaayo, nong! (Thank you very much, sir!)'
+      'Salamat kaayo, nong! (Thank you very much, sir!)',
     ];
   } else if (bertAnalysis.predictedIntent === 'price_bargaining') {
     replyBisaya = 'Kini tag-₱120 ra ang kilo, presko kaayo gikan sa Davao farm! Pila imong kuhaon?';
-    replyEnglish = 'This is only ₱120 per kilo, very fresh from the Davao farm! How many will you take?';
+    replyEnglish =
+      'This is only ₱120 per kilo, very fresh from the Davao farm! How many will you take?';
     phoneticGuide = 'KEE-nee tag sing-kwen-tah rah ang KEE-loh, PRES-koh KAH-ah-yoh.';
     breakdown = [
       { bisaya: 'tag-', english: 'priced at each', pos: 'prefix' },
       { bisaya: 'presko', english: 'fresh', pos: 'adjective' },
       { bisaya: 'gikan', english: 'from', pos: 'preposition' },
-      { bisaya: 'kuhaon', english: 'to take/buy', pos: 'verb' }
+      { bisaya: 'kuhaon', english: 'to take/buy', pos: 'verb' },
     ];
-    culturalTip = 'When bargaining, say "Puyde hangyo gamay, Nang?" with a warm smile to ask for a friendly discount.';
+    culturalTip =
+      'When bargaining, say "Puyde hangyo gamay, Nang?" with a warm smile to ask for a friendly discount.';
     suggestedReplies = [
       'Puyde ₱100 na lang kung duha ka kilo? (Can it be ₱100 if I take 2 kilos?)',
       'Tamis ba gyud ning mangga? (Is this mango truly sweet?)',
-      'Sige, tagaan ko nimog tulo ka kilo. (Okay, give me three kilos.)'
+      'Sige, tagaan ko nimog tulo ka kilo. (Okay, give me three kilos.)',
     ];
   }
 
@@ -911,7 +939,7 @@ app.post('/api/sulti/voice-session/validate-and-start', async (req: Request, res
       agentId,
       targetLanguage,
       maxSessionDurationSeconds,
-    }
+    },
   });
 
   res.json({
@@ -928,13 +956,13 @@ app.post('/api/sulti/voice-session/validate-and-start', async (req: Request, res
 
 // 2. Complete and evaluate voice session (server-side verification of duration and transcript evaluation)
 app.post('/api/sulti/voice-session/complete', async (req: Request, res: Response) => {
-  const { 
-    sessionId, 
-    agentId = 'jen', 
+  const {
+    sessionId,
+    agentId = 'jen',
     targetLanguage = 'cebuano',
     durationSeconds = 0,
     transcript = '',
-    scenarioTitle = 'Free Speaking Practice' 
+    scenarioTitle = 'Free Speaking Practice',
   } = req.body || {};
 
   const identity = await resolveIdentity(req);
@@ -971,11 +999,11 @@ app.post('/api/sulti/voice-session/complete', async (req: Request, res: Response
   let summary = `Great job speaking with your coach for ${Math.floor(verifiedDurationSeconds / 60)}m ${verifiedDurationSeconds % 60}s!`;
   let feedback = [
     'Clear vocal cadence and confident conversational pacing.',
-    'Good comprehension of scenario prompt and natural rhythm.'
+    'Good comprehension of scenario prompt and natural rhythm.',
   ];
   let recommendations = [
     'Practice more everyday modal particles (bitaw, gud) for natural local flow.',
-    'Keep your daily streak active with another 2-minute voice drill tomorrow!'
+    'Keep your daily streak active with another 2-minute voice drill tomorrow!',
   ];
 
   if (wordsSpoken > 15) {
@@ -1014,7 +1042,10 @@ Respond strictly in JSON:
       }>({
         agentId: coachId,
         messages: [
-          { role: 'system', content: 'You are an exacting but encouraging Philippine language coach.' },
+          {
+            role: 'system',
+            content: 'You are an exacting but encouraging Philippine language coach.',
+          },
           { role: 'user', content: evaluationPrompt },
         ],
         temperature: 0.4,
@@ -1032,7 +1063,10 @@ Respond strictly in JSON:
     }
   }
 
-  const earnedXp = Math.min(45, Math.max(15, Math.round(verifiedDurationSeconds / 4) + Math.round(wordsSpoken * 0.5)));
+  const earnedXp = Math.min(
+    45,
+    Math.max(15, Math.round(verifiedDurationSeconds / 4) + Math.round(wordsSpoken * 0.5))
+  );
 
   logAuditEvent({
     eventType: 'VOICE_SESSION_COMPLETED',
@@ -1049,7 +1083,7 @@ Respond strictly in JSON:
       wordsSpoken,
       speechScore,
       earnedXp,
-    }
+    },
   });
 
   res.json({
@@ -1268,7 +1302,9 @@ app.post('/api/sulti/bert-analyze', async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'Text string is required for BERT NLP inference' });
   }
   if (text.length > 1200) {
-    return res.status(413).json({ error: 'Text is too long for a single NLP analysis (max 1200 chars).' });
+    return res
+      .status(413)
+      .json({ error: 'Text is too long for a single NLP analysis (max 1200 chars).' });
   }
 
   const settings = await getAiSettings();
@@ -1446,7 +1482,12 @@ app.post('/api/sulti/whisper-transcribe', async (req: Request, res: Response) =>
 // Both providers are real recognizers; a provider failure returns 502 instead of
 // inventing a sentence.
 app.post('/api/sulti/transcribe-audio', async (req: Request, res: Response) => {
-  const { audioBase64, mimeType = 'audio/webm', language = 'cebuano', agentId = 'jen' } = req.body || {};
+  const {
+    audioBase64,
+    mimeType = 'audio/webm',
+    language = 'cebuano',
+    agentId = 'jen',
+  } = req.body || {};
 
   const identity = await resolveIdentity(req);
   if (!requireVerifiedUser(identity, res)) return;
@@ -1541,7 +1582,11 @@ app.post('/api/sulti/speaking-mission/evaluate', async (req: Request, res: Respo
 
   if (!finalTranscript && typeof audioBase64 === 'string' && audioBase64.trim()) {
     try {
-      const transcribed = await transcribeSpeech(audioBase64, { mimeType, language, agentId: 'jen' });
+      const transcribed = await transcribeSpeech(audioBase64, {
+        mimeType,
+        language,
+        agentId: 'jen',
+      });
       finalTranscript = transcribed.text;
       transcriptSource = transcribed.provider === 'groq-whisper' ? 'whisper' : 'scribe';
       transcriptionModel = `${transcribed.provider}/${transcribed.model}`;
@@ -1553,13 +1598,16 @@ app.post('/api/sulti/speaking-mission/evaluate', async (req: Request, res: Respo
 
   if (!finalTranscript) {
     return res.status(422).json({
-      error: 'No speech was detected. Record your answer again and speak a little closer to the microphone.',
+      error:
+        'No speech was detected. Record your answer again and speak a little closer to the microphone.',
       code: 'NO_SPEECH_DETECTED',
     });
   }
 
   const vocabularyList: string[] = Array.isArray(keyVocabulary)
-    ? keyVocabulary.map((entry) => (typeof entry === 'string' ? entry : entry?.word || '')).filter(Boolean)
+    ? keyVocabulary
+        .map((entry) => (typeof entry === 'string' ? entry : entry?.word || ''))
+        .filter(Boolean)
     : [];
 
   let taskCompletion = 0;
@@ -1618,14 +1666,19 @@ Respond strictly in valid JSON with these fields:
       maxTokens: 900,
       userId: identity.userId,
       messages: [
-        { role: 'system', content: 'You are a careful language-assessment rubric. Return only valid JSON.' },
+        {
+          role: 'system',
+          content: 'You are a careful language-assessment rubric. Return only valid JSON.',
+        },
         { role: 'user', content: evalPrompt },
       ],
     });
 
     const clampScore = (value: unknown, fallback: number) => {
       const parsedValue = Number(value);
-      return Number.isFinite(parsedValue) ? Math.min(100, Math.max(0, Math.round(parsedValue))) : fallback;
+      return Number.isFinite(parsedValue)
+        ? Math.min(100, Math.max(0, Math.round(parsedValue)))
+        : fallback;
     };
     taskCompletion = clampScore(parsed.taskCompletion, 0);
     vocabulary = clampScore(parsed.vocabulary, 0);
@@ -1779,7 +1832,9 @@ app.post('/api/sulti/scenario-adventure/evaluate', async (req: Request, res: Res
   }
 
   const keyWords: string[] = Array.isArray(expectedKeyWords)
-    ? expectedKeyWords.map((entry) => (typeof entry === 'string' ? entry : entry?.word || '')).filter(Boolean)
+    ? expectedKeyWords
+        .map((entry) => (typeof entry === 'string' ? entry : entry?.word || ''))
+        .filter(Boolean)
     : [];
 
   let taskCompletion = 0;
@@ -1835,14 +1890,19 @@ Respond strictly in valid JSON:
       maxTokens: 800,
       userId: identity.userId,
       messages: [
-        { role: 'system', content: 'You are a careful story-dialogue rubric. Return only valid JSON.' },
+        {
+          role: 'system',
+          content: 'You are a careful story-dialogue rubric. Return only valid JSON.',
+        },
         { role: 'user', content: evalPrompt },
       ],
     });
 
     const clampScore = (value: unknown, fallback: number) => {
       const parsedValue = Number(value);
-      return Number.isFinite(parsedValue) ? Math.min(100, Math.max(0, Math.round(parsedValue))) : fallback;
+      return Number.isFinite(parsedValue)
+        ? Math.min(100, Math.max(0, Math.round(parsedValue)))
+        : fallback;
     };
     taskCompletion = clampScore(parsed.taskCompletion, 0);
     appropriateness = clampScore(parsed.appropriateness, 0);
@@ -1862,7 +1922,9 @@ Respond strictly in valid JSON:
       .filter(Boolean);
     const hasPolite = politeTokens.some((marker) => lower.includes(marker.toLowerCase()));
     const wordCount = finalTranscript.split(/\s+/).filter(Boolean).length;
-    const coverage = keyWords.length ? matched.length / keyWords.length : Math.min(1, wordCount / 8);
+    const coverage = keyWords.length
+      ? matched.length / keyWords.length
+      : Math.min(1, wordCount / 8);
     const score = (value: number) => Math.min(100, Math.max(0, Math.round(value)));
 
     taskCompletion = score(45 + coverage * 35 + Math.min(15, wordCount * 1.5));
@@ -1879,7 +1941,9 @@ Respond strictly in valid JSON:
       : 'Ipadayon ang klaro ug magalang nga pagtubag sa karakter.';
   }
 
-  const overallScore = Math.round(taskCompletion * 0.4 + appropriateness * 0.35 + politenessScore * 0.25);
+  const overallScore = Math.round(
+    taskCompletion * 0.4 + appropriateness * 0.35 + politenessScore * 0.25
+  );
   const passed = overallScore >= 70;
 
   logAuditEvent({
@@ -1924,7 +1988,6 @@ Respond strictly in valid JSON:
     },
   });
 });
-
 
 // ============================================================================
 // SAVED PHRASES, TRANSLATION + COMMUNITY PERSISTENCE
@@ -1972,7 +2035,16 @@ app.delete('/api/sulti/saved-phrases/:id', async (req: Request, res: Response) =
 });
 
 // WEARABLE PREFERENCES & PAIRED DEVICE SESSIONS (synced per authenticated user)
-const WEARABLE_THEMES = ['dark', 'light', 'system', 'ocean', 'sunset', 'forest', 'neon', 'amoled'] as const;
+const WEARABLE_THEMES = [
+  'dark',
+  'light',
+  'system',
+  'ocean',
+  'sunset',
+  'forest',
+  'neon',
+  'amoled',
+] as const;
 const WEARABLE_AVATARS = ['orb', 'face', 'robot', 'cat', 'wave', 'minimal'] as const;
 const WEARABLE_ACCENTS = ['turquoise', 'purple', 'orange', 'pink', 'blue', 'green'] as const;
 const WEARABLE_CLOCKS = [
@@ -2034,20 +2106,17 @@ const isMissingColumnError = (err: { code?: string; message?: string } | null | 
     err.code === 'PGRST204' ||
     Boolean(
       err.message &&
-        err.message.toLowerCase().includes('column') &&
-        err.message.toLowerCase().includes('does not exist')
+      err.message.toLowerCase().includes('column') &&
+      err.message.toLowerCase().includes('does not exist')
     )
   );
 };
 
-const isMissingWearableSchemaError = (err: { code?: string; message?: string } | null | undefined) =>
-  isMissingTableError(err) || isMissingColumnError(err);
+const isMissingWearableSchemaError = (
+  err: { code?: string; message?: string } | null | undefined
+) => isMissingTableError(err) || isMissingColumnError(err);
 
-const wearableString = (
-  value: unknown,
-  allowed: readonly string[],
-  fallback: string
-): string => {
+const wearableString = (value: unknown, allowed: readonly string[], fallback: string): string => {
   const candidate = typeof value === 'string' ? value.trim().slice(0, 64) : '';
   return allowed.includes(candidate) ? candidate : fallback;
 };
@@ -2089,7 +2158,8 @@ const sanitizeWearableRecentTranslations = (
     .map((raw) => {
       if (!raw || typeof raw !== 'object') return null;
       const item = raw as Record<string, unknown>;
-      const sourceText = typeof item.sourceText === 'string' ? item.sourceText.trim().slice(0, 180) : '';
+      const sourceText =
+        typeof item.sourceText === 'string' ? item.sourceText.trim().slice(0, 180) : '';
       const translatedText =
         typeof item.translatedText === 'string' ? item.translatedText.trim().slice(0, 180) : '';
       if (!sourceText || !translatedText) return null;
@@ -2101,7 +2171,9 @@ const sanitizeWearableRecentTranslations = (
         sourceText,
         translatedText,
         sourceLanguage:
-          typeof item.sourceLanguage === 'string' ? item.sourceLanguage.trim().slice(0, 32) : 'auto',
+          typeof item.sourceLanguage === 'string'
+            ? item.sourceLanguage.trim().slice(0, 32)
+            : 'auto',
         targetLanguage:
           typeof item.targetLanguage === 'string'
             ? item.targetLanguage.trim().slice(0, 32)
@@ -2140,8 +2212,7 @@ const wearablePreferencesFromRow = (
         autoTheme: row.auto_theme ?? DEFAULT_WEARABLE_PREFS.autoTheme,
         autoClockInterval: row.auto_clock_interval ?? DEFAULT_WEARABLE_PREFS.autoClockInterval,
         quickPhrases: row.quick_phrases ?? DEFAULT_WEARABLE_PREFS.quickPhrases,
-        recentTranslations:
-          row.recent_translations ?? DEFAULT_WEARABLE_PREFS.recentTranslations,
+        recentTranslations: row.recent_translations ?? DEFAULT_WEARABLE_PREFS.recentTranslations,
         updatedAt: row.updated_at,
       }
     : {};
@@ -2206,10 +2277,18 @@ app.put('/api/sulti/wearable/preferences', async (req: Request, res: Response) =
   const current = wearablePrefsCache.get(identity.userId) || DEFAULT_WEARABLE_PREFS;
 
   const watchTheme = wearableString(body.watchTheme, WEARABLE_THEMES, String(current.watchTheme));
-  const defaultMode = wearableString(body.defaultMode, ['talk_to_ai', 'talk_and_translate'], String(current.defaultMode));
+  const defaultMode = wearableString(
+    body.defaultMode,
+    ['talk_to_ai', 'talk_and_translate'],
+    String(current.defaultMode)
+  );
   const sourceLanguage = wearableLanguage(body.sourceLanguage, String(current.sourceLanguage));
   const targetLanguage = wearableLanguage(body.targetLanguage, String(current.targetLanguage));
-  const preferredVoice = wearableString(body.preferredVoice, WEARABLE_VOICES, String(current.preferredVoice));
+  const preferredVoice = wearableString(
+    body.preferredVoice,
+    WEARABLE_VOICES,
+    String(current.preferredVoice)
+  );
   const avatar = wearableString(body.avatar, WEARABLE_AVATARS, String(current.avatar));
   const orbAccent = wearableString(body.orbAccent, WEARABLE_ACCENTS, String(current.orbAccent));
   const orbMotion = wearableString(body.orbMotion, ['full', 'calm'], String(current.orbMotion));
@@ -2217,9 +2296,7 @@ app.put('/api/sulti/wearable/preferences', async (req: Request, res: Response) =
   const timeFormat = body.timeFormat === '24h' ? '24h' : '12h';
   const responseLength = body.responseLength === 'balanced' ? 'balanced' : 'short';
   const autoClockInterval =
-    body.autoClockInterval === 15 || body.autoClockInterval === 60
-      ? body.autoClockInterval
-      : 30;
+    body.autoClockInterval === 15 || body.autoClockInterval === 60 ? body.autoClockInterval : 30;
   const timezone = isValidWearableTimezone(body.timezone)
     ? body.timezone
     : String(current.timezone || DEFAULT_WEARABLE_PREFS.timezone);
@@ -2365,8 +2442,12 @@ app.post('/api/sulti/wearable/devices', async (req: Request, res: Response) => {
   if (!requireVerifiedUser(identity, res)) return;
 
   const body = clientBody(req);
-  const deviceKey = String(body.deviceKey || '').trim().slice(0, 120);
-  const deviceLabel = String(body.deviceLabel || 'Smartwatch Browser').trim().slice(0, 80);
+  const deviceKey = String(body.deviceKey || '')
+    .trim()
+    .slice(0, 120);
+  const deviceLabel = String(body.deviceLabel || 'Smartwatch Browser')
+    .trim()
+    .slice(0, 80);
   const isSimulated = Boolean(body.isSimulated);
 
   if (!deviceKey) {
@@ -2656,7 +2737,6 @@ app.post('/api/sulti/community/posts/:id/report', async (req: Request, res: Resp
   }
 });
 
-
 app.post('/api/sulti/image-generate', async (req: Request, res: Response) => {
   const { prompt, aspectRatio = '1:1', style = 'vibrant educational illustration' } = req.body;
 
@@ -2699,7 +2779,10 @@ app.post('/api/sulti/image-generate', async (req: Request, res: Response) => {
         }
       }
     } catch (err: any) {
-      console.warn('Gemini image generation error, falling back to localized SVG asset:', err?.message);
+      console.warn(
+        'Gemini image generation error, falling back to localized SVG asset:',
+        err?.message
+      );
     }
   }
 
@@ -2765,7 +2848,8 @@ app.post('/api/sulti/video-generate', async (req: Request, res: Response) => {
   res.json({
     success: true,
     status: 'completed',
-    videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+    videoUrl:
+      'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
     prompt,
     aspectRatio,
     model: 'veo-preview-simulation',
@@ -2774,10 +2858,10 @@ app.post('/api/sulti/video-generate', async (req: Request, res: Response) => {
 
 // AI Background Music Generation Endpoint (lyria-3-clip-preview for clips up to 30s, lyria-3-pro-preview for full-length tracks)
 app.post('/api/sulti/music-generate', async (req: Request, res: Response) => {
-  const { 
-    prompt = 'Relaxing acoustic Visayan guitar harana study ambience', 
-    duration = 30, 
-    trackType = 'clip' 
+  const {
+    prompt = 'Relaxing acoustic Visayan guitar harana study ambience',
+    duration = 30,
+    trackType = 'clip',
   } = req.body;
 
   // Determine model: lyria-3-clip-preview for short clips (up to 30s) or lyria-3-pro-preview for full-length tracks
@@ -2821,7 +2905,10 @@ app.post('/api/sulti/music-generate', async (req: Request, res: Response) => {
         });
       }
     } catch (err: any) {
-      console.warn('Lyria music generation error, fallback to ambient Bisaya audio generator:', err?.message);
+      console.warn(
+        'Lyria music generation error, fallback to ambient Bisaya audio generator:',
+        err?.message
+      );
     }
   }
 
@@ -2837,8 +2924,18 @@ app.post('/api/sulti/music-generate', async (req: Request, res: Response) => {
 
 // Supabase Migrations Endpoint (Returns Migration 1 and Migration 2 for Capstone Defense)
 app.get('/api/supabase/rls-migration', (_req: Request, res: Response) => {
-  const migration1Path = path.join(__dirname, 'supabase', 'migrations', '20260929000001_enforce_rls_profiles_and_lesson_attempts.sql');
-  const migration2Path = path.join(__dirname, 'supabase', 'migrations', '20260930000002_add_sulti_ai_media_and_learning_tables.sql');
+  const migration1Path = path.join(
+    __dirname,
+    'supabase',
+    'migrations',
+    '20260929000001_enforce_rls_profiles_and_lesson_attempts.sql'
+  );
+  const migration2Path = path.join(
+    __dirname,
+    'supabase',
+    'migrations',
+    '20260930000002_add_sulti_ai_media_and_learning_tables.sql'
+  );
 
   try {
     let sql1 = '';
@@ -2856,7 +2953,12 @@ app.get('/api/supabase/rls-migration', (_req: Request, res: Response) => {
         },
         {
           filename: '20260930000002_add_sulti_ai_media_and_learning_tables.sql',
-          tablesCovered: ['generated_media', 'conversations', 'conversation_messages', 'voice_sessions'],
+          tablesCovered: [
+            'generated_media',
+            'conversations',
+            'conversation_messages',
+            'voice_sessions',
+          ],
           sql: sql2,
         },
       ],
@@ -2875,7 +2977,10 @@ app.get('/api/supabase/rls-migration', (_req: Request, res: Response) => {
 // POST /api/admin/reset-password is registered earlier in this file and is
 // still handled by Express before this proxy ever sees the request.
 // ---------------------------------------------------------------------------
-const ADMIN_CONSOLE_URL = (process.env.ADMIN_CONSOLE_URL || 'http://localhost:3002').replace(/\/+$/, '');
+const ADMIN_CONSOLE_URL = (process.env.ADMIN_CONSOLE_URL || 'http://localhost:3002').replace(
+  /\/+$/,
+  ''
+);
 const adminConsoleUrl = new URL(ADMIN_CONSOLE_URL);
 const ADMIN_PROXY_PATTERN = /^\/(admin(?:\/|$)|api\/admin(?:\/|$)|_next(?:\/|$))/;
 
@@ -3052,7 +3157,8 @@ wss.on('connection', async (clientWs: WebSocket) => {
               prebuiltVoiceConfig: { voiceName: 'Zephyr' },
             },
           },
-          systemInstruction: 'You are Sulti, a friendly Bisaya language companion. Speak in natural conversational Bisaya with clear pronunciation.',
+          systemInstruction:
+            'You are Sulti, a friendly Bisaya language companion. Speak in natural conversational Bisaya with clear pronunciation.',
         },
         callbacks: {
           onmessage: (message: LiveServerMessage) => {
@@ -3089,7 +3195,10 @@ wss.on('connection', async (clientWs: WebSocket) => {
       });
       return;
     } catch (err) {
-      console.warn('Live API connection setup warning, maintaining WebSocket simulated voice session:', err);
+      console.warn(
+        'Live API connection setup warning, maintaining WebSocket simulated voice session:',
+        err
+      );
     }
   }
 
@@ -3150,9 +3259,7 @@ server.listen(PORT, '0.0.0.0', () => {
       // transformer-based intent classification through the hosted backends.
       const warmBackend = await warmEmbeddingBackends();
       if (warmBackend) {
-        console.log(
-          `[NLP] Actual NLP provider: ${warmBackend.label} (${warmBackend.model})`
-        );
+        console.log(`[NLP] Actual NLP provider: ${warmBackend.label} (${warmBackend.model})`);
       } else {
         console.warn('[NLP] Actual NLP provider: offline TF-IDF/rules');
       }
@@ -3162,4 +3269,3 @@ server.listen(PORT, '0.0.0.0', () => {
 });
 
 // ----------------------------------------------------------------------------
-

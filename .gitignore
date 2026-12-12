@@ -83,6 +83,9 @@ coverage
 # Supabase
 supabase/.temp/
 
+# Respondent / survey exports contain personal data — never commit
+/data/
+
 # Next.js
 .next/
 admin/.next/

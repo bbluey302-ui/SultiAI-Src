@@ -22,17 +22,27 @@ const inServer = (file) => {
   return !relative.startsWith('..') && /^server[\\/]/.test(relative);
 };
 
+// public/ holds vendored runtime assets (e.g. self-hosted tesseract
+// worker/core .js+.wasm files) that must not be reformatted or linted.
+const inPublic = (file) => {
+  const relative = path.relative(rootDir, path.resolve(file));
+  return !relative.startsWith('..') && /^public[\\/]/.test(relative);
+};
+
 const lintIn = (dir) => (files) =>
   `node scripts/lint-workspace.mjs ${dir} ${files.map(quote).join(' ')}`;
 
-const lintRoot = (files) => {
-  const rootFiles = files.filter((file) => !inWorkspace(file) && !inServer(file));
-  return rootFiles.length ? [`eslint --fix ${rootFiles.map(quote).join(' ')}`] : [];
+// ESLint is only installed inside the admin/ workspace — the repo root has no
+// eslint binary, so root app sources (src/, scripts/, configs) and server/
+// files are prettier-only here, matching the server/ precedent above.
+const formatRoot = (files) => {
+  const targets = files.filter((file) => !inWorkspace(file) && !inPublic(file));
+  return targets.length ? [`prettier --write ${targets.map(quote).join(' ')}`] : [];
 };
 
 export default {
   'web/**/*.{js,jsx,mjs,cjs,ts,tsx}': [lintIn('web'), 'prettier --write'],
   'admin/**/*.{js,jsx,mjs,cjs,ts,tsx}': [lintIn('admin'), 'prettier --write'],
-  [CODE]: [lintRoot, 'prettier --write'],
+  [CODE]: [formatRoot],
   '**/*.{json,md,yml,yaml}': ['prettier --write'],
 };

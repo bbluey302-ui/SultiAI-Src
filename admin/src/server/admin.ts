@@ -259,7 +259,9 @@ async function loadXpAggregates(
 ): Promise<Map<number, UserXpAggregate>> {
   const [completionsRes, ledgerRes, activityRes] = await Promise.all([
     svc().from('completed_lessons').select('user_id, xp_awarded'),
-    svc().from('xp_logs').select('user_id, amount, source, description, timestamp, id, idempotency_key'),
+    svc()
+      .from('xp_logs')
+      .select('user_id, amount, source, description, timestamp, id, idempotency_key'),
     svc().from('learner_daily_activity').select('user_id, xp_earned'),
   ]);
 
@@ -318,11 +320,7 @@ async function loadXpAggregates(
     const source = (entry.source ?? '').toLowerCase();
     if (source.includes('admin') || source.includes('manual') || source.includes('adjust')) {
       agg.manualXp += amount;
-    } else if (
-      source.includes('lesson') ||
-      source.includes('completion') ||
-      source === 'auto'
-    ) {
+    } else if (source.includes('lesson') || source.includes('completion') || source === 'auto') {
       // Mirrors `completed_lessons`; already counted there.
     } else {
       agg.otherXp += amount;
@@ -935,7 +933,12 @@ interface LearnerPostRow {
 const LEARNER_POST_SELECT =
   'post_id, user_id, author_name, title, content_bisaya, content_english, category, is_seed, hidden, created_at';
 
-function mapPost(row: LearnerPostRow, likes: number, comments: number, reports: number): CommunityPost {
+function mapPost(
+  row: LearnerPostRow,
+  likes: number,
+  comments: number,
+  reports: number
+): CommunityPost {
   return {
     id: String(row.post_id),
     author: { id: String(row.user_id ?? ''), name: row.author_name || 'Learner' },
@@ -1048,8 +1051,7 @@ interface LearnerReportRow {
   created_at: string;
 }
 
-const LEARNER_REPORT_SELECT =
-  'report_id, post_id, user_id, reason, status, created_at';
+const LEARNER_REPORT_SELECT = 'report_id, post_id, user_id, reason, status, created_at';
 
 async function reporterNames(userIds: string[]): Promise<Map<string, string>> {
   const names = new Map<string, string>();
@@ -1078,7 +1080,7 @@ async function mapReports(rows: LearnerReportRow[]): Promise<CommunityReport[]> 
       postId: String(row.post_id),
       reportedBy: { id: userId, name: names.get(userId) || `Learner ${userId.slice(0, 8)}` },
       reason: row.reason || '',
-      status: ((row.status as ReportStatus) || 'open'),
+      status: (row.status as ReportStatus) || 'open',
       createdAt: row.created_at,
     };
   });
@@ -1155,8 +1157,14 @@ export async function getOverview(): Promise<OverviewResponse> {
     svc().from('learner_profiles').select('user_id, total_xp, streak, last_active'),
     // daily_activity.activity_date is written as a UTC day; it is treated as
     // the dominant Manila day (UTC+8) for window comparisons.
-    svc().from('daily_activity').select('user_id, activity_date, xp_earned').gte('activity_date', since30),
-    svc().from('learner_daily_activity').select('user_id, activity_date').gte('activity_date', since30),
+    svc()
+      .from('daily_activity')
+      .select('user_id, activity_date, xp_earned')
+      .gte('activity_date', since30),
+    svc()
+      .from('learner_daily_activity')
+      .select('user_id, activity_date')
+      .gte('activity_date', since30),
     svc().from('users').select('user_id, auth_uuid, supabase_id'),
     svc().from('learning_progress').select('completion_percent, created_at'),
     svc().from('conversations').select('user_id, created_at').gte('created_at', since30Ts),
@@ -1251,8 +1259,7 @@ export async function getOverview(): Promise<OverviewResponse> {
   for (const row of aiEvents) pushTs(row.user_id, row.created_at);
   for (const row of completedLessons) pushTs(row.user_id, row.completed_at);
 
-  const inWindow = (day: string, start: string) =>
-    day >= start && day <= todayKey;
+  const inWindow = (day: string, start: string) => day >= start && day <= todayKey;
   const activeKeys = (predicate: (day: string) => boolean) =>
     new Set(signals.filter((s) => predicate(s.day)).map((s) => s.key)).size;
 
@@ -1298,9 +1305,7 @@ export async function getOverview(): Promise<OverviewResponse> {
 
   const aiTrend: SeriesPoint[] = days.map((day) => ({
     label: day.label,
-    value: aiEvents.filter(
-      (event) => dayKeyInTz(event.created_at, LEARNER_TZ) === day.key
-    ).length,
+    value: aiEvents.filter((event) => dayKeyInTz(event.created_at, LEARNER_TZ) === day.key).length,
   }));
 
   const lastLessonCompletedAt =
@@ -1512,7 +1517,10 @@ export async function getAiUsage(): Promise<AiUsageStats> {
       latencyCount: number;
     }
   >();
-  const modeMap = new Map<string, { mode: string; requests: number; failed: number; tokens: number }>();
+  const modeMap = new Map<
+    string,
+    { mode: string; requests: number; failed: number; tokens: number }
+  >();
   const modelMap = new Map<
     string,
     {
@@ -1622,9 +1630,7 @@ export async function getAiUsage(): Promise<AiUsageStats> {
         requests: model.requests,
         failed: model.failed,
         tokens: model.tokens,
-        avgLatencyMs: model.latencyCount
-          ? Math.round(model.latencyTotal / model.latencyCount)
-          : 0,
+        avgLatencyMs: model.latencyCount ? Math.round(model.latencyTotal / model.latencyCount) : 0,
       }))
       .sort((a, b) => b.requests - a.requests),
     events,
@@ -1673,19 +1679,18 @@ export async function getXpOverview(): Promise<XpOverview> {
   const earnedFromLessons = aggregatesList.reduce((sum, agg) => sum + agg.lessonXp, 0);
   const manualAdjustments = aggregatesList.reduce((sum, agg) => sum + agg.manualXp, 0);
 
-  const weeklyActivityXp = ((weeklyActivityRes.data ?? []) as { xp_earned: number | null }[]).reduce(
-    (sum, row) => sum + toNumber(row.xp_earned),
-    0
-  );
+  const weeklyActivityXp = (
+    (weeklyActivityRes.data ?? []) as { xp_earned: number | null }[]
+  ).reduce((sum, row) => sum + toNumber(row.xp_earned), 0);
   const weeklyLessonXp = ((weeklyLessonsRes.data ?? []) as { xp_awarded: number | null }[]).reduce(
     (sum, row) => sum + toNumber(row.xp_awarded),
     0
   );
   const weeklyXp = Math.max(weeklyActivityXp, weeklyLessonXp);
 
-  const dailyRewardsClaimed = ((weeklyActivityRes.data ?? []) as { xp_earned: number | null }[]).filter(
-    (row) => toNumber(row.xp_earned) > 0
-  ).length;
+  const dailyRewardsClaimed = (
+    (weeklyActivityRes.data ?? []) as { xp_earned: number | null }[]
+  ).filter((row) => toNumber(row.xp_earned) > 0).length;
 
   const buckets = new Map<number, number>();
   for (const row of rows) {
@@ -2043,8 +2048,8 @@ function resolveAuditActor(row: AuditLogRow, directory: AuditActorDirectory) {
   const raw = row.user_id === null || row.user_id === undefined ? null : String(row.user_id);
   const actor =
     raw !== null
-      ? directory.byAuth.get(raw) ??
-        (/^\d+$/.test(raw) ? directory.byId.get(Number(raw)) : undefined)
+      ? (directory.byAuth.get(raw) ??
+        (/^\d+$/.test(raw) ? directory.byId.get(Number(raw)) : undefined))
       : undefined;
 
   const actorText = (row.actor ?? '').trim();
@@ -2075,10 +2080,12 @@ function resolveAuditActor(row: AuditLogRow, directory: AuditActorDirectory) {
   return { actor: actor ?? null, actorLabel, actorKind };
 }
 
-export async function listAuditLogs(query: AuditLogFilters & {
-  page: number;
-  perPage: number;
-}): Promise<AuditLogResponse> {
+export async function listAuditLogs(
+  query: AuditLogFilters & {
+    page: number;
+    perPage: number;
+  }
+): Promise<AuditLogResponse> {
   const page = Math.max(1, Math.floor(query.page) || 1);
   const perPage = Math.min(100, Math.max(1, Math.floor(query.perPage) || 20));
   const from = (page - 1) * perPage;
@@ -2088,9 +2095,7 @@ export async function listAuditLogs(query: AuditLogFilters & {
   let q = svc().from('audit_logs').select('*', { count: 'exact' });
 
   if (query.resourceType && query.resourceType !== 'all') {
-    q = q.or(
-      `resource_type.eq.${query.resourceType},category.eq.${query.resourceType}`
-    );
+    q = q.or(`resource_type.eq.${query.resourceType},category.eq.${query.resourceType}`);
   }
   if (query.actorId && query.actorId !== 'all') {
     const actor = directory.byId.get(query.actorId);
@@ -2340,9 +2345,13 @@ export async function getAiTokenOverview(): Promise<AiTokenOverview> {
   >();
   for (const event of events) {
     const provider = event.provider || 'unknown';
-    const bucket =
-      byProviderMap.get(provider) ??
-      { requests: 0, tokens: 0, failed: 0, latencyTotal: 0, latencyCount: 0 };
+    const bucket = byProviderMap.get(provider) ?? {
+      requests: 0,
+      tokens: 0,
+      failed: 0,
+      latencyTotal: 0,
+      latencyCount: 0,
+    };
     bucket.requests += 1;
     bucket.tokens +=
       toNumber(event.input_tokens) + toNumber(event.output_tokens) ||
@@ -2369,9 +2378,13 @@ export async function getAiTokenOverview(): Promise<AiTokenOverview> {
     const provider = event.provider || 'unknown';
     const model = event.model || 'unknown';
     const key = `${provider}\u0000${model}`;
-    const bucket =
-      modelMap.get(key) ??
-      { provider, model, requests: 0, inputTokens: 0, outputTokens: 0 };
+    const bucket = modelMap.get(key) ?? {
+      provider,
+      model,
+      requests: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+    };
     bucket.requests += 1;
     bucket.inputTokens += toNumber(event.input_tokens);
     bucket.outputTokens += toNumber(event.output_tokens);
@@ -2384,15 +2397,17 @@ export async function getAiTokenOverview(): Promise<AiTokenOverview> {
   >();
   for (const event of events) {
     const key = event.user_id ?? 'anonymous';
-    const bucket =
-      userTokenMap.get(key) ?? { requests: 0, inputTokens: 0, outputTokens: 0 };
+    const bucket = userTokenMap.get(key) ?? { requests: 0, inputTokens: 0, outputTokens: 0 };
     bucket.requests += 1;
     bucket.inputTokens += toNumber(event.input_tokens);
     bucket.outputTokens += toNumber(event.output_tokens);
     userTokenMap.set(key, bucket);
   }
 
-  const dayTokenMap = new Map<string, { inputTokens: number; outputTokens: number; requests: number }>();
+  const dayTokenMap = new Map<
+    string,
+    { inputTokens: number; outputTokens: number; requests: number }
+  >();
   for (const day of days) {
     dayTokenMap.set(day.key, { inputTokens: 0, outputTokens: 0, requests: 0 });
   }
@@ -2496,9 +2511,7 @@ export async function getAiTokenOverview(): Promise<AiTokenOverview> {
         requests: value.requests,
         tokens: value.tokens,
         failed: value.failed,
-        avgLatencyMs: value.latencyCount
-          ? Math.round(value.latencyTotal / value.latencyCount)
-          : 0,
+        avgLatencyMs: value.latencyCount ? Math.round(value.latencyTotal / value.latencyCount) : 0,
       }))
       .sort((a, b) => b.requests - a.requests),
     topUsers,
@@ -2510,11 +2523,13 @@ export async function getAiTokenOverview(): Promise<AiTokenOverview> {
   };
 }
 
-export async function listAiWallets(query: {
-  search?: string;
-  page?: number;
-  perPage?: number;
-} = {}): Promise<AiWalletList> {
+export async function listAiWallets(
+  query: {
+    search?: string;
+    page?: number;
+    perPage?: number;
+  } = {}
+): Promise<AiWalletList> {
   const search = (query.search ?? '').trim().toLowerCase();
   const page = Math.max(1, Math.floor(toNumber(query.page, 1)));
   const perPage = Math.min(200, Math.max(1, Math.floor(toNumber(query.perPage, 20))));
@@ -2625,14 +2640,16 @@ export async function adminUpdateAiWallet(input: {
     const next = Math.max(0, toNumber(wallet.balance) + adjust);
     patch.balance = next;
 
-    const { error: ledgerError } = await svc().from('ai_token_ledger').insert({
-      user_id: userId,
-      delta: adjust,
-      balance_after: next,
-      reason: 'admin_adjustment',
-      source: 'admin',
-      metadata: { admin: input.adminEmail ?? null },
-    });
+    const { error: ledgerError } = await svc()
+      .from('ai_token_ledger')
+      .insert({
+        user_id: userId,
+        delta: adjust,
+        balance_after: next,
+        reason: 'admin_adjustment',
+        source: 'admin',
+        metadata: { admin: input.adminEmail ?? null },
+      });
     if (ledgerError) throw new Error(ledgerError.message);
   }
 
@@ -2678,19 +2695,21 @@ export async function listAiProviders(): Promise<AiProviderRow[]> {
     .order('provider', { ascending: true });
   if (error) throw new Error(error.message);
 
-  return ((data ?? []) as {
-    id: string;
-    provider: string;
-    key_alias: string;
-    agent_ids: string[] | null;
-    monthly_quota: number | null;
-    used_units: number | null;
-    status: string;
-    cooldown_until: string | null;
-    last_error: string | null;
-    last_used_at: string | null;
-    updated_at: string;
-  }[]).map((row) => ({
+  return (
+    (data ?? []) as {
+      id: string;
+      provider: string;
+      key_alias: string;
+      agent_ids: string[] | null;
+      monthly_quota: number | null;
+      used_units: number | null;
+      status: string;
+      cooldown_until: string | null;
+      last_error: string | null;
+      last_used_at: string | null;
+      updated_at: string;
+    }[]
+  ).map((row) => ({
     id: row.id,
     provider: row.provider,
     keyAlias: row.key_alias,
@@ -2730,11 +2749,11 @@ const DEFAULT_AI_SETTINGS: Omit<AiSettingsPayload, 'updatedAt'> = {
   costSttMinute: 10,
   rateLimitPerMin: 30,
   providerChains: {
-    jen: ['groq', 'openrouter', 'nvidia', 'gemini'],
-    adam: ['openrouter', 'nvidia', 'groq', 'gemini'],
-    gentech: ['nvidia', 'openrouter', 'groq', 'gemini'],
-    kevin: ['groq', 'nvidia', 'openrouter', 'gemini'],
-    mika: ['openrouter', 'groq', 'nvidia', 'gemini'],
+    jen: ['groq', 'openrouter', 'gemini'],
+    adam: ['openrouter', 'groq', 'gemini'],
+    gentech: ['openrouter', 'groq', 'gemini'],
+    kevin: ['groq', 'openrouter', 'gemini'],
+    mika: ['openrouter', 'groq', 'gemini'],
   },
 };
 
@@ -2803,17 +2822,19 @@ export async function listAiVoiceProfiles(): Promise<AiVoiceProfileRow[]> {
     .order('agent_id', { ascending: true });
   if (error) throw new Error(error.message);
 
-  return ((data ?? []) as {
-    id: string;
-    agent_id: string;
-    language: string;
-    elevenlabs_voice_id: string;
-    model_id: string | null;
-    display_name: string | null;
-    key_alias: string | null;
-    is_active: boolean | null;
-    created_at: string;
-  }[]).map((row) => ({
+  return (
+    (data ?? []) as {
+      id: string;
+      agent_id: string;
+      language: string;
+      elevenlabs_voice_id: string;
+      model_id: string | null;
+      display_name: string | null;
+      key_alias: string | null;
+      is_active: boolean | null;
+      created_at: string;
+    }[]
+  ).map((row) => ({
     id: row.id,
     agentId: row.agent_id,
     language: row.language,
@@ -2840,16 +2861,18 @@ export async function adminUpsertAiVoiceProfile(input: {
     throw new HttpError(400, 'agentId, language and voiceId are required.');
   }
 
-  const { error } = await svc().from('ai_voice_profiles').upsert(
-    {
-      agent_id: agentId,
-      language,
-      elevenlabs_voice_id: voiceId,
-      model_id: input.modelId || 'eleven_multilingual_v2',
-      display_name: input.displayName ?? null,
-    },
-    { onConflict: 'agent_id,language' }
-  );
+  const { error } = await svc()
+    .from('ai_voice_profiles')
+    .upsert(
+      {
+        agent_id: agentId,
+        language,
+        elevenlabs_voice_id: voiceId,
+        model_id: input.modelId || 'eleven_multilingual_v2',
+        display_name: input.displayName ?? null,
+      },
+      { onConflict: 'agent_id,language' }
+    );
   if (error) throw new Error(error.message);
   return { ok: true };
 }
@@ -2868,21 +2891,23 @@ export async function listAiUpgrades(status = 'pending'): Promise<AiUpgradeRow[]
   if (error) throw new Error(error.message);
 
   const users = await loadAuthUsers();
-  return ((data ?? []) as {
-    id: string;
-    user_id: string;
-    plan_id: string | null;
-    tokens_requested: number | null;
-    amount_php: number | null;
-    payment_method: string;
-    reference_no: string | null;
-    receipt_url: string | null;
-    status: AiUpgradeRow['status'];
-    admin_note: string | null;
-    reviewed_by: string | null;
-    reviewed_at: string | null;
-    created_at: string;
-  }[]).map((row) => {
+  return (
+    (data ?? []) as {
+      id: string;
+      user_id: string;
+      plan_id: string | null;
+      tokens_requested: number | null;
+      amount_php: number | null;
+      payment_method: string;
+      reference_no: string | null;
+      receipt_url: string | null;
+      status: AiUpgradeRow['status'];
+      admin_note: string | null;
+      reviewed_by: string | null;
+      reviewed_at: string | null;
+      created_at: string;
+    }[]
+  ).map((row) => {
     const owner = users.get(row.user_id);
     return {
       id: row.id,

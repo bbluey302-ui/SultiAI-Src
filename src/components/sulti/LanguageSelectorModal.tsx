@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Clock, Globe2, MapPin, Search, X } from 'lucide-react';
+import { Check, Clock, Globe2, Lock, MapPin, Search, X } from 'lucide-react';
 import {
   ALL_LANGUAGES,
   LanguageCatalogEntry,
@@ -14,6 +14,13 @@ interface LanguageSelectorModalProps {
   recentIds?: string[];
   /** 'all' shows Philippine + worldwide sections; 'philippine' restricts the catalog to PH languages & dialects. */
   scope?: 'all' | 'philippine';
+  /**
+   * 'target' is used by Target-language pickers: only Philippine languages with
+   * translationSupported stay selectable; every other catalog entry (Worldwide
+   * languages and any unsupported item) renders disabled under "Coming Soon".
+   * Source pickers keep the default 'all' behavior.
+   */
+  selectionMode?: 'all' | 'target';
   onSelect: (language: LanguageCatalogEntry) => void;
   onClose: () => void;
 }
@@ -32,6 +39,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
   selectedId,
   recentIds = [],
   scope = 'all',
+  selectionMode = 'all',
   onSelect,
   onClose,
 }) => {
@@ -59,42 +67,66 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
 
   const trimmedQuery = query.trim();
 
+  // Target pickers only allow Philippine languages that are enabled for
+  // translation. Everything else is surfaced under "Coming Soon" (disabled).
+  const isComingSoon = (lang: LanguageCatalogEntry) =>
+    selectionMode === 'target' && !(lang.category === 'philippine' && lang.translationSupported);
+
   const recentLanguages = useMemo(() => {
     if (trimmedQuery) return [];
     return recentIds
       .map((id) => ALL_LANGUAGES.find((l) => l.id === id))
-      .filter((l): l is LanguageCatalogEntry => Boolean(l));
-  }, [recentIds, trimmedQuery]);
+      .filter((l): l is LanguageCatalogEntry => Boolean(l))
+      .filter((l) => !isComingSoon(l));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recentIds, trimmedQuery, selectionMode]);
 
   const filteredPhilippine = useMemo(
-    () => PHILIPPINE_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery)),
-    [trimmedQuery]
+    () => PHILIPPINE_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery) && !isComingSoon(l)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trimmedQuery, selectionMode]
   );
 
   const filteredWorldwide = useMemo(
     () =>
       scope === 'philippine'
         ? []
-        : WORLDWIDE_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery)),
-    [scope, trimmedQuery]
+        : WORLDWIDE_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery) && !isComingSoon(l)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [scope, trimmedQuery, selectionMode]
+  );
+
+  const filteredComingSoon = useMemo(
+    () =>
+      selectionMode === 'target'
+        ? ALL_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery) && isComingSoon(l))
+        : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [trimmedQuery, selectionMode]
   );
 
   if (!open) return null;
 
-  const renderRow = (lang: LanguageCatalogEntry) => {
+  const renderRow = (lang: LanguageCatalogEntry, comingSoon = false) => {
     const isSelected = lang.id === selectedId;
     return (
       <button
         key={lang.id}
         type="button"
+        disabled={comingSoon}
         onClick={() => {
+          if (comingSoon) return;
           onSelect(lang);
           onClose();
         }}
-        className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-          isSelected
-            ? 'bg-brand-soft border border-brand/30 text-brand'
-            : 'bg-transparent hover:bg-canvas border border-transparent text-ink'
+        className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors ${
+          comingSoon
+            ? 'bg-transparent border border-transparent text-muted cursor-not-allowed opacity-60'
+            : `cursor-pointer ${
+                isSelected
+                  ? 'bg-brand-soft border border-brand/30 text-brand'
+                  : 'bg-transparent hover:bg-canvas border border-transparent text-ink'
+              }`
         }`}
       >
         <div className="min-w-0 flex-1">
@@ -103,15 +135,24 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
             <span className="shrink-0 text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-canvas border border-line text-muted">
               {lang.isoCode}
             </span>
+            {comingSoon && (
+              <span className="shrink-0 inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-canvas border border-line text-muted">
+                <Lock className="w-2.5 h-2.5" />
+                Coming Soon
+              </span>
+            )}
           </div>
         </div>
-        {isSelected && <Check className="w-4 h-4 shrink-0 text-brand" />}
+        {!comingSoon && isSelected && <Check className="w-4 h-4 shrink-0 text-brand" />}
       </button>
     );
   };
 
   const hasResults =
-    recentLanguages.length > 0 || filteredPhilippine.length > 0 || filteredWorldwide.length > 0;
+    recentLanguages.length > 0 ||
+    filteredPhilippine.length > 0 ||
+    filteredWorldwide.length > 0 ||
+    filteredComingSoon.length > 0;
 
   return (
     <div
@@ -177,7 +218,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
                 <Clock className="w-3.5 h-3.5 text-brand" />
                 Recently Used
               </div>
-              <div className="space-y-1">{recentLanguages.map(renderRow)}</div>
+              <div className="space-y-1">{recentLanguages.map((l) => renderRow(l))}</div>
             </div>
           )}
 
@@ -187,7 +228,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
                 <MapPin className="w-3.5 h-3.5" />
                 Philippine Languages
               </div>
-              <div className="space-y-1">{filteredPhilippine.map(renderRow)}</div>
+              <div className="space-y-1">{filteredPhilippine.map((l) => renderRow(l))}</div>
             </div>
           )}
 
@@ -197,7 +238,17 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
                 <Globe2 className="w-3.5 h-3.5 text-brand" />
                 Worldwide Languages
               </div>
-              <div className="space-y-1">{filteredWorldwide.map(renderRow)}</div>
+              <div className="space-y-1">{filteredWorldwide.map((l) => renderRow(l))}</div>
+            </div>
+          )}
+
+          {filteredComingSoon.length > 0 && (
+            <div className="space-y-1">
+              <div className="px-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+                <Lock className="w-3.5 h-3.5 text-muted" />
+                Coming Soon
+              </div>
+              <div className="space-y-1">{filteredComingSoon.map((l) => renderRow(l, true))}</div>
             </div>
           )}
         </div>

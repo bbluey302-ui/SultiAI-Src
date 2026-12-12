@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRightLeft,
   Check,
+  ChevronDown,
   Languages,
   Loader2,
   MessageSquare,
@@ -24,7 +25,9 @@ import {
   microphoneUnavailableMessage,
   type VoiceLoopRecorder,
 } from '../../utils/audio';
-import { translateLearnerText, type ContentLanguage } from '../../services/learnerContentService';
+import { translateLearnerText } from '../../services/learnerContentService';
+import { getLanguageById, type LanguageCatalogEntry } from '../../data/languageCatalog';
+import { LanguageSelectorModal } from '../sulti/LanguageSelectorModal';
 import { authHeaders } from '../../services/tokenService';
 import {
   LiveTranslationError,
@@ -72,19 +75,26 @@ interface LiveTranslationPanelProps {
   }) => void;
 }
 
-type LiveTranslationLanguage = ContentLanguage;
+type LiveTranslationLanguage = string;
 
-const LANGUAGE_OPTIONS: { value: LiveTranslationLanguage; label: string; short: string }[] = [
-  { value: 'cebuano', label: 'Cebuano / Bisaya', short: 'Bisaya' },
-  { value: 'filipino', label: 'Filipino / Tagalog', short: 'Filipino' },
-  { value: 'english', label: 'English', short: 'English' },
-];
+const RECENT_STORAGE_KEY = 'sultiai_translator_recent_langs';
 
-const LANGUAGE_LABELS: Record<LiveTranslationLanguage, string> = {
-  cebuano: 'Cebuano / Bisaya',
-  filipino: 'Filipino / Tagalog',
-  english: 'English',
-};
+function loadRecentIds(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((id): id is string => typeof id === 'string' && Boolean(getLanguageById(id)))
+          .slice(0, 6);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return ['english', 'cebuano', 'filipino'];
+}
 
 const VAD_THRESHOLD = 0.02;
 const SILENCE_MS = 900;
@@ -166,6 +176,8 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
     initialTargetLanguage ?? 'cebuano'
   );
   const [autoDetect, setAutoDetect] = useState(initialSourceLanguage === 'auto');
+  const [selectorTarget, setSelectorTarget] = useState<'source' | 'target' | null>(null);
+  const [recentIds, setRecentIds] = useState<string[]>(loadRecentIds);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [suggestReplies, setSuggestReplies] = useState(true);
   const [speaker, setSpeaker] = useState<Speaker>('A');
@@ -626,8 +638,38 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
           : 'english'
         : sourceLanguage;
     setSourceLanguage(currentTarget);
-    setTargetLanguage(currentSource as LiveTranslationLanguage);
+    setTargetLanguage(currentSource);
     setAutoDetect(false);
+  };
+
+  const recordRecentLanguage = (id: string) => {
+    setRecentIds((prev) => {
+      const next = [id, ...prev.filter((item) => item !== id)].slice(0, 6);
+      try {
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleSelectLanguage = (lang: LanguageCatalogEntry) => {
+    sounds.playTap();
+    recordRecentLanguage(lang.id);
+    if (selectorTarget === 'source') {
+      setAutoDetect(false);
+      if (lang.id === targetLanguage) {
+        setTargetLanguage(sourceLanguage === 'auto' ? 'cebuano' : sourceLanguage);
+      }
+      setSourceLanguage(lang.id);
+    } else if (selectorTarget === 'target') {
+      if (lang.id === sourceLanguage) {
+        setSourceLanguage(targetLanguage);
+      }
+      setTargetLanguage(lang.id);
+    }
+    setSelectorTarget(null);
   };
 
   const handleClear = () => {
@@ -647,6 +689,9 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const sourceLangEntry = getLanguageById(sourceLanguage);
+  const targetLangEntry = getLanguageById(targetLanguage);
 
   const statusCopy = STATUS_COPY[listenerState];
   const isBusy = listenerState === 'processing' || listenerState === 'speaking';
@@ -821,27 +866,17 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
               <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
                 Source
               </span>
-              <select
-                value={autoDetect ? 'auto' : sourceLanguage}
-                onChange={(event) => {
-                  const value = event.target.value as LiveSourceLanguage;
-                  if (value === 'auto') {
-                    setAutoDetect(true);
-                    setSourceLanguage('auto');
-                  } else {
-                    setAutoDetect(false);
-                    setSourceLanguage(value);
-                  }
-                }}
-                className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-2 text-[11px] font-bold text-ink outline-none focus:border-brand"
+              <button
+                type="button"
+                onClick={() => setSelectorTarget('source')}
+                aria-label="Select source language"
+                className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-3 text-[11px] font-bold text-ink outline-none transition-colors hover:border-brand/40 flex items-center justify-between gap-1.5 cursor-pointer"
               >
-                <option value="auto">Auto detect</option>
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <span className="truncate">
+                  {autoDetect ? 'Auto detect' : (sourceLangEntry?.name ?? sourceLanguage)}
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
+              </button>
             </label>
 
             <button
@@ -857,19 +892,15 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
               <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
                 Target
               </span>
-              <select
-                value={targetLanguage}
-                onChange={(event) =>
-                  setTargetLanguage(event.target.value as LiveTranslationLanguage)
-                }
-                className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-2 text-[11px] font-bold text-ink outline-none focus:border-brand"
+              <button
+                type="button"
+                onClick={() => setSelectorTarget('target')}
+                aria-label="Select target language"
+                className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-3 text-[11px] font-bold text-ink outline-none transition-colors hover:border-brand/40 flex items-center justify-between gap-1.5 cursor-pointer"
               >
-                {LANGUAGE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
+                <span className="truncate">{targetLangEntry?.name ?? targetLanguage}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
+              </button>
             </label>
           </div>
 
@@ -1010,14 +1041,15 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                   {turn.detectedLanguage && (
                     <p className="mt-1 text-[9.5px] font-mono uppercase tracking-wider text-muted">
                       Detected:{' '}
-                      {LANGUAGE_LABELS[turn.detectedLanguage as LiveTranslationLanguage] ||
+                      {(turn.detectedLanguage && getLanguageById(turn.detectedLanguage)?.name) ||
                         turn.detectedLanguage}
                     </p>
                   )}
 
                   <div className="mt-2 rounded-2xl border border-line bg-surface p-2.5">
                     <p className="mb-1 text-[8.5px] font-mono font-bold uppercase tracking-wider text-muted">
-                      Translated to {LANGUAGE_LABELS[turn.targetLanguage]}
+                      Translated to{' '}
+                      {getLanguageById(turn.targetLanguage)?.name || turn.targetLanguage}
                     </p>
                     <div className="flex items-start gap-2">
                       <Languages className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
@@ -1061,7 +1093,8 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-1.5 font-mono text-[8.5px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300">
                           <Sparkles className="h-3 w-3" />
-                          Suggested reply · {LANGUAGE_LABELS[turn.targetLanguage]}
+                          Suggested reply ·{' '}
+                          {getLanguageById(turn.targetLanguage)?.name || turn.targetLanguage}
                         </span>
                         {turn.suggestionStatus === 'loading' && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600 dark:text-amber-300" />
@@ -1152,6 +1185,18 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
           Whisper/Scribe and the translation provider.
         </p>
       </div>
+
+      <LanguageSelectorModal
+        open={selectorTarget !== null}
+        title={selectorTarget === 'source' ? 'Select Source Language' : 'Select Target Language'}
+        selectedId={
+          selectorTarget === 'source' ? (autoDetect ? 'auto' : sourceLanguage) : targetLanguage
+        }
+        recentIds={recentIds}
+        selectionMode={selectorTarget === 'target' ? 'target' : 'all'}
+        onSelect={handleSelectLanguage}
+        onClose={() => setSelectorTarget(null)}
+      />
     </div>
   );
 };

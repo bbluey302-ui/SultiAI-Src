@@ -47,6 +47,7 @@ fun SultiApp() {
     var activeLesson by remember { mutableStateOf<Lesson?>(null) }
     var showDialectDialog by remember { mutableStateOf(false) }
     var showCapstoneDialog by remember { mutableStateOf(false) }
+    var showScanner by remember { mutableStateOf(false) }
     var sultiPrefillPrompt by remember { mutableStateOf<String?>(null) }
     var showLoginScreen by remember { mutableStateOf(!authState.isAuthenticated) }
 
@@ -110,6 +111,12 @@ fun SultiApp() {
                 }
             )
         }
+        return
+    }
+
+    // Full-screen camera scanner overlay
+    if (showScanner) {
+        ScannerScreen(onClose = { showScanner = false })
         return
     }
 
@@ -221,7 +228,8 @@ fun SultiApp() {
                                 todayMinutes = newToday,
                                 weeklyActivity = updatedWeekly
                             )
-                        }
+                        },
+                        onScanClick = { showScanner = true }
                     )
                     AppTab.LEARN -> LearnScreen(
                         modules = modules,

@@ -38,7 +38,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const AGENTS = ['jen', 'adam', 'gentech', 'kevin', 'mika'];
-const PROVIDERS = ['groq', 'openrouter', 'nvidia', 'gemini'];
+const PROVIDERS = ['groq', 'openrouter', 'gemini'];
 
 function num(value: string): number {
   const parsed = Number(value);
@@ -83,7 +83,9 @@ export default function AdminAiTokensPage() {
   const [upgradeNote, setUpgradeNote] = useState('');
 
   // Provider editor
-  const [providerEdits, setProviderEdits] = useState<Record<string, { status: string; quota: string }>>({});
+  const [providerEdits, setProviderEdits] = useState<
+    Record<string, { status: string; quota: string }>
+  >({});
 
   // Limits form
   const [limits, setLimits] = useState<Record<string, string>>({});
@@ -176,9 +178,7 @@ export default function AdminAiTokensPage() {
     limits[key] !== undefined ? limits[key] : String(fallback);
 
   const chainValue = (agent: string) =>
-    chains[agent] !== undefined
-      ? chains[agent]
-      : (settings.providerChains[agent] ?? []).join(', ');
+    chains[agent] !== undefined ? chains[agent] : (settings.providerChains[agent] ?? []).join(', ');
 
   const saveLimits = () =>
     run(
@@ -301,7 +301,11 @@ export default function AdminAiTokensPage() {
             <Card className="p-5">
               <CardHeader title="Tokens charged" subtitle="Last 7 days (uncached calls)" />
               <div className="pt-4">
-                <LineChart data={overview.trend} color={chartColor(1)} gradientId="ai-tokens-trend" />
+                <LineChart
+                  data={overview.trend}
+                  color={chartColor(1)}
+                  gradientId="ai-tokens-trend"
+                />
               </div>
             </Card>
             <Card className="p-5">
@@ -319,7 +323,10 @@ export default function AdminAiTokensPage() {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
-              <CardHeader title="Provider traffic" subtitle="Requests, charged tokens and latency" />
+              <CardHeader
+                title="Provider traffic"
+                subtitle="Requests, charged tokens and latency"
+              />
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] text-left text-sm">
                   <thead>
@@ -348,7 +355,9 @@ export default function AdminAiTokensPage() {
                         <td className={`${tableTd} text-right tabular-nums text-ink-soft`}>
                           {fmt(row.tokens)}
                         </td>
-                        <td className={`${tableTd} text-right tabular-nums ${row.failed ? 'text-danger' : 'text-ink-soft'}`}>
+                        <td
+                          className={`${tableTd} text-right tabular-nums ${row.failed ? 'text-danger' : 'text-ink-soft'}`}
+                        >
                           {fmt(row.failed)}
                         </td>
                         <td className={`${tableTd} text-right tabular-nums text-ink-soft`}>
@@ -453,7 +462,9 @@ export default function AdminAiTokensPage() {
                   Adjust balance (+ / -)
                   <input
                     value={adjustAmount}
-                    onChange={(event) => setAdjustAmount(event.target.value.replace(/[^0-9-]/g, ''))}
+                    onChange={(event) =>
+                      setAdjustAmount(event.target.value.replace(/[^0-9-]/g, ''))
+                    }
                     placeholder="e.g. 1000 or -500"
                     className={`${inputCls} mt-1 w-full`}
                   />
@@ -469,7 +480,12 @@ export default function AdminAiTokensPage() {
                 </label>
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-4">
-                <button type="button" onClick={saveWallet} disabled={busy === 'wallet-save'} className={primaryBtn}>
+                <button
+                  type="button"
+                  onClick={saveWallet}
+                  disabled={busy === 'wallet-save'}
+                  className={primaryBtn}
+                >
                   {busy === 'wallet-save' ? 'Saving…' : 'Save changes'}
                 </button>
                 <div className="flex items-center gap-1.5">
@@ -553,7 +569,9 @@ export default function AdminAiTokensPage() {
                       <td className={`${tableTd} text-right tabular-nums text-ink-soft`}>
                         {fmt(row.requests30d)}
                       </td>
-                      <td className={`${tableTd} text-xs text-ink-faint`}>{shortDate(row.periodEnd)}</td>
+                      <td className={`${tableTd} text-xs text-ink-faint`}>
+                        {shortDate(row.periodEnd)}
+                      </td>
                       <td className={`${tableTd} text-right`}>
                         <button type="button" onClick={() => startEdit(row)} className={ghostBtn}>
                           Manage
@@ -634,7 +652,9 @@ export default function AdminAiTokensPage() {
                           </a>
                         )}
                       </td>
-                      <td className={`${tableTd} text-xs text-ink-faint`}>{shortDate(row.createdAt)}</td>
+                      <td className={`${tableTd} text-xs text-ink-faint`}>
+                        {shortDate(row.createdAt)}
+                      </td>
                       <td className={`${tableTd} text-right`}>
                         <div className="flex justify-end gap-1.5">
                           <button
@@ -643,7 +663,12 @@ export default function AdminAiTokensPage() {
                             onClick={() =>
                               run(
                                 `upgrade-${row.id}`,
-                                () => api.reviewAiUpgrade(row.id, 'approve', upgradeNote.trim() || undefined),
+                                () =>
+                                  api.reviewAiUpgrade(
+                                    row.id,
+                                    'approve',
+                                    upgradeNote.trim() || undefined
+                                  ),
                                 `Approved ${row.userName}'s top-up.`
                               )
                             }
@@ -657,7 +682,12 @@ export default function AdminAiTokensPage() {
                             onClick={() =>
                               run(
                                 `upgrade-${row.id}`,
-                                () => api.reviewAiUpgrade(row.id, 'reject', upgradeNote.trim() || undefined),
+                                () =>
+                                  api.reviewAiUpgrade(
+                                    row.id,
+                                    'reject',
+                                    upgradeNote.trim() || undefined
+                                  ),
                                 `Rejected ${row.userName}'s top-up.`
                               )
                             }
@@ -735,13 +765,18 @@ export default function AdminAiTokensPage() {
                             onChange={(event) =>
                               setProviderEdits((prev) => ({
                                 ...prev,
-                                [row.id]: { ...edit, quota: event.target.value.replace(/[^0-9]/g, '') },
+                                [row.id]: {
+                                  ...edit,
+                                  quota: event.target.value.replace(/[^0-9]/g, ''),
+                                },
                               }))
                             }
                             className={`${inputCls} w-28 text-right`}
                             aria-label={`${row.id} quota`}
                           />
-                          <p className="mt-1 text-[10px] text-ink-faint">used {fmt(row.usedUnits)}</p>
+                          <p className="mt-1 text-[10px] text-ink-faint">
+                            used {fmt(row.usedUnits)}
+                          </p>
                         </td>
                         <td className={tableTd}>
                           <select
@@ -812,12 +847,32 @@ export default function AdminAiTokensPage() {
             />
             <div className="grid gap-3 pt-4 sm:grid-cols-2 xl:grid-cols-3">
               {[
-                { key: 'freeMonthlyTokens', label: 'Free monthly tokens', value: settings.freeMonthlyTokens },
+                {
+                  key: 'freeMonthlyTokens',
+                  label: 'Free monthly tokens',
+                  value: settings.freeMonthlyTokens,
+                },
                 { key: 'costChatTurn', label: 'Cost per chat turn', value: settings.costChatTurn },
-                { key: 'costVoiceMinute', label: 'Cost per voice minute', value: settings.costVoiceMinute },
-                { key: 'costTts1kChars', label: 'Cost per 1k TTS chars', value: settings.costTts1kChars },
-                { key: 'costSttMinute', label: 'Cost per STT minute', value: settings.costSttMinute },
-                { key: 'rateLimitPerMin', label: 'Requests per minute', value: settings.rateLimitPerMin },
+                {
+                  key: 'costVoiceMinute',
+                  label: 'Cost per voice minute',
+                  value: settings.costVoiceMinute,
+                },
+                {
+                  key: 'costTts1kChars',
+                  label: 'Cost per 1k TTS chars',
+                  value: settings.costTts1kChars,
+                },
+                {
+                  key: 'costSttMinute',
+                  label: 'Cost per STT minute',
+                  value: settings.costSttMinute,
+                },
+                {
+                  key: 'rateLimitPerMin',
+                  label: 'Requests per minute',
+                  value: settings.rateLimitPerMin,
+                },
               ].map((field) => (
                 <label key={field.key} className="block text-xs font-semibold text-ink-soft">
                   {field.label}
@@ -848,7 +903,7 @@ export default function AdminAiTokensPage() {
                       onChange={(event) =>
                         setChains((prev) => ({ ...prev, [agent]: event.target.value }))
                       }
-                      placeholder="groq, openrouter, nvidia, gemini"
+                      placeholder="groq, openrouter, gemini"
                       className={`${inputCls} mt-1 w-full font-mono text-[11px]`}
                     />
                   </label>
@@ -856,7 +911,12 @@ export default function AdminAiTokensPage() {
               </div>
             </div>
 
-            <button type="button" onClick={saveLimits} disabled={busy === 'limits-save'} className={`${primaryBtn} mt-4`}>
+            <button
+              type="button"
+              onClick={saveLimits}
+              disabled={busy === 'limits-save'}
+              className={`${primaryBtn} mt-4`}
+            >
               {busy === 'limits-save' ? 'Saving…' : 'Save limits'}
             </button>
           </Card>
@@ -867,7 +927,11 @@ export default function AdminAiTokensPage() {
               subtitle="Map each character + language to an ElevenLabs voice id. Leave blank to use the built-in fallback."
             />
             <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
-              <select value={voiceAgent} onChange={(event) => setVoiceAgent(event.target.value)} className={selectCls}>
+              <select
+                value={voiceAgent}
+                onChange={(event) => setVoiceAgent(event.target.value)}
+                className={selectCls}
+              >
                 {AGENTS.map((agent) => (
                   <option key={agent} value={agent}>
                     {agent}
@@ -943,11 +1007,17 @@ export default function AdminAiTokensPage() {
                   )}
                   {voices.map((voice) => (
                     <tr key={voice.id} className="border-b border-line last:border-0">
-                      <td className={`${tableTd} font-semibold capitalize text-ink`}>{voice.agentId}</td>
+                      <td className={`${tableTd} font-semibold capitalize text-ink`}>
+                        {voice.agentId}
+                      </td>
                       <td className={`${tableTd} capitalize text-ink-soft`}>{voice.language}</td>
-                      <td className={`${tableTd} font-mono text-[11px] text-ink-soft`}>{voice.voiceId}</td>
+                      <td className={`${tableTd} font-mono text-[11px] text-ink-soft`}>
+                        {voice.voiceId}
+                      </td>
                       <td className={`${tableTd} text-xs text-ink-faint`}>{voice.modelId}</td>
-                      <td className={`${tableTd} text-xs text-ink-faint`}>{voice.displayName ?? '—'}</td>
+                      <td className={`${tableTd} text-xs text-ink-faint`}>
+                        {voice.displayName ?? '—'}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

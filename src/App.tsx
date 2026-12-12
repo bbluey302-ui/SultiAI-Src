@@ -67,6 +67,11 @@ const LiveTranslationScreen = lazy(() =>
     default: m.LiveTranslationScreen,
   }))
 );
+const ScannerScreen = lazy(() =>
+  import('./components/scanner/ScannerScreen').then((m) => ({
+    default: m.ScannerScreen,
+  }))
+);
 const CapstoneAuditModal = lazy(() =>
   import('./components/CapstoneAuditModal').then((m) => ({ default: m.CapstoneAuditModal }))
 );
@@ -184,6 +189,7 @@ export default function App() {
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [showDialectModal, setShowDialectModal] = useState(false);
   const [showLiveTranslation, setShowLiveTranslation] = useState(false);
+  const [showScanner, setShowScanner] = useState(false);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
   const [sultiInitialViewMode, setSultiInitialViewMode] = useState<
     'hub' | 'chat_hub' | 'text_translator'
@@ -849,6 +855,7 @@ export default function App() {
                     }}
                     onOpenWearableControlCenter={() => setShowWearableControlCenter(true)}
                     onOpenLiveTranslation={() => setShowLiveTranslation(true)}
+                    onOpenScanner={() => setShowScanner(true)}
                     onGoToLearn={() => navigateToTab('learn')}
                     onGoToProfile={() => navigateToTab('profile')}
                     onUseStreakFreeze={handleUseStreakFreeze}
@@ -886,6 +893,7 @@ export default function App() {
                     initialPrompt={sultiPrefillPrompt}
                     initialViewMode={sultiInitialViewMode}
                     hubResetNonce={sultiHubResetNonce}
+                    onOpenScanner={() => setShowScanner(true)}
                   />
                 )}
 
@@ -952,6 +960,9 @@ export default function App() {
               {showLiveTranslation && (
                 <LiveTranslationScreen onClose={() => setShowLiveTranslation(false)} />
               )}
+
+              {/* Camera Text Scanner & Multilingual Translator */}
+              {showScanner && <ScannerScreen onClose={() => setShowScanner(false)} />}
 
               {/* Wearable Control Center — opens over the current tab */}
               {showWearableControlCenter && (

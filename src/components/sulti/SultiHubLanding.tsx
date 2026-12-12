@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { BookOpenCheck, Languages, MessageSquare, Mic } from 'lucide-react';
+import { BookOpenCheck, Camera, Languages, MessageSquare, Mic } from 'lucide-react';
 import { AiConversation, AiVoiceSession, MajorAiLanguage } from '../../types/aiHub';
 import { LearningLanguageSelector } from '../shared/LearningLanguageSelector';
 import { AI_COACHES } from '../../data/aiCoachesData';
@@ -15,6 +15,7 @@ interface SultiHubLandingProps {
   onNavigateToVoice: () => void;
   onNavigateToTranslation: () => void;
   onNavigateToTextTranslator?: () => void;
+  onNavigateToScanner?: () => void;
   onOpenConversation: (convoId: string) => void;
   onReviewVoiceSession?: (session: AiVoiceSession) => void;
   recentConversations: AiConversation[];
@@ -37,6 +38,7 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
   onNavigateToVoice,
   onNavigateToTranslation,
   onNavigateToTextTranslator,
+  onNavigateToScanner,
   onOpenConversation,
   onReviewVoiceSession,
   recentConversations,
@@ -60,7 +62,7 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
   const coachCount = AI_COACHES.length;
 
   return (
-    <div className="w-full pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-6))]">
+    <div className="w-full pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-6)_+_var(--space-2))]">
       {/* 1. Edge-to-edge hero with a single-row stats strip */}
       <SultiGreetingHeader
         userName={userName}
@@ -73,61 +75,84 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
         onOpenTokenStore={onOpenTokenStore}
       />
 
-      <div className="sulti-container space-y-5 pt-4">
+      <div className="sulti-container space-y-6 pt-5">
         {/* 2. Compact segmented language selector (flag + sliding indicator) */}
         {onSelectLanguage && (
           <LearningLanguageSelector value={targetLanguage} onChange={onSelectLanguage} />
         )}
 
-        {/* 3. One featured Chat card + quiet 2-column mode tiles */}
+        {/* 3. Modes — one featured card + balanced 2-column tiles */}
         <section className="space-y-3" aria-labelledby="ai-modes-heading">
-          <h2 id="ai-modes-heading" className="text-xl font-extrabold tracking-tight text-ink">
-            Choose your mode
-          </h2>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="ai-modes-heading" className="text-lg font-extrabold tracking-tight text-ink">
+              Choose your mode
+            </h2>
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+              {coachCount} AI coaches
+            </span>
+          </div>
 
           <FeaturedExperienceCard
             title="Chat Agent"
-            description="Practice real conversations."
+            description="Practice real conversations with your AI coach."
             actionLabel="Start chatting"
-            badge={`${coachCount} coaches`}
             icon={<MessageSquare className="h-5 w-5" aria-hidden />}
             onClick={onNavigateToChat}
           />
 
-          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <ExperienceTile
               title="Voice Agent"
-              description="Speak & get feedback"
-              badge="Live"
+              description="Speak aloud and get instant feedback."
               actionLabel="Start speaking"
-              icon={<Mic className="h-4 w-4" aria-hidden />}
+              icon={<Mic className="h-4.5 w-4.5" aria-hidden />}
               accent="cyan"
               onClick={onNavigateToVoice}
             />
 
             <ExperienceTile
               title="Live Translation"
-              description="Translate on the fly"
-              badge="3 languages"
+              description="Real-time translation while you talk."
               actionLabel="Start live"
-              icon={<Languages className="h-4 w-4" aria-hidden />}
+              icon={<Languages className="h-4.5 w-4.5" aria-hidden />}
               accent="teal"
               onClick={onNavigateToTranslation}
             />
           </div>
-
-          {onNavigateToTextTranslator && (
-            <ExperienceRow
-              title="Text Translator"
-              description="Words, phrases, and audio in one place"
-              badge="Learn mode"
-              actionLabel="Open translator"
-              icon={<BookOpenCheck className="h-4 w-4" aria-hidden />}
-              accent="brand"
-              onClick={onNavigateToTextTranslator}
-            />
-          )}
         </section>
+
+        {/* 4. Supporting tools — compact, visually quieter than modes */}
+        {(onNavigateToTextTranslator || onNavigateToScanner) && (
+          <section className="space-y-2" aria-labelledby="quick-tools-heading">
+            <h2
+              id="quick-tools-heading"
+              className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted"
+            >
+              Quick tools
+            </h2>
+            <div className="space-y-2">
+              {onNavigateToTextTranslator && (
+                <ExperienceRow
+                  variant="tool"
+                  title="Text Translator"
+                  description="Words, phrases, and audio in one place"
+                  icon={<BookOpenCheck className="h-4 w-4" aria-hidden />}
+                  onClick={onNavigateToTextTranslator}
+                />
+              )}
+
+              {onNavigateToScanner && (
+                <ExperienceRow
+                  variant="tool"
+                  title="Scan & Translate"
+                  description="Point camera at text — on-device OCR, instant translation"
+                  icon={<Camera className="h-4 w-4" aria-hidden />}
+                  onClick={onNavigateToScanner}
+                />
+              )}
+            </div>
+          </section>
+        )}
 
         {/* 4. Resume card + deduplicated recent sessions */}
         <ContinueLearningCard

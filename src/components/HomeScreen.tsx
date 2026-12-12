@@ -16,7 +16,7 @@ import { LearnerActivityMonth } from '../services/activityService';
 
 // Modular Dashboard Subcomponents
 import { QuickPracticeRow } from './dashboard/QuickPracticeRow';
-import { Watch, ChevronRight } from 'lucide-react';
+import { Watch, ChevronRight, Camera } from 'lucide-react';
 import { ProgressSnapshot } from './dashboard/ProgressSnapshot';
 import { SultiRecommendationCard } from './dashboard/SultiRecommendationCard';
 import { CompactStreakStrip } from './dashboard/CompactStreakStrip';
@@ -33,6 +33,7 @@ interface HomeScreenProps {
   onOpenTextTranslator?: () => void;
   onOpenWearableControlCenter?: () => void;
   onOpenLiveTranslation: () => void;
+  onOpenScanner?: () => void;
   onGoToLearn: () => void;
   onGoToProfile?: () => void;
   onUseStreakFreeze?: () => void;
@@ -51,6 +52,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenTextTranslator,
   onOpenWearableControlCenter,
   onOpenLiveTranslation,
+  onOpenScanner,
   onGoToLearn,
   onGoToProfile,
   onUseStreakFreeze,
@@ -152,6 +154,31 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <p className="text-xs font-bold text-ink truncate">Wearable Control Center</p>
               <p className="text-[10px] text-muted truncate">
                 Configure watch orb, clock &amp; Sulti AI
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-muted shrink-0" />
+        </button>
+      )}
+
+      {/* CAMERA SCANNER SHORTCUT */}
+      {onOpenScanner && (
+        <button
+          type="button"
+          onClick={() => {
+            sounds.playTap();
+            onOpenScanner();
+          }}
+          className="w-full p-3 rounded-2xl bg-surface border border-line hover:border-brand/40 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer shadow-2xs"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-xl bg-brand-soft text-brand border border-brand/20 flex items-center justify-center shrink-0">
+              <Camera className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-ink truncate">Scan &amp; Translate</p>
+              <p className="text-[10px] text-muted truncate">
+                Point camera at text — on-device OCR, instant translation
               </p>
             </div>
           </div>

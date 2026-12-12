@@ -34,7 +34,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentTab, onTabChange 
       aria-label="Main Navigation"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 text-ink shadow-[var(--shadow-3)] backdrop-blur-xl transition-colors"
     >
-      <div className="sulti-container pb-[env(safe-area-inset-bottom)]">
+      <div className="sulti-container pb-[max(6px,env(safe-area-inset-bottom))]">
         <div className="grid min-h-[var(--nav-height)] grid-cols-5 items-stretch">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -45,35 +45,30 @@ export const Navigation: React.FC<NavigationProps> = ({ currentTab, onTabChange 
               <button
                 key={tab.id}
                 onClick={() => handleSelectTab(tab.id)}
-                className={`press relative flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center gap-0.5 px-0.5 transition-colors ${
+                className={`press relative flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center gap-1 px-0.5 transition-colors ${
                   isActive ? 'text-brand' : 'text-muted hover:text-ink'
                 }`}
                 aria-label={tab.label}
                 aria-current={isActive ? 'page' : undefined}
               >
-                {isActive && (
-                  <span
-                    className="absolute top-0 h-[3px] w-8 rounded-b-full bg-brand"
-                    aria-hidden
-                  />
-                )}
-
                 <span
-                  className={`flex h-8 w-9 items-center justify-center rounded-[var(--radius-12)] transition-colors ${
+                  className={`flex h-8 w-10 items-center justify-center rounded-full transition-all duration-200 ${
                     isSulti
                       ? isActive
-                        ? 'bg-brand text-on-brand shadow-[var(--shadow-1)]'
+                        ? 'bg-brand text-on-brand shadow-[var(--shadow-1)] scale-105'
                         : 'border border-brand/20 bg-brand-soft text-brand'
                       : isActive
                         ? 'bg-brand-soft text-brand'
                         : 'bg-transparent text-muted'
                   }`}
                 >
-                  <Icon className={`h-5 w-5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.9]'}`} />
+                  <Icon
+                    className={`h-[18px] w-[18px] ${isActive ? 'stroke-[2.4]' : 'stroke-[1.9]'}`}
+                  />
                 </span>
 
                 <span
-                  className={`text-[11px] leading-none tracking-tight min-[360px]:text-xs ${
+                  className={`text-[10px] leading-none tracking-tight min-[360px]:text-[11px] ${
                     isActive ? 'font-bold text-brand' : 'font-medium text-muted'
                   }`}
                 >

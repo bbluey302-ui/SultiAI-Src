@@ -50,11 +50,11 @@ create table if not exists public.ai_settings (
   cost_stt_minute    integer not null default 10,
   rate_limit_per_min integer not null default 30,
   provider_chains    jsonb not null default '{
-    "jen":     ["groq","openrouter","nvidia","gemini"],
-    "adam":    ["openrouter","nvidia","groq","gemini"],
-    "gentech": ["nvidia","openrouter","groq","gemini"],
-    "kevin":   ["groq","nvidia","openrouter","gemini"],
-    "mika":    ["openrouter","groq","nvidia","gemini"]
+    "jen":     ["groq","openrouter","gemini"],
+    "adam":    ["openrouter","groq","gemini"],
+    "gentech": ["openrouter","groq","gemini"],
+    "kevin":   ["groq","openrouter","gemini"],
+    "mika":    ["openrouter","groq","gemini"]
   }'::jsonb,
   updated_at         timestamptz not null default now()
 );

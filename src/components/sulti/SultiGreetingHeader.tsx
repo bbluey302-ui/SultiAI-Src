@@ -77,17 +77,20 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
         aria-hidden
       />
 
-      <div className="sulti-container relative z-10 pb-5 pt-4">
+      <div className="sulti-container relative z-10 pb-4 pt-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="break-words text-[26px] font-extrabold leading-[1.12] tracking-tight text-ink min-[360px]:text-[28px]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
+              Sulti AI Hub
+            </p>
+            <h1 className="mt-1 break-words text-[24px] font-extrabold leading-[1.15] tracking-tight text-ink min-[360px]:text-[26px]">
               Hello, {firstName}! <span className="inline-block animate-wave">👋</span>
             </h1>
-            <p className="mt-1.5 text-sm font-medium leading-snug text-muted">{tagline}</p>
+            <p className="mt-1 text-[13px] font-medium leading-snug text-muted">{tagline}</p>
           </div>
 
           <div
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-16)] border border-brand/20 bg-brand/10 text-brand shadow-[var(--shadow-1)]"
+            className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand shadow-[var(--shadow-1)]"
             aria-hidden
           >
             <Sparkles className="h-5 w-5" />
@@ -95,18 +98,18 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
         </div>
 
         {/* ONE single-row stat strip — 3 equal cells */}
-        <div className="mt-4 grid grid-cols-3 overflow-hidden rounded-[var(--radius-16)] border border-line bg-surface/85 shadow-[var(--shadow-1)] backdrop-blur">
+        <div className="mt-3.5 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-2xl border border-line bg-surface/85 shadow-[var(--shadow-1)] backdrop-blur">
           {onOpenTokenStore ? (
             <button
               type="button"
               onClick={onOpenTokenStore}
               aria-label={`AI token balance: ${displayTokens}${tokenPlan ? `, ${tokenPlan} plan` : ''}. Top up tokens.`}
-              className="press flex min-h-[58px] flex-col items-stretch justify-center px-2.5 py-2 text-left transition-colors hover:bg-elevated/60"
+              className="press flex min-h-[54px] flex-col items-stretch justify-center px-3 py-2 text-left transition-colors hover:bg-elevated/60"
             >
               {tokenCell}
             </button>
           ) : (
-            <div className="flex min-h-[58px] flex-col items-stretch justify-center px-2.5 py-2">
+            <div className="flex min-h-[54px] flex-col items-stretch justify-center px-3 py-2">
               {tokenCell}
             </div>
           )}
@@ -120,7 +123,7 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
           ).map((stat) => (
             <div
               key={stat.id}
-              className="flex min-h-[58px] flex-col items-stretch justify-center border-l border-line px-2.5 py-2"
+              className="flex min-h-[54px] flex-col items-stretch justify-center px-3 py-2"
             >
               <span className="flex items-center gap-1.5">
                 <span className="text-sm leading-none" aria-hidden>

@@ -914,7 +914,7 @@ export const WearableSettingsModal: React.FC<WearableSettingsModalProps> = ({ op
           title={langPicker === 'target' ? 'Select Target Language' : 'Select Source Language'}
           selectedId={langPicker === 'target' ? prefs.targetLanguage : prefs.sourceLanguage}
           recentIds={recentLangIds.length > 0 ? recentLangIds : FALLBACK_RECENT_LANGS}
-          scope={langPicker === 'target' ? 'philippine' : 'all'}
+          selectionMode={langPicker === 'target' ? 'target' : 'all'}
           onSelect={handlePickLanguage}
           onClose={() => setLangPicker(null)}
         />

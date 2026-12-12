@@ -79,6 +79,19 @@ async function writeDiskCache(key: string, buffer: Buffer) {
   try {
     await fs.promises.mkdir(CACHE_DIR, { recursive: true });
     await fs.promises.writeFile(path.join(CACHE_DIR, `${key}.mp3`), buffer);
+    // Sweep expired entries so the cache dir can't grow unbounded.
+    const entries = await fs.promises.readdir(CACHE_DIR);
+    await Promise.all(
+      entries
+        .filter((name) => name.endsWith('.mp3'))
+        .map(async (name) => {
+          const file = path.join(CACHE_DIR, name);
+          const stat = await fs.promises.stat(file).catch(() => null);
+          if (stat && Date.now() - stat.mtimeMs > CACHE_TTL_MS) {
+            await fs.promises.unlink(file).catch(() => undefined);
+          }
+        })
+    );
   } catch {
     // Non-fatal.
   }
@@ -162,24 +175,27 @@ export async function synthesizeSpeech(
 
     for (const { key, alias } of keys) {
       try {
-        const res = await fetch(`${baseUrl()}/text-to-speech/${voiceId}?output_format=mp3_44100_128`, {
-          method: 'POST',
-          headers: {
-            'xi-api-key': key,
-            'Content-Type': 'application/json',
-            Accept: 'audio/mpeg',
-          },
-          body: JSON.stringify({
-            text: clean,
-            model_id: model,
-            voice_settings: {
-              stability: 0.45,
-              similarity_boost: 0.75,
-              style: 0.25,
-              use_speaker_boost: true,
+        const res = await fetch(
+          `${baseUrl()}/text-to-speech/${voiceId}?output_format=mp3_44100_128`,
+          {
+            method: 'POST',
+            headers: {
+              'xi-api-key': key,
+              'Content-Type': 'application/json',
+              Accept: 'audio/mpeg',
             },
-          }),
-        });
+            body: JSON.stringify({
+              text: clean,
+              model_id: model,
+              voice_settings: {
+                stability: 0.45,
+                similarity_boost: 0.75,
+                style: 0.25,
+                use_speaker_boost: true,
+              },
+            }),
+          }
+        );
 
         if (!res.ok) {
           const body = await res.text().catch(() => '');
@@ -235,8 +251,16 @@ export async function transcribeAudio(
   for (const { key, alias } of keys) {
     try {
       const form = new FormData();
-      const extension = mimeType.includes('wav') ? 'wav' : mimeType.includes('mp4') ? 'mp4' : 'webm';
-      form.append('file', new Blob([new Uint8Array(audio)], { type: mimeType }), `audio.${extension}`);
+      const extension = mimeType.includes('wav')
+        ? 'wav'
+        : mimeType.includes('mp4')
+          ? 'mp4'
+          : 'webm';
+      form.append(
+        'file',
+        new Blob([new Uint8Array(audio)], { type: mimeType }),
+        `audio.${extension}`
+      );
       form.append('model_id', elevenLabsSttModel());
       form.append('tag_audio_events', 'false');
       form.append('diarize', 'false');
@@ -293,7 +317,10 @@ export async function designVoice(
 
   if (!res.ok) {
     const body = await res.text().catch(() => '');
-    throw new ElevenLabsError(`ElevenLabs voice design ${res.status}: ${body.slice(0, 180)}`, res.status);
+    throw new ElevenLabsError(
+      `ElevenLabs voice design ${res.status}: ${body.slice(0, 180)}`,
+      res.status
+    );
   }
 
   const data = (await res.json()) as {
@@ -302,7 +329,10 @@ export async function designVoice(
   return {
     previews: (data.previews || [])
       .filter((p) => p.generated_voice_id && p.audio_base_64)
-      .map((p) => ({ generatedVoiceId: p.generated_voice_id as string, audioBase64: p.audio_base_64 as string })),
+      .map((p) => ({
+        generatedVoiceId: p.generated_voice_id as string,
+        audioBase64: p.audio_base_64 as string,
+      })),
   };
 }
 
@@ -328,7 +358,10 @@ export async function saveDesignedVoice(
 
   if (!res.ok) {
     const body = await res.text().catch(() => '');
-    throw new ElevenLabsError(`ElevenLabs save voice ${res.status}: ${body.slice(0, 180)}`, res.status);
+    throw new ElevenLabsError(
+      `ElevenLabs save voice ${res.status}: ${body.slice(0, 180)}`,
+      res.status
+    );
   }
 
   const data = (await res.json()) as { voice_id?: string };
