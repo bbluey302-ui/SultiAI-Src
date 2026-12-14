@@ -133,7 +133,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       {/* ROW 1: DEDICATED STICKY TOP APP BAR (Full-width, clean containment, zero overlap) */}
       <header
         data-app-header
-        className="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-line shadow-xs transition-colors"
+        className="sticky top-0 z-40 w-full bg-surface/95 backdrop-blur-md border-b border-line shadow-xs transition-colors pt-[env(safe-area-inset-top)]"
       >
         <div className="sulti-container flex items-center justify-between gap-2 py-2.5">
           {/* SultiAI Logo Brand Anchor */}

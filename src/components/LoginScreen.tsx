@@ -134,7 +134,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200">
+    <div className="min-h-dvh min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
       {/* Interactive broken-glass touch effect (visual only) */}
       <GlassCrackOverlay />
 
@@ -143,7 +143,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-teal-600/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top Brand Bar */}
-      <header className="w-full max-w-md mx-auto px-3 pt-3 pb-1 sm:px-5 sm:pt-6 sm:pb-2 flex items-center justify-between gap-2 relative z-10">
+      <header className="w-full max-w-md mx-auto px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-1 sm:px-5 sm:pt-6 sm:pb-2 flex items-center justify-between gap-2 relative z-10">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-2xl overflow-hidden border border-teal-500/30 bg-teal-50 dark:bg-teal-950/60 p-0.5 shadow-md flex items-center justify-center">
             <img

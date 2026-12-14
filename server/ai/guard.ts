@@ -5,6 +5,7 @@
 // token, so the wallet is keyed to a verified auth user.
 
 import { supabaseServer } from '../supabaseServer';
+import { getAccountCooldown } from '../accountLifecycle';
 
 // Structural request shape: avoids a duplicate `@types/express` identity clash
 // between the root and `server/` node_modules trees.
@@ -37,9 +38,23 @@ export async function resolveIdentity(req: IncomingRequest): Promise<RequestIden
     try {
       const { data, error } = await supabaseServer.auth.getUser(token);
       if (!error && data?.user?.id) {
+        const email = data.user.email ?? null;
+        // A deleted account stays blocked for 30 days even if the auth user
+        // still exists (e.g. service-role deletion was unavailable).
+        if (email) {
+          const cooldown = await getAccountCooldown(email);
+          if (cooldown.blocked) {
+            return {
+              userId: null,
+              email,
+              verified: false,
+              reason: 'account_deleted_cooldown',
+            };
+          }
+        }
         return {
           userId: data.user.id,
-          email: data.user.email ?? null,
+          email,
           verified: true,
         };
       }
@@ -62,7 +77,10 @@ export async function resolveIdentity(req: IncomingRequest): Promise<RequestIden
 
 const windows = new Map<string, number[]>();
 
-export function checkRateLimit(key: string, limitPerMinute: number): { ok: boolean; retryAfterSeconds: number } {
+export function checkRateLimit(
+  key: string,
+  limitPerMinute: number
+): { ok: boolean; retryAfterSeconds: number } {
   const now = Date.now();
   const cutoff = now - 60_000;
   const hits = (windows.get(key) || []).filter((ts) => ts > cutoff);

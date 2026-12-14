@@ -125,3 +125,6 @@ local.properties
 
 # Nested landing-page projects (separate repos)
 landingpage/
+
+# Generated training-dataset exports (rebuilt by scripts)
+/training_data/

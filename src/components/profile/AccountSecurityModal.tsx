@@ -1,90 +1,56 @@
 import React, { useState } from 'react';
-import {
-  X,
-  Shield,
-  Lock,
-  Mail,
-  KeyRound,
-  AlertTriangle,
-  CheckCircle2,
-  Laptop,
-  LogOut,
-  Trash2,
-  Check,
-  ExternalLink,
-} from 'lucide-react';
+import { X, Shield, AlertTriangle, Trash2, Clock } from 'lucide-react';
 import { UserProfile } from '../../types';
 import { sounds } from '../../utils/soundEffects';
-import { isSupabaseConfigured } from '../../services/supabaseClient';
-import { sendPasswordResetEmail } from '../../services/authRedirect';
-import { addNotification } from '../../utils/notificationService';
 
 interface AccountSecurityModalProps {
   profile: UserProfile;
-  onOpenLogoutConfirm: () => void;
-  onDeleteAccount: () => void;
+  onDeleteAccount: () => Promise<{ success: boolean; error?: string }>;
   onClose: () => void;
 }
 
 export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
-  profile,
-  onOpenLogoutConfirm,
   onDeleteAccount,
   onClose,
 }) => {
-  const [resetSent, setResetSent] = useState(false);
-  const [resetLoading, setResetLoading] = useState(false);
-  const [resetError, setResetError] = useState<string | null>(null);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [deleteConfirmationText, setDeleteConfirmationText] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
-  const handlePasswordReset = async () => {
-    setResetLoading(true);
-    setResetError(null);
-    sounds.playTap();
-
-    const result = await sendPasswordResetEmail(profile.email);
-    setResetLoading(false);
-
-    if (!result.success) {
-      setResetError(result.error || 'Could not send the recovery email. Please try again.');
-      sounds.playWrong();
-      return;
-    }
-
-    setResetSent(true);
-    addNotification({
-      category: 'security',
-      title: '🔑 Password Reset Dispatched',
-      titleBisaya: 'Gipadala ang Password Reset Link',
-      message: `A secure password recovery email has been requested for ${profile.email}.`,
-      iconType: 'shield',
-    });
-    sounds.playCorrect();
-  };
-
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (deleteConfirmationText.trim().toUpperCase() !== 'DELETE') {
       setDeleteError('Please type "DELETE" exactly to confirm account removal.');
       sounds.playWrong();
       return;
     }
+    if (deleting) return;
 
     sounds.playTap();
-    onClose();
-    onDeleteAccount();
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      const result = await onDeleteAccount();
+      if (!result.success) {
+        setDeleteError(result.error || 'Account deletion failed. Please try again.');
+        sounds.playWrong();
+        return;
+      }
+      onClose();
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-teal-50 dark:bg-[#1B3242] rounded-3xl border-2 border-ink/60 dark:border-white/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="security-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
+        <div className="p-4 border-b-2 border-ink/40 dark:border-white/30 flex items-center justify-between bg-teal-100/80 dark:bg-teal-950/50">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <Shield className="w-4 h-4" />
@@ -115,117 +81,20 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
 
         {/* Content Body */}
         <div className="p-5 space-y-4 overflow-y-auto flex-1">
-          {/* Identity & Verification Status */}
-          <div className="p-3.5 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-teal-500" />
-                Primary Account
-              </span>
-              <span className="text-[9.5px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" />
-                Verified
-              </span>
+          {/* 30-day restriction notice */}
+          <div className="p-3.5 bg-amber-100 dark:bg-amber-950/50 rounded-2xl border-2 border-amber-500/60 dark:border-amber-400/50 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-amber-900 dark:text-amber-200 font-black text-xs">
+              <Clock className="w-4 h-4 shrink-0 text-amber-700 dark:text-amber-300" />
+              <span>30-Day Account Lockout</span>
             </div>
-            <div className="font-mono text-xs text-stone-700 dark:text-stone-300 break-all">
-              {profile.email}
-            </div>
-            <div className="flex items-center gap-1.5 pt-0.5">
-              <span className="text-[10px] text-stone-400">Sign-in Provider:</span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/80 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-[10px] font-mono font-bold">
-                {profile.authProvider === 'google'
-                  ? 'Google OAuth Provider'
-                  : 'Email & Password Provider'}
-              </span>
-            </div>
-            <p className="text-[10px] text-stone-400 leading-tight">
-              Authenticated via Supabase Auth & Secure Session Provider.
+            <p className="text-[11px] text-amber-950 dark:text-amber-100 leading-snug font-semibold">
+              If you delete your account, your email will be <strong>locked for 30 days</strong>.
+              You cannot log in or create a new account until the 30 days are over.
             </p>
           </div>
 
-          {/* Password Recovery Section */}
-          <div className="p-3.5 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-indigo-500" />
-                Password & Authentication
-              </span>
-              <span className="text-[9.5px] font-mono text-stone-400">Encrypted with bcrypt</span>
-            </div>
-
-            {resetSent ? (
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-500/30 rounded-xl text-xs text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Password reset link sent to {profile.email}. Check your inbox!</span>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={handlePasswordReset}
-                disabled={resetLoading}
-                className="w-full py-2.5 px-3 bg-white dark:bg-teal-800/70 hover:bg-teal-50 dark:hover:bg-teal-800/70 text-stone-800 dark:text-white rounded-xl text-xs font-bold border border-teal-200/70 dark:border-teal-500/20 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <KeyRound className="w-3.5 h-3.5 text-indigo-500" />
-                <span>{resetLoading ? 'Dispatching link...' : 'Send Password Reset Email'}</span>
-              </button>
-            )}
-
-            {resetError && (
-              <p className="text-[10.5px] text-rose-600 dark:text-rose-400 font-medium leading-snug">
-                {resetError}
-              </p>
-            )}
-          </div>
-
-          {/* Active Session & Device Information */}
-          <div className="p-3.5 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">
-                <Laptop className="w-3.5 h-3.5 text-teal-500" />
-                Current Active Session
-              </span>
-              <span className="text-[9.5px] font-mono text-teal-600 dark:text-teal-400 font-bold">
-                Online Now
-              </span>
-            </div>
-            <div className="text-[11px] text-stone-600 dark:text-stone-300 space-y-1">
-              <div className="flex justify-between">
-                <span className="text-stone-400">Environment:</span>
-                <span className="font-mono text-stone-700 dark:text-stone-200">
-                  AI Studio Web Container (Node.js 22)
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-stone-400">Database Connection:</span>
-                <span className="font-mono text-teal-600 dark:text-teal-400 font-bold">
-                  {isSupabaseConfigured ? 'Supabase HTTPS' : 'Local Sandbox Mode'}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-stone-400">Row Level Security:</span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                  Enforced (auth.uid = id)
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Logout Action */}
-          <div className="pt-1">
-            <button
-              onClick={() => {
-                sounds.playTap();
-                onOpenLogoutConfirm();
-              }}
-              className="w-full py-3 px-4 rounded-2xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-900/50 text-stone-700 dark:text-stone-300 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer border border-teal-200/70 dark:border-teal-500/15"
-            >
-              <LogOut className="w-4 h-4 text-stone-500" />
-              <span>Log Out of SultiAI Session</span>
-            </button>
-          </div>
-
           {/* Danger Zone: Account Deletion */}
-          <div className="pt-2 border-t border-teal-200/70 dark:border-teal-500/20 space-y-2">
+          <div className="pt-2 border-t-2 border-ink/30 dark:border-white/25 space-y-2">
             {!showDeleteConfirm ? (
               <button
                 type="button"
@@ -233,20 +102,22 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
                   sounds.playTap();
                   setShowDeleteConfirm(true);
                 }}
-                className="w-full py-2.5 px-3 rounded-2xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-950/50 text-rose-700 dark:text-rose-300 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer border border-rose-200 dark:border-rose-500/20"
+                className="w-full py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border-2 border-rose-800/60 shadow-md active:scale-[0.98]"
               >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete Account & Erase Telemetry</span>
+                <Trash2 className="w-4 h-4" />
+                <span>Delete Account &amp; Erase Telemetry</span>
               </button>
             ) : (
-              <div className="p-3.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-500/40 rounded-2xl space-y-2.5 animate-in fade-in duration-150">
-                <div className="flex items-center gap-2 text-rose-700 dark:text-rose-300 font-black text-xs">
+              <div className="p-3.5 bg-rose-100 dark:bg-rose-950/50 border-2 border-rose-500/70 dark:border-rose-400/50 rounded-2xl space-y-2.5 animate-in fade-in duration-150">
+                <div className="flex items-center gap-2 text-rose-800 dark:text-rose-200 font-black text-xs">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>Permanent Account Deletion Warning</span>
                 </div>
-                <p className="text-[10.5px] text-rose-800 dark:text-rose-300 leading-tight">
-                  This will permanently delete your learner profile, Whisper recordings, streak
-                  history, and badges. Type <strong>DELETE</strong> below to confirm.
+                <p className="text-[11px] text-rose-950 dark:text-rose-100 leading-snug font-semibold">
+                  This will permanently delete your account, learner profile, Whisper recordings,
+                  streak history, and badges. Your email will be locked for <strong>30 days</strong>{' '}
+                  — you cannot log in or create a new account until then. Type{' '}
+                  <strong>DELETE</strong> below to confirm.
                 </p>
 
                 {deleteError && (
@@ -263,7 +134,7 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
                     if (deleteError) setDeleteError(null);
                   }}
                   placeholder="Type DELETE to confirm"
-                  className="w-full bg-white dark:bg-teal-950/60 border border-rose-300 dark:border-rose-500/40 rounded-xl px-3 py-2 text-xs font-mono text-stone-900 dark:text-white"
+                  className="w-full bg-white dark:bg-teal-950/60 border-2 border-rose-500/70 dark:border-rose-400/50 rounded-xl px-3 py-2 text-xs font-mono font-bold text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/30"
                 />
 
                 <div className="flex items-center justify-end gap-2 pt-1">
@@ -274,16 +145,17 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
                       setShowDeleteConfirm(false);
                       setDeleteConfirmationText('');
                     }}
-                    className="px-3 py-1.5 text-xs text-stone-600 dark:text-stone-400 font-bold cursor-pointer"
+                    className="px-3 py-1.5 text-xs text-stone-700 dark:text-stone-300 font-bold cursor-pointer border-2 border-ink/30 dark:border-white/30 rounded-xl hover:bg-white/60 dark:hover:bg-white/10 active:scale-[0.97] transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={handleConfirmDelete}
-                    className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-sm cursor-pointer"
+                    disabled={deleting}
+                    className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-xs font-black shadow-md border-2 border-rose-800/60 active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    Erase My Data
+                    {deleting ? 'Deleting…' : 'Erase My Data'}
                   </button>
                 </div>
               </div>
@@ -292,13 +164,13 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-end bg-teal-50/60 dark:bg-teal-950/40">
+        <div className="p-4 border-t-2 border-ink/30 dark:border-white/25 flex items-center justify-end bg-teal-100/80 dark:bg-teal-950/50">
           <button
             onClick={() => {
               sounds.playTap();
               onClose();
             }}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-teal-100 dark:bg-teal-500/20 text-stone-800 dark:text-stone-200 hover:bg-teal-200 transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl text-xs font-black bg-teal-600 hover:bg-teal-500 text-white shadow-md border-2 border-teal-800/60 active:scale-[0.98] transition-all cursor-pointer"
           >
             Close
           </button>

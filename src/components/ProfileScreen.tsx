@@ -63,6 +63,7 @@ import { LogoutConfirmModal } from './profile/LogoutConfirmModal';
 import { SavedPhrasesModal } from './profile/SavedPhrasesModal';
 import { TranslateModal } from './profile/TranslateModal';
 import { supabase } from '../services/supabaseClient';
+import { deleteMyAccount } from '../services/accountService';
 import { UserAvatar } from './shared/UserAvatar';
 
 interface ProfileScreenProps {
@@ -874,10 +875,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {activeModal === 'security' && (
         <AccountSecurityModal
           profile={profile}
-          onOpenLogoutConfirm={() => setActiveModal('logout_confirm')}
-          onDeleteAccount={() => {
-            setActiveModal(null);
-            onLogout?.();
+          onDeleteAccount={async () => {
+            const result = await deleteMyAccount();
+            if (result.success) {
+              // The auth user is already gone server-side; log the local
+              // session out so the app returns to the login screen.
+              onLogout?.();
+            }
+            return result;
           }}
           onClose={() => setActiveModal(null)}
         />

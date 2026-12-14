@@ -10,6 +10,7 @@ import {
   describeAuthApiError,
 } from '../services/authRedirect';
 import { PasswordRecoveryScreen } from '../components/auth/PasswordRecoveryScreen';
+import { checkAccountCooldown, cooldownMessage } from '../services/accountService';
 import { UserProfile, TargetDialect } from '../types';
 
 export interface AuthSession {
@@ -166,6 +167,7 @@ export const AuthProvider: React.FC<{
         }
         if (cancelled) return;
         setSession(toAuthSession({ user: freshUser, access_token: data.session.access_token }));
+        void enforceSessionCooldown(freshUser.email);
         if (redirectResult.recovery) {
           setPasswordRecovery({
             email: freshUser.email || readPendingPasswordRecoveryEmail() || undefined,
@@ -196,6 +198,8 @@ export const AuthProvider: React.FC<{
       ) {
         setSession(toAuthSession(supaSession));
         setAuthError(null);
+        // Covers Google OAuth returns and any other non-password sign-in.
+        void enforceSessionCooldown(supaSession.user?.email);
       } else if (event === 'SIGNED_OUT') {
         setSession(null);
       }
@@ -206,6 +210,28 @@ export const AuthProvider: React.FC<{
       subscription.unsubscribe();
     };
   }, []);
+
+  // Returns a block message when the email sits inside the 30-day
+  // post-deletion cooldown, otherwise null. Fails open on network errors.
+  const cooldownBlockMessage = async (email?: string | null): Promise<string | null> => {
+    if (!email) return null;
+    const status = await checkAccountCooldown(email);
+    return status.blocked ? cooldownMessage(status.availableAt) : null;
+  };
+
+  // Sign the learner back out and surface the cooldown reason. Used by the
+  // session-restore / OAuth paths where there is no return value to carry it.
+  const enforceSessionCooldown = async (email?: string | null) => {
+    const message = await cooldownBlockMessage(email);
+    if (!message || !supabase) return;
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // ignore
+    }
+    setSession(null);
+    setAuthError(message);
+  };
 
   // Reads the real role from `public.users` (created by the
   // `handle_new_auth_user()` trigger at signup). RLS restricts the select to
@@ -256,6 +282,20 @@ export const AuthProvider: React.FC<{
         }
 
         if (data.user) {
+          // Deleted emails stay blocked for 30 days — sign the fresh Supabase
+          // session straight back out and explain why.
+          const blockedMessage = await cooldownBlockMessage(data.user.email || cleanEmail);
+          if (blockedMessage) {
+            try {
+              await supabase.auth.signOut();
+            } catch {
+              // ignore
+            }
+            setIsLoading(false);
+            setSession(null);
+            return { success: false, error: blockedMessage };
+          }
+
           const authUser: AuthSession = {
             user: {
               id: data.user.id,
@@ -321,6 +361,14 @@ export const AuthProvider: React.FC<{
     if (password.length < 8) {
       setIsLoading(false);
       return { success: false, error: 'Password must be at least 8 characters.' };
+    }
+
+    // Deleted emails cannot re-register for 30 days — reject before the
+    // Supabase auth user is even created.
+    const signupBlocked = await cooldownBlockMessage(cleanEmail);
+    if (signupBlocked) {
+      setIsLoading(false);
+      return { success: false, error: signupBlocked };
     }
 
     // 1. Supabase Auth Registration

@@ -800,7 +800,7 @@ export default function App() {
         ) : !authSession ? (
           <LoginScreen />
         ) : (
-          <div className="min-h-screen w-full overflow-x-clip bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white transition-colors duration-200">
+          <div className="min-h-dvh min-h-screen w-full overflow-x-clip bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white transition-colors duration-200">
             {/* Top Mobile App Bar */}
             <TopHeader
               streak={profile.streakDays}

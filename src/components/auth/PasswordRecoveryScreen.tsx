@@ -100,7 +100,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#0A121D] text-white flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-hidden font-sans">
+    <div className="min-h-dvh min-h-screen bg-[#0A121D] text-white flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-hidden font-sans">
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-teal-600/5 rounded-full blur-3xl pointer-events-none" />
 

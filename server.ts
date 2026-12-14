@@ -23,6 +23,20 @@ import {
   progressHandler,
 } from './server/lessonComplete';
 import {
+  ACCOUNT_DELETION_COOLDOWN_MS,
+  deleteSupabaseAuthUser,
+  getAccountCooldown,
+  purgeLearnerAccountData,
+  recordAccountDeletion,
+} from './server/accountLifecycle';
+import {
+  getTrainingCorpusStats,
+  listTrainingDatasets,
+  logChatTrainingTurn,
+  logCommunityContribution,
+  logFeedbackCorrection,
+} from './server/training';
+import {
   AGENT_IDS,
   InsufficientTokensError,
   ProviderError,
@@ -293,6 +307,96 @@ app.post('/api/learner/sync', async (req: Request, res: Response) => {
   });
 
   res.json({ success: synced, supabaseConfigured: isSupabaseServerConfigured });
+});
+
+// ----------------------------------------------------------------------------
+// Account deletion + 30-day re-registration cooldown
+// ----------------------------------------------------------------------------
+
+// Pre-auth check used by the login/sign-up screens: is this email inside the
+// post-deletion cooldown window?
+app.post('/api/account/cooldown-check', async (req: Request, res: Response) => {
+  const limit = checkRateLimit(`cooldown-check:${req.ip || 'unknown'}`, 30);
+  if (!limit.ok) {
+    return res
+      .status(429)
+      .json({ error: 'Too many checks', retryAfterSeconds: limit.retryAfterSeconds });
+  }
+  const email = String(req.body?.email || '')
+    .trim()
+    .toLowerCase();
+  if (!email || !email.includes('@')) {
+    return res.status(400).json({ error: 'A valid email is required', code: 'INVALID_INPUT' });
+  }
+  const status = await getAccountCooldown(email);
+  return res.json({ blocked: status.blocked, availableAt: status.until });
+});
+
+// Permanently delete the caller's account: records the 30-day cooldown,
+// deletes the Supabase auth user (cascades auth-owned data), and purges the
+// learner_accounts mirror row.
+app.post('/api/account/delete', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const email = identity.email?.trim().toLowerCase();
+  if (!email) {
+    return res.status(400).json({ error: 'Account email unavailable', code: 'INVALID_INPUT' });
+  }
+
+  const cooldownUntil = await recordAccountDeletion(email, identity.userId, 'user_requested');
+  const authDeleted = await deleteSupabaseAuthUser(identity.userId);
+  await purgeLearnerAccountData(identity.userId, email);
+
+  logAuditEvent({
+    eventType: 'ACCOUNT_DELETED',
+    category: 'SECURITY_RLS',
+    actor: identity.userId,
+    actorRole: 'Learner',
+    description: `Learner account deleted by user request; 30-day cooldown recorded for ${email}.`,
+    severity: 'WARNING',
+    metadata: { email, authDeleted, cooldownUntil },
+  });
+
+  return res.json({
+    success: true,
+    authDeleted,
+    cooldownUntil:
+      cooldownUntil || new Date(Date.now() + ACCOUNT_DELETION_COOLDOWN_MS).toISOString(),
+  });
+});
+
+// Read-only view of training-dataset build records + corpus stats
+// (chat-to-training pipeline / domain adaptation layer).
+app.get('/api/training/datasets', async (_req: Request, res: Response) => {
+  res.json({ datasets: await listTrainingDatasets() });
+});
+
+app.get('/api/training/corpus-stats', async (_req: Request, res: Response) => {
+  res.json(await getTrainingCorpusStats());
+});
+
+// Learners can submit an explicit correction/feedback pair; it is logged
+// (PII-redacted, opt-out aware) as a feedback_correction training record.
+app.post('/api/training/feedback', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  const originalText = String(req.body?.originalText || req.body?.original || '');
+  const correction = String(req.body?.correction || '');
+  if (!originalText.trim() || !correction.trim()) {
+    return res
+      .status(400)
+      .json({ error: 'originalText and correction are required', code: 'INVALID_INPUT' });
+  }
+  void logFeedbackCorrection({
+    userId: identity.userId,
+    email: identity.email,
+    originalText,
+    correction,
+    note: typeof req.body?.note === 'string' ? req.body.note : null,
+    context: typeof req.body?.context === 'string' ? req.body.context : null,
+  });
+  return res.json({ success: true });
 });
 
 // ----------------------------------------------------------------------------
@@ -787,8 +891,22 @@ Respond strictly in valid JSON matching this schema:
       });
 
       aiServed = true;
+      const coachPayload = normalizeCoachReply(parsed);
+      // Chat-to-training pipeline: record the redacted turn (fire-and-forget).
+      void logChatTrainingTurn({
+        userId: identity.userId,
+        email: identity.email,
+        channel: 'chat',
+        userMessage: message,
+        assistantResponse: coachPayload.replyBisaya,
+        targetLanguage,
+        targetDialect,
+        agentId: coachId,
+        feedback: typeof req.body?.feedback === 'string' ? req.body.feedback : null,
+        metadata: { provider: result.provider, model: result.model, scenario: scenario || null },
+      });
       return res.json({
-        ...normalizeCoachReply(parsed),
+        ...coachPayload,
         bertAnalysis,
         provider: result.provider,
         model: result.model,
@@ -880,6 +998,20 @@ Respond strictly in valid JSON matching this schema:
       'Sige, tagaan ko nimog tulo ka kilo. (Okay, give me three kilos.)',
     ];
   }
+
+  // Chat-to-training pipeline: record the redacted fallback turn too.
+  void logChatTrainingTurn({
+    userId: identity.userId,
+    email: identity.email,
+    channel: 'chat',
+    userMessage: message,
+    assistantResponse: replyBisaya,
+    targetLanguage,
+    targetDialect,
+    agentId,
+    feedback: typeof req.body?.feedback === 'string' ? req.body.feedback : null,
+    metadata: { provider: 'local-linguistic-fallback', scenario: scenario || null },
+  });
 
   res.json({
     replyBisaya,
@@ -2720,6 +2852,18 @@ app.post('/api/sulti/community/posts', async (req: Request, res: Response) => {
       contentEnglish: req.body?.contentEnglish,
       dialectNote: req.body?.dialectNote,
     });
+    // Domain adaptation: community phrase contributions feed the training set.
+    void logCommunityContribution({
+      userId: identity.userId,
+      email: identity.email,
+      postId: post?.id,
+      kind: 'post',
+      title: req.body?.title,
+      contentBisaya: req.body?.contentBisaya,
+      contentEnglish: req.body?.contentEnglish,
+      dialectNote: req.body?.dialectNote,
+      category: req.body?.category,
+    });
     return res.status(201).json({ post });
   } catch (error) {
     return sendContentError(res, error);
@@ -2746,6 +2890,13 @@ app.post('/api/sulti/community/posts/:id/comments', async (req: Request, res: Re
       userId: identity.userId,
       postId: req.params.id,
       authorName: req.body?.authorName || identity.email?.split('@')[0] || 'Learner',
+      body: req.body?.body || req.body?.text,
+    });
+    void logCommunityContribution({
+      userId: identity.userId,
+      email: identity.email,
+      postId: req.params.id,
+      kind: 'comment',
       body: req.body?.body || req.body?.text,
     });
     return res.status(201).json({ comment });
