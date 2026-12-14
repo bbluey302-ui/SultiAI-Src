@@ -47,9 +47,14 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] flex-col select-none">
+    // Bounded dynamic-viewport column: fills the space between the sticky top
+    // app bar (~4rem + top safe-area) and the fixed bottom nav
+    // (--nav-height + bottom safe-area). 100dvh tracks mobile browser
+    // chrome/keyboard resizes; overflow-hidden + min-h-0 keep the composer
+    // anchored instead of letting the page push it off-screen.
+    <div className="flex h-[calc(100dvh-var(--nav-height)-max(6px,env(safe-area-inset-bottom))-env(safe-area-inset-top)-4rem)] flex-col overflow-hidden select-none">
       {/* Header: coach + language context */}
-      <div className="sticky top-0 z-10 border-b border-line bg-surface/95 backdrop-blur px-1 pb-2.5 pt-1">
+      <div className="z-10 shrink-0 border-b border-line bg-surface/95 px-1 pb-2.5 pt-1 backdrop-blur">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -86,8 +91,8 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="flex-1 space-y-3 px-1 py-3">
+      {/* Messages — the only scrollable region inside the workspace */}
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-1 py-3">
         {messages.length === 0 && (
           <div className="rounded-2xl border border-line bg-elevated p-6 text-center">
             <p className="text-sm font-bold text-ink">Start the conversation</p>
@@ -141,8 +146,8 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
         })}
       </div>
 
-      {/* Composer */}
-      <div className="sticky bottom-0 border-t border-line bg-surface/95 px-1 py-2 backdrop-blur">
+      {/* Composer — shrink-0 keeps it pinned directly above the bottom nav */}
+      <div className="shrink-0 border-t border-line bg-surface/95 px-1 py-2 backdrop-blur">
         <div className="flex items-end gap-2 rounded-2xl border border-line bg-elevated p-1.5">
           <textarea
             value={inputValue}
