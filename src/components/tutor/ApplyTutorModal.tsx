@@ -174,9 +174,9 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#11222D] rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
+      <div className="bg-white dark:bg-[#1B3242] rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
+        <div className="px-5 py-4 border-b border-stone-100 dark:border-white/15 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 flex items-center justify-center text-teal-600 dark:text-teal-300">
               <User className="w-5 h-5" />
@@ -222,7 +222,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
               </div>
 
               {/* Tutor preview card with Pending Status */}
-              <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-white/10 text-left space-y-2.5">
+              <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-white/15 text-left space-y-2.5">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 rounded-xl bg-amber-500 text-white font-black flex items-center justify-center font-display">
@@ -241,7 +241,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     </div>
                   </div>
 
-                  <span className="font-mono font-black text-xs text-stone-900 dark:text-white bg-white dark:bg-stone-700 px-2.5 py-1 rounded-lg border border-stone-200 dark:border-white/10">
+                  <span className="font-mono font-black text-xs text-stone-900 dark:text-white bg-white dark:bg-stone-700 px-2.5 py-1 rounded-lg border border-stone-200 dark:border-white/15">
                     ₱{createdTutor.hourlyRatePhp}/hr
                   </span>
                 </div>
@@ -251,7 +251,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                   <span>{createdTutor.location}</span>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-white/10 flex items-center justify-between text-[11px]">
+                <div className="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-white/15 flex items-center justify-between text-[11px]">
                   <span className="text-stone-500 flex items-center gap-1">
                     <LinkedInIcon className="w-3.5 h-3.5 fill-[#0A66C2]" />
                     <span>LinkedIn Profile:</span>
@@ -291,7 +291,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Vetting explanation banner */}
-              <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300 space-y-1.5">
+              <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300 space-y-1.5">
                 <div className="flex items-center gap-1.5 font-bold text-[11px] text-stone-900 dark:text-white">
                   <ShieldCheck className="w-4 h-4 text-teal-600" />
                   <span>SultiAI Two-Stage Review Process</span>
@@ -325,7 +325,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
                       language === 'cebuano'
                         ? 'bg-blue-600 text-white border-blue-700 font-black shadow-xs ring-2 ring-blue-300 dark:ring-blue-800'
-                        : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:bg-stone-100'
+                        : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/15 hover:bg-stone-100'
                     }`}
                   >
                     <div className="text-base mb-0.5">🟦</div>
@@ -341,7 +341,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
                       language === 'filipino'
                         ? 'bg-amber-600 text-white border-amber-700 font-black shadow-xs ring-2 ring-amber-300 dark:ring-amber-800'
-                        : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:bg-stone-100'
+                        : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/15 hover:bg-stone-100'
                     }`}
                   >
                     <div className="text-base mb-0.5">🟨</div>
@@ -357,7 +357,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
                       language === 'both'
                         ? 'bg-emerald-600 text-white border-emerald-700 font-black shadow-xs ring-2 ring-emerald-300 dark:ring-emerald-800'
-                        : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:bg-stone-100'
+                        : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/15 hover:bg-stone-100'
                     }`}
                   >
                     <div className="text-base mb-0.5">🌐</div>
@@ -378,7 +378,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Maria Clara Santos"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
                   />
                 </div>
 
@@ -391,13 +391,13 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. Cebuano Language Coach & Educator"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium"
                   />
                 </div>
               </div>
 
               {/* LinkedIn URL Field (Safe Non-Misleading copy) */}
-              <div className="space-y-1.5 p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-white/10">
+              <div className="space-y-1.5 p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200 dark:border-white/15">
                 <div className="flex items-center justify-between">
                   <label className="font-bold text-stone-800 dark:text-stone-200 text-[11px] flex items-center gap-1.5">
                     <LinkedInIcon className="w-3.5 h-3.5 fill-[#0A66C2]" />
@@ -412,7 +412,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
                     placeholder="https://www.linkedin.com/in/imong-username"
-                    className="w-full px-3 py-2 pr-8 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono text-[11px]"
+                    className="w-full px-3 py-2 pr-8 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono text-[11px]"
                   />
                   {linkedinUrl && (
                     <div className="absolute right-2.5 top-2.5 text-emerald-500">
@@ -437,7 +437,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="e.g. Cebu City, Philippines"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white font-medium"
                   />
                 </div>
 
@@ -455,7 +455,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                       value={hourlyRate}
                       onChange={(e) => setHourlyRate(e.target.value)}
                       placeholder="400"
-                      className="w-full pl-7 pr-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white font-mono font-bold"
+                      className="w-full pl-7 pr-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white font-mono font-bold"
                     />
                   </div>
                 </div>
@@ -474,7 +474,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     value={experienceYears}
                     onChange={(e) => setExperienceYears(e.target.value)}
                     placeholder="3"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white font-mono font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white font-mono font-bold"
                   />
                 </div>
 
@@ -487,7 +487,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     value={availability}
                     onChange={(e) => setAvailability(e.target.value)}
                     placeholder="e.g. Available evenings & weekends"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white text-[11px]"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white text-[11px]"
                   />
                 </div>
               </div>
@@ -529,7 +529,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Ipaambit ang imong estilo sa pagtudlo, nganong ganahan ka magtudlo og Bisaya/Filipino, ug unsaon nimo pagtabang sa estudyante..."
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium text-[11px]"
+                  className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-teal-500 font-medium text-[11px]"
                 />
               </div>
 
@@ -541,7 +541,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     sounds.playTap();
                     onClose();
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 cursor-pointer text-xs"
+                  className="px-4 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 cursor-pointer text-xs"
                 >
                   I-kansela
                 </button>

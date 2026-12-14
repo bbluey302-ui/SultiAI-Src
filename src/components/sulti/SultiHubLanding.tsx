@@ -1,11 +1,9 @@
 import React, { useMemo } from 'react';
 import { BookOpenCheck, Camera, Languages, MessageSquare, Mic } from 'lucide-react';
 import { AiConversation, AiVoiceSession, MajorAiLanguage } from '../../types/aiHub';
-import { LearningLanguageSelector } from '../shared/LearningLanguageSelector';
-import { AI_COACHES } from '../../data/aiCoachesData';
 import { SultiGreetingHeader } from './SultiGreetingHeader';
-import { ExperienceRow, ExperienceTile, FeaturedExperienceCard } from './ExperienceCard';
-import { ContinueLearningCard } from './ContinueLearningCard';
+import { ExperienceRow, FeaturedExperienceCard } from './ExperienceCard';
+import { TutorInterestSection } from '../shared/TutorInterestSection';
 
 interface SultiHubLandingProps {
   userName?: string;
@@ -26,7 +24,6 @@ interface SultiHubLandingProps {
   tokenPlan?: string;
   tokenLoading?: boolean;
   onOpenTokenStore?: () => void;
-  /** True while conversations and voice sessions are being fetched */
   loadingRecent?: boolean;
 }
 
@@ -59,11 +56,9 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
     [recentConversations.length, recentVoiceSessions.length]
   );
 
-  const coachCount = AI_COACHES.length;
-
   return (
-    <div className="w-full pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-6)_+_var(--space-2))]">
-      {/* 1. Edge-to-edge hero with a single-row stats strip */}
+    <div className="w-full pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom))]">
+      {/* Edge-to-edge hero with a single-row stats strip (incl. AI token balance) */}
       <SultiGreetingHeader
         userName={userName}
         tagline="Your multilingual AI communication hub."
@@ -76,66 +71,47 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
       />
 
       <div className="sulti-container space-y-6 pt-5">
-        {/* 2. Compact segmented language selector (flag + sliding indicator) */}
-        {onSelectLanguage && (
-          <LearningLanguageSelector value={targetLanguage} onChange={onSelectLanguage} />
-        )}
-
-        {/* 3. Modes — one featured card + balanced 2-column tiles */}
-        <section className="space-y-3" aria-labelledby="ai-modes-heading">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="ai-modes-heading" className="text-lg font-extrabold tracking-tight text-ink">
-              Choose your mode
-            </h2>
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
-              {coachCount} AI coaches
-            </span>
-          </div>
-
+        {/* Modes — uniform compact rows */}
+        <section className="space-y-2" aria-label="AI modes">
           <FeaturedExperienceCard
             title="Chat Agent"
-            description="Practice real conversations with your AI coach."
             actionLabel="Start chatting"
-            icon={<MessageSquare className="h-5 w-5" aria-hidden />}
+            icon={<MessageSquare className="h-4 w-4" aria-hidden />}
             onClick={onNavigateToChat}
           />
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <ExperienceTile
-              title="Voice Agent"
-              description="Speak aloud and get instant feedback."
-              actionLabel="Start speaking"
-              icon={<Mic className="h-4.5 w-4.5" aria-hidden />}
-              accent="cyan"
-              onClick={onNavigateToVoice}
-            />
+          <ExperienceRow
+            variant="tool"
+            accent="teal"
+            title="Voice Agent"
+            description="Speak aloud and get instant feedback."
+            actionLabel="Start speaking"
+            icon={<Mic className="h-4 w-4" aria-hidden />}
+            onClick={onNavigateToVoice}
+          />
 
-            <ExperienceTile
-              title="Live Translation"
-              description="Real-time translation while you talk."
-              actionLabel="Start live"
-              icon={<Languages className="h-4.5 w-4.5" aria-hidden />}
-              accent="teal"
-              onClick={onNavigateToTranslation}
-            />
-          </div>
+          <ExperienceRow
+            variant="tool"
+            accent="teal"
+            title="Live Translation"
+            description="Real-time translation while you talk."
+            actionLabel="Start live"
+            icon={<Languages className="h-4 w-4" aria-hidden />}
+            onClick={onNavigateToTranslation}
+          />
         </section>
 
-        {/* 4. Supporting tools — compact, visually quieter than modes */}
+        {/* Supporting tools — same compact row design */}
         {(onNavigateToTextTranslator || onNavigateToScanner) && (
-          <section className="space-y-2" aria-labelledby="quick-tools-heading">
-            <h2
-              id="quick-tools-heading"
-              className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted"
-            >
-              Quick tools
-            </h2>
+          <section className="space-y-2" aria-label="Quick tools">
             <div className="space-y-2">
               {onNavigateToTextTranslator && (
                 <ExperienceRow
                   variant="tool"
+                  accent="teal"
                   title="Text Translator"
                   description="Words, phrases, and audio in one place"
+                  actionLabel="Open"
                   icon={<BookOpenCheck className="h-4 w-4" aria-hidden />}
                   onClick={onNavigateToTextTranslator}
                 />
@@ -144,8 +120,10 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
               {onNavigateToScanner && (
                 <ExperienceRow
                   variant="tool"
+                  accent="teal"
                   title="Scan & Translate"
                   description="Point camera at text — on-device OCR, instant translation"
+                  actionLabel="Open"
                   icon={<Camera className="h-4 w-4" aria-hidden />}
                   onClick={onNavigateToScanner}
                 />
@@ -154,15 +132,10 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
           </section>
         )}
 
-        {/* 4. Resume card + deduplicated recent sessions */}
-        <ContinueLearningCard
-          recentConversations={recentConversations}
-          recentVoiceSessions={recentVoiceSessions}
-          onOpenConversation={onOpenConversation}
-          onReviewVoiceSession={onReviewVoiceSession}
-          onBrowseAll={onNavigateToChat}
-          loading={loadingRecent}
-        />
+        {/* Human tutor booking — Coming Soon interest section */}
+        <section className="space-y-2" aria-label="Learn with humans">
+          <TutorInterestSection />
+        </section>
       </div>
     </div>
   );

@@ -64,12 +64,12 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="ai-activity-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <Bot className="w-4 h-4" />
@@ -91,7 +91,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -99,7 +99,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-1 p-2 bg-stone-100 dark:bg-stone-900 border-b border-stone-200/60 dark:border-white/5">
+        <div className="flex items-center gap-1 p-2 bg-teal-50 dark:bg-teal-950/60 border-b border-teal-200/70 dark:border-teal-500/15">
           <button
             onClick={() => {
               sounds.playTap();
@@ -107,7 +107,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
             }}
             className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'voice'
-                ? 'bg-white dark:bg-[#152B37] text-teal-700 dark:text-teal-300 shadow-xs font-black'
+                ? 'bg-white dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 shadow-xs font-black'
                 : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -121,7 +121,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
             }}
             className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'chat'
-                ? 'bg-white dark:bg-[#152B37] text-teal-700 dark:text-teal-300 shadow-xs font-black'
+                ? 'bg-white dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 shadow-xs font-black'
                 : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -171,7 +171,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
                   return (
                     <div
                       key={s.id}
-                      className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-2"
+                      className="p-3.5 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -204,7 +204,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
                       </div>
 
                       {s.userTranscriptSnippet && (
-                        <div className="p-2 bg-white/80 dark:bg-stone-900/60 rounded-xl border border-stone-200/60 dark:border-white/5 text-[10.5px] text-stone-600 dark:text-stone-300 italic">
+                        <div className="p-2 bg-white/80 dark:bg-teal-950/60 rounded-xl border border-teal-200/70 dark:border-teal-500/15 text-[10.5px] text-stone-600 dark:text-stone-300 italic">
                           "{s.userTranscriptSnippet.slice(0, 110)}..."
                         </div>
                       )}
@@ -257,7 +257,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
                       onClose();
                       onOpenSultiChat(c.title);
                     }}
-                    className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 hover:border-teal-400/50 cursor-pointer transition-all flex items-center justify-between gap-3"
+                    className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 hover:border-teal-400/50 cursor-pointer transition-all flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
@@ -287,7 +287,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <span className="text-[10px] text-stone-400 flex items-center gap-1">
             <Shield className="w-3 h-3 text-teal-500" />
             Transcripts isolated with Supabase RLS
@@ -297,7 +297,7 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
               sounds.playTap();
               onClose();
             }}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/50 transition-colors cursor-pointer"
           >
             Close
           </button>

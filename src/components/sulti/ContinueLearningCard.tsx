@@ -195,7 +195,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
 
       {loading ? (
         <>
-          <div className="surface-card flex min-h-[92px] items-center gap-3 p-3.5">
+          <div className="rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-2xs flex min-h-[92px] items-center gap-3 p-3.5">
             <div className="skeleton h-14 w-14 shrink-0 rounded-full" />
             <div className="min-w-0 flex-1 space-y-2">
               <div className="skeleton h-3 w-24" />
@@ -206,7 +206,10 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
           </div>
           <div className="flex gap-2 overflow-hidden pb-1">
             {[0, 1, 2].map((index) => (
-              <div key={index} className="surface-card h-[112px] w-[160px] shrink-0 p-3">
+              <div
+                key={index}
+                className="rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-2xs h-[112px] w-[160px] shrink-0 p-3"
+              >
                 <div className="skeleton h-3 w-14" />
                 <div className="skeleton mt-2 h-4 w-4/5" />
                 <div className="skeleton mt-2 h-3 w-2/3" />
@@ -224,7 +227,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
             aria-label={
               primary ? `Resume ${primary.title}. ${primary.meta}` : 'No recent Sulti activity yet'
             }
-            className={`surface-card press flex w-full items-center gap-3.5 p-4 text-left ${
+            className={`rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-2xs press flex w-full items-center gap-3.5 p-4 text-left ${
               primary ? 'cursor-pointer hover:border-brand/40' : 'cursor-default opacity-90'
             }`}
           >
@@ -284,7 +287,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
                   type="button"
                   onClick={() => openRecent(item)}
                   title={`${item.title} — ${item.meta}`}
-                  className="surface-card press flex h-[112px] w-[164px] shrink-0 snap-start flex-col items-start p-3 text-left hover:border-brand/40"
+                  className="rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-2xs press flex h-[112px] w-[164px] shrink-0 snap-start flex-col items-start p-3 text-left hover:border-brand/40"
                 >
                   <span className="flex items-center gap-1.5 text-xs font-semibold text-muted">
                     {item.kind === 'voice' ? (

@@ -70,12 +70,12 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="help-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <HelpCircle className="w-4 h-4" />
@@ -97,7 +97,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -117,7 +117,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
                 return (
                   <div
                     key={idx}
-                    className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 transition-colors"
+                    className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 transition-colors"
                   >
                     <button
                       type="button"
@@ -137,7 +137,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
                       )}
                     </button>
                     {isOpen && (
-                      <p className="text-[11px] text-stone-600 dark:text-stone-300 mt-2 pt-2 border-t border-stone-200/60 dark:border-white/5 leading-relaxed">
+                      <p className="text-[11px] text-stone-600 dark:text-stone-300 mt-2 pt-2 border-t border-teal-200/70 dark:border-teal-500/15 leading-relaxed">
                         {faq.a}
                       </p>
                     )}
@@ -148,7 +148,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
           </div>
 
           {/* Section 2: Troubleshooting Microphone & Audio */}
-          <div className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-2">
+          <div className="p-3.5 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2">
             <h3 className="font-display font-black text-xs text-stone-900 dark:text-white flex items-center gap-1.5">
               <Mic className="w-3.5 h-3.5 text-teal-500" />
               Microphone Troubleshooting
@@ -193,7 +193,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
                       className={`py-1.5 rounded-lg text-[10px] font-bold transition-all cursor-pointer ${
                         feedbackCategory === cat.id
                           ? 'bg-teal-600 text-white font-black'
-                          : 'bg-stone-200 dark:bg-stone-700 text-stone-600 dark:text-stone-300'
+                          : 'bg-teal-100 dark:bg-teal-500/20 text-stone-600 dark:text-stone-300'
                       }`}
                     >
                       {cat.label}
@@ -206,7 +206,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
                   onChange={(e) => setFeedbackText(e.target.value)}
                   placeholder="Describe your issue or suggestion..."
                   rows={2}
-                  className="w-full bg-white dark:bg-stone-900 border border-stone-200 dark:border-white/10 rounded-xl p-2.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  className="w-full bg-white dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-500/20 rounded-xl p-2.5 text-xs text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500"
                 />
 
                 <button
@@ -222,7 +222,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
           </div>
 
           {/* App Version & Credits */}
-          <div className="p-3 bg-stone-100 dark:bg-stone-900/60 rounded-2xl border border-stone-200 dark:border-white/5 text-[10px] text-stone-500 dark:text-stone-400 space-y-0.5">
+          <div className="p-3 bg-teal-50 dark:bg-teal-950/60 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 text-[10px] text-stone-500 dark:text-stone-400 space-y-0.5">
             <div className="font-bold text-stone-700 dark:text-stone-300">
               SultiAI v2.2.0 (Language Learning Platform)
             </div>
@@ -232,7 +232,7 @@ export const HelpSupportModal: React.FC<HelpSupportModalProps> = ({ onClose }) =
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-end bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-end bg-teal-50/60 dark:bg-teal-950/40">
           <button
             onClick={() => {
               sounds.playTap();

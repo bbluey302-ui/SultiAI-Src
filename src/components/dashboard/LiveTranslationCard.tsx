@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Languages, Mic } from 'lucide-react';
+import { ArrowRight, Mic } from 'lucide-react';
 import { sounds } from '../../utils/soundEffects';
 
 interface LiveTranslationCardProps {
@@ -7,53 +7,41 @@ interface LiveTranslationCardProps {
 }
 
 /**
- * Prominent Home entry point for real-world communication. Kept visually
- * separate from practice drills so learners can tell the two modes apart.
+ * Home entry point for real-world communication. Primary action — tinted
+ * surface + filled CTA so it reads as the main voice feature, while staying
+ * the same compact footprint as the practice cards below it.
  */
 export const LiveTranslationCard: React.FC<LiveTranslationCardProps> = ({ onStart }) => (
-  <section className="relative overflow-hidden rounded-3xl border border-teal-400/30 bg-gradient-to-br from-teal-600 via-teal-500 to-cyan-500 p-4 text-white shadow-lg shadow-teal-900/10 dark:border-teal-300/20 dark:bg-gradient-to-br dark:from-[#062a31] dark:via-[#0a3a40] dark:to-[#0e4a4a] dark:shadow-[0_10px_36px_-12px_rgba(0,0,0,0.55)]">
-    <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/15 blur-2xl dark:bg-white/5" />
-    <div className="pointer-events-none absolute -bottom-12 -left-8 h-28 w-28 rounded-full bg-cyan-300/20 blur-2xl dark:bg-teal-300/10" />
-
-    <div className="relative flex items-start gap-3">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 shadow-inner backdrop-blur-sm dark:border-white/15 dark:bg-white/10">
-        <Languages className="h-5 w-5" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className="font-mono text-[9px] font-black uppercase tracking-[0.14em] text-white/80">
-            Sulti Live Translation
-          </span>
-          <span className="flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-1.5 py-0.5 font-mono text-[8px] font-black uppercase tracking-wider dark:border-white/15 dark:bg-white/10">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" />
-            Live
-          </span>
-        </div>
-        <h2 className="mt-1 font-display text-base font-black leading-tight">
-          Talk to anyone, in any language
-        </h2>
-        <p className="mt-0.5 text-[11px] font-medium leading-snug text-white/85">
-          Speak or pause between thoughts. Sulti translates each segment, explains the meaning,
-          suggests a reply, and can read it aloud.
-        </p>
-      </div>
-    </div>
-
-    <p className="relative mt-3 text-[10px] font-semibold italic text-white/80">
-      “Speak naturally. Understand each other.”
-    </p>
-
+  <div className="pt-4 pb-1">
     <button
       type="button"
       onClick={() => {
         sounds.playTap();
         onStart();
       }}
-      className="relative mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-white px-3 text-xs font-black text-teal-700 shadow-sm transition-all active:scale-[0.98] dark:border dark:border-teal-300/30 dark:bg-[#052e33] dark:text-cyan-200 dark:shadow-[0_4px_18px_-6px_rgba(34,211,238,0.35)]"
+      className="group w-full flex items-center gap-3 rounded-2xl border border-teal-200 dark:border-teal-500/30 bg-teal-50/80 dark:bg-teal-950/60 px-3.5 py-3 text-left shadow-2xs transition-all duration-150 hover:border-teal-300 dark:hover:border-teal-400/50 hover:bg-teal-50 dark:hover:bg-teal-950/60 hover:shadow-md active:scale-[0.98] active:bg-teal-100/70 dark:active:bg-teal-900/50 cursor-pointer"
     >
-      <Mic className="h-4 w-4" />
-      Start Live Translation
-      <ArrowRight className="h-3.5 w-3.5" />
+      <span className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-500/40 flex items-center justify-center shrink-0">
+        <Mic className="w-4 h-4" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1.5">
+          <span className="font-display font-bold text-sm text-stone-900 dark:text-white leading-tight">
+            Live Translation
+          </span>
+          <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Live
+          </span>
+        </span>
+        <span className="block text-[11px] text-stone-500 dark:text-stone-400 font-normal mt-0.5 truncate">
+          Voice-to-voice · 46 languages
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-1 rounded-full bg-teal-600 dark:bg-teal-500 px-3.5 py-1.5 text-[11px] font-black text-white shadow-sm transition-all group-hover:bg-teal-700 dark:group-hover:bg-teal-400 group-hover:shadow-md">
+        Start
+        <ArrowRight className="w-3 h-3" />
+      </span>
     </button>
-  </section>
+  </div>
 );

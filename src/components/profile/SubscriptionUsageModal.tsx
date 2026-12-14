@@ -10,12 +10,12 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="subscription-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <Award className="w-4 h-4" />
@@ -37,7 +37,7 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -72,7 +72,7 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
             </h4>
 
             {/* Feature 1: AI Voice Agent Sessions */}
-            <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-1.5">
+            <div className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Mic className="w-4 h-4 text-teal-500" />
@@ -91,7 +91,7 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
             </div>
 
             {/* Feature 2: Multi-turn Chat Agent */}
-            <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-1.5">
+            <div className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Bot className="w-4 h-4 text-indigo-500" />
@@ -110,7 +110,7 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
             </div>
 
             {/* Feature 3: Curriculum Modules */}
-            <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-1.5">
+            <div className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -130,7 +130,7 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
           </div>
 
           {/* Honest Monetization Disclosure */}
-          <div className="p-3 bg-stone-100 dark:bg-stone-900/60 rounded-2xl border border-stone-200 dark:border-white/5 text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
+          <div className="p-3 bg-teal-50 dark:bg-teal-950/60 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
             💡 <strong>Tier Transparency:</strong> SultiAI does not charge learners or store credit
             cards. The application is developed as open educational technology for non-native Bisaya
             speakers.
@@ -138,7 +138,7 @@ export const SubscriptionUsageModal: React.FC<SubscriptionUsageModalProps> = ({ 
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-end bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-end bg-teal-50/60 dark:bg-teal-950/40">
           <button
             onClick={() => {
               sounds.playTap();

@@ -31,7 +31,7 @@ export const CompactStreakStrip: React.FC<CompactStreakStripProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#11222D] rounded-3xl p-4 border border-stone-200/90 dark:border-white/10 shadow-xs space-y-3 transition-all hover:shadow-sm">
+    <div className="px-4 min-[360px]:px-5 py-5 border-b border-line space-y-3">
       {/* Header Row */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -41,10 +41,7 @@ export const CompactStreakStrip: React.FC<CompactStreakStripProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="font-display font-black text-xs text-stone-900 dark:text-white uppercase tracking-tight truncate">
-                🔥 {streakDays} Day Streak
-              </span>
-              <span className="text-[9px] sm:text-[10px] font-bold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/80 px-2 py-0.5 rounded-full border border-orange-200 dark:border-orange-500/30 shrink-0">
-                Active
+                {streakDays} Day Streak
               </span>
             </div>
             <p className="text-[11px] text-stone-500 dark:text-stone-400 font-medium truncate">
@@ -67,7 +64,7 @@ export const CompactStreakStrip: React.FC<CompactStreakStripProps> = ({
       {/* Compressed 7-Day Dot Strip (M T W T F S S) */}
       <div
         onClick={handleClick}
-        className="grid grid-cols-7 gap-1 pt-1.5 border-t border-stone-100 dark:border-white/10 cursor-pointer group"
+        className="grid grid-cols-7 gap-1 pt-1.5 border-t border-stone-100 dark:border-white/15 cursor-pointer group"
         title="Click to view full Visual Streak Calendar"
       >
         {weeklyActivity.map((day) => {

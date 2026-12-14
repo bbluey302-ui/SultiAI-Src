@@ -60,7 +60,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#11222D] dark:bg-gradient-to-br dark:from-[#11222D] dark:to-[#132735] rounded-3xl p-5 border border-stone-200/90 dark:border-white/10 shadow-xs space-y-3.5 relative overflow-hidden transition-all hover:shadow-sm">
+    <div className="bg-white dark:bg-[#1B3242] dark:bg-gradient-to-br dark:from-[#1B3242] dark:to-[#132735] rounded-3xl p-5 border border-stone-200/90 dark:border-white/15 shadow-xs space-y-3.5 relative overflow-hidden transition-all hover:shadow-sm">
       {/* Subtle brand tint background in dark mode */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50/60 dark:bg-teal-500/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
 
@@ -111,7 +111,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
           </span>
         </div>
 
-        <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 p-0.5 overflow-hidden border border-stone-200/50 dark:border-white/10 shadow-inner">
+        <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2 p-0.5 overflow-hidden border border-stone-200/50 dark:border-white/15 shadow-inner">
           <div
             className="bg-teal-500 h-full rounded-full transition-all duration-500"
             style={{ width: `${Math.max(currentProgress, 5)}%` }}

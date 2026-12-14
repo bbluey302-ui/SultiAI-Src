@@ -9,7 +9,6 @@ import {
   CheckCircle,
   Sparkles,
   Volume2,
-  Search,
   Filter,
   ShieldCheck,
   HelpCircle,
@@ -57,7 +56,6 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
     'Expression' | 'Question' | 'Cultural Tip'
   >('Expression');
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState('');
   const [reportedPostIds, setReportedPostIds] = useState<string[]>([]);
   const [reportModalPostId, setReportModalPostId] = useState<string | null>(null);
   const [reportSuccess, setReportSuccess] = useState(false);
@@ -208,51 +206,35 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   };
 
   // Filter posts
-  const filteredPosts = posts.filter((p) => {
-    const matchesCat = selectedCategoryFilter === 'All' || p.category === selectedCategoryFilter;
-    const matchesSearch =
-      !searchQuery ||
-      p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.contentBisaya.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      p.contentEnglish.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesSearch;
-  });
+  const filteredPosts = posts.filter(
+    (p) => selectedCategoryFilter === 'All' || p.category === selectedCategoryFilter
+  );
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3 max-w-md mx-auto">
-      {/* Community Header & Action */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="font-display font-black text-xl text-stone-900 dark:text-white">
-            SultiAI Community Hub
-          </h2>
-          <p className="text-xs text-stone-500 dark:text-stone-300 font-medium">
-            Learn from native speakers & fellow Bisaya learners
-          </p>
+    <div className="space-y-4 pb-24 px-4 min-[360px]:px-5 pt-0 max-w-[480px] mx-auto">
+      {/* Community Header & Action — full-bleed padded container */}
+      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-x-0 sm:border-x-2 border-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/60 dark:via-[#1B3242] dark:to-cyan-950/40 shadow-md p-4 min-[360px]:px-5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-display font-black text-lg sm:text-xl text-stone-900 dark:text-white">
+              SultiAI Community Hub
+            </h2>
+            <p className="text-xs text-stone-500 dark:text-stone-300 font-medium mt-0.5">
+              Learn from native speakers &amp; fellow Bisaya learners
+            </p>
+          </div>
+
+          <button
+            onClick={() => {
+              sounds.playTap();
+              setShowNewPostModal(true);
+            }}
+            className="shrink-0 min-h-[38px] whitespace-nowrap bg-teal-700 hover:bg-teal-600 text-white px-3.5 py-1.5 rounded-full text-[11px] font-black flex items-center gap-1.5 transition-all shadow-sm cursor-pointer active:scale-[0.98]"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Create a post</span>
+          </button>
         </div>
-
-        <button
-          onClick={() => {
-            sounds.playTap();
-            setShowNewPostModal(true);
-          }}
-          className="min-h-[44px] bg-teal-600 hover:bg-teal-500 text-white px-3.5 py-2 rounded-2xl text-xs font-black flex items-center gap-1.5 transition-all btn-3d-teal shadow-md cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>New Post</span>
-        </button>
-      </div>
-
-      {/* Search Input Bar */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-3.5" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search discussions & phrases..."
-          className="w-full bg-white dark:bg-stone-900 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 text-xs pl-10 pr-4 py-3 rounded-2xl border border-stone-200/90 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-sm"
-        />
       </div>
 
       {/* Server state: the feed is loaded from Supabase, never seeded locally. */}
@@ -291,7 +273,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           return (
             <div
               key={post.id}
-              className={`bg-white dark:bg-[#11222D] rounded-3xl p-4 border border-stone-200/90 dark:border-white/10 shadow-sm space-y-3 transition-opacity ${
+              className={`bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/40 rounded-2xl p-4 border-2 border-ink/60 dark:border-white/50 shadow-lg space-y-3 transition-opacity ${
                 isReported ? 'opacity-40 pointer-events-none' : ''
               }`}
             >
@@ -302,7 +284,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     src={post.authorAvatar}
                     name={post.authorName}
                     alt={`${post.authorName}'s profile photo`}
-                    className="w-9 h-9 rounded-full border-2 border-stone-200 dark:border-stone-700 shadow-sm"
+                    className="w-9 h-9 rounded-full border-2 border-teal-200/70 dark:border-teal-800 shadow-sm"
                     fallbackClassName="text-xs"
                   />
                   <div>
@@ -320,12 +302,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <span className="text-[10px] bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 px-2.5 py-0.5 rounded-full font-bold">
+                  <span className="text-[10px] bg-teal-100 dark:bg-teal-500/20 text-teal-800 dark:text-teal-200 px-2.5 py-0.5 rounded-full font-bold border border-teal-200/80 dark:border-teal-500/30">
                     {post.category}
                   </span>
                   <button
                     onClick={() => setReportModalPostId(post.id)}
-                    className="p-1.5 text-stone-400 hover:text-rose-500 rounded-lg min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer"
+                    className="p-1.5 text-stone-400 hover:text-rose-500 rounded-lg min-h-[36px] min-w-[36px] flex items-center justify-center cursor-pointer active:scale-[0.9] transition-transform"
                     title="Report inappropriate post"
                   >
                     <Flag className="w-3.5 h-3.5" />
@@ -338,15 +320,15 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 <h3 className="font-display font-black text-sm text-stone-900 dark:text-white leading-snug">
                   {post.title}
                 </h3>
-                <div className="text-xs text-stone-900 dark:text-stone-100 bg-stone-50 dark:bg-stone-800/70 p-3 rounded-2xl border border-stone-100 dark:border-stone-700/60 leading-relaxed font-bold flex items-start justify-between gap-2">
+                <div className="text-xs text-stone-900 dark:text-stone-100 bg-white dark:bg-teal-500/15 p-3 rounded-2xl border-2 border-teal-300 dark:border-teal-400/50 leading-relaxed font-bold flex items-start justify-between gap-2">
                   <span>"{post.contentBisaya}"</span>
                   <button
                     onClick={() => handlePlayAudio(post.id, post.contentBisaya)}
                     className={`p-1.5 rounded-xl shrink-0 transition-all cursor-pointer ${
                       isPlayingAudio
                         ? 'bg-teal-500 text-white animate-pulse'
-                        : 'bg-teal-50 dark:bg-teal-950/80 hover:bg-teal-100 dark:hover:bg-teal-900/80 text-teal-700 dark:text-teal-300'
-                    }`}
+                        : 'bg-teal-50 dark:bg-teal-950/80 hover:bg-teal-100 dark:hover:bg-teal-900/80 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-500/30'
+                    } active:scale-[0.95]`}
                     title={isPlayingAudio ? 'Stop playback' : 'Listen to phrase'}
                     aria-label={isPlayingAudio ? 'Stop phrase playback' : 'Play phrase'}
                     aria-pressed={isPlayingAudio}
@@ -358,18 +340,18 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   Translation: {post.contentEnglish}
                 </p>
                 {post.dialectNote && (
-                  <div className="text-[11px] text-teal-900 dark:text-teal-200 bg-teal-50/80 dark:bg-teal-950/40 p-2.5 rounded-xl border border-teal-100 dark:border-teal-800/40 font-medium">
+                  <div className="text-[11px] text-teal-900 dark:text-teal-200 bg-teal-100 dark:bg-teal-500/20 p-2.5 rounded-xl border border-teal-300/80 dark:border-teal-400/50 font-medium">
                     💡 {post.dialectNote}
                   </div>
                 )}
               </div>
 
               {/* Action Bar */}
-              <div className="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-white/5 text-xs text-stone-500 dark:text-stone-400">
+              <div className="flex items-center justify-between pt-2 border-t-2 border-teal-300/70 dark:border-teal-400/40 text-xs text-stone-600 dark:text-stone-300">
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => handleToggleLike(post.id)}
-                    className={`flex items-center gap-1.5 font-bold transition-all min-h-[36px] cursor-pointer ${
+                    className={`flex items-center gap-1.5 font-bold transition-all min-h-[36px] cursor-pointer active:scale-[0.95] ${
                       post.likedByMe
                         ? 'text-rose-500'
                         : 'hover:text-stone-800 dark:hover:text-stone-200'
@@ -386,7 +368,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       sounds.playTap();
                       setSelectedPost(selectedPost?.id === post.id ? null : post);
                     }}
-                    className="flex items-center gap-1.5 hover:text-stone-800 dark:hover:text-stone-200 font-bold transition-colors min-h-[36px] cursor-pointer"
+                    className="flex items-center gap-1.5 hover:text-stone-800 dark:hover:text-stone-200 font-bold transition-colors min-h-[36px] cursor-pointer active:scale-[0.95]"
                   >
                     <MessageCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span className="font-mono tabular-nums">{post.comments.length} replies</span>
@@ -402,7 +384,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
 
               {/* Inline Comments Section */}
               {selectedPost?.id === post.id && (
-                <div className="pt-2 border-t border-stone-100 dark:border-white/5 space-y-2.5 animate-in fade-in duration-200">
+                <div className="pt-2 border-t border-teal-100 dark:border-teal-500/15 space-y-2.5 animate-in fade-in duration-200">
                   <div className="space-y-2">
                     {post.comments.length === 0 ? (
                       <p className="text-[11px] text-stone-400 dark:text-stone-500 italic">
@@ -412,7 +394,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       post.comments.map((c) => (
                         <div
                           key={c.id}
-                          className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl space-y-1 text-xs border border-stone-100 dark:border-stone-700/50"
+                          className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl space-y-1 text-xs border border-teal-100 dark:border-teal-500/20"
                         >
                           <div className="flex items-center justify-between text-[11px]">
                             <span className="font-bold text-stone-900 dark:text-white font-display">
@@ -438,12 +420,12 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                       onChange={(e) => setNewCommentText(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && handleAddComment(post.id)}
                       placeholder="Add a friendly reply or clarification..."
-                      className="flex-1 bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 text-xs px-3.5 py-2.5 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px] border border-transparent dark:border-white/5"
+                      className="flex-1 bg-teal-50 dark:bg-teal-950/60 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 text-xs px-3.5 py-2.5 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[42px] border border-transparent dark:border-teal-500/15"
                     />
                     <button
                       onClick={() => handleAddComment(post.id)}
                       disabled={isSubmitting || !newCommentText.trim()}
-                      className="min-h-[42px] px-3.5 bg-teal-600 hover:bg-teal-500 text-white rounded-2xl text-xs font-black flex items-center justify-center btn-3d-teal shadow-sm cursor-pointer disabled:opacity-50"
+                      className="min-h-[42px] px-3.5 bg-teal-600 hover:bg-teal-500 text-white rounded-2xl text-xs font-black flex items-center justify-center btn-3d-teal shadow-sm cursor-pointer disabled:opacity-50 active:scale-[0.98]"
                     >
                       {isSubmitting ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -470,8 +452,8 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       {/* New Post Modal */}
       {showNewPostModal && (
         <div className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11222D] rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-stone-200 dark:border-white/10">
-            <div className="flex items-center justify-between border-b border-stone-100 dark:border-white/5 pb-2">
+          <div className="bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-teal-200/70 dark:border-teal-500/20">
+            <div className="flex items-center justify-between border-b border-teal-100 dark:border-teal-500/15 pb-2">
               <h3 className="font-display font-black text-sm text-stone-900 dark:text-white">
                 Share a Bisaya Learning Post
               </h3>
@@ -491,7 +473,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 <select
                   value={newPostCategory}
                   onChange={(e) => setNewPostCategory(e.target.value as any)}
-                  className="w-full bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white p-2.5 rounded-xl border border-stone-200 dark:border-white/10 text-xs font-bold focus:ring-2 focus:ring-teal-500"
+                  className="w-full bg-teal-50 dark:bg-teal-950/60 text-stone-900 dark:text-white p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-500/20 text-xs font-bold focus:ring-2 focus:ring-teal-500"
                 >
                   <option value="Expression">Local Expression & Slang</option>
                   <option value="Question">Question / Meaning Clarification</option>
@@ -508,7 +490,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   value={newPostTitle}
                   onChange={(e) => setNewPostTitle(e.target.value)}
                   placeholder="e.g. When do locals use 'Lugar lang'?"
-                  className="w-full bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 p-2.5 rounded-xl border border-stone-200 dark:border-white/10 text-xs focus:ring-2 focus:ring-teal-500"
+                  className="w-full bg-teal-50 dark:bg-teal-950/60 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-500/20 text-xs focus:ring-2 focus:ring-teal-500"
                   required
                 />
               </div>
@@ -522,7 +504,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   onChange={(e) => setNewPostBisaya(e.target.value)}
                   placeholder="Write the Bisaya phrase or question..."
                   rows={2}
-                  className="w-full bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 p-2.5 rounded-xl border border-stone-200 dark:border-white/10 text-xs focus:ring-2 focus:ring-teal-500"
+                  className="w-full bg-teal-50 dark:bg-teal-950/60 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-500/20 text-xs focus:ring-2 focus:ring-teal-500"
                   required
                 />
               </div>
@@ -536,7 +518,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                   value={newPostEnglish}
                   onChange={(e) => setNewPostEnglish(e.target.value)}
                   placeholder="e.g. Stop here, driver! Used in jeepneys."
-                  className="w-full bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 p-2.5 rounded-xl border border-stone-200 dark:border-white/10 text-xs focus:ring-2 focus:ring-teal-500"
+                  className="w-full bg-teal-50 dark:bg-teal-950/60 text-stone-900 dark:text-white placeholder:text-stone-400 dark:placeholder:text-stone-500 p-2.5 rounded-xl border border-teal-200/70 dark:border-teal-500/20 text-xs focus:ring-2 focus:ring-teal-500"
                 />
               </div>
 
@@ -544,14 +526,14 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowNewPostModal(false)}
-                  className="py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 font-bold text-xs"
+                  className="py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-stone-700 dark:text-stone-300 font-bold text-xs"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs btn-3d-teal shadow-md disabled:opacity-50"
+                  className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs btn-3d-teal shadow-md disabled:opacity-50 active:scale-[0.98]"
                 >
                   {isSubmitting ? 'Publishing…' : 'Publish Post'}
                 </button>
@@ -564,7 +546,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       {/* Report Post Modal */}
       {reportModalPostId && (
         <div className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#11222D] rounded-3xl p-5 max-w-xs w-full text-center space-y-4 shadow-2xl border border-stone-200 dark:border-white/10">
+          <div className="bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl p-5 max-w-xs w-full text-center space-y-4 shadow-2xl border border-teal-200/70 dark:border-teal-500/20">
             <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-2xl mx-auto flex items-center justify-center border border-rose-200 dark:border-rose-900/40">
               <AlertTriangle className="w-6 h-6" />
             </div>
@@ -586,7 +568,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   onClick={() => setReportModalPostId(null)}
-                  className="py-2.5 px-3 bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 rounded-xl text-xs font-bold"
+                  className="py-2.5 px-3 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-stone-700 dark:text-stone-300 rounded-xl text-xs font-bold"
                 >
                   Cancel
                 </button>

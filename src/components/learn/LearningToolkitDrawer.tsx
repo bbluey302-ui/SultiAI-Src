@@ -28,7 +28,7 @@ export const LearningToolkitDrawer: React.FC<LearningToolkitDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in select-none">
-      <div className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl p-5 shadow-2xl border border-stone-200 dark:border-white/10 space-y-4 max-h-[90vh] flex flex-col relative overflow-hidden">
+      <div className="w-full max-w-md bg-white dark:bg-[#1B3242] rounded-3xl p-5 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 max-h-[90vh] flex flex-col relative overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-stone-100 dark:border-white/5">
           <div className="flex items-center gap-2">
@@ -98,9 +98,9 @@ export const LearningToolkitDrawer: React.FC<LearningToolkitDrawerProps> = ({
                 onClose();
                 onSelectTool(tool.id);
               }}
-              className="w-full p-3 rounded-2xl bg-stone-50 dark:bg-[#152B37] border border-stone-200/80 dark:border-white/10 hover:border-teal-400 dark:hover:border-teal-500 transition-all flex items-center gap-3 text-left group cursor-pointer active:scale-99"
+              className="w-full p-3 rounded-2xl bg-stone-50 dark:bg-[#1E3A4C] border border-stone-200/80 dark:border-white/15 hover:border-teal-400 dark:hover:border-teal-500 transition-all flex items-center gap-3 text-left group cursor-pointer active:scale-99"
             >
-              <div className="w-11 h-11 rounded-2xl bg-white dark:bg-stone-800/80 border border-stone-200/60 dark:border-white/10 flex items-center justify-center text-xl shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
+              <div className="w-11 h-11 rounded-2xl bg-white dark:bg-stone-800/80 border border-stone-200/60 dark:border-white/15 flex items-center justify-center text-xl shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                 {tool.icon}
               </div>
 

@@ -22,7 +22,7 @@ interface LearningLanguageSelectorProps {
  * Tiny inline flags so the selector renders identically on platforms whose
  * emoji font collapses flag sequences into "PH"/"US" letter pairs.
  */
-const LanguageFlag: React.FC<{ id: LearningLanguage }> = ({ id }) => {
+export const LanguageFlag: React.FC<{ id: LearningLanguage }> = ({ id }) => {
   if (id === 'english') {
     return (
       <svg
@@ -92,7 +92,7 @@ export const LearningLanguageSelector: React.FC<LearningLanguageSelectorProps> =
       <div
         role="group"
         aria-label="Learning language"
-        className="relative grid h-[52px] grid-cols-3 rounded-full border border-line bg-elevated/70 p-1"
+        className="relative grid h-[52px] grid-cols-3 rounded-full border border-teal-200/70 dark:border-teal-500/25 bg-teal-50/80 dark:bg-teal-950/50 p-1"
       >
         <span
           aria-hidden
@@ -111,7 +111,7 @@ export const LearningLanguageSelector: React.FC<LearningLanguageSelectorProps> =
                 onChange(lang.id);
               }}
               aria-pressed={active}
-              className={`relative z-10 flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-colors ${
+              className={`relative z-10 flex h-11 min-h-11 items-center justify-center gap-1.5 rounded-full text-xs font-bold transition-all active:scale-[0.95] ${
                 active ? 'text-on-brand' : 'text-muted hover:text-ink'
               }`}
             >

@@ -1,39 +1,22 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Search,
   Plus,
   ArrowLeft,
   MessageSquare,
   ChevronRight,
-  Sparkles,
   BookOpen,
   Trash2,
   Edit2,
   Archive,
   ArchiveRestore,
-  X,
   Check,
   AlertCircle,
-  Clock,
   Settings2,
-  Pencil,
-  Bot,
 } from 'lucide-react';
-import {
-  AiCoach,
-  AiConversation,
-  ChatScenario,
-  MajorAiLanguage,
-  AiCoachId,
-} from '../../types/aiHub';
-import {
-  SCENARIO_CATEGORIES,
-  CHAT_SCENARIOS,
-  ScenarioCategory,
-} from '../../data/chatScenariosData';
-import { resolveCoach, useCustomCoaches } from '../../services/customAgentsService';
+import { AiConversation, ChatScenario, MajorAiLanguage, AiCoachId } from '../../types/aiHub';
+import { CHAT_SCENARIOS } from '../../data/chatScenariosData';
+import { resolveCoach } from '../../services/customAgentsService';
 import { AgentSettingsSheet } from './AgentSettingsSheet';
-import { CustomBotBuilderModal } from './CustomBotBuilderModal';
 import { sounds } from '../../utils/soundEffects';
 
 interface SultiChatAgentHubProps {
@@ -64,10 +47,8 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
   onArchiveConversation,
   onDeleteConversation,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'scenarios' | 'history'>('scenarios');
-  const [historyFilter, setHistoryFilter] = useState<'all' | 'active' | 'archived'>('active');
+  const [historyFilter, setHistoryFilter] = useState<'active' | 'archived'>('active');
 
   // Modal dialog states
   const [renamingConvo, setRenamingConvo] = useState<{ id: string; currentTitle: string } | null>(
@@ -76,57 +57,10 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
   const [renameInput, setRenameInput] = useState('');
   const [deletingConvoId, setDeletingConvoId] = useState<string | null>(null);
 
-  // Learner-created bots + shared settings
-  const customCoaches = useCustomCoaches();
-  const chatBots = useMemo(
-    () => customCoaches.filter((coach) => coach.scope === 'both' || coach.scope === 'chat'),
-    [customCoaches]
-  );
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [builderOpen, setBuilderOpen] = useState(false);
-  const [editingBot, setEditingBot] = useState<AiCoach | null>(null);
-
-  const openBuilder = (bot: AiCoach | null = null) => {
-    sounds.playTap();
-    setEditingBot(bot);
-    setBuilderOpen(true);
-  };
-
-  const handleStartBotChat = (bot: AiCoach) => {
-    sounds.playTap();
-    const language = bot.supportedLanguages.includes(targetLanguage)
-      ? targetLanguage
-      : bot.primaryLanguage;
-    onStartNewConversation({
-      title: `Chat with ${bot.name}`,
-      scenarioTitle: bot.practiceExamples[0] || bot.specialty,
-      agentId: bot.id,
-      targetLanguage: language,
-      initialPrompt: bot.greetingMessage.text,
-    });
-  };
-
-  // Filtered scenarios
-  const filteredScenarios = CHAT_SCENARIOS.filter((scen) => {
-    const matchesCategory = selectedCategory === 'all' || scen.category === selectedCategory;
-    const matchesSearch =
-      !searchQuery ||
-      scen.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      scen.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      scen.categoryLabel.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
 
   // Filtered conversations
-  const filteredConversations = conversations.filter((convo) => {
-    const matchesStatus = historyFilter === 'all' || convo.status === historyFilter;
-    const matchesSearch =
-      !searchQuery ||
-      convo.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (convo.lastMessagePreview &&
-        convo.lastMessagePreview.toLowerCase().includes(searchQuery.toLowerCase()));
-    return matchesStatus && matchesSearch;
-  });
+  const filteredConversations = conversations.filter((convo) => convo.status === historyFilter);
 
   const handleLaunchScenario = (scenario: ChatScenario) => {
     sounds.playTap();
@@ -169,100 +103,83 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
 
   return (
     <div className="space-y-4 pb-12 select-none animate-in fade-in duration-200">
-      {/* Top Bar with Back Button */}
-      <div className="flex items-center justify-between gap-3">
-        <button
-          onClick={() => {
-            sounds.playTap();
-            onBackToHub();
-          }}
-          className="p-2 rounded-2xl bg-stone-100 dark:bg-[#11222D] hover:bg-stone-200 dark:hover:bg-[#152B37] text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-white/10 flex items-center gap-1.5 text-xs font-bold cursor-pointer active:scale-95 transition-all"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Sulti Hub</span>
-        </button>
-
-        <div className="flex items-center gap-2">
+      {/* Unified header card: nav controls + title + mode switcher — full-bleed like HUMAN TUTORS */}
+      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-2 border-x-0 sm:border-x-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/30 shadow-md p-4 min-[360px]:px-5 space-y-3">
+        {/* Top Bar with Back Button */}
+        <div className="flex items-center justify-between gap-3">
           <button
             onClick={() => {
               sounds.playTap();
-              setSettingsOpen(true);
+              onBackToHub();
             }}
-            aria-label="Chat settings"
-            className="min-h-[34px] min-w-[34px] rounded-2xl bg-stone-100 dark:bg-[#11222D] hover:bg-stone-200 dark:hover:bg-[#152B37] text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-white/10 flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+            className="p-2 rounded-2xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-stone-700 dark:text-stone-300 border border-teal-200/70 dark:border-teal-500/20 flex items-center gap-1.5 text-xs font-bold cursor-pointer active:scale-95 transition-all"
           >
-            <Settings2 className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
+            <span>Sulti Hub</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                sounds.playTap();
+                setSettingsOpen(true);
+              }}
+              aria-label="Chat settings"
+              className="min-h-[34px] min-w-[34px] rounded-2xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-stone-600 dark:text-stone-300 border border-teal-200/70 dark:border-teal-500/20 flex items-center justify-center cursor-pointer active:scale-95 transition-all"
+            >
+              <Settings2 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleStartGeneralChat}
+              className="px-3 py-1.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-md"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Chat</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Screen Title */}
+        <div>
+          <h1 className="text-xl sm:text-2xl font-display font-black text-stone-900 dark:text-white">
+            Sulti AI Chat Agent
+          </h1>
+          <p className="text-xs text-stone-500 dark:text-stone-400 font-medium">
+            Choose a scenario or continue a persistent conversation with smart feedback.
+          </p>
+        </div>
+
+        {/* View Switcher: Scenarios vs My Conversations */}
+        <div className="flex items-center p-1 rounded-2xl bg-teal-100/80 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-500/25">
+          <button
+            onClick={() => {
+              sounds.playTap();
+              setActiveTab('scenarios');
+            }}
+            className={`flex-1 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              activeTab === 'scenarios'
+                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-xs'
+                : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Practice a Scenario</span>
           </button>
           <button
-            onClick={handleStartGeneralChat}
-            className="px-3 py-1.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-md"
+            onClick={() => {
+              sounds.playTap();
+              setActiveTab('history');
+            }}
+            className={`flex-1 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+              activeTab === 'history'
+                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-xs'
+                : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
+            }`}
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New Chat</span>
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>My Conversations ({conversations.length})</span>
           </button>
         </div>
-      </div>
-
-      {/* Screen Title */}
-      <div>
-        <h1 className="text-xl sm:text-2xl font-display font-black text-stone-900 dark:text-white">
-          Sulti AI Chat Agent
-        </h1>
-        <p className="text-xs text-[#8E9BAE]">
-          Choose a scenario or continue a persistent conversation with smart feedback.
-        </p>
-      </div>
-
-      {/* Search Input */}
-      <div className="relative">
-        <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search scenarios or conversations..."
-          className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-teal-500 transition-colors shadow-xs"
-        />
-        {searchQuery && (
-          <button
-            onClick={() => setSearchQuery('')}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 dark:hover:text-stone-200 p-1"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        )}
-      </div>
-
-      {/* View Switcher: Scenarios vs My Conversations */}
-      <div className="flex items-center p-1 rounded-2xl bg-stone-100 dark:bg-[#11222D] border border-stone-200 dark:border-white/10">
-        <button
-          onClick={() => {
-            sounds.playTap();
-            setActiveTab('scenarios');
-          }}
-          className={`flex-1 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            activeTab === 'scenarios'
-              ? 'bg-teal-600 text-white shadow-xs'
-              : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
-          }`}
-        >
-          <BookOpen className="w-3.5 h-3.5" />
-          <span>Practice a Scenario</span>
-        </button>
-        <button
-          onClick={() => {
-            sounds.playTap();
-            setActiveTab('history');
-          }}
-          className={`flex-1 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            activeTab === 'history'
-              ? 'bg-teal-600 text-white shadow-xs'
-              : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
-          }`}
-        >
-          <MessageSquare className="w-3.5 h-3.5" />
-          <span>My Conversations ({conversations.length})</span>
-        </button>
       </div>
 
       {/* ======================================================================= */}
@@ -270,141 +187,37 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       {/* ======================================================================= */}
       {activeTab === 'scenarios' && (
         <div className="space-y-4">
-          {/* Your own bots */}
-          <section className="space-y-2">
-            <div className="flex items-end justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="font-display font-black text-sm text-stone-900 dark:text-white flex items-center gap-1.5">
-                  <Bot className="w-3.5 h-3.5 text-teal-500" />
-                  Your bots
-                </h2>
-                <p className="text-[10.5px] text-stone-500 dark:text-stone-400">
-                  {chatBots.length > 0
-                    ? `${chatBots.length} custom coach${chatBots.length > 1 ? 'es' : ''} on this device`
-                    : 'Create a coach with its own personality and scenarios.'}
-                </p>
-              </div>
-              <button
-                onClick={() => openBuilder(null)}
-                className="shrink-0 min-h-[32px] px-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer active:scale-95 transition-all"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create bot</span>
-              </button>
-            </div>
-
-            {chatBots.length > 0 && (
-              <div className="grid grid-cols-1 gap-2">
-                {chatBots.map((bot) => (
-                  <div
-                    key={bot.id}
-                    className="p-2.5 rounded-3xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/10 flex items-center gap-2.5 shadow-xs"
-                  >
-                    <img
-                      src={bot.avatar}
-                      alt={bot.name}
-                      className="w-10 h-10 rounded-2xl object-cover shrink-0 border border-teal-500/30"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="font-bold text-xs text-stone-900 dark:text-white truncate">
-                          {bot.name}
-                        </h3>
-                        <span className="shrink-0 text-[8.5px] font-mono font-black uppercase tracking-wider px-1 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-500/25">
-                          Your bot
-                        </span>
-                      </div>
-                      <p className="text-[10.5px] text-stone-500 dark:text-stone-400 truncate">
-                        {bot.role} · {bot.specialty}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => handleStartBotChat(bot)}
-                      className="shrink-0 min-h-[32px] px-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-[11px] cursor-pointer active:scale-95 transition-all"
-                    >
-                      Chat
-                    </button>
-                    <button
-                      onClick={() => openBuilder(bot)}
-                      aria-label={`Edit ${bot.name}`}
-                      className="shrink-0 w-8 h-8 rounded-xl text-stone-500 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/10 flex items-center justify-center cursor-pointer"
-                    >
-                      <Pencil className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* Horizontal Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-            <button
-              onClick={() => {
-                sounds.playTap();
-                setSelectedCategory('all');
-              }}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
-                selectedCategory === 'all'
-                  ? 'bg-teal-600 text-white shadow-xs'
-                  : 'bg-stone-100 dark:bg-[#11222D] text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-white/10'
-              }`}
-            >
-              All Scenarios
-            </button>
-            {SCENARIO_CATEGORIES.map((cat) => {
-              const isSelected = selectedCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => {
-                    sounds.playTap();
-                    setSelectedCategory(cat.id);
-                  }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 flex items-center gap-1.5 ${
-                    isSelected
-                      ? 'bg-teal-600 text-white shadow-xs'
-                      : 'bg-stone-100 dark:bg-[#11222D] text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-white/10 hover:border-teal-400'
-                  }`}
-                >
-                  <span>{cat.icon}</span>
-                  <span>{cat.name}</span>
-                </button>
-              );
-            })}
-          </div>
-
           {/* Scenarios Grid */}
-          {filteredScenarios.length === 0 ? (
-            <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/10 space-y-2">
+          {CHAT_SCENARIOS.length === 0 ? (
+            <div className="p-8 text-center rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 space-y-2">
               <p className="text-sm font-bold text-stone-900 dark:text-white">No scenarios found</p>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                Try adjusting your search query or category filter.
+                No scenarios are available right now.
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-2.5">
-              {filteredScenarios.map((scen) => {
+              {CHAT_SCENARIOS.map((scen) => {
                 const coach = resolveCoach(scen.recommendedCoachId);
                 return (
                   <div
                     key={scen.id}
                     onClick={() => handleLaunchScenario(scen)}
-                    className="group p-4 rounded-3xl bg-white dark:bg-[#11222D] hover:bg-stone-50 dark:hover:bg-[#152B37] border border-stone-200 dark:border-white/10 hover:border-teal-500/50 transition-all cursor-pointer shadow-xs active:scale-[0.99] space-y-3"
+                    className="group p-4 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 hover:from-teal-100/80 dark:hover:from-teal-950/50 border-2 border-ink/40 dark:border-white/40 hover:border-teal-600/70 dark:hover:border-teal-400/60 transition-all cursor-pointer shadow-md active:scale-[0.98] space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-teal-500/10 text-teal-400 font-bold uppercase tracking-wider">
+                          <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300 font-bold uppercase tracking-wider border border-teal-200/60 dark:border-teal-500/25">
                             {scen.categoryLabel}
                           </span>
                           <span
-                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-lg font-bold ${
+                            className={`text-[10px] font-mono px-1.5 py-0.5 rounded-lg font-bold border ${
                               scen.difficulty === 'Beginner'
-                                ? 'bg-emerald-500/10 text-emerald-400'
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200/60 dark:border-emerald-500/25'
                                 : scen.difficulty === 'Intermediate'
-                                  ? 'bg-amber-500/10 text-amber-400'
-                                  : 'bg-rose-500/10 text-rose-400'
+                                  ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200/60 dark:border-amber-500/25'
+                                  : 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200/60 dark:border-rose-500/25'
                             }`}
                           >
                             {scen.difficulty}
@@ -416,7 +229,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                       </div>
 
                       {/* Coach Avatar */}
-                      <div className="flex items-center gap-1.5 shrink-0 bg-stone-100 dark:bg-[#0A121D] px-2 py-1 rounded-2xl border border-stone-200 dark:border-white/10">
+                      <div className="flex items-center gap-1.5 shrink-0 bg-teal-50 dark:bg-teal-950/70 px-2 py-1 rounded-2xl border border-teal-200/70 dark:border-teal-500/20">
                         <img
                           src={coach.avatar}
                           alt={coach.name}
@@ -432,14 +245,14 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                       {scen.description}
                     </p>
 
-                    <div className="pt-1 flex items-center justify-between text-xs border-t border-stone-100 dark:border-white/5">
+                    <div className="pt-1 flex items-center justify-between text-xs border-t border-teal-100 dark:border-teal-500/15">
                       <span className="text-[11px] text-stone-500 dark:text-stone-400 truncate max-w-[200px]">
                         🎯 {scen.suggestedGoal}
                       </span>
-                      <div className="flex items-center gap-1 text-teal-600 dark:text-teal-400 font-bold group-hover:translate-x-1 transition-transform">
+                      <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-teal-700 group-hover:bg-teal-600 px-2.5 py-1 text-[10px] font-bold text-white transition-colors">
                         <span>Start Scenario</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
-                      </div>
+                        <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                      </span>
                     </div>
                   </div>
                 );
@@ -453,10 +266,10 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       {/* TAB 2: MY CONVERSATIONS (History Management, Rename, Archive, Delete)   */}
       {/* ======================================================================= */}
       {activeTab === 'history' && (
-        <div className="space-y-3">
-          {/* Status Sub-filter */}
-          <div className="flex items-center gap-1.5">
-            {(['active', 'archived', 'all'] as const).map((filter) => (
+        <div className="rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-md p-3.5 space-y-3">
+          {/* Status Sub-filter — inside the container */}
+          <div className="flex items-center justify-center gap-1.5">
+            {(['active', 'archived'] as const).map((filter) => (
               <button
                 key={filter}
                 onClick={() => {
@@ -466,7 +279,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                 className={`px-3 py-1 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
                   historyFilter === filter
                     ? 'bg-teal-600 text-white shadow-xs'
-                    : 'bg-stone-100 dark:bg-[#11222D] text-stone-600 dark:text-stone-400 border border-stone-200 dark:border-white/10'
+                    : 'bg-teal-50 dark:bg-teal-950/60 text-stone-600 dark:text-stone-400 border border-teal-200/70 dark:border-teal-500/20'
                 }`}
               >
                 {filter}
@@ -475,13 +288,13 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
           </div>
 
           {filteredConversations.length === 0 ? (
-            <div className="p-8 text-center rounded-3xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/10 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-400 flex items-center justify-center mx-auto text-xl">
+            <div className="p-6 text-center space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-200/60 dark:border-teal-500/25 flex items-center justify-center mx-auto text-xl">
                 💬
               </div>
               <div className="space-y-1">
                 <p className="text-sm font-bold text-stone-900 dark:text-white">
-                  No {historyFilter !== 'all' ? historyFilter : ''} conversations found
+                  No {historyFilter} conversations found
                 </p>
                 <p className="text-xs text-stone-500 dark:text-stone-400">
                   Start a scenario or general chat above to begin your persistent conversation
@@ -504,7 +317,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                 return (
                   <div
                     key={convo.id}
-                    className="p-3.5 rounded-3xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/10 hover:border-teal-500/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs"
+                    className="p-3 rounded-2xl bg-white/80 dark:bg-white/5 border border-teal-200/70 dark:border-teal-500/20 hover:border-teal-400 dark:hover:border-teal-400/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3"
                   >
                     <div
                       onClick={() => {
@@ -524,7 +337,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                             {convo.title}
                           </h4>
                           {isArchived && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-stone-500/20 text-stone-400">
+                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-teal-500/15 text-stone-400">
                               Archived
                             </span>
                           )}
@@ -560,7 +373,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                           setRenamingConvo({ id: convo.id, currentTitle: convo.title });
                           setRenameInput(convo.title);
                         }}
-                        className="p-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/10 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-xl hover:bg-teal-50 dark:hover:bg-teal-500/15 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white cursor-pointer"
                         title="Rename conversation"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -571,7 +384,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                           sounds.playTap();
                           onArchiveConversation(convo.id, !isArchived);
                         }}
-                        className="p-1.5 rounded-xl hover:bg-stone-100 dark:hover:bg-white/10 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-xl hover:bg-teal-50 dark:hover:bg-teal-500/15 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white cursor-pointer"
                         title={isArchived ? 'Restore conversation' : 'Archive conversation'}
                       >
                         {isArchived ? (
@@ -605,7 +418,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       {/* ======================================================================= */}
       {renamingConvo && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/15 p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 p-5 space-y-4 shadow-2xl">
             <h3 className="font-display font-black text-sm text-stone-900 dark:text-white">
               Rename Conversation
             </h3>
@@ -613,14 +426,14 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
               type="text"
               value={renameInput}
               onChange={(e) => setRenameInput(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-black/40 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-teal-500"
+              className="w-full px-3 py-2 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white focus:outline-none focus:border-teal-500"
               placeholder="Conversation title..."
               autoFocus
             />
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 onClick={() => setRenamingConvo(null)}
-                className="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-300 font-bold text-xs cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-stone-700 dark:text-stone-300 font-bold text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -640,7 +453,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       {/* ======================================================================= */}
       {deletingConvoId && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#11222D] border border-rose-500/30 p-5 space-y-3 shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border border-rose-500/30 p-5 space-y-3 shadow-2xl">
             <div className="flex items-center gap-2 text-rose-500 font-bold text-sm">
               <AlertCircle className="w-4 h-4" />
               <span>Delete Conversation?</span>
@@ -652,7 +465,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 onClick={() => setDeletingConvoId(null)}
-                className="px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-white/10 text-stone-700 dark:text-stone-300 font-bold text-xs cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-stone-700 dark:text-stone-300 font-bold text-xs cursor-pointer"
               >
                 Cancel
               </button>
@@ -668,17 +481,6 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       )}
 
       {settingsOpen && <AgentSettingsSheet onClose={() => setSettingsOpen(false)} />}
-
-      {builderOpen && (
-        <CustomBotBuilderModal
-          initialAgent={editingBot}
-          defaultScope="chat"
-          onClose={() => {
-            setBuilderOpen(false);
-            setEditingBot(null);
-          }}
-        />
-      )}
     </div>
   );
 };

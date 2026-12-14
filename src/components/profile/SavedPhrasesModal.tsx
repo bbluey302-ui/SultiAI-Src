@@ -84,11 +84,11 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="saved-phrases-title"
       >
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center">
               <Bookmark className="w-4 h-4" />
@@ -110,7 +110,7 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center"
             aria-label="Close saved phrases"
           >
             <X className="w-4 h-4" />
@@ -120,7 +120,7 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
         <div className="p-4 space-y-3 overflow-y-auto">
           <form
             onSubmit={handleSave}
-            className="space-y-2 p-3 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200/80 dark:border-white/10"
+            className="space-y-2 p-3 rounded-2xl bg-teal-50/70 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-500/20"
           >
             <div className="text-[11px] font-bold text-stone-700 dark:text-stone-300">
               Add a phrase
@@ -130,7 +130,7 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
               onChange={(e) => setPhrase(e.target.value)}
               placeholder="e.g. Tagpila ang mangga?"
               maxLength={500}
-              className="w-full bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 text-xs px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full bg-white dark:bg-teal-950/60 text-stone-900 dark:text-white placeholder:text-stone-400 text-xs px-3 py-2.5 rounded-xl border border-teal-200/70 dark:border-teal-500/20 focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
             <div className="grid grid-cols-[1fr_auto] gap-2">
               <input
@@ -138,12 +138,12 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
                 onChange={(e) => setTranslation(e.target.value)}
                 placeholder="English meaning (optional)"
                 maxLength={500}
-                className="w-full bg-white dark:bg-stone-800 text-stone-900 dark:text-white placeholder:text-stone-400 text-xs px-3 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="w-full bg-white dark:bg-teal-950/60 text-stone-900 dark:text-white placeholder:text-stone-400 text-xs px-3 py-2.5 rounded-xl border border-teal-200/70 dark:border-teal-500/20 focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as ContentLanguage)}
-                className="bg-white dark:bg-stone-800 text-stone-900 dark:text-white text-xs px-2 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 font-bold"
+                className="bg-white dark:bg-teal-950/60 text-stone-900 dark:text-white text-xs px-2 py-2.5 rounded-xl border border-teal-200/70 dark:border-teal-500/20 font-bold"
               >
                 <option value="cebuano">Bisaya</option>
                 <option value="filipino">Filipino</option>
@@ -183,7 +183,7 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
               {phrases.map((item) => (
                 <div
                   key={item.id}
-                  className="p-3 rounded-2xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-stone-900/40 space-y-1"
+                  className="p-3 rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-white dark:bg-teal-950/40 space-y-1"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">

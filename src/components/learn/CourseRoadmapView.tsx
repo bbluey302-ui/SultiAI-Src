@@ -149,16 +149,16 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-300 pb-12">
       {/* 1. TOP NAVIGATION & BACK BUTTON */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between px-4 min-[360px]:px-5">
         <button
           onClick={() => {
             sounds.playTap();
             onBackToDashboard();
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white px-3 py-1.5 rounded-xl bg-white dark:bg-[#11222D] border border-stone-200 dark:border-white/10 shadow-2xs transition-all active:scale-95 cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white px-3 py-1.5 rounded-xl bg-white dark:bg-[#1B3242] border border-stone-200 dark:border-white/15 shadow-2xs transition-all active:scale-95 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Curriculum Hub</span>
+          <span>Back to Topics</span>
         </button>
 
         <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/80 px-2.5 py-1 rounded-full border border-teal-200/60 dark:border-teal-500/30">
@@ -167,7 +167,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
       </div>
 
       {/* 2. COURSE HERO OVERVIEW */}
-      <div className="bg-white dark:bg-[#11222D] rounded-3xl p-5 border border-stone-200/90 dark:border-white/10 shadow-xs space-y-3 relative overflow-hidden">
+      <div className="bg-white dark:bg-[#1B3242] rounded-3xl p-5 border border-stone-200/90 dark:border-white/15 shadow-xs space-y-3 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-36 h-36 bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="space-y-1 relative z-10">
@@ -194,7 +194,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
               {course.progressPercent}% Complete
             </span>
           </div>
-          <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 p-0.5 overflow-hidden border border-stone-200/50 dark:border-white/10 shadow-inner">
+          <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-2.5 p-0.5 overflow-hidden border border-stone-200/50 dark:border-white/15 shadow-inner">
             <div
               className="bg-gradient-to-r from-teal-500 to-teal-400 h-full rounded-full transition-all duration-700"
               style={{ width: `${course.progressPercent}%` }}
@@ -205,7 +205,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
 
       {/* 3. THE VISUAL ROADMAP JOURNEY (PATHWAY) */}
       <div className="space-y-3">
-        <div className="flex items-center justify-between text-xs px-1">
+        <div className="flex items-center justify-between text-xs px-4 min-[360px]:px-5">
           <span className="font-display font-black uppercase tracking-wider text-stone-500 dark:text-stone-400 text-[11px]">
             Your Roadmap Journey
           </span>
@@ -214,7 +214,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
 
         {/* Start Marker */}
         <div className="flex items-center justify-center">
-          <span className="px-3 py-1 rounded-full text-[10px] font-mono font-black uppercase tracking-widest bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-300 dark:border-white/10 shadow-2xs">
+          <span className="px-3 py-1 rounded-full text-[10px] font-mono font-black uppercase tracking-widest bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border border-stone-300 dark:border-white/15 shadow-2xs">
             🏁 START
           </span>
         </div>
@@ -250,9 +250,9 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                   }}
                   className={`w-full rounded-3xl p-4.5 border transition-all select-none ${
                     isCurrent
-                      ? 'bg-white dark:bg-[#11222D] border-teal-500 dark:border-teal-400 shadow-md ring-2 ring-teal-500/20'
+                      ? 'bg-white dark:bg-[#1B3242] border-teal-500 dark:border-teal-400 shadow-md ring-2 ring-teal-500/20'
                       : isCompleted
-                        ? 'bg-white dark:bg-[#11222D] border-emerald-300 dark:border-emerald-600/40 shadow-xs'
+                        ? 'bg-white dark:bg-[#1B3242] border-emerald-300 dark:border-emerald-600/40 shadow-xs'
                         : 'bg-stone-50/70 dark:bg-stone-900/40 border-stone-200 dark:border-stone-800/80 opacity-70'
                   } ${!isLocked ? 'cursor-pointer hover:shadow-sm' : 'cursor-not-allowed'}`}
                 >
@@ -325,7 +325,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
 
                   {/* EXPANDED LESSONS & SULTI ACTIVITIES */}
                   {isExpanded && !isLocked && (
-                    <div className="mt-3.5 pt-3 border-t border-stone-100 dark:border-white/10 space-y-2.5 animate-in fade-in">
+                    <div className="mt-3.5 pt-3 border-t border-stone-100 dark:border-white/15 space-y-2.5 animate-in fade-in">
                       <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-400">
                         Module Lessons & Practice:
                       </div>
@@ -334,7 +334,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                         {stepLessons.map((les) => (
                           <div
                             key={les.id}
-                            className="p-3 bg-stone-50 dark:bg-[#152B37] rounded-2xl border border-stone-200/80 dark:border-white/10 flex items-center justify-between gap-2.5"
+                            className="p-3 bg-stone-50 dark:bg-[#1E3A4C] rounded-2xl border border-stone-200/80 dark:border-white/15 flex items-center justify-between gap-2.5"
                           >
                             <div className="min-w-0 space-y-0.5">
                               <div className="flex items-center gap-1.5">
@@ -399,7 +399,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
 
                   {/* SPECIAL ASSESSMENT / CERTIFICATE ACTION */}
                   {step.isCertificate && (
-                    <div className="mt-3 pt-3 border-t border-stone-100 dark:border-white/10">
+                    <div className="mt-3 pt-3 border-t border-stone-100 dark:border-white/15">
                       {course.languageCategory === 'cebuano' &&
                       Boolean(certificate?.eligible || certificate?.code) ? (
                         <button

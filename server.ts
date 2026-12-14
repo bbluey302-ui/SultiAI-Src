@@ -1288,6 +1288,39 @@ app.post('/api/sulti/tokens/request', async (req: Request, res: Response) => {
   }
 });
 
+// Feature interest signals — lets learners opt in to upcoming features
+// (e.g. booking real human tutors) so the developer/admin sees real demand.
+// Persisted as an audit event, which the Admin Console Audit Log surfaces.
+app.post('/api/sulti/feature-interest', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  const { feature, dialect, message } = req.body || {};
+  if (feature !== 'tutor_booking') {
+    return res.status(400).json({ error: 'Unsupported feature interest', code: 'INVALID_INPUT' });
+  }
+
+  const cleanMessage = typeof message === 'string' ? message.trim().slice(0, 500) : '';
+  const cleanDialect = typeof dialect === 'string' ? dialect.trim().slice(0, 60) : '';
+
+  logAuditEvent({
+    eventType: 'FEATURE_INTEREST_SUBMITTED',
+    category: 'LEARNING_ACTIVITY',
+    actor: identity.userId,
+    actorRole: 'Learner',
+    description: `Learner expressed interest in booking real human tutors${cleanDialect ? ` (${cleanDialect})` : ''}.`,
+    severity: 'INFO',
+    metadata: {
+      feature: 'tutor_booking',
+      dialect: cleanDialect || null,
+      message: cleanMessage || null,
+      email: identity.email ?? null,
+    },
+  });
+
+  return res.json({ success: true });
+});
+
 // BERT / NLP analysis endpoint
 //
 // Requires a verified learner, rate limits, and caps the text length. `remote`

@@ -1,35 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Flame,
-  ShieldCheck,
-  Gem,
-  Volume2,
-  Globe,
-  ChevronRight,
-  Award,
-  Sun,
-  Moon,
-  Sparkles,
-  Sliders,
-  Bell,
-  LogIn,
-} from 'lucide-react';
-import { TargetDialect, NotificationCategory } from '../types';
+import { Volume2, LogIn } from 'lucide-react';
+import { TargetDialect } from '../types';
 import { sounds } from '../utils/soundEffects';
 import { speakBisaya } from '../utils/audio';
 import { ASSETS } from '../assets/images';
-import { useTheme } from '../context/ThemeContext';
-import {
-  getStoredNotifications,
-  markNotificationAsRead,
-  markAllNotificationsAsRead,
-  deleteNotification,
-  clearAllNotifications,
-  resetToDefaultNotifications,
-  addNotification,
-  subscribeNotifications,
-} from '../utils/notificationService';
-import { NotificationModal } from './NotificationModal';
 import { UserAvatar } from './shared/UserAvatar';
 
 interface TopHeaderProps {
@@ -54,9 +28,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   xp,
   gems = 285,
   hearts = 5,
-  dialect,
-  onOpenDialectModal,
-  onOpenAuditModal,
   userName = 'Learner',
   userAvatar,
   showHeroGreeting = true,
@@ -64,19 +35,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onOpenLogin,
   isLoggedIn = true,
 }) => {
-  const { themeMode, setThemeMode, isDark, toggleTheme } = useTheme();
   const [isPlayingGreeting, setIsPlayingGreeting] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState(getStoredNotifications);
-
-  useEffect(() => {
-    const unsubscribe = subscribeNotifications((updated) => {
-      setNotifications([...updated]);
-    });
-    return unsubscribe;
-  }, []);
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const [activeLang, setActiveLang] = useState<'cebuano' | 'filipino' | 'english'>('cebuano');
 
@@ -153,48 +112,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   const greeting = getGreeting();
 
+  // English time-based greeting shown in the hero band
+  const displayName = userName.split(' ')[0] || 'Learner';
+  const displayHour = new Date().getHours();
+  const displayGreeting = {
+    text: `${
+      displayHour < 12 ? 'Good morning' : displayHour < 18 ? 'Good afternoon' : 'Good evening'
+    }, ${displayName}!`,
+  };
+
   const handlePlayAudio = async () => {
     setIsPlayingGreeting(true);
     sounds.playTap();
     await speakBisaya(greeting.text.replace('👋', ''));
     setIsPlayingGreeting(false);
-  };
-
-  const handleAddTestNotification = (category: NotificationCategory) => {
-    if (category === 'achievement') {
-      addNotification({
-        category: 'achievement',
-        title: '🎉 New Achievement: Quick Practice Master',
-        titleBisaya: 'Nakuha ang Pasidungog sa Pagsulti!',
-        message:
-          'Completed a rapid Bisaya conversation drill with 95% pronunciation clarity. +40 XP earned!',
-        iconType: 'trophy',
-        actionLabel: 'View Progress',
-        actionType: 'profile',
-      });
-    } else if (category === 'admin') {
-      addNotification({
-        category: 'admin',
-        title: '📢 Admin Notice: Mindanao Lexicon Updated',
-        titleBisaya: 'Bag-ong Bokabularyo gikan sa Admin',
-        message:
-          'New regional idioms from Davao and Bukidnon are now active in the phrasebook and Sulti AI prompts.',
-        iconType: 'sliders',
-        actionLabel: 'Learn Phrases',
-        actionType: 'learn',
-      });
-    } else {
-      addNotification({
-        category: 'security',
-        title: '🛡️ Security Check: Cloud Session Verified',
-        titleBisaya: 'Gipamatud-an ang Session Security',
-        message:
-          'Supabase TLS 1.3 handshake verified. Audio recording buffers safely cleaned from memory.',
-        iconType: 'shield',
-        actionLabel: 'View Audit',
-        actionType: 'audit',
-      });
-    }
   };
 
   return (
@@ -210,11 +141,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             type="button"
             onClick={() => {
               sounds.playTap();
-              onOpenAuditModal();
+              onNavigateAction?.('home');
             }}
-            aria-label="Open SultiAI project blueprint"
+            aria-label="SultiAI Language Hub — go to Home"
             className="press group flex min-h-11 min-w-0 shrink-0 cursor-pointer select-none items-center gap-2 text-left"
-            title="SultiAI Language Companion · Tap for Project Blueprint"
           >
             <div className="relative shrink-0">
               <div className="w-8 h-8 rounded-xl overflow-hidden border border-brand/30 bg-brand-soft shadow-xs flex items-center justify-center group-hover:border-brand transition-colors">
@@ -232,180 +162,75 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             </div>
           </button>
 
-          {/* Unified status controls: one quiet pill, three 44px targets */}
-          <div className="flex shrink-0 items-center gap-2.5 rounded-full border border-line bg-surface p-1 shadow-[var(--shadow-1)]">
-            {/* Notification Center Bell Action with Unread Dot */}
-            <button
-              onClick={() => {
-                sounds.playTap();
-                setShowNotifications(true);
-              }}
-              className="press relative flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-elevated hover:text-brand"
-              title={`Notifications (${unreadCount} unread). Tap to open.`}
-              aria-label={`Open notifications, ${unreadCount} unread`}
-            >
-              <Bell className="h-[18px] w-[18px]" />
-              {unreadCount > 0 && (
-                <span
-                  className="absolute right-2 top-2 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-surface"
-                  aria-hidden
-                />
-              )}
-            </button>
-
-            {/* Quick Theme Switcher */}
-            <button
-              onClick={() => {
-                sounds.playTap();
-                toggleTheme();
-              }}
-              className="press flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-elevated"
-              title={`Currently in ${isDark ? 'Dark' : 'Light'} Mode. Tap to toggle.`}
-              aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-            >
-              {isDark ? (
-                <Sun className="h-[18px] w-[18px] text-amber-400" />
-              ) : (
-                <Moon className="h-[18px] w-[18px] text-ink" />
-              )}
-            </button>
-
-            {/* User Account / Login Button */}
-            <button
-              onClick={() => {
-                sounds.playTap();
-                if (onOpenLogin) {
-                  onOpenLogin();
-                } else if (onNavigateAction) {
-                  onNavigateAction('profile');
-                }
-              }}
-              className="press flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-line"
-              title={
-                isLoggedIn
-                  ? `Account: ${userName}. Tap to view profile or switch account.`
-                  : 'Sign In to SultiAI'
+          {/* User Account / Login Button */}
+          <button
+            onClick={() => {
+              sounds.playTap();
+              if (onOpenLogin) {
+                onOpenLogin();
+              } else if (onNavigateAction) {
+                onNavigateAction('profile');
               }
-              aria-label={isLoggedIn ? `Open profile for ${userName}` : 'Sign in to SultiAI'}
-            >
-              <UserAvatar
-                src={userAvatar}
-                name={userName}
-                alt=""
-                className="h-full w-full"
-                fallbackClassName="text-base"
-                loading="eager"
-                fallback={isLoggedIn ? undefined : <LogIn className="h-4 w-4 text-brand" />}
-              />
-            </button>
-          </div>
+            }}
+            className="press flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-line transition-shadow hover:ring-brand/40"
+            title={
+              isLoggedIn
+                ? `Account: ${userName}. Tap to view profile or switch account.`
+                : 'Sign In to SultiAI'
+            }
+            aria-label={isLoggedIn ? `Open profile for ${userName}` : 'Sign in to SultiAI'}
+          >
+            <UserAvatar
+              src={userAvatar}
+              name={userName}
+              alt=""
+              className="h-full w-full"
+              fallbackClassName="text-base"
+              loading="eager"
+              fallback={isLoggedIn ? undefined : <LogIn className="h-4 w-4 text-brand" />}
+            />
+          </button>
         </div>
       </header>
 
-      {/* ROW 2: UNIFIED HERO GREETING & INTEGRATED LEARNER STATUS SECTION */}
+      {/* ROW 2: HERO GREETING BAND (same design as the Sulti AI Hub header) */}
       {showHeroGreeting && (
-        <div className="w-full max-w-md mx-auto px-3 sm:px-4 pt-3 pb-1">
-          <div className="relative rounded-2xl sm:rounded-3xl p-3.5 sm:p-4.5 bg-white dark:bg-[#132532] border border-stone-200 dark:border-white/15 shadow-sm overflow-hidden transition-all animate-in fade-in slide-in-from-top-1 duration-300">
-            {/* Subtle background ambient warmth */}
-            <div className="absolute top-0 right-0 w-36 h-36 bg-teal-500/5 dark:bg-teal-500/10 rounded-full blur-2xl pointer-events-none" />
+        <header className="hero-surface relative w-full overflow-hidden border-b border-line/70 animate-in fade-in slide-in-from-top-1 duration-300">
+          {/* Ambient light blobs — matches SultiGreetingHeader */}
+          <div
+            className="pointer-events-none absolute -left-16 -top-20 h-52 w-52 rounded-full bg-brand/10 blur-3xl"
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute -right-10 -top-14 h-40 w-40 rounded-full bg-cyan-400/10 blur-3xl"
+            aria-hidden
+          />
 
-            {/* Main Greeting Row: Typography + Audio Pronunciation button */}
-            <div className="flex items-start justify-between gap-2.5 relative z-10">
-              <div className="space-y-1 min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400 animate-pulse shrink-0" />
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[9.5px] font-mono font-black uppercase tracking-wider bg-teal-50 dark:bg-teal-950/80 text-teal-900 dark:text-teal-200 border border-teal-200 dark:border-teal-800 shrink-0">
-                    {activeLang === 'filipino'
-                      ? '🇵🇭 Filipino Journey'
-                      : activeLang === 'english'
-                        ? '🌎 English Journey'
-                        : '🇵🇭 Bisaya Journey'}
-                  </span>
-                </div>
-                <h1 className="font-display font-black text-lg sm:text-xl text-stone-950 dark:text-white tracking-tight leading-snug break-words">
-                  {greeting.text}
+          <div className="sulti-container relative z-10 pb-4 pt-3.5">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h1 className="break-words text-[24px] font-extrabold leading-[1.15] tracking-tight text-ink min-[360px]:text-[26px]">
+                  {displayGreeting.text}
                 </h1>
-                <p className="text-xs sm:text-[13px] text-stone-750 dark:text-stone-200 font-medium leading-relaxed">
-                  {greeting.subtext}
+                <p className="mt-1 text-[13px] font-medium leading-snug text-muted">
+                  Speak Bisaya &amp; Filipino like a local.
                 </p>
               </div>
 
+              {/* Speaker button — pronounces the greeting out loud */}
               <button
+                type="button"
                 onClick={handlePlayAudio}
-                className="p-2 sm:p-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-900 dark:text-stone-100 hover:text-teal-700 dark:hover:text-teal-300 border border-stone-300 dark:border-stone-700 shadow-2xs active:scale-95 transition-all cursor-pointer shrink-0 mt-0.5"
                 title="Paminawa ang Bisaya nga pagtimbaya (Listen to native pronunciation)"
+                aria-label="Play spoken greeting"
+                className="press mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand shadow-[var(--shadow-1)] transition-all hover:bg-brand/20 active:scale-[0.98] cursor-pointer"
               >
-                <Volume2
-                  className={`w-4 h-4 ${isPlayingGreeting ? 'animate-pulse text-teal-600 dark:text-teal-400' : ''}`}
-                />
+                <Volume2 className={`h-5 w-5 ${isPlayingGreeting ? 'animate-pulse' : ''}`} />
               </button>
-            </div>
-
-            {/* INTEGRATED SECONDARY LEARNER STATUS ROW (Target Dialect & Level 3) */}
-            <div className="mt-3 pt-2.5 border-t border-stone-200 dark:border-white/15 flex flex-wrap items-center justify-between gap-2 relative z-10">
-              {/* Target Dialect Area */}
-              <button
-                onClick={() => {
-                  sounds.playTap();
-                  onOpenDialectModal();
-                }}
-                className="flex items-center gap-2 text-left group cursor-pointer active:scale-[0.98] transition-transform min-w-0"
-                title="Switch target dialect (Davao Bisaya, Standard Cebuano, Hiligaynon)"
-              >
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-100 dark:bg-teal-950 border border-teal-300 dark:border-teal-500/40 text-teal-900 dark:text-teal-200 flex items-center justify-center shrink-0 group-hover:bg-teal-200 dark:group-hover:bg-teal-900 transition-colors">
-                  <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-800 dark:text-teal-300" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[9.5px] font-mono font-black tracking-wider uppercase text-teal-950 dark:text-teal-300 leading-none">
-                    TARGET DIALECT
-                  </div>
-                  <div className="flex items-center gap-1 mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                    <span className="text-xs sm:text-sm font-black text-stone-950 dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors truncate max-w-[120px] sm:max-w-none">
-                      {dialect === 'davao_bisaya' ? 'Davao Bisaya' : 'Standard Cebuano'}
-                    </span>
-                    <ChevronRight className="w-3.5 h-3.5 text-stone-500 dark:text-stone-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
-                  </div>
-                </div>
-              </button>
-
-              {/* Level Status Area */}
-              <div className="text-right shrink-0">
-                <div className="text-[9.5px] font-mono font-black tracking-wider uppercase text-stone-700 dark:text-stone-300 leading-none">
-                  LEVEL
-                </div>
-                <div className="flex items-center justify-end gap-1 mt-0.5">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-stone-100 dark:bg-stone-800 border border-stone-300 dark:border-stone-700 text-stone-950 dark:text-white text-[11px] sm:text-xs font-black font-mono shadow-2xs">
-                    <Award className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 shrink-0" />
-                    <span>Level 3</span>
-                  </span>
-                </div>
-              </div>
             </div>
           </div>
-        </div>
+        </header>
       )}
-      {/* Notification Center Modal */}
-      <NotificationModal
-        isOpen={showNotifications}
-        onClose={() => setShowNotifications(false)}
-        notifications={notifications}
-        onMarkAsRead={markNotificationAsRead}
-        onMarkAllAsRead={markAllNotificationsAsRead}
-        onDeleteNotification={deleteNotification}
-        onClearAll={clearAllNotifications}
-        onResetDefaults={resetToDefaultNotifications}
-        onAddTestNotification={handleAddTestNotification}
-        onNavigateAction={(actionType) => {
-          if (actionType === 'audit') {
-            onOpenAuditModal();
-          } else if (actionType === 'dialect') {
-            onOpenDialectModal();
-          } else if (onNavigateAction) {
-            onNavigateAction(actionType);
-          }
-        }}
-      />
     </>
   );
 };

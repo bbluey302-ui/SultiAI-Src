@@ -108,9 +108,9 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#11222D] rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
+      <div className="bg-white dark:bg-[#1B3242] rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-stone-100 dark:border-white/10 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
+        <div className="px-5 py-4 border-b border-stone-100 dark:border-white/15 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-teal-600 text-white font-black flex items-center justify-center font-display text-sm shrink-0 shadow-xs">
               {tutor.avatarInitials}
@@ -163,7 +163,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
               </div>
 
               {/* Booking receipt with clear fee breakdown */}
-              <div className="p-4 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-white/10 text-left space-y-2">
+              <div className="p-4 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200 dark:border-white/15 text-left space-y-2">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-stone-500 dark:text-stone-400">Gipili nga Hilisgutan:</span>
                   <span className="font-bold text-stone-800 dark:text-stone-200">{topic}</span>
@@ -181,7 +181,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-stone-200 dark:border-white/10 space-y-1 text-[11px]">
+                <div className="pt-2 border-t border-stone-200 dark:border-white/15 space-y-1 text-[11px]">
                   <div className="flex justify-between text-stone-500">
                     <span>Tutor Payout ({sessionDuration}m):</span>
                     <span>₱{baseTutorFee}</span>
@@ -231,7 +231,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
           ) : (
             <form onSubmit={handleSendBooking} className="space-y-4">
               {/* Value proposition banner */}
-              <div className="p-3 bg-teal-50/80 dark:bg-teal-950/40 rounded-2xl border border-teal-200/80 dark:border-teal-700/30 flex items-start gap-2.5">
+              <div className="p-3 bg-teal-50/80 dark:bg-teal-950/60 rounded-2xl border border-teal-200/80 dark:border-teal-700/30 flex items-start gap-2.5">
                 <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
                 <p className="text-[11px] text-teal-900 dark:text-teal-200 leading-relaxed">
                   <strong>Integrated SultiAI Learning:</strong> Ang mga tips, koreksyon, ug
@@ -257,7 +257,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                       className={`w-full p-2.5 rounded-xl text-left border transition-all cursor-pointer text-xs flex items-center justify-between ${
                         topic === t
                           ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-500 font-bold text-teal-900 dark:text-teal-200 shadow-2xs'
-                          : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10 hover:bg-stone-100'
+                          : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/15 hover:bg-stone-100'
                       }`}
                     >
                       <span>{t}</span>
@@ -288,7 +288,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                       className={`p-2 rounded-xl text-center border text-[11px] font-bold cursor-pointer transition-all ${
                         sessionDuration === dur.mins
                           ? 'bg-stone-900 text-white dark:bg-white dark:text-stone-900 border-stone-900'
-                          : 'bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/10'
+                          : 'bg-stone-50 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/15'
                       }`}
                     >
                       {dur.label}
@@ -309,7 +309,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                     value={preferredTime}
                     onChange={(e) => setPreferredTime(e.target.value)}
                     placeholder="e.g. Saturday afternoon, Weekday 7:00 PM"
-                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white placeholder-stone-400 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    className="w-full pl-8 pr-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white placeholder-stone-400 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-teal-500"
                   />
                 </div>
               </div>
@@ -325,7 +325,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                     required
                     value={learnerName}
                     onChange={(e) => setLearnerName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white text-xs font-medium"
                   />
                 </div>
 
@@ -338,7 +338,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                     value={learnerContact}
                     onChange={(e) => setLearnerContact(e.target.value)}
                     placeholder="e.g. genesis@example.com"
-                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white text-xs font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white text-xs font-medium"
                   />
                 </div>
               </div>
@@ -353,12 +353,12 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="e.g. Gusto ko mag-practice og palengke phrases ug pangayo og discount..."
-                  className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 text-stone-900 dark:text-white placeholder-stone-400 text-xs font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/15 text-stone-900 dark:text-white placeholder-stone-400 text-xs font-medium"
                 />
               </div>
 
               {/* Pricing Breakdown & Monetization Card */}
-              <div className="p-3.5 bg-stone-50 dark:bg-stone-800/70 rounded-2xl border border-stone-200 dark:border-white/10 space-y-2">
+              <div className="p-3.5 bg-stone-50 dark:bg-stone-800/70 rounded-2xl border border-stone-200 dark:border-white/15 space-y-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block">
                   Transparent Session Price Breakdown
                 </span>
@@ -381,7 +381,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                     ₱{platformFee}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-stone-200/80 dark:border-white/10 flex justify-between items-center text-xs font-bold">
+                <div className="pt-2 border-t border-stone-200/80 dark:border-white/15 flex justify-between items-center text-xs font-bold">
                   <span className="text-stone-900 dark:text-white">Total Amount:</span>
                   <span className="font-mono font-black text-sm text-teal-600 dark:text-teal-400">
                     ₱{totalSessionCost}
@@ -397,7 +397,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                     sounds.playTap();
                     onClose();
                   }}
-                  className="px-4 py-2.5 rounded-xl border border-stone-200 dark:border-white/10 font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 cursor-pointer text-xs"
+                  className="px-4 py-2.5 rounded-xl border border-stone-200 dark:border-white/15 font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 cursor-pointer text-xs"
                 >
                   I-kansela
                 </button>

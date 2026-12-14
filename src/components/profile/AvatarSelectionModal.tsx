@@ -107,12 +107,12 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="avatar-picker-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <Sparkles className="w-4 h-4" />
@@ -134,7 +134,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -142,7 +142,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
         </div>
 
         {/* Selected Preview Hero */}
-        <div className="p-4 bg-gradient-to-b from-teal-50/40 to-transparent dark:from-teal-950/20 dark:to-transparent flex items-center gap-4 border-b border-stone-100 dark:border-white/5">
+        <div className="p-4 bg-gradient-to-b from-teal-50/40 to-transparent dark:from-teal-950/20 dark:to-transparent flex items-center gap-4 border-b border-teal-100 dark:border-teal-500/15">
           <div className="relative">
             {selectedUrl ? (
               <UserAvatar
@@ -154,11 +154,11 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
                 fallbackClassName="text-xl"
               />
             ) : (
-              <div className="w-16 h-16 rounded-full bg-stone-100 dark:bg-stone-800 border-4 border-teal-500 shadow-md flex items-center justify-center text-stone-400">
+              <div className="w-16 h-16 rounded-full bg-teal-50 dark:bg-teal-950/60 border-4 border-teal-500 shadow-md flex items-center justify-center text-stone-400">
                 <ImagePlus className="w-6 h-6" />
               </div>
             )}
-            <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] border-2 border-white dark:border-[#11222D]">
+            <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] border-2 border-white dark:border-[#1B3242]">
               ✓
             </span>
           </div>
@@ -213,7 +213,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
                 JPG, PNG, WEBP or GIF · up to 10 MB
               </span>
             </span>
-            <span className="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-white dark:bg-stone-800 border border-teal-500/30 text-teal-700 dark:text-teal-300">
+            <span className="shrink-0 text-[10px] font-bold px-2 py-1 rounded-lg bg-white dark:bg-teal-950/60 border border-teal-500/30 text-teal-700 dark:text-teal-300">
               Browse
             </span>
           </button>
@@ -242,7 +242,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
                 className={`p-2.5 rounded-2xl border text-center transition-all flex flex-col items-center gap-2 cursor-pointer relative group ${
                   isSelected
                     ? 'bg-teal-50/80 dark:bg-teal-950/60 border-teal-500 shadow-md ring-2 ring-teal-500/30 scale-[1.02]'
-                    : 'bg-white dark:bg-stone-800/60 border-stone-200 dark:border-white/10 hover:border-teal-400/60'
+                    : 'bg-white dark:bg-teal-500/20 border-teal-200/70 dark:border-teal-500/20 hover:border-teal-400/60'
                 }`}
               >
                 <div className="relative">
@@ -250,7 +250,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
                     src={avatar.url}
                     name={avatar.name}
                     alt={avatar.name}
-                    className="w-14 h-14 rounded-full border-2 border-stone-200 dark:border-white/10 group-hover:scale-105 transition-transform"
+                    className="w-14 h-14 rounded-full border-2 border-teal-200/70 dark:border-teal-500/20 group-hover:scale-105 transition-transform"
                     fallbackClassName="text-base"
                   />
                   {isSelected && (
@@ -273,7 +273,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <span className="text-[10px] text-stone-400">
             {SULTI_AVATARS.length} official avatars + your own photo
           </span>
@@ -284,7 +284,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
                 onClose();
               }}
               disabled={saving}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer disabled:opacity-60"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/50 transition-colors cursor-pointer disabled:opacity-60"
             >
               Cancel
             </button>

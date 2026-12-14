@@ -349,7 +349,7 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
         {/* TAB: 13 GAMIFIED MODULES MATRIX */}
         {modalTab === 'gamification' && (
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
-            <div className="p-3 bg-teal-950/40 border border-teal-800/60 rounded-2xl space-y-1">
+            <div className="p-3 bg-teal-950/60 border border-teal-800/60 rounded-2xl space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-xs text-teal-300">
                 <Sparkles className="w-3.5 h-3.5 text-teal-400" />
                 <span>13 Purpose-Driven Learning Modules & Gamification Matrix</span>
@@ -486,7 +486,7 @@ export const CapstoneAuditModal: React.FC<CapstoneAuditModalProps> = ({ onClose 
         {modalTab === 'ph_data' && (
           <div className="flex-1 overflow-y-auto p-4 space-y-3.5">
             {/* Header Banner */}
-            <div className="p-3 bg-gradient-to-br from-teal-950/40 via-stone-950 to-stone-900 rounded-2xl border border-teal-500/30 space-y-1">
+            <div className="p-3 bg-gradient-to-br from-teal-950/60 via-stone-950 to-stone-900 rounded-2xl border border-teal-500/30 space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-lg">🇵🇭</span>
                 <span className="font-bold text-xs text-white">

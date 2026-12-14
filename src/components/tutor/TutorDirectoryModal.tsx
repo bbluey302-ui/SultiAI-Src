@@ -91,9 +91,9 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-stone-900/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-[#f8f9fa] dark:bg-[#0f1d27] rounded-3xl w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/10 overflow-hidden">
+      <div className="bg-[#f8f9fa] dark:bg-[#0f1d27] rounded-3xl w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden">
         {/* Top Header */}
-        <div className="px-5 py-4 bg-white dark:bg-[#11222D] border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between shrink-0">
+        <div className="px-5 py-4 bg-white dark:bg-[#1B3242] border-b border-stone-200/80 dark:border-white/15 flex items-center justify-between shrink-0">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xl">👨‍🏫</span>
@@ -125,7 +125,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
         </div>
 
         {/* Filter & Search Bar */}
-        <div className="px-5 py-3 bg-white/80 dark:bg-[#11222D]/80 backdrop-blur-sm border-b border-stone-200/80 dark:border-white/10 space-y-2.5 shrink-0">
+        <div className="px-5 py-3 bg-white/80 dark:bg-[#1B3242]/80 backdrop-blur-sm border-b border-stone-200/80 dark:border-white/15 space-y-2.5 shrink-0">
           {/* Language Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-xs">
             <button
@@ -230,7 +230,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
           )}
 
           {/* Banner: Transparent Dual-Option Guide */}
-          <div className="p-3.5 bg-gradient-to-r from-blue-50 via-teal-50/40 to-white dark:from-[#132735] dark:via-[#11222D] dark:to-[#0f1d27] rounded-2xl border border-blue-200/80 dark:border-blue-500/20 flex items-start justify-between gap-3 shadow-2xs">
+          <div className="p-3.5 bg-gradient-to-r from-blue-50 via-teal-50/40 to-white dark:from-[#132735] dark:via-[#1B3242] dark:to-[#0f1d27] rounded-2xl border border-blue-200/80 dark:border-blue-500/20 flex items-start justify-between gap-3 shadow-2xs">
             <div className="flex items-start gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
                 <BookOpen className="w-4 h-4 text-white" />
@@ -260,7 +260,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
 
           {/* List of Tutors */}
           {filteredTutors.length === 0 ? (
-            <div className="p-8 text-center space-y-2 bg-white dark:bg-[#11222D] rounded-2xl border border-stone-200 dark:border-white/10">
+            <div className="p-8 text-center space-y-2 bg-white dark:bg-[#1B3242] rounded-2xl border border-stone-200 dark:border-white/15">
               <div className="text-3xl">🔍</div>
               <h4 className="font-display font-black text-sm text-stone-900 dark:text-white">
                 Walay aprobado nga tutor nga nakit-an
@@ -286,7 +286,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
               return (
                 <div
                   key={tutor.id}
-                  className="p-4 bg-white dark:bg-[#11222D] rounded-2xl sm:rounded-3xl border border-stone-200/90 dark:border-white/10 shadow-xs hover:shadow-md transition-all space-y-3 relative group"
+                  className="p-4 bg-white dark:bg-[#1B3242] rounded-2xl sm:rounded-3xl border border-stone-200/90 dark:border-white/15 shadow-xs hover:shadow-md transition-all space-y-3 relative group"
                 >
                   {/* Top line: Avatar + Name + Language badge + Hourly Rate */}
                   <div className="flex items-start justify-between gap-3">
@@ -413,7 +413,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
         </div>
 
         {/* Footer: Quick summary & Academic notice */}
-        <div className="px-5 py-3 bg-white dark:bg-[#11222D] border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between text-xs shrink-0">
+        <div className="px-5 py-3 bg-white dark:bg-[#1B3242] border-t border-stone-200/80 dark:border-white/15 flex items-center justify-between text-xs shrink-0">
           <div className="flex items-center gap-2 text-stone-500 dark:text-stone-400 text-[11px]">
             <span>{filteredTutors.length} ka buok approved tutors</span>
             <span>•</span>

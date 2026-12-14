@@ -6,31 +6,31 @@ export type ExperienceAccent = 'brand' | 'cyan' | 'teal';
 
 const ACCENT: Record<
   ExperienceAccent,
-  { tile: string; badge: string; action: string; hoverBorder: string }
+  { tile: string; badge: string; pill: string; hoverBorder: string }
 > = {
   brand: {
     tile: 'border-brand/20 bg-brand/10 text-brand',
     badge: 'border-line bg-elevated/70 text-muted',
-    action: 'text-brand',
-    hoverBorder: 'hover:border-brand/40',
+    pill: 'bg-brand text-on-brand group-hover:bg-brand/90',
+    hoverBorder: 'hover:border-brand/50',
   },
   cyan: {
     tile: 'border-cyan-500/25 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300',
     badge: 'border-line bg-elevated/70 text-muted',
-    action: 'text-cyan-700 dark:text-cyan-300',
+    pill: 'bg-cyan-600 text-white group-hover:bg-cyan-500',
     hoverBorder: 'hover:border-cyan-500/40',
   },
   teal: {
     tile: 'border-teal-500/25 bg-teal-500/10 text-teal-700 dark:text-teal-300',
     badge: 'border-line bg-elevated/70 text-muted',
-    action: 'text-teal-700 dark:text-teal-300',
-    hoverBorder: 'hover:border-teal-500/40',
+    pill: 'bg-teal-700 text-white group-hover:bg-teal-600',
+    hoverBorder: 'hover:border-teal-600/70',
   },
 };
 
 interface FeaturedExperienceCardProps {
   title: string;
-  description: string;
+  description?: string;
   actionLabel: string;
   badge?: string;
   icon: React.ReactNode;
@@ -58,36 +58,34 @@ export const FeaturedExperienceCard: React.FC<FeaturedExperienceCardProps> = ({
       onClick();
     }}
     aria-label={actionLabel}
-    className="featured-card press group flex w-full items-center gap-3.5 p-4 text-left min-[360px]:p-4.5"
+    className="featured-card press group flex w-full items-center gap-2.5 p-3 text-left"
   >
-    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[var(--radius-16)] border border-brand/25 bg-brand/10 text-brand shadow-[var(--shadow-1)]">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-12)] border border-brand/25 bg-brand/10 text-brand shadow-[var(--shadow-1)]">
       {icon}
     </span>
 
     <span className="min-w-0 flex-1">
-      <span className="flex items-center gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
-          Featured mode
+      {badge && (
+        <span className="rounded-full border border-line bg-elevated/70 px-2 py-0.5 text-[10px] font-semibold leading-none text-muted">
+          {badge}
         </span>
-        {badge && (
-          <span className="rounded-full border border-line bg-elevated/70 px-2 py-0.5 text-[10px] font-semibold leading-none text-muted">
-            {badge}
-          </span>
-        )}
-      </span>
-      <span className="mt-1 block truncate text-lg font-extrabold leading-tight tracking-tight text-ink">
+      )}
+      <span className="block text-sm font-extrabold leading-tight tracking-tight text-ink">
         {title}
       </span>
-      <span className="mt-0.5 block truncate text-xs font-medium leading-snug text-muted">
-        {description}
-      </span>
+      {description && (
+        <span className="mt-0.5 block text-xs font-medium leading-snug text-muted">
+          {description}
+        </span>
+      )}
     </span>
 
     <span
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand shadow-[var(--shadow-1)] transition-transform group-hover:scale-105 group-active:scale-95"
+      className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-teal-700 px-2.5 py-1 text-[10px] font-bold text-white shadow-[var(--shadow-1)] transition-all group-hover:bg-teal-600 group-hover:shadow-md"
       aria-hidden
     >
-      <ArrowRight className="h-4.5 w-4.5 transition-transform group-hover:translate-x-0.5" />
+      {actionLabel}
+      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
     </span>
   </button>
 );
@@ -125,7 +123,7 @@ export const ExperienceTile: React.FC<ExperienceTileProps> = ({
         onClick();
       }}
       aria-label={`${title}. ${actionLabel || description}`}
-      className={`surface-card press group flex h-full min-h-[150px] w-full flex-col items-start p-3.5 text-left ${theme.hoverBorder}`}
+      className={`rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-2xs press group flex h-full min-h-[150px] w-full flex-col items-start p-3.5 text-left ${theme.hoverBorder}`}
     >
       <div className="flex w-full items-start justify-between gap-2">
         <span
@@ -150,7 +148,7 @@ export const ExperienceTile: React.FC<ExperienceTileProps> = ({
 
       {actionLabel && (
         <span
-          className={`mt-auto flex items-center gap-1 pt-3 text-[11px] font-bold ${theme.action}`}
+          className={`mt-auto flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors ${theme.pill}`}
         >
           {actionLabel}
           <ArrowRight
@@ -200,13 +198,13 @@ export const ExperienceRow: React.FC<ExperienceRowProps> = ({
         onClick();
       }}
       aria-label={`${title}. ${actionLabel || description}`}
-      className={`surface-card press group flex w-full items-center text-left ${
+      className={`press group flex w-full items-center text-left rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-md ${
         isTool ? 'gap-2.5 p-3' : 'gap-3 p-3.5'
       } ${theme.hoverBorder}`}
     >
       <span
         className={`flex shrink-0 items-center justify-center rounded-[var(--radius-12)] border ${
-          isTool ? 'h-9 w-9 border-line bg-elevated text-muted' : `h-10 w-10 border ${theme.tile}`
+          isTool ? `h-9 w-9 border ${theme.tile}` : `h-10 w-10 border ${theme.tile}`
         }`}
       >
         {icon}
@@ -226,9 +224,16 @@ export const ExperienceRow: React.FC<ExperienceRowProps> = ({
         <span className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted">{description}</span>
       </span>
 
-      {!isTool && actionLabel && (
+      {isTool && actionLabel ? (
         <span
-          className={`hidden shrink-0 items-center gap-1 text-[11px] font-bold sm:flex ${theme.action}`}
+          className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold ${theme.pill}`}
+        >
+          {actionLabel}
+          <ChevronRight className="h-3 w-3" aria-hidden />
+        </span>
+      ) : !isTool && actionLabel ? (
+        <span
+          className={`hidden shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-bold sm:flex ${theme.pill}`}
         >
           {actionLabel}
           <ArrowRight
@@ -236,13 +241,14 @@ export const ExperienceRow: React.FC<ExperienceRowProps> = ({
             aria-hidden
           />
         </span>
+      ) : (
+        <ChevronRight
+          className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
+            isTool ? 'text-muted/60 group-hover:text-ink' : 'text-muted group-hover:text-brand'
+          }`}
+          aria-hidden
+        />
       )}
-      <ChevronRight
-        className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${
-          isTool ? 'text-muted/60 group-hover:text-ink' : 'text-muted group-hover:text-brand'
-        }`}
-        aria-hidden
-      />
     </button>
   );
 };

@@ -206,9 +206,9 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in">
-      <div className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-t-3xl sm:rounded-3xl border border-stone-200 dark:border-white/15 shadow-2xl max-h-[93vh] flex flex-col">
+      <div className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-t-3xl sm:rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl max-h-[93vh] flex flex-col">
         {/* Header */}
-        <div className="p-4 border-b border-stone-200 dark:border-white/10 flex items-start justify-between gap-3">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center text-white"
@@ -231,7 +231,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               onClose();
             }}
             aria-label="Close bot builder"
-            className="shrink-0 w-8 h-8 rounded-full bg-stone-100 dark:bg-white/10 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+            className="shrink-0 w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -281,7 +281,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                   className={`w-8 h-8 rounded-lg border text-sm flex items-center justify-center cursor-pointer ${
                     flag === entry
                       ? 'border-cyan-500 bg-cyan-50 dark:bg-cyan-950/50'
-                      : 'border-stone-200 dark:border-white/10'
+                      : 'border-teal-200/70 dark:border-teal-500/20'
                   }`}
                 >
                   {entry}
@@ -318,7 +318,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               onChange={(event) => setName(event.target.value)}
               maxLength={50}
               placeholder="e.g. Maria, Barangay Tour Guide"
-              className="w-full min-h-[42px] px-3 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
+              className="w-full min-h-[42px] px-3 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
             />
 
             <div className="grid grid-cols-2 gap-2">
@@ -328,7 +328,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                 maxLength={60}
                 placeholder="Role (e.g. Market Guide)"
                 aria-label="Bot role"
-                className="min-h-[42px] px-3 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
+                className="min-h-[42px] px-3 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
               />
               <input
                 value={specialty}
@@ -336,7 +336,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                 maxLength={90}
                 placeholder="Specialty"
                 aria-label="Bot specialty"
-                className="min-h-[42px] px-3 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
+                className="min-h-[42px] px-3 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
               />
             </div>
           </section>
@@ -359,7 +359,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                     className={`min-h-[34px] px-2.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer flex items-center gap-1 ${
                       active
                         ? 'bg-teal-600 text-white border-teal-500'
-                        : 'bg-stone-100 dark:bg-black/30 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-white/10'
+                        : 'bg-teal-50 dark:bg-black/30 text-stone-600 dark:text-stone-300 border-teal-200/70 dark:border-teal-500/20'
                     }`}
                   >
                     {active && <Check className="w-3 h-3" />}
@@ -375,7 +375,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                 value={primaryLanguage}
                 onChange={(event) => setPrimaryLanguage(event.target.value as MajorAiLanguage)}
                 aria-label="Primary teaching language"
-                className="flex-1 min-h-[36px] px-2 rounded-xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-[11px] font-bold text-stone-900 dark:text-white focus:outline-none focus:border-cyan-500"
+                className="flex-1 min-h-[36px] px-2 rounded-xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-[11px] font-bold text-stone-900 dark:text-white focus:outline-none focus:border-cyan-500"
               >
                 {availableLanguages.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -401,7 +401,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               rows={3}
               maxLength={900}
               placeholder="e.g. Patient and playful. Uses Davao Bisaya, corrects gently, and always gives an English translation."
-              className="w-full px-3 py-2 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
+              className="w-full px-3 py-2 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
             />
             <input
               value={description}
@@ -409,7 +409,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               maxLength={280}
               placeholder="Short description shown on the bot card"
               aria-label="Bot description"
-              className="w-full min-h-[42px] px-3 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
+              className="w-full min-h-[42px] px-3 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500"
             />
             <textarea
               value={practiceExamples}
@@ -419,7 +419,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                 'Scenarios, one per line\ne.g. Ordering at a carenderia\nRiding a jeepney'
               }
               aria-label="Practice scenarios"
-              className="w-full px-3 py-2 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
+              className="w-full px-3 py-2 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
             />
           </section>
 
@@ -438,7 +438,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               rows={2}
               maxLength={400}
               placeholder={DEFAULT_GREETING[primaryLanguage].text}
-              className="w-full px-3 py-2 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
+              className="w-full px-3 py-2 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
             />
             <textarea
               value={greetingTranslation}
@@ -447,7 +447,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               maxLength={400}
               placeholder={`English translation: ${DEFAULT_GREETING[primaryLanguage].translation}`}
               aria-label="Greeting English translation"
-              className="w-full px-3 py-2 rounded-2xl bg-stone-50 dark:bg-black/30 border border-stone-200 dark:border-white/10 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
+              className="w-full px-3 py-2 rounded-2xl bg-teal-50/70 dark:bg-black/30 border border-teal-200/70 dark:border-teal-500/20 text-xs text-stone-900 dark:text-white placeholder-stone-400 focus:outline-none focus:border-cyan-500 resize-none"
             />
           </section>
 
@@ -472,7 +472,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                     className={`w-full p-2.5 rounded-2xl border text-left flex items-center justify-between gap-2 cursor-pointer transition-all ${
                       active
                         ? 'bg-cyan-50 dark:bg-cyan-950/50 border-cyan-500'
-                        : 'bg-stone-50 dark:bg-black/30 border-stone-200 dark:border-white/10'
+                        : 'bg-teal-50/70 dark:bg-black/30 border-teal-200/70 dark:border-teal-500/20'
                     }`}
                   >
                     <span className="min-w-0">
@@ -510,7 +510,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                     className={`p-2 rounded-2xl border text-center transition-all cursor-pointer ${
                       active
                         ? 'bg-cyan-600 text-white border-cyan-500'
-                        : 'bg-stone-50 dark:bg-black/30 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/10'
+                        : 'bg-teal-50/70 dark:bg-black/30 text-stone-700 dark:text-stone-300 border-teal-200/70 dark:border-teal-500/20'
                     }`}
                   >
                     <span className="flex justify-center mb-0.5">{option.icon}</span>
@@ -532,7 +532,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-stone-200 dark:border-white/10 space-y-2">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 space-y-2">
           <button
             onClick={handleSave}
             className="w-full min-h-[46px] rounded-2xl bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white font-display font-black text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md active:scale-98 transition-all"

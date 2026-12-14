@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, GraduationCap, Check, Share2, Sparkles, Map, BookOpen, Wrench } from 'lucide-react';
+import { X, GraduationCap, Check, Share2, Sparkles, Route, Layers, Dumbbell } from 'lucide-react';
 import { Module, Lesson, UserProfile, LearnerBadgeState, LearnerCertificateState } from '../types';
 import { CourseData, COURSES } from '../data/coursesData';
 import { LanguageJourneyMap } from './learn/LanguageJourneyMap';
@@ -19,9 +19,9 @@ const LEARN_SECTIONS: Array<{
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'journey', label: 'Language Journey', icon: Map },
-  { id: 'curriculum', label: 'Curriculum Hub', icon: BookOpen },
-  { id: 'tools', label: '13 Learning Tools', icon: Wrench },
+  { id: 'journey', label: 'Lessons', icon: Route },
+  { id: 'curriculum', label: 'Topics', icon: Layers },
+  { id: 'tools', label: 'Practice', icon: Dumbbell },
 ];
 
 function getInitialLearnSection(): LearnSection {
@@ -40,7 +40,6 @@ interface LearnScreenProps {
   onOpenSulti?: (prefillPrompt?: string) => void;
   profile?: UserProfile;
   onAddPracticeMinutes?: (mins: number) => void;
-  onGoToProfile?: () => void;
   badgeStates?: LearnerBadgeState[];
   certificate?: LearnerCertificateState | null;
   onClaimCertificate?: (
@@ -55,7 +54,6 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   onOpenSulti,
   profile,
   onAddPracticeMinutes,
-  onGoToProfile,
   badgeStates = [],
   certificate = null,
   onClaimCertificate,
@@ -147,12 +145,12 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   };
 
   return (
-    <div className="pb-24 px-4 pt-1 max-w-md mx-auto select-none space-y-3">
+    <div className="pt-1 max-w-[480px] mx-auto select-none space-y-3 overflow-x-clip pb-[calc(var(--nav-height)+env(safe-area-inset-bottom))]">
       {/* ========================================================================= */}
       {/* 1. THREE PRIMARY LEARN SECTIONS                                           */}
       {/* ========================================================================= */}
       <div
-        className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-[#11222D] rounded-2xl border border-stone-200/80 dark:border-white/10 shadow-2xs"
+        className="flex w-full gap-1.5 bg-surface border-b border-line px-2.5 py-2"
         role="tablist"
         aria-label="Learn sections"
       >
@@ -166,14 +164,14 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => handleSelectSection(section.id)}
-              className={`min-h-[52px] px-1.5 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${
+              className={`flex-1 min-h-[44px] px-1 py-1.5 flex flex-col items-center justify-center gap-1 rounded-xl transition-all duration-150 cursor-pointer active:scale-[0.97] ${
                 active
-                  ? 'bg-teal-600 text-white shadow-xs'
-                  : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
+                  ? 'bg-teal-700 text-white shadow-md ring-1 ring-teal-800/30'
+                  : 'text-teal-800 dark:text-teal-200 bg-teal-100/80 dark:bg-teal-500/20 border border-teal-300/70 dark:border-teal-400/40 hover:bg-teal-200/90 dark:hover:bg-teal-500/30 hover:border-teal-400 dark:hover:border-teal-300/60 hover:text-teal-900 dark:hover:text-teal-100'
               }`}
             >
-              <Icon className="w-4 h-4 shrink-0" />
-              <span className="text-[9px] sm:text-[10px] font-bold leading-tight text-center">
+              <Icon className="w-[18px] h-[18px] shrink-0" />
+              <span className="font-display text-[11px] font-bold tracking-tight leading-none">
                 {section.label}
               </span>
             </button>
@@ -191,9 +189,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
           modules={modules}
           onStartLesson={onStartLesson}
           onOpenSulti={onOpenSulti}
-          onOpenQuickPractice={(toolId) => setActiveQuickTool(toolId)}
           onOpenCertificateModal={handleOpenCertificate}
-          onGoToProfile={onGoToProfile}
           badgeStates={badgeStates}
           certificate={activeCertificate}
         />
@@ -245,7 +241,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       {/* ========================================================================= */}
       {showCertificateModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm bg-white dark:bg-[#11222D] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/10 space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-sm bg-white dark:bg-[#1B3242] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => {
                 sounds.playTap();
@@ -263,7 +259,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
             <div className="space-y-1">
               <span className="text-[10px] font-mono uppercase tracking-widest text-teal-800 dark:text-teal-300 font-extrabold bg-teal-50 dark:bg-teal-950/80 px-2.5 py-0.5 rounded-full border border-teal-200 dark:border-teal-700">
-                SultiAI Language Journey
+                SultiAI Lessons
               </span>
               <h3 className="font-display font-black text-lg text-stone-900 dark:text-white pt-1">
                 Certificate of {certificateLanguageLabel} Completion
@@ -279,7 +275,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
             </div>
 
             {/* Server-verified credential data */}
-            <div className="bg-stone-50 dark:bg-[#152B37] rounded-2xl p-3.5 border border-stone-200 dark:border-white/10 text-left space-y-1.5 text-xs font-mono">
+            <div className="bg-stone-50 dark:bg-[#1E3A4C] rounded-2xl p-3.5 border border-stone-200 dark:border-white/15 text-left space-y-1.5 text-xs font-mono">
               <div className="flex justify-between text-stone-600 dark:text-stone-300">
                 <span>Curriculum:</span>
                 <span className="font-bold text-stone-900 dark:text-white">

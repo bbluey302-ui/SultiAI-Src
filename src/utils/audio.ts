@@ -2,8 +2,10 @@
 // Uses ElevenLabs TTS server-side for natural-sounding audio, falls back to Web Speech API
 import { authHeaders } from '../services/tokenService';
 import { normalizeBisayaForSpeech } from './bisayaSpeech';
+import { getPreferredMicDeviceId, microphoneErrorMessage, requestMicStream } from './micDevices';
 
 let activePlayback: HTMLAudioElement | null = null;
+let lastMicError: unknown = null;
 
 /** Stops any in-flight TTS playback (ElevenLabs audio or Web Speech fallback). */
 export function stopBisayaPlayback(): void {
@@ -196,17 +198,23 @@ export function microphoneUnavailableMessage(): string {
   if (typeof MediaRecorder === 'undefined') {
     return 'This browser cannot record audio. Please update your browser and try again.';
   }
+  if (lastMicError) {
+    return microphoneErrorMessage(lastMicError);
+  }
   return 'Microphone access was blocked. Allow microphone permission in your browser settings, then try again.';
 }
 
-export async function startAudioRecording(): Promise<AudioRecorderController | null> {
+export async function startAudioRecording(
+  deviceId?: string
+): Promise<AudioRecorderController | null> {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     console.warn('getUserMedia not supported in this environment');
     return null;
   }
 
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await requestMicStream(deviceId || getPreferredMicDeviceId() || undefined);
+    lastMicError = null;
     const mimeType = MediaRecorder.isTypeSupported('audio/webm')
       ? 'audio/webm'
       : MediaRecorder.isTypeSupported('audio/mp4')
@@ -254,6 +262,7 @@ export async function startAudioRecording(): Promise<AudioRecorderController | n
       },
     };
   } catch (err) {
+    lastMicError = err;
     console.warn('Failed to start microphone stream:', err);
     return null;
   }
@@ -272,7 +281,9 @@ export interface VoiceLoopRecorder {
   dispose: () => void;
 }
 
-export async function createVoiceLoopRecorder(): Promise<VoiceLoopRecorder | null> {
+export async function createVoiceLoopRecorder(
+  deviceId?: string
+): Promise<VoiceLoopRecorder | null> {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     console.warn('getUserMedia not supported in this environment');
     return null;
@@ -280,14 +291,10 @@ export async function createVoiceLoopRecorder(): Promise<VoiceLoopRecorder | nul
 
   let stream: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      },
-    });
+    stream = await requestMicStream(deviceId || getPreferredMicDeviceId() || undefined);
+    lastMicError = null;
   } catch (err) {
+    lastMicError = err;
     console.warn('Microphone access failed:', err);
     return null;
   }

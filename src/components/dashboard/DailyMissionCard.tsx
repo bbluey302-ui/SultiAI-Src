@@ -25,7 +25,7 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#11222D] rounded-3xl p-5 border border-stone-200/90 dark:border-white/10 shadow-xs space-y-4 relative overflow-hidden transition-all hover:shadow-sm">
+    <div className="bg-white dark:bg-[#1B3242] rounded-3xl p-5 border border-stone-200/90 dark:border-white/15 shadow-xs space-y-4 relative overflow-hidden transition-all hover:shadow-sm">
       {/* Subtle brand tint background */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50/60 dark:bg-teal-500/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
 
@@ -49,7 +49,7 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
               Goal Reached!
             </span>
           ) : (
-            <span className="text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 px-2.5 py-0.5 rounded-full border border-stone-200 dark:border-white/10">
+            <span className="text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 px-2.5 py-0.5 rounded-full border border-stone-200 dark:border-white/15">
               <span className="text-teal-700 dark:text-teal-400 font-black">{todayMinutes}</span> /{' '}
               {goalMinutes} min
             </span>
@@ -73,7 +73,7 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
 
       {/* Progress Bar with Bevel */}
       <div className="space-y-1.5 relative z-10">
-        <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-3 p-0.5 overflow-hidden border border-stone-200/60 dark:border-white/10 shadow-inner">
+        <div className="w-full bg-stone-100 dark:bg-stone-800 rounded-full h-3 p-0.5 overflow-hidden border border-stone-200/60 dark:border-white/15 shadow-inner">
           <div
             className={`h-full rounded-full transition-all duration-700 shadow-xs ${
               isGoalMet

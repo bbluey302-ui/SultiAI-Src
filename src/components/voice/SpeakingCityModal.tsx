@@ -472,7 +472,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
         {/* ======================================================================= */}
         {/* STEP 1 & 2: HEADER, THE SPEAKING CITY TITLE, LANGUAGE SELECTOR          */}
         {/* ======================================================================= */}
-        <div className="p-4 border-b border-white/10 bg-[#11222D] shrink-0 space-y-2.5">
+        <div className="p-4 border-b border-white/10 bg-[#1B3242] shrink-0 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-400 text-stone-900 flex items-center justify-center font-black text-xl shadow-md shrink-0">
@@ -613,7 +613,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                 </h3>
                 <p className="text-xs text-stone-300 leading-relaxed">{activeMission.situation}</p>
 
-                <div className="p-2.5 bg-teal-950/40 rounded-xl border border-teal-800/40 text-[11px] space-y-1">
+                <div className="p-2.5 bg-teal-950/60 rounded-xl border border-teal-800/40 text-[11px] space-y-1">
                   <span className="font-bold text-teal-300 uppercase tracking-wider font-mono text-[10px]">
                     🎯 Communication Objective:
                   </span>
@@ -701,7 +701,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       </span>
                     </button>
                     {showHints && (
-                      <div className="mt-2 p-3 bg-teal-950/40 rounded-xl border border-teal-800/40 text-xs text-teal-200 leading-relaxed animate-in fade-in">
+                      <div className="mt-2 p-3 bg-teal-950/60 rounded-xl border border-teal-800/40 text-xs text-teal-200 leading-relaxed animate-in fade-in">
                         💡 {activeMission.hints[0]}
                       </div>
                     )}
@@ -753,7 +753,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         key={idx}
                         className={`p-3 rounded-2xl border space-y-1 text-xs ${
                           turn.speaker.includes('Learner')
-                            ? 'bg-teal-950/40 border-teal-700/60 ml-3'
+                            ? 'bg-teal-950/60 border-teal-700/60 ml-3'
                             : 'bg-stone-900/80 border-white/10 mr-3'
                         }`}
                       >

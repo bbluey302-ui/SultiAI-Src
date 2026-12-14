@@ -108,12 +108,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="edit-profile-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <User className="w-4 h-4" />
@@ -136,7 +136,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               onClose();
             }}
             disabled={saving}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -173,7 +173,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               </div>
               <button
                 type="button"
-                className="absolute -bottom-1 -right-1 p-1.5 bg-teal-500 text-stone-950 rounded-full shadow-md border-2 border-white dark:border-[#11222D]"
+                className="absolute -bottom-1 -right-1 p-1.5 bg-teal-500 text-stone-950 rounded-full shadow-md border-2 border-white dark:border-[#1B3242]"
                 title="Change Profile Photo"
               >
                 <Camera className="w-3.5 h-3.5" />
@@ -207,7 +207,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               required
               disabled={saving}
               placeholder="Your full or display name"
-              className="w-full bg-stone-50 dark:bg-stone-800/80 border border-stone-200 dark:border-white/10 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all"
+              className="w-full bg-teal-50 dark:bg-teal-950/60 border border-teal-200/70 dark:border-teal-500/20 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-stone-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all"
             />
             <div className="flex items-center justify-between text-[10px] text-stone-500 dark:text-stone-400">
               <span>Visible on leaderboard and class roster</span>
@@ -230,7 +230,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               value={profile.email}
               readOnly
               disabled
-              className="w-full bg-stone-100 dark:bg-stone-800/40 border border-stone-200 dark:border-white/5 rounded-2xl px-3.5 py-2.5 text-xs text-stone-500 dark:text-stone-400 cursor-not-allowed font-mono"
+              className="w-full bg-teal-50 dark:bg-teal-500/15 border border-teal-200/70 dark:border-teal-500/15 rounded-2xl px-3.5 py-2.5 text-xs text-stone-500 dark:text-stone-400 cursor-not-allowed font-mono"
             />
             <p className="text-[10px] text-stone-400 leading-tight">
               Email changes must be requested through Account & Security with verification.
@@ -259,7 +259,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     dailyGoalMinutes === mins
                       ? 'bg-teal-600 text-white shadow-xs font-black'
-                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
+                      : 'bg-teal-50 dark:bg-teal-950/60 text-stone-600 dark:text-stone-300 hover:bg-teal-100 dark:hover:bg-teal-900/60'
                   }`}
                 >
                   {mins}m
@@ -277,7 +277,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 onClose();
               }}
               disabled={saving}
-              className="px-4 py-2.5 rounded-2xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+              className="px-4 py-2.5 rounded-2xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/50 transition-colors cursor-pointer"
             >
               Cancel
             </button>

@@ -66,12 +66,12 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="learning-prefs-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <Sliders className="w-4 h-4" />
@@ -93,7 +93,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -131,7 +131,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                     className={`p-3 rounded-2xl border text-center transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-teal-50 dark:bg-teal-950/70 border-teal-500 text-teal-950 dark:text-teal-200 font-black shadow-xs ring-2 ring-teal-500/20'
-                        : 'bg-stone-50 dark:bg-stone-800/60 border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300'
+                        : 'bg-teal-50/70 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/20 text-stone-700 dark:text-stone-300'
                     }`}
                   >
                     <span className="text-lg block">{lang.flag}</span>
@@ -183,13 +183,13 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                     className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-start gap-3 ${
                       isSelected
                         ? 'bg-teal-50/80 dark:bg-teal-950/60 border-teal-500 text-stone-900 dark:text-white shadow-xs'
-                        : 'bg-stone-50 dark:bg-stone-800/50 border-stone-200 dark:border-white/10 text-stone-600 dark:text-stone-300 hover:border-teal-400/50'
+                        : 'bg-teal-50/70 dark:bg-teal-500/15 border-teal-200/70 dark:border-teal-500/20 text-stone-600 dark:text-stone-300 hover:border-teal-400/50'
                     }`}
                   >
                     <div className="pt-0.5">
                       <div
                         className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                          isSelected ? 'border-teal-500 bg-teal-500 text-white' : 'border-stone-400'
+                          isSelected ? 'border-teal-500 bg-teal-500 text-white' : 'border-teal-400'
                         }`}
                       >
                         {isSelected && <span className="text-[10px] font-bold">✓</span>}
@@ -198,7 +198,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-black">{d.title}</span>
-                        <span className="text-[9px] font-mono font-bold bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-300 px-1.5 py-0.5 rounded">
+                        <span className="text-[9px] font-mono font-bold bg-teal-100 dark:bg-teal-500/20 text-stone-700 dark:text-stone-300 px-1.5 py-0.5 rounded">
                           {d.badge}
                         </span>
                       </div>
@@ -232,7 +232,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                     className={`p-2.5 rounded-2xl border text-left transition-all flex items-center gap-2.5 cursor-pointer ${
                       isSelected
                         ? 'bg-teal-50/80 dark:bg-teal-950/60 border-teal-500 shadow-xs ring-1 ring-teal-500/30'
-                        : 'bg-stone-50 dark:bg-stone-800/50 border-stone-200 dark:border-white/10'
+                        : 'bg-teal-50/70 dark:bg-teal-500/15 border-teal-200/70 dark:border-teal-500/20'
                     }`}
                   >
                     <img
@@ -281,7 +281,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                   className={`py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                     playbackSpeed === s.val
                       ? 'bg-teal-600 text-white font-black shadow-xs'
-                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
+                      : 'bg-teal-50 dark:bg-teal-950/60 text-stone-600 dark:text-stone-300'
                   }`}
                 >
                   {s.label}
@@ -292,7 +292,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <span className="text-[10px] text-stone-400">Changes take effect immediately</span>
           <div className="flex items-center gap-2">
             <button
@@ -300,7 +300,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                 sounds.playTap();
                 onClose();
               }}
-              className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/50 transition-colors cursor-pointer"
             >
               Cancel
             </button>

@@ -78,12 +78,12 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="progress-modal-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <Trophy className="w-4 h-4" />
@@ -105,7 +105,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -113,7 +113,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
         </div>
 
         {/* Top Summary Card */}
-        <div className="p-4 bg-gradient-to-r from-teal-500/10 via-emerald-500/10 to-teal-500/5 border-b border-stone-200/70 dark:border-white/5 space-y-3">
+        <div className="p-4 bg-gradient-to-r from-teal-500/10 via-emerald-500/10 to-teal-500/5 border-b border-teal-200/70 dark:border-teal-500/15 space-y-3">
           <div className="flex items-center justify-between">
             <div>
               <span className="text-[10px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-300 font-bold block">
@@ -134,7 +134,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
           </div>
 
           {/* Progress Bar */}
-          <div className="w-full bg-stone-200 dark:bg-stone-800 h-2.5 rounded-full overflow-hidden">
+          <div className="w-full bg-teal-100 dark:bg-teal-500/20 h-2.5 rounded-full overflow-hidden">
             <div
               className="bg-gradient-to-r from-teal-500 to-emerald-400 h-full rounded-full transition-all duration-500"
               style={{ width: `${overallCurriculumPercent}%` }}
@@ -143,25 +143,25 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
 
           {/* Quick Metrics Strip */}
           <div className="grid grid-cols-4 gap-2 pt-1 text-center text-xs">
-            <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
+            <div className="p-2 bg-white/80 dark:bg-teal-950/60 rounded-xl border border-teal-200/70 dark:border-teal-500/15">
               <div className="font-mono font-black text-stone-900 dark:text-white">
                 {completedCount}
               </div>
               <div className="text-[9px] text-stone-500 dark:text-stone-400">Lessons</div>
             </div>
-            <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
+            <div className="p-2 bg-white/80 dark:bg-teal-950/60 rounded-xl border border-teal-200/70 dark:border-teal-500/15">
               <div className="font-mono font-black text-amber-600 dark:text-amber-400">
                 {profile.streakDays}d
               </div>
               <div className="text-[9px] text-stone-500 dark:text-stone-400">Streak</div>
             </div>
-            <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
+            <div className="p-2 bg-white/80 dark:bg-teal-950/60 rounded-xl border border-teal-200/70 dark:border-teal-500/15">
               <div className="font-mono font-black text-teal-600 dark:text-teal-400">
                 {profile.vocabularyMastered}
               </div>
               <div className="text-[9px] text-stone-500 dark:text-stone-400">Vocab</div>
             </div>
-            <div className="p-2 bg-white/80 dark:bg-stone-800/80 rounded-xl border border-stone-200/60 dark:border-white/5">
+            <div className="p-2 bg-white/80 dark:bg-teal-950/60 rounded-xl border border-teal-200/70 dark:border-teal-500/15">
               <div className="font-mono font-black text-indigo-600 dark:text-indigo-400">
                 {profile.speechScoreAverage}%
               </div>
@@ -171,7 +171,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
         </div>
 
         {/* Tab Selector */}
-        <div className="flex items-center gap-1 p-2 bg-stone-100 dark:bg-stone-900 border-b border-stone-200/60 dark:border-white/5">
+        <div className="flex items-center gap-1 p-2 bg-teal-50 dark:bg-teal-950/60 border-b border-teal-200/70 dark:border-teal-500/15">
           <button
             onClick={() => {
               sounds.playTap();
@@ -179,7 +179,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
             }}
             className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'modules'
-                ? 'bg-white dark:bg-[#152B37] text-teal-700 dark:text-teal-300 shadow-xs font-black'
+                ? 'bg-white dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 shadow-xs font-black'
                 : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -192,7 +192,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
             }}
             className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'badges'
-                ? 'bg-white dark:bg-[#152B37] text-teal-700 dark:text-teal-300 shadow-xs font-black'
+                ? 'bg-white dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 shadow-xs font-black'
                 : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -205,7 +205,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
             }}
             className={`flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'levels'
-                ? 'bg-white dark:bg-[#152B37] text-teal-700 dark:text-teal-300 shadow-xs font-black'
+                ? 'bg-white dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 shadow-xs font-black'
                 : 'text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -224,7 +224,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
               {TOOLKIT_MODULES.map((mod) => (
                 <div
                   key={mod.id}
-                  className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-2"
+                  className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -248,7 +248,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                     </span>
                   </div>
 
-                  <div className="w-full bg-stone-200 dark:bg-stone-700 h-1.5 rounded-full overflow-hidden">
+                  <div className="w-full bg-teal-100 dark:bg-teal-500/20 h-1.5 rounded-full overflow-hidden">
                     <div
                       className="bg-teal-500 h-full rounded-full"
                       style={{ width: `${toolkitProgress[mod.id] || 0}%` }}
@@ -282,7 +282,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                         className={`p-2.5 rounded-2xl border flex items-center gap-2.5 ${
                           isEarned
                             ? 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-300/80 dark:border-amber-500/30'
-                            : 'bg-stone-50 dark:bg-stone-800/40 border-stone-200 dark:border-white/5 opacity-60'
+                            : 'bg-teal-50/60 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/15 opacity-60'
                         }`}
                       >
                         <span className="text-2xl">{isEarned ? lvl.badge.icon : '🔒'}</span>
@@ -314,8 +314,8 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                       key={b.id}
                       className={`p-3 rounded-2xl border space-y-1.5 text-center ${
                         b.unlocked
-                          ? 'bg-white dark:bg-stone-800/80 border-stone-200 dark:border-teal-500/30 shadow-2xs'
-                          : 'bg-stone-50 dark:bg-stone-800/30 border-stone-200 dark:border-white/5 opacity-50'
+                          ? 'bg-white dark:bg-teal-950/60 border-teal-200/70 dark:border-teal-500/30 shadow-2xs'
+                          : 'bg-teal-50/70 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/15 opacity-50'
                       }`}
                     >
                       <div className="text-2xl">{b.icon}</div>
@@ -329,7 +329,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                         className={`inline-block text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full ${
                           b.unlocked
                             ? 'bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300'
-                            : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
+                            : 'bg-teal-100 dark:bg-teal-500/20 text-stone-500'
                         }`}
                       >
                         {b.unlocked ? 'Unlocked ✓' : `${b.progressPercent}%`}
@@ -351,8 +351,8 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                     lvl.status === 'In Progress'
                       ? 'bg-teal-50/80 dark:bg-teal-950/60 border-teal-500 shadow-xs'
                       : lvl.unlocked
-                        ? 'bg-white dark:bg-stone-800/70 border-stone-200 dark:border-white/10'
-                        : 'bg-stone-50 dark:bg-stone-800/30 border-stone-200 dark:border-white/5 opacity-50'
+                        ? 'bg-white dark:bg-teal-500/20 border-teal-200/70 dark:border-teal-500/20'
+                        : 'bg-teal-50/70 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/15 opacity-50'
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -360,7 +360,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                       className={`w-8 h-8 rounded-xl flex items-center justify-center font-display font-black text-xs ${
                         lvl.unlocked
                           ? 'bg-teal-600 text-white'
-                          : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
+                          : 'bg-teal-100 dark:bg-teal-500/20 text-stone-500'
                       }`}
                     >
                       {lvl.unlocked ? lvl.level : <Lock className="w-3.5 h-3.5" />}
@@ -380,7 +380,7 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
                         ? 'bg-teal-500 text-stone-950 font-black'
                         : lvl.unlocked
                           ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300'
-                          : 'bg-stone-200 dark:bg-stone-700 text-stone-500'
+                          : 'bg-teal-100 dark:bg-teal-500/20 text-stone-500'
                     }`}
                   >
                     {lvl.status} · {lvl.progress}
@@ -392,13 +392,13 @@ export const LearningProgressModal: React.FC<LearningProgressModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <button
             onClick={() => {
               sounds.playTap();
               onClose();
             }}
-            className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl text-xs font-bold text-stone-600 dark:text-stone-300 hover:bg-teal-50 dark:hover:bg-teal-900/50 transition-colors cursor-pointer"
           >
             Close
           </button>

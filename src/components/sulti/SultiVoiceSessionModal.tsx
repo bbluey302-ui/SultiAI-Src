@@ -908,7 +908,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
         {/* ===================================================================== */}
         {/* 1. TOP STATUS BAR                                                     */}
         {/* ===================================================================== */}
-        <div className="p-3.5 sm:p-4 bg-[#11222D] border-b border-white/10 flex items-center justify-between gap-2">
+        <div className="p-3.5 sm:p-4 bg-[#1B3242] border-b border-white/10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`w-2.5 h-2.5 rounded-full shrink-0 ${
@@ -982,7 +982,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
               </div>
 
               {/* Live conversation thread */}
-              <div className="p-3 rounded-2xl bg-[#11222D] border border-white/10 space-y-2 min-h-[140px] max-h-[210px] overflow-y-auto">
+              <div className="p-3 rounded-2xl bg-[#1B3242] border border-white/10 space-y-2 min-h-[140px] max-h-[210px] overflow-y-auto">
                 {dialogueTurns.length === 0 && (
                   <p className="text-center text-[11px] text-stone-400 italic py-6">
                     Your coach is about to say hello…
@@ -1128,7 +1128,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                       onChange={(event) => setTextInput(event.target.value)}
                       placeholder="Type your reply to the coach…"
                       aria-label="Type your reply to the coach"
-                      className="flex-1 min-h-[42px] px-3 rounded-2xl bg-[#11222D] border border-white/10 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-cyan-500"
+                      className="flex-1 min-h-[42px] px-3 rounded-2xl bg-[#1B3242] border border-white/10 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-cyan-500"
                     />
                     <button
                       type="submit"
@@ -1162,7 +1162,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                       </button>
                       <button
                         onClick={retryPendingTurn}
-                        className="min-h-[38px] rounded-2xl bg-[#11222D] border border-white/15 text-stone-200 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                        className="min-h-[38px] rounded-2xl bg-[#1B3242] border border-white/15 text-stone-200 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Say again</span>
@@ -1211,7 +1211,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                   <Trophy className="w-6 h-6 text-emerald-400" />
                 </div>
                 <h3 className="font-display font-black text-base text-white">Session Completed!</h3>
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#11222D] border border-white/10 max-w-full">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#1B3242] border border-white/10 max-w-full">
                   <img
                     src={coach.avatar}
                     alt={coach.name}
@@ -1227,19 +1227,19 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
 
               {/* KPI Score Cards */}
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-3 rounded-2xl bg-[#11222D] border border-white/10">
+                <div className="p-3 rounded-2xl bg-[#1B3242] border border-white/10">
                   <div className="text-lg font-black text-emerald-400 font-mono">
                     {sessionSummary.speechScore}%
                   </div>
                   <div className="text-[10px] font-mono text-stone-400 uppercase">Score</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#11222D] border border-white/10">
+                <div className="p-3 rounded-2xl bg-[#1B3242] border border-white/10">
                   <div className="text-lg font-black text-cyan-400 font-mono">
                     {sessionSummary.durationSeconds}s
                   </div>
                   <div className="text-[10px] font-mono text-stone-400 uppercase">Duration</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-[#11222D] border border-white/10">
+                <div className="p-3 rounded-2xl bg-[#1B3242] border border-white/10">
                   <div className="text-lg font-black text-amber-400 font-mono">
                     +{sessionSummary.earnedXp}
                   </div>
@@ -1248,7 +1248,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
               </div>
 
               {/* Key Coach Feedback */}
-              <div className="p-3.5 rounded-2xl bg-[#11222D] border border-white/10 space-y-2">
+              <div className="p-3.5 rounded-2xl bg-[#1B3242] border border-white/10 space-y-2">
                 <div className="text-xs font-bold text-teal-400 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Coach Observations:</span>

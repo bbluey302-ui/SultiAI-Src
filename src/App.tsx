@@ -815,7 +815,8 @@ export default function App() {
               userAvatar={profile.avatar}
               showHeroGreeting={currentTab === 'home'}
               onNavigateAction={(actionType) => {
-                if (actionType === 'learn') navigateToTab('learn');
+                if (actionType === 'home') navigateToTab('home');
+                else if (actionType === 'learn') navigateToTab('learn');
                 else if (actionType === 'profile') navigateToTab('profile');
               }}
               onOpenLogin={() => {
@@ -876,7 +877,6 @@ export default function App() {
                       setSultiInitialViewMode('hub');
                       navigateToTab('sulti');
                     }}
-                    onGoToProfile={() => navigateToTab('profile')}
                     badgeStates={learnerProgress?.badges || []}
                     certificate={learnerProgress?.certificate || null}
                     onClaimCertificate={handleClaimCertificate}

@@ -1,6 +1,3 @@
-import { TargetDialect, UserProfile } from '../../types';
-import { ASSETS } from '../../assets/images';
-
 export type ProfileActiveModal =
   | null
   | 'edit_profile'
@@ -26,13 +23,6 @@ export interface SultiAvatar {
 }
 
 export const SULTI_AVATARS: SultiAvatar[] = [
-  {
-    id: 'sultiai-logo',
-    name: 'SultiAI',
-    role: 'Official SultiAI Brand',
-    url: ASSETS.logo,
-    tag: 'Official',
-  },
   {
     id: 'explorer',
     name: 'Explorer',

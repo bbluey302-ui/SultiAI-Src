@@ -89,14 +89,14 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md max-h-[88vh] my-auto flex flex-col bg-white dark:bg-[#11222D] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden transition-all">
+      <div className="w-full max-w-md max-h-[88vh] my-auto flex flex-col bg-white dark:bg-[#1B3242] rounded-3xl shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden transition-all">
         {/* Modal Header: Responsive and Clean */}
-        <div className="px-3.5 sm:px-4 py-3 border-b border-stone-200 dark:border-white/10 flex items-center justify-between bg-stone-50/90 dark:bg-[#152B37]/90 shrink-0 gap-2">
+        <div className="px-3.5 sm:px-4 py-3 border-b border-stone-200 dark:border-white/15 flex items-center justify-between bg-stone-50/90 dark:bg-[#1E3A4C]/90 shrink-0 gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold shadow-xs shrink-0 relative">
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-0.5 bg-rose-500 rounded-full border-2 border-white dark:border-[#11222D] flex items-center justify-center text-[8px] font-black text-white">
+                <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-0.5 bg-rose-500 rounded-full border-2 border-white dark:border-[#1B3242] flex items-center justify-center text-[8px] font-black text-white">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -186,8 +186,8 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
                   }}
                   className={`p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer relative ${
                     item.read
-                      ? 'bg-stone-50/80 dark:bg-[#152B37]/60 border-stone-200 dark:border-white/10 hover:border-stone-300 dark:hover:border-white/20'
-                      : 'bg-white dark:bg-[#152B37] border-teal-400 dark:border-teal-500/50 shadow-xs hover:border-teal-500'
+                      ? 'bg-stone-50/80 dark:bg-[#1E3A4C]/60 border-stone-200 dark:border-white/15 hover:border-stone-300 dark:hover:border-white/20'
+                      : 'bg-white dark:bg-[#1E3A4C] border-teal-400 dark:border-teal-500/50 shadow-xs hover:border-teal-500'
                   }`}
                 >
                   <div className="flex items-start gap-2.5 sm:gap-3">
@@ -273,7 +273,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         </div>
 
         {/* Modal Footer: Compact Mobile Action Bar with Zero Overlap */}
-        <div className="p-3 border-t border-stone-200 dark:border-white/10 bg-stone-50/90 dark:bg-[#152B37]/90 flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center justify-between gap-2 shrink-0">
+        <div className="p-3 border-t border-stone-200 dark:border-white/15 bg-stone-50/90 dark:bg-[#1E3A4C]/90 flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
             <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-stone-400 shrink-0">
               Test:

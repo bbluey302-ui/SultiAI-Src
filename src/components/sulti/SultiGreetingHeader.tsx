@@ -98,7 +98,7 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
         </div>
 
         {/* ONE single-row stat strip — 3 equal cells */}
-        <div className="mt-3.5 grid grid-cols-3 divide-x divide-line overflow-hidden rounded-2xl border border-line bg-surface/85 shadow-[var(--shadow-1)] backdrop-blur">
+        <div className="mt-3.5 grid grid-cols-3 divide-x divide-teal-200/60 dark:divide-teal-500/20 overflow-hidden rounded-2xl border border-teal-200/70 dark:border-teal-500/25 bg-teal-50/70 dark:bg-teal-950/50 shadow-[var(--shadow-1)] backdrop-blur">
           {onOpenTokenStore ? (
             <button
               type="button"

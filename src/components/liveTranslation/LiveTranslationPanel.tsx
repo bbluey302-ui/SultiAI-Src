@@ -28,6 +28,7 @@ import {
 import { translateLearnerText } from '../../services/learnerContentService';
 import { getLanguageById, type LanguageCatalogEntry } from '../../data/languageCatalog';
 import { LanguageSelectorModal } from '../sulti/LanguageSelectorModal';
+import { MicDeviceSelector } from '../shared/MicDeviceSelector';
 import { authHeaders } from '../../services/tokenService';
 import {
   LiveTranslationError,
@@ -769,6 +770,12 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
               </div>
             </div>
           </div>
+
+          {canStart && (
+            <div className="mt-3">
+              <MicDeviceSelector />
+            </div>
+          )}
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             {canStart && (

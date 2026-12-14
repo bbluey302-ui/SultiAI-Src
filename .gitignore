@@ -122,3 +122,6 @@ src-react-native-backup/
 .freebuff/
 .gradle/
 local.properties
+
+# Nested landing-page projects (separate repos)
+landingpage/

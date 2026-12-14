@@ -53,7 +53,7 @@ const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border-amber-500/25',
   approved: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
   rejected: 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/25',
-  cancelled: 'bg-stone-500/15 text-stone-500 dark:text-stone-400 border-stone-500/25',
+  cancelled: 'bg-teal-500/15 text-stone-500 dark:text-stone-400 border-teal-500/25',
 };
 
 /**
@@ -199,12 +199,12 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
       aria-label="AI token store"
     >
       <div
-        className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl border-t border-x border-stone-200/70 dark:border-white/10 bg-white dark:bg-[#0A121D] shadow-2xl animate-in slide-in-from-bottom duration-250"
+        className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl border-t border-x border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/95 via-white to-cyan-50/70 dark:from-teal-950/60 dark:via-[#132A3C] dark:to-cyan-950/40 shadow-2xl animate-in slide-in-from-bottom duration-250"
         onClick={(event) => event.stopPropagation()}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}
       >
         {/* Sticky sheet header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 pt-3.5 pb-3 bg-white/95 dark:bg-[#0A121D]/95 backdrop-blur-md border-b border-stone-100 dark:border-white/5">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 pt-3.5 pb-3 bg-teal-50/95 dark:bg-teal-950/80 backdrop-blur-md border-b border-teal-100 dark:border-teal-500/15">
           <div className="flex items-center gap-2">
             <span className="w-7 h-7 rounded-xl bg-gradient-to-br from-teal-400 to-violet-500 flex items-center justify-center">
               <Coins className="w-4 h-4 text-white" />
@@ -221,7 +221,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-white/10 text-stone-600 dark:text-stone-300 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-600 dark:text-stone-300 flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
             aria-label="Close token store"
           >
             <X className="w-4 h-4" />
@@ -316,7 +316,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
               ].map((cost) => (
                 <div
                   key={cost.label}
-                  className="flex items-center gap-2 rounded-xl border border-stone-200/80 dark:border-white/10 bg-stone-50 dark:bg-white/[0.04] px-2.5 py-2"
+                  className="flex items-center gap-2 rounded-xl border border-teal-200/70 dark:border-teal-500/20 bg-teal-50/70 dark:bg-teal-500/[0.05] px-2.5 py-2"
                 >
                   <cost.icon className="w-3.5 h-3.5 text-teal-600 dark:text-teal-300 shrink-0" />
                   <div className="min-w-0 leading-tight">
@@ -353,7 +353,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                       className={`w-full flex items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 text-left transition-all cursor-pointer active:scale-[0.99] ${
                         active
                           ? 'border-teal-500 bg-teal-50 dark:bg-teal-500/10 shadow-sm shadow-teal-500/10'
-                          : 'border-stone-200 dark:border-white/10 bg-white dark:bg-white/[0.03] hover:border-teal-400/50'
+                          : 'border-teal-200/70 dark:border-teal-500/20 bg-white dark:bg-teal-500/[0.05] hover:border-teal-400/50'
                       }`}
                     >
                       <div className="min-w-0">
@@ -380,7 +380,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
             </div>
 
             {/* GCash form */}
-            <div className="rounded-2xl border border-stone-200 dark:border-white/10 bg-stone-50/80 dark:bg-white/[0.03] p-3 space-y-2.5">
+            <div className="rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-teal-50/80 dark:bg-teal-500/[0.05] p-3 space-y-2.5">
               <div className="flex items-start gap-2">
                 <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-300 shrink-0 mt-0.5" />
                 <p className="text-[10.5px] leading-relaxed font-medium text-stone-600 dark:text-stone-300">
@@ -409,7 +409,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                     value={tokens}
                     onChange={(event) => setTokens(event.target.value.replace(/[^0-9]/g, ''))}
                     inputMode="numeric"
-                    className="mt-1 w-full rounded-xl bg-white dark:bg-[#0A121D] border border-stone-200 dark:border-white/10 px-2.5 py-2 text-xs font-bold text-stone-900 dark:text-white tabular-nums focus:outline-none focus:border-teal-500"
+                    className="mt-1 w-full rounded-xl bg-white dark:bg-teal-950/70 border border-teal-200/70 dark:border-teal-500/20 px-2.5 py-2 text-xs font-bold text-stone-900 dark:text-white tabular-nums focus:outline-none focus:border-teal-500"
                   />
                 </label>
                 <label className="block">
@@ -420,7 +420,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                     value={amount}
                     onChange={(event) => setAmount(event.target.value.replace(/[^0-9.]/g, ''))}
                     inputMode="decimal"
-                    className="mt-1 w-full rounded-xl bg-white dark:bg-[#0A121D] border border-stone-200 dark:border-white/10 px-2.5 py-2 text-xs font-bold text-stone-900 dark:text-white tabular-nums focus:outline-none focus:border-teal-500"
+                    className="mt-1 w-full rounded-xl bg-white dark:bg-teal-950/70 border border-teal-200/70 dark:border-teal-500/20 px-2.5 py-2 text-xs font-bold text-stone-900 dark:text-white tabular-nums focus:outline-none focus:border-teal-500"
                   />
                 </label>
               </div>
@@ -433,7 +433,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                   value={reference}
                   onChange={(event) => setReference(event.target.value)}
                   placeholder="e.g. 1234 567 890123"
-                  className="mt-1 w-full rounded-xl bg-white dark:bg-[#0A121D] border border-stone-200 dark:border-white/10 px-2.5 py-2 text-xs font-semibold text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-teal-500"
+                  className="mt-1 w-full rounded-xl bg-white dark:bg-teal-950/70 border border-teal-200/70 dark:border-teal-500/20 px-2.5 py-2 text-xs font-semibold text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-teal-500"
                 />
               </label>
 
@@ -454,7 +454,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                     setFormError(null);
                     setReceiptFile(file);
                   }}
-                  className="mt-1 w-full rounded-xl bg-white dark:bg-[#0A121D] border border-stone-200 dark:border-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-stone-600 dark:text-stone-300 file:mr-2 file:rounded-lg file:border-0 file:bg-teal-500/15 file:px-2 file:py-1 file:text-[10px] file:font-black file:text-teal-700 dark:file:text-teal-300"
+                  className="mt-1 w-full rounded-xl bg-white dark:bg-teal-950/70 border border-teal-200/70 dark:border-teal-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-stone-600 dark:text-stone-300 file:mr-2 file:rounded-lg file:border-0 file:bg-teal-500/15 file:px-2 file:py-1 file:text-[10px] file:font-black file:text-teal-700 dark:file:text-teal-300"
                 />
                 {receiptFile && (
                   <span className="mt-1 block truncate text-[9.5px] font-semibold text-teal-600 dark:text-teal-300">
@@ -471,7 +471,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                   value={receiptUrl}
                   onChange={(event) => setReceiptUrl(event.target.value)}
                   placeholder="https://…"
-                  className="mt-1 w-full rounded-xl bg-white dark:bg-[#0A121D] border border-stone-200 dark:border-white/10 px-2.5 py-2 text-xs font-semibold text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-teal-500"
+                  className="mt-1 w-full rounded-xl bg-white dark:bg-teal-950/70 border border-teal-200/70 dark:border-teal-500/20 px-2.5 py-2 text-xs font-semibold text-stone-900 dark:text-white placeholder:text-stone-400 focus:outline-none focus:border-teal-500"
                 />
               </label>
 
@@ -516,7 +516,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                 {requests.slice(0, 5).map((req) => (
                   <div
                     key={req.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-stone-200/80 dark:border-white/10 bg-white dark:bg-white/[0.03] px-2.5 py-2"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-teal-200/70 dark:border-teal-500/20 bg-white dark:bg-teal-500/[0.05] px-2.5 py-2"
                   >
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold text-stone-800 dark:text-white tabular-nums">
@@ -549,11 +549,11 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
                 <h3 className="text-[11px] font-mono font-black uppercase tracking-widest text-stone-500 dark:text-stone-400">
                   Recent activity
                 </h3>
-                <div className="rounded-xl border border-stone-200/80 dark:border-white/10 overflow-hidden divide-y divide-stone-100 dark:divide-white/5">
+                <div className="rounded-xl border border-teal-200/70 dark:border-teal-500/20 overflow-hidden divide-y divide-teal-100 dark:divide-teal-500/15">
                   {summary!.ledger.slice(0, 6).map((entry) => (
                     <div
                       key={entry.id}
-                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-white dark:bg-white/[0.02]"
+                      className="flex items-center justify-between gap-2 px-2.5 py-1.5 bg-white dark:bg-teal-500/[0.05]"
                     >
                       <span className="text-[10.5px] font-semibold text-stone-600 dark:text-stone-300 truncate">
                         {formatLedgerReason(entry.reason)}

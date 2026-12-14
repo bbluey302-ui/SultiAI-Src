@@ -98,7 +98,7 @@ export const AuthNoticeModal: React.FC<AuthNoticeModalProps> = ({
       aria-modal="true"
       aria-labelledby="auth-notice-title"
     >
-      <div className="w-full max-w-sm bg-[#11222D] rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-sm bg-[#1B3242] rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center">
@@ -127,7 +127,7 @@ export const AuthNoticeModal: React.FC<AuthNoticeModalProps> = ({
             <div className="relative w-16 h-16 rounded-full bg-teal-500/15 border border-teal-500/40 flex items-center justify-center">
               <Mail className="w-7 h-7 text-teal-400" />
             </div>
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-[#11222D] flex items-center justify-center">
+            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-emerald-500 border-2 border-[#1B3242] flex items-center justify-center">
               <CheckCircle2 className="w-3.5 h-3.5 text-white" />
             </div>
           </div>

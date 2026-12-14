@@ -47,7 +47,7 @@ export const ChangePassword: React.FC<{ onDone?: () => void }> = ({ onDone }) =>
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="New password"
-          className="w-full pl-9 pr-3 py-2 rounded-xl bg-stone-100 dark:bg-[#11222D] border border-stone-200 dark:border-white/10 text-sm"
+          className="w-full pl-9 pr-3 py-2 rounded-xl bg-stone-100 dark:bg-[#1B3242] border border-stone-200 dark:border-white/15 text-sm"
         />
       </div>
       <div className="relative">
@@ -57,7 +57,7 @@ export const ChangePassword: React.FC<{ onDone?: () => void }> = ({ onDone }) =>
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="Confirm"
-          className="w-full pl-9 pr-3 py-2 rounded-xl bg-stone-100 dark:bg-[#11222D] border border-stone-200 dark:border-white/10 text-sm"
+          className="w-full pl-9 pr-3 py-2 rounded-xl bg-stone-100 dark:bg-[#1B3242] border border-stone-200 dark:border-white/15 text-sm"
         />
       </div>
       {status === 'error' && (

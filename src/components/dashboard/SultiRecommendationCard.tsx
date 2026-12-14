@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, MessageSquare, Volume2, ArrowRight, Brain } from 'lucide-react';
+import { Sparkles, MessageSquare, Volume2, ArrowRight } from 'lucide-react';
 import { SultiRecommendation } from '../../types';
 import { speakBisaya } from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
@@ -37,10 +37,7 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
   };
 
   return (
-    <div className="bg-gradient-to-br from-purple-50/70 via-white to-purple-50/40 dark:from-[#11222D] dark:via-[#132735] dark:to-purple-950/40 rounded-3xl p-5 border border-purple-200/80 dark:border-purple-500/30 shadow-xs space-y-3.5 relative overflow-hidden transition-all hover:shadow-sm">
-      {/* Subtle purple aura glow in dark mode */}
-      <div className="absolute top-0 right-0 w-36 h-36 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="py-5 border-b border-line space-y-3.5 relative">
       <div className="flex items-center justify-between relative z-10">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-purple-100/90 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 border border-purple-200/60 dark:border-purple-500/30 flex items-center justify-center font-bold">
@@ -52,11 +49,6 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
             </span>
           </div>
         </div>
-
-        <span className="text-[10px] font-mono font-bold text-purple-700 dark:text-purple-300 bg-white dark:bg-[#11222D] border border-purple-200 dark:border-purple-500/30 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
-          <Brain className="w-3 h-3 text-purple-500 dark:text-purple-400" />
-          Adaptive NLP
-        </span>
       </div>
 
       <div className="space-y-1 relative z-10">
@@ -66,7 +58,7 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
       </div>
 
       {/* Target Phrase Box */}
-      <div className="bg-white dark:bg-[#152B37]/80 rounded-2xl p-3.5 border border-purple-100 dark:border-purple-500/20 shadow-2xs space-y-1.5 relative z-10">
+      <div className="bg-stone-50 dark:bg-white/5 rounded-xl p-3.5 space-y-1.5">
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-0.5">
             <span className="text-[10px] font-bold text-stone-400 dark:text-purple-300/70 uppercase tracking-wider font-mono">
@@ -95,7 +87,7 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
         </div>
 
         <div className="text-[11px] text-purple-900/80 dark:text-purple-200/90 pt-1 border-t border-purple-50 dark:border-purple-500/20 font-medium">
-          💡 <span className="font-bold text-purple-950 dark:text-purple-100">Context:</span>{' '}
+          <span className="font-bold text-purple-950 dark:text-purple-100">Context:</span>{' '}
           {recommendation.contextScenario}
         </div>
       </div>

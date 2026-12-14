@@ -1,26 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import {
-  Check,
-  Lock,
-  Play,
-  Sparkles,
-  Trophy,
-  Award,
-  Star,
-  Flame,
-  ChevronDown,
-  MessageCircle,
-  Wrench,
-  ShieldCheck,
-  ArrowRight,
-  Zap,
-  Compass,
-  RefreshCw,
-  Volume2,
-  Globe,
-  Heart,
-  Target,
-} from 'lucide-react';
+import { Check, Lock, Play, Sparkles, Trophy } from 'lucide-react';
 import {
   JourneyLevel,
   JourneyChallenge,
@@ -30,10 +9,9 @@ import {
   LearnerBadgeState,
   LearnerCertificateState,
 } from '../../types';
-import { ALL_LANGUAGE_PATHS, SULTI_COMPANION_TIPS } from '../../data/languageJourneyData';
+import { ALL_LANGUAGE_PATHS } from '../../data/languageJourneyData';
 import { LevelMasteryModal } from './LevelMasteryModal';
 import { BadgesModal } from './BadgesModal';
-import { LearningToolkitDrawer } from './LearningToolkitDrawer';
 import { sounds } from '../../utils/soundEffects';
 import { mergeBadgeStates } from '../../utils/badges';
 import { LearningLanguageSelector } from '../shared/LearningLanguageSelector';
@@ -45,9 +23,7 @@ interface LanguageJourneyMapProps {
   modules: Module[];
   onStartLesson: (lesson: Lesson) => void;
   onOpenSulti?: (prompt?: string) => void;
-  onOpenQuickPractice?: (toolId: string) => void;
   onOpenCertificateModal?: () => void;
-  onGoToProfile?: () => void;
   badgeStates?: LearnerBadgeState[];
   certificate?: LearnerCertificateState | null;
 }
@@ -58,9 +34,7 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
   modules,
   onStartLesson,
   onOpenSulti,
-  onOpenQuickPractice,
   onOpenCertificateModal,
-  onGoToProfile,
   badgeStates = [],
   certificate,
 }) => {
@@ -70,10 +44,6 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
   // Modals state
   const [inspectingLockedLevel, setInspectingLockedLevel] = useState<JourneyLevel | null>(null);
   const [showBadgesModal, setShowBadgesModal] = useState(false);
-  const [showToolsDrawer, setShowToolsDrawer] = useState(false);
-
-  // Companion feedback index
-  const [companionTipIndex, setCompanionTipIndex] = useState(0);
 
   const currentLanguageData = ALL_LANGUAGE_PATHS[selectedLanguage];
   const levels = currentLanguageData.levels;
@@ -182,12 +152,6 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
     onStartLesson(lessonForChallenge);
   };
 
-  const handleNextCompanionTip = () => {
-    sounds.playTap();
-    setCompanionTipIndex((prev) => (prev + 1) % SULTI_COMPANION_TIPS.length);
-  };
-
-  const currentTip = SULTI_COMPANION_TIPS[companionTipIndex];
   const userXp = profile?.xpByLanguage?.[selectedLanguage] ?? 0;
   const xpPercent =
     activeLevel.targetXp > 0
@@ -198,17 +162,6 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
   const earnedBadgeCount = displayBadges.filter((badge) => badge.unlocked).length;
   const nextBadge = displayBadges.find((badge) => !badge.unlocked);
   const certificateReady = Boolean(certificate?.eligible || certificate?.code);
-
-  // Real streak and daily-goal data from the learner profile snapshot.
-  const streak = profile?.streakDays ?? 0;
-  const dailyGoal = profile?.dailyGoalMinutes ?? 0;
-  const todayMinutes = profile?.todayMinutes ?? 0;
-  const todayActivity = profile?.weeklyActivity?.find((day) => day.isToday);
-  const todayXp = todayActivity?.xpEarned ?? 0;
-  const goalMet = todayActivity?.goalMet ?? (dailyGoal > 0 && todayMinutes >= dailyGoal);
-  const todayProgressPercent =
-    dailyGoal > 0 ? Math.min(100, Math.round((todayMinutes / dailyGoal) * 100)) : 0;
-  const remainingGoalMinutes = dailyGoal > 0 ? Math.max(0, dailyGoal - todayMinutes) : 0;
 
   // The static Journey data carries demo requirement counts. Derive the modal
   // checklist from the real completed set instead.
@@ -239,255 +192,41 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
   }, [inspectingLockedLevel, levels, completedSet]);
 
   return (
-    <div className="space-y-4 animate-in fade-in select-none pb-12">
+    <div className="space-y-4 animate-in fade-in select-none">
       {/* ======================================================================= */}
-      {/* 1. TOP LEARNING LANGUAGE SELECTOR & JOURNEY PROGRESSION STRIP             */}
       {/* ======================================================================= */}
-      <div className="bg-white dark:bg-[#11222D] rounded-3xl p-4 sm:p-5 border border-stone-200/90 dark:border-white/10 shadow-xs space-y-3.5 relative overflow-hidden transition-colors">
-        {/* Category Header & Quick Action Buttons */}
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <div className="text-[10.5px] font-mono font-black uppercase tracking-wider text-teal-700 dark:text-teal-400">
-              LANGUAGE JOURNEY
-            </div>
-            <h2 className="text-sm sm:text-base font-black text-stone-900 dark:text-white font-display">
-              Choose your learning language
-            </h2>
-          </div>
-
-          {/* Quick Badges & Tools Badges */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              onClick={() => {
-                sounds.playTap();
-                setShowBadgesModal(true);
-              }}
-              className="px-2.5 py-1 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-600/30 text-amber-900 dark:text-amber-200 flex items-center gap-1 text-xs font-mono font-bold cursor-pointer hover:scale-102 active:scale-98 transition-all"
-              title="View Badges & Achievements"
-            >
-              <span>🏅</span>
-              <span>
-                Badges {earnedBadgeCount}/{displayBadges.length}
-              </span>
-            </button>
-
-            <button
-              onClick={() => {
-                sounds.playTap();
-                setShowToolsDrawer(true);
-              }}
-              className="px-2.5 py-1 rounded-2xl bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-600/30 text-teal-900 dark:text-teal-200 flex items-center gap-1 text-xs font-mono font-bold cursor-pointer hover:scale-102 active:scale-98 transition-all"
-              title="13 Learning Tools"
-            >
-              <span>🧰</span>
-              <span>13 Tools</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Shared Learning Language Selector (same structure as Sulti AI + Curriculum Hub) */}
-        <LearningLanguageSelector value={selectedLanguage} onChange={setSelectedLanguage} />
-
-        {/* Selected Journey Path Header & Level XP Progression Bar */}
-        <div className="pt-2 border-t border-stone-100 dark:border-white/5 space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <div className="min-w-0">
-              <span className="text-[10px] font-mono font-black uppercase text-teal-700 dark:text-teal-400 block tracking-wider">
-                {currentLanguageData.name.toUpperCase()} JOURNEY
-              </span>
-              <span className="font-display font-black text-sm text-stone-900 dark:text-white">
-                {activeLevel.code} · {activeLevel.title}
-              </span>
-            </div>
-            <span className="text-stone-500 dark:text-stone-400 text-[11px] font-mono font-bold shrink-0">
-              {userXp} / {activeLevel.targetXp} XP ({xpPercent}%)
-            </span>
-          </div>
-
-          <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-500"
-              style={{ width: `${xpPercent}%` }}
-            />
-          </div>
-
-          <div className="flex items-center justify-between text-[10px] text-stone-400 font-mono">
-            <span>Goal: {activeLevel.subtitle}</span>
-            <span className="text-amber-600 dark:text-amber-400 font-bold flex items-center gap-1">
-              <span>
-                🏅 {nextBadge ? `Next: "${nextBadge.title}" Badge` : 'All Journey badges unlocked'}
-              </span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* ======================================================================= */}
-      {/* 2. STREAKS & DAILY LEARNING GOALS                                        */}
-      {/* ======================================================================= */}
-      <div className="bg-white dark:bg-[#11222D] rounded-3xl p-4 border border-stone-200/90 dark:border-white/10 shadow-xs space-y-3 transition-colors">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="w-9 h-9 rounded-2xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-300 border border-amber-200 dark:border-amber-600/30 flex items-center justify-center shrink-0">
-              <Flame className="w-4 h-4" />
-            </span>
-            <div className="min-w-0">
-              <span className="text-[9.5px] font-mono font-black uppercase tracking-wider text-stone-400 block">
-                Streak & Goals
-              </span>
-              <p className="font-display font-black text-sm text-stone-900 dark:text-white truncate">
-                {streak} day{streak === 1 ? '' : 's'} streak
-              </p>
-            </div>
-          </div>
-
-          {onGoToProfile && (
-            <button
-              onClick={() => {
-                sounds.playTap();
-                onGoToProfile();
-              }}
-              className="text-[10.5px] font-bold text-teal-700 dark:text-teal-300 hover:underline cursor-pointer shrink-0"
-            >
-              View Progress →
-            </button>
-          )}
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="p-2 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div className="font-display font-black text-xs text-stone-900 dark:text-white">
-              {todayMinutes}
-              <span className="text-stone-400 dark:text-stone-500 font-mono text-[10px]">
-                /{dailyGoal > 0 ? dailyGoal : '—'}
-              </span>
-            </div>
-            <div className="text-[9px] text-stone-400 font-medium">Minutes Today</div>
-          </div>
-
-          <div className="p-2 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div className="font-display font-black text-xs text-teal-700 dark:text-teal-300 flex items-center justify-center gap-0.5">
-              <Zap className="w-3 h-3" />
-              {todayXp}
-            </div>
-            <div className="text-[9px] text-stone-400 font-medium">XP Today</div>
-          </div>
-
-          <div className="p-2 rounded-xl bg-stone-50 dark:bg-stone-800/60">
-            <div
-              className={`font-display font-black text-xs flex items-center justify-center gap-0.5 ${
-                goalMet
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-stone-900 dark:text-white'
-              }`}
-            >
-              <Target className="w-3 h-3" />
-              {goalMet ? 'Met' : dailyGoal > 0 ? `${remainingGoalMinutes}m` : 'Set goal'}
-            </div>
-            <div className="text-[9px] text-stone-400 font-medium">
-              {goalMet ? 'Daily Goal' : dailyGoal > 0 ? 'Remaining' : 'In Profile'}
-            </div>
-          </div>
-        </div>
-
-        <div className="w-full bg-stone-100 dark:bg-stone-800 h-2 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-teal-500 to-emerald-400 rounded-full transition-all duration-500"
-            style={{ width: `${todayProgressPercent}%` }}
-          />
-        </div>
-      </div>
-
-      {/* ======================================================================= */}
-      {/* 3. SULTI — YOUR LANGUAGE COMPANION CARD                                  */}
-      {/* ======================================================================= */}
-      <div className="bg-gradient-to-br from-teal-50/80 to-emerald-50/50 dark:from-[#11222D] dark:to-[#152B37] rounded-3xl p-4 border border-teal-200/80 dark:border-teal-500/20 shadow-xs relative overflow-hidden transition-all">
-        <div className="flex items-start gap-3">
-          {/* SULTI Avatar */}
-          <div className="relative shrink-0">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-md border-2 border-white dark:border-stone-800 text-2xl">
-              🌺
-            </div>
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white dark:border-stone-800" />
-          </div>
-
-          {/* SULTI Companion Dialogue Bubble */}
-          <div className="flex-1 min-w-0 space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-black uppercase tracking-wider text-teal-800 dark:text-teal-300">
-                SULTI — Your Language Companion
-              </span>
-              <button
-                onClick={handleNextCompanionTip}
-                className="text-[10px] text-stone-400 hover:text-teal-600 dark:hover:text-teal-400 font-mono flex items-center gap-1 cursor-pointer transition-colors"
-                title="Next Tip"
-              >
-                <RefreshCw className="w-2.5 h-2.5" />
-                <span>Tip</span>
-              </button>
-            </div>
-
-            <p className="text-xs text-stone-800 dark:text-stone-200 font-medium leading-relaxed italic">
-              "{currentTip.companionText}"
-            </p>
-
-            <div className="flex items-center justify-between pt-1 text-[10px]">
-              <span className="font-mono text-teal-700 dark:text-teal-400 font-bold">
-                🔊 {currentTip.audioHint}
-              </span>
-
-              {onOpenSulti && (
-                <button
-                  onClick={() => {
-                    sounds.playTap();
-                    onOpenSulti('Gusto kong magpraktis og pagsulti sa Bisaya karon.');
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-display font-black shadow-xs cursor-pointer active:scale-95 transition-all"
-                >
-                  <MessageCircle className="w-3 h-3" />
-                  <span>Chat with SULTI</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ======================================================================= */}
-      {/* 3. GAME MAP: CANDY CRUSH / DUOLINGO STYLE ROADMAP                        */}
-      {/* ======================================================================= */}
-      <div className="space-y-6 pt-2">
-        {levels.map((level, levelIdx) => {
+      <div className="space-y-6 pt-2 px-4 min-[360px]:px-5">
+        {levels.map((level) => {
           const unlocked = isLevelUnlocked(level);
           const levelCompleted = level.challenges.every((c) => isChallengeCompleted(c.id));
 
           return (
             <div key={level.id} className="space-y-4">
-              {/* Level Milestone Banner */}
-              <div className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-[#11222D] border border-stone-200/90 dark:border-white/10 shadow-2xs">
-                <div className="flex items-center gap-2.5">
-                  <div
-                    className={`w-9 h-9 rounded-2xl flex items-center justify-center text-lg font-bold shadow-2xs ${
+              {/* Level header */}
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm ${
                       unlocked
-                        ? 'bg-teal-50 dark:bg-teal-950/70 border border-teal-200 text-teal-700 dark:text-teal-300'
+                        ? 'bg-teal-50 dark:bg-teal-950/70 border border-teal-200 dark:border-teal-500/30 text-teal-700 dark:text-teal-300'
                         : 'bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-white/5 text-stone-400'
                     }`}
                   >
                     {level.icon}
-                  </div>
+                  </span>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-[10px] font-mono font-black uppercase text-stone-400">
                         {level.code}
                       </span>
                       {levelCompleted && (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 font-mono font-bold">
+                        <span className="text-[9px] font-mono font-bold text-teal-600 dark:text-teal-400">
                           ✓ MASTERED
                         </span>
                       )}
                     </div>
-                    <h3 className="font-display font-black text-sm text-stone-900 dark:text-white leading-tight">
+                    <h3 className="font-display font-black text-sm text-stone-900 dark:text-white leading-tight truncate">
                       {level.title}
                     </h3>
                   </div>
@@ -499,21 +238,20 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                       sounds.playTap();
                       setInspectingLockedLevel(level);
                     }}
-                    className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-600/30 text-amber-900 dark:text-amber-300 text-xs font-mono font-bold cursor-pointer hover:bg-amber-100 transition-colors"
+                    className="flex shrink-0 items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-600/30 text-amber-900 dark:text-amber-300 text-[10px] font-mono font-bold cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 active:scale-95 transition-all"
                   >
                     <Lock className="w-3 h-3" />
-                    <span>View Requirements</span>
+                    <span>Requirements</span>
                   </button>
                 ) : (
-                  <span className="text-[10px] font-mono text-stone-400">+{level.targetXp} XP</span>
+                  <span className="shrink-0 text-[10px] font-mono font-bold text-stone-400">
+                    +{level.targetXp} XP
+                  </span>
                 )}
               </div>
 
               {/* Challenges Stepping Path */}
-              <div className="relative py-2 flex flex-col items-center gap-4">
-                {/* Winding Connecting Line */}
-                <div className="absolute top-4 bottom-4 w-1 bg-stone-200 dark:bg-stone-800 rounded-full z-0" />
-
+              <div className="py-2 flex flex-col items-center gap-4 px-1">
                 {level.challenges.map((challenge, cIdx) => {
                   const completed = isChallengeCompleted(challenge.id);
                   const isCurrent =
@@ -523,13 +261,13 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                       isChallengeCompleted(level.challenges[cIdx - 1].id));
                   const isLocked = !unlocked || (!completed && !isCurrent);
 
-                  // Alternating zig-zag offset positions for Candy Crush / Duolingo look:
+                  // Alternating zig-zag offset positions:
                   // center -> left -> right -> center
                   const offsetClasses = [
                     'self-center',
-                    'self-start ml-8 sm:ml-16',
+                    'self-start ml-6 sm:ml-12',
                     'self-center',
-                    'self-end mr-8 sm:mr-16',
+                    'self-end mr-6 sm:mr-12',
                     'self-center',
                   ][cIdx % 5];
 
@@ -538,6 +276,17 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                       key={challenge.id}
                       className={`relative z-10 flex flex-col items-center group ${offsetClasses}`}
                     >
+                      {/* Step-to-step connector line bridging the gap from the previous node */}
+                      {cIdx > 0 && (
+                        <div
+                          className={`w-0.5 h-4 -mt-4 rounded-full ${
+                            isChallengeCompleted(level.challenges[cIdx - 1].id)
+                              ? 'bg-teal-400 dark:bg-teal-600'
+                              : 'bg-stone-200 dark:bg-stone-800'
+                          }`}
+                        />
+                      )}
+
                       {/* Node Button */}
                       <button
                         onClick={() => {
@@ -575,8 +324,8 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                       )}
 
                       {/* Node Label & XP badge */}
-                      <div className="mt-1.5 text-center max-w-[140px]">
-                        <span className="font-display font-black text-xs text-stone-800 dark:text-stone-200 block truncate">
+                      <div className="mt-1.5 text-center max-w-[150px]">
+                        <span className="font-display font-bold text-[11px] leading-tight text-stone-800 dark:text-stone-200 block">
                           {challenge.orderNumber} {challenge.title}
                         </span>
                         <span className="text-[10px] font-mono text-stone-400 flex items-center justify-center gap-1">
@@ -631,7 +380,66 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
       </div>
 
       {/* ======================================================================= */}
-      {/* 4. MODALS (Level Mastery Requirements, Badges, 13 Tools Drawer)         */}
+      {/* 2. SLIM JOURNEY HEADER, LANGUAGE SELECTOR & XP STATUS (bottom of path)     */}
+      {/* ======================================================================= */}
+      {/* LESSONS FOOTER — language, badges & XP in one structured card           */}
+      {/* ======================================================================= */}
+      <div>
+        <div className="rounded-none sm:rounded-2xl border-x-0 sm:border-x border-line bg-surface px-4 min-[360px]:px-5 py-4 shadow-2xs space-y-3.5">
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-mono font-black uppercase tracking-widest text-teal-700 dark:text-teal-400">
+              Lessons
+            </span>
+
+            {/* Badges shortcut */}
+            <button
+              onClick={() => {
+                sounds.playTap();
+                setShowBadgesModal(true);
+              }}
+              className="px-2 py-1 rounded-full bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-600/30 text-amber-900 dark:text-amber-200 flex items-center gap-1 text-[10px] font-mono font-bold cursor-pointer hover:bg-amber-100 dark:hover:bg-amber-900/50 active:scale-[0.97] transition-all shrink-0"
+              title="View Badges & Achievements"
+            >
+              <span>🏅</span>
+              <span>
+                {earnedBadgeCount}/{displayBadges.length}
+              </span>
+            </button>
+          </div>
+
+          {/* Shared Learning Language Selector */}
+          <LearningLanguageSelector value={selectedLanguage} onChange={setSelectedLanguage} />
+
+          {/* Compact Journey XP status strip */}
+          <div className="pt-3 border-t border-line/70 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+              <span className="min-w-0 truncate font-black uppercase tracking-wider text-teal-700 dark:text-teal-400">
+                {currentLanguageData.name.toUpperCase()} · {activeLevel.code} {activeLevel.title}
+              </span>
+              <span className="shrink-0 font-bold text-stone-500 dark:text-stone-400">
+                {userXp} / {activeLevel.targetXp} XP ({xpPercent}%)
+              </span>
+            </div>
+
+            <div className="h-1.5 w-full rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-500"
+                style={{ width: `${xpPercent}%` }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+              <span className="min-w-0 truncate text-stone-400">Goal: {activeLevel.subtitle}</span>
+              <span className="shrink-0 truncate font-bold text-amber-600 dark:text-amber-400">
+                🏅 {nextBadge ? `Next: "${nextBadge.title}"` : 'All badges unlocked'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ======================================================================= */}
+      {/* 3. MODALS (Level Mastery Requirements & Badges)                          */}
       {/* ======================================================================= */}
       <LevelMasteryModal
         isOpen={Boolean(inspectedLevel)}
@@ -648,16 +456,6 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
         isOpen={showBadgesModal}
         onClose={() => setShowBadgesModal(false)}
         userBadges={displayBadges}
-      />
-
-      <LearningToolkitDrawer
-        isOpen={showToolsDrawer}
-        onClose={() => setShowToolsDrawer(false)}
-        onSelectTool={(toolId) => {
-          if (onOpenQuickPractice) {
-            onOpenQuickPractice(toolId);
-          }
-        }}
       />
     </div>
   );

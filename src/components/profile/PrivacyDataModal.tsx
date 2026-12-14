@@ -112,12 +112,12 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="privacy-modal-title"
       >
         {/* Header */}
-        <div className="p-4 border-b border-stone-200/80 dark:border-white/10 flex items-center justify-between bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-b border-teal-200/70 dark:border-teal-500/20 flex items-center justify-between bg-teal-50/60 dark:bg-teal-950/40">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/70 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
               <Lock className="w-4 h-4" />
@@ -139,7 +139,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -149,7 +149,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
         {/* Content Body */}
         <div className="p-5 space-y-4 overflow-y-auto flex-1">
           {/* Section 1: What Data Is Stored */}
-          <div className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-2">
+          <div className="p-3.5 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2">
             <h3 className="font-display font-black text-xs text-stone-900 dark:text-white flex items-center gap-1.5">
               <Database className="w-3.5 h-3.5 text-teal-500" />
               What SultiAI Stores About You
@@ -200,7 +200,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
           </div>
 
           {/* Section 3: Erase AI Conversation Transcripts */}
-          <div className="p-3.5 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 space-y-2">
+          <div className="p-3.5 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 space-y-2">
             <h3 className="font-display font-black text-xs text-stone-900 dark:text-white flex items-center gap-1.5">
               <Trash2 className="w-3.5 h-3.5 text-rose-500" />
               Manage Conversation Transcripts
@@ -218,7 +218,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
               <button
                 onClick={handleClearChatHistory}
                 disabled={clearing}
-                className="w-full py-2.5 px-3 bg-stone-100 hover:bg-rose-50 dark:bg-stone-700 dark:hover:bg-rose-950/40 text-stone-700 hover:text-rose-600 dark:text-stone-300 dark:hover:text-rose-300 rounded-xl text-xs font-bold border border-stone-200 dark:border-white/10 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full py-2.5 px-3 bg-teal-50 hover:bg-rose-50 dark:bg-teal-800/70 dark:hover:bg-rose-950/40 text-stone-700 hover:text-rose-600 dark:text-stone-300 dark:hover:text-rose-300 rounded-xl text-xs font-bold border border-teal-200/70 dark:border-teal-500/20 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Clear Roleplay & Voice Transcripts</span>
@@ -227,7 +227,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
           </div>
 
           {/* Section 4: Data Privacy Notice */}
-          <div className="p-3 bg-stone-100 dark:bg-stone-900/60 rounded-2xl border border-stone-200 dark:border-white/5 text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
+          <div className="p-3 bg-teal-50 dark:bg-teal-950/60 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 text-[10px] text-stone-500 dark:text-stone-400 leading-normal">
             🛡️ <strong>Data Privacy Guarantee:</strong> SultiAI adheres to the Philippine Data
             Privacy Act of 2012 (RA 10173). All speech telemetry and conversation transcripts are
             encrypted and never shared with third parties.
@@ -235,7 +235,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-stone-200/80 dark:border-white/10 flex items-center justify-end bg-stone-50/50 dark:bg-stone-900/40">
+        <div className="p-4 border-t border-teal-200/70 dark:border-teal-500/20 flex items-center justify-end bg-teal-50/60 dark:bg-teal-950/40">
           <button
             onClick={() => {
               sounds.playTap();

@@ -48,8 +48,8 @@ export const DialectModal: React.FC<DialectModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#11222D] rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-stone-200 dark:border-white/10 transition-colors">
-        <div className="flex items-center justify-between border-b border-stone-100 dark:border-white/10 pb-2">
+      <div className="bg-white dark:bg-[#1B3242] rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-stone-200 dark:border-white/15 transition-colors">
+        <div className="flex items-center justify-between border-b border-stone-100 dark:border-white/15 pb-2">
           <div className="flex items-center gap-2">
             <Globe className="w-5 h-5 text-teal-600 dark:text-teal-400" />
             <div>
@@ -83,7 +83,7 @@ export const DialectModal: React.FC<DialectModalProps> = ({
                 className={`w-full p-3.5 rounded-2xl border text-left transition-all cursor-pointer glass-touch ${
                   isSelected
                     ? 'bg-teal-50 dark:bg-teal-950/70 border-teal-500 text-teal-950 dark:text-teal-200 shadow-sm ring-2 ring-teal-500/30'
-                    : 'bg-stone-50 dark:bg-stone-800/60 border-stone-200 dark:border-white/10 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700/60'
+                    : 'bg-stone-50 dark:bg-stone-800/60 border-stone-200 dark:border-white/15 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-700/60'
                 }`}
               >
                 <div className="flex items-center justify-between">

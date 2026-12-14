@@ -1122,7 +1122,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                       <div
                         className={`p-2.5 rounded-xl border text-xs ${
                           blankFeedback.isCorrect
-                            ? 'bg-teal-950/40 border-teal-800/50 text-teal-200'
+                            ? 'bg-teal-950/60 border-teal-800/50 text-teal-200'
                             : 'bg-rose-950/40 border-rose-800/50 text-rose-200'
                         }`}
                       >
@@ -1230,7 +1230,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                       <div
                         className={`p-3 rounded-xl space-y-2 text-xs ${
                           speakingEvalResult.passed
-                            ? 'bg-teal-950/40 border border-teal-700/50'
+                            ? 'bg-teal-950/60 border border-teal-700/50'
                             : 'bg-amber-950/40 border border-amber-700/50'
                         }`}
                       >

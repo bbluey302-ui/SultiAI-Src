@@ -30,7 +30,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-sm bg-white dark:bg-[#11222D] rounded-3xl border border-stone-200 dark:border-white/10 shadow-2xl p-6 space-y-4"
+        className="w-full max-w-sm bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl p-6 space-y-4"
         role="dialog"
         aria-labelledby="logout-title"
       >
@@ -51,7 +51,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
           </p>
         </div>
 
-        <div className="p-3 bg-stone-50 dark:bg-stone-800/60 rounded-2xl border border-stone-200/80 dark:border-white/5 text-[10.5px] text-stone-500 dark:text-stone-400 text-center leading-normal">
+        <div className="p-3 bg-teal-50/70 dark:bg-teal-500/10 rounded-2xl border border-teal-200/70 dark:border-teal-500/15 text-[10.5px] text-stone-500 dark:text-stone-400 text-center leading-normal">
           🔒 Private transcripts and in-memory caches will be cleared safely from this device.
         </div>
 
@@ -63,7 +63,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
               onClose();
             }}
             disabled={loggingOut}
-            className="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 transition-colors cursor-pointer"
+            className="flex-1 py-2.5 rounded-2xl text-xs font-bold bg-teal-50 dark:bg-teal-950/60 text-stone-700 dark:text-stone-300 hover:bg-teal-100 transition-colors cursor-pointer"
           >
             Cancel
           </button>
