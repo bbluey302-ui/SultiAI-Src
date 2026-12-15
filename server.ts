@@ -87,6 +87,7 @@ import {
   toggleCommunityLike,
   translateLearnerText,
 } from './server/learnerContent';
+import { formatRagContext, getRagStatus, retrieveKnowledge } from './server/rag';
 
 dotenv.config();
 // The legacy backend kept its provider keys in `server/.env`. Load it as a
@@ -374,6 +375,11 @@ app.get('/api/training/datasets', async (_req: Request, res: Response) => {
 
 app.get('/api/training/corpus-stats', async (_req: Request, res: Response) => {
   res.json(await getTrainingCorpusStats());
+});
+
+// RAG status/index summary (for debugging and panel demo evidence).
+app.get('/api/rag/status', async (_req: Request, res: Response) => {
+  res.json(await getRagStatus());
 });
 
 // Learners can submit an explicit correction/feedback pair; it is logged
@@ -807,6 +813,20 @@ Question: "${message}"`,
           ? 'Keep replyBisaya to 2-3 compact sentences (watch-friendly, under about 280 characters) and replyEnglish equally compact.'
           : 'Keep replyBisaya to 1-2 very short sentences (watch-friendly, under about 160 characters) and replyEnglish equally short.';
 
+      // Hybrid RAG: retrieve relevant local lesson/scenario/community knowledge and
+      // inject it as grounding context (no external vector DB dependency).
+      let ragHits: Awaited<ReturnType<typeof retrieveKnowledge>> = [];
+      try {
+        ragHits = await retrieveKnowledge({
+          query: [message, scenario || '', targetLanguage || '', targetDialect || ''].join(' '),
+          language: targetLanguage,
+          topK: 4,
+        });
+      } catch (ragErr) {
+        console.warn('[RAG] retrieval failed, continuing without RAG context:', ragErr);
+      }
+      const ragContext = formatRagContext(ragHits);
+
       const prompt = `
 ${coachPersonaDirective}
 
@@ -817,6 +837,7 @@ Linguistic Grounding & Authority:
 - In Bisaya, politeness is expressed through warm vocal tone and markers like "palihog", "salamat", and friendly modal particles ("bitaw", "gud", "man", "lagi", "ba").
 - Bilingual coaching rule: ALWAYS give replyBisaya in ${targetLanguage || 'cebuano'}, then replyEnglish with its meaning, and list 2-4 important words/phrases in breakdown so a beginner understands the line. Do not answer in English only unless the target language is English.
 - Surface format: this reply is rendered on a small smartwatch screen. ${replyLengthDirective} Put the most useful line first; skip long preambles and long bullet lists.
+${ragContext}
 
 Learner Context:
 - Current learner level: ${userLevel} (non-native speaker / second language learner).
@@ -903,7 +924,16 @@ Respond strictly in valid JSON matching this schema:
         targetDialect,
         agentId: coachId,
         feedback: typeof req.body?.feedback === 'string' ? req.body.feedback : null,
-        metadata: { provider: result.provider, model: result.model, scenario: scenario || null },
+        metadata: {
+          provider: result.provider,
+          model: result.model,
+          scenario: scenario || null,
+          rag: {
+            hitCount: ragHits.length,
+            sources: Array.from(new Set(ragHits.map((h) => h.source))),
+            ids: ragHits.map((h) => h.id).slice(0, 8),
+          },
+        },
       });
       return res.json({
         ...coachPayload,
@@ -913,6 +943,16 @@ Respond strictly in valid JSON matching this schema:
         cached: result.cached,
         latencyMs: result.latencyMs,
         tokensUsed: result.usage.totalTokens,
+        rag: {
+          used: ragHits.length > 0,
+          hitCount: ragHits.length,
+          sources: ragHits.map((h) => ({
+            id: h.id,
+            source: h.source,
+            title: h.title,
+            score: h.score,
+          })),
+        },
       });
     } catch (err) {
       console.warn('AI provider chain failed, falling back to local linguistic engine:', err);

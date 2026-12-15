@@ -5,6 +5,9 @@ domain-adaptation layer** to serve Bisaya/Filipino learners. The ~70/30
 capability split referenced in the docs is an *architectural framing* — it
 describes which layer owns which responsibility, not a hardcoded metric.
 
+
+
+
 ```
 ┌────────────────────────────────────────────────────────────────────┐
 │ LAYER 1 — PRE-TRAINED FOUNDATION  (~70% baseline capability)       │
