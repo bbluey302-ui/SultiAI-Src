@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
   Camera,
@@ -11,7 +12,6 @@ import {
   SwitchCamera,
   Trash2,
   Volume2,
-  X,
 } from 'lucide-react';
 import { createWorker, type Worker } from 'tesseract.js';
 import { translateLearnerText, type TranslationResult } from '../../services/learnerContentService';
@@ -295,33 +295,34 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   }, [startCamera]);
 
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto bg-[#0A121D] text-white">
-      {/* Header */}
-      <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[#0A121D]/90 px-4 py-3 backdrop-blur-xl">
+    <div className="flex h-[calc(100dvh-var(--nav-height)-var(--keyboard-height,0px)-max(6px,env(safe-area-inset-bottom))-env(safe-area-inset-top)-4rem)] flex-col overflow-hidden bg-app text-ink">
+      {/* Header — matches the chat workspace: icon back + title + subtitle */}
+      <div className="z-10 flex shrink-0 items-center gap-2 border-b border-line bg-surface/95 px-1 pb-2.5 pt-1 backdrop-blur">
         <button
           type="button"
           onClick={() => {
             sounds.playTap();
             onClose();
           }}
-          className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl text-stone-300 hover:bg-white/10"
-          aria-label="Close scanner"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-elevated text-ink transition-all hover:border-brand/40 active:scale-95"
+          aria-label="Back to Sulti hub"
         >
-          <X className="h-5 w-5" />
+          <ArrowLeft className="h-4 w-4" />
         </button>
-        <div className="text-center">
-          <h1 className="font-display text-sm font-black tracking-wide">Scan &amp; Translate</h1>
-          <p className="text-[10px] font-medium text-stone-400">
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-display text-xs font-black tracking-wide text-ink">
+            Scan &amp; Translate
+          </h1>
+          <p className="truncate text-[10.5px] text-muted">
             On-device OCR · Cebuano · Filipino · English
           </p>
         </div>
-        <div className="w-10" />
       </div>
 
       {phase === 'camera' ? (
-        <div className="flex min-h-[calc(100vh-65px)] flex-col">
+        <div className="flex min-h-0 flex-1 flex-col">
           {/* Camera viewport */}
-          <div className="relative flex-1 overflow-hidden bg-black">
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-black">
             <video
               ref={videoRef}
               autoPlay
@@ -331,38 +332,31 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
               style={facingMode === 'user' ? { transform: 'scaleX(-1)' } : undefined}
             />
             {cameraError ? (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#0A121D] p-6 text-center">
-                <Camera className="h-10 w-10 text-stone-500" />
-                <p className="text-sm font-semibold text-stone-300">{cameraError}</p>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-app p-6 text-center">
+                <Camera className="h-10 w-10 text-muted" />
+                <p className="text-sm font-semibold text-ink">{cameraError}</p>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="rounded-2xl bg-teal-500 px-4 py-2 text-xs font-black text-on-brand"
+                  className="rounded-2xl bg-brand px-4 py-2 text-xs font-black text-on-brand"
                 >
                   Upload Photo Instead
                 </button>
               </div>
             ) : (
-              <>
-                {/* Viewfinder hint */}
-                <div className="pointer-events-none absolute inset-x-6 top-6 rounded-2xl border-2 border-dashed border-teal-300/60" />
-                <p className="pointer-events-none absolute inset-x-0 top-8 text-center text-[11px] font-bold text-white/90 drop-shadow">
-                  Point at printed or written text
-                </p>
-                {scanning && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/60">
-                    <Loader2 className="h-8 w-8 animate-spin text-teal-300" />
-                    <p className="text-xs font-bold text-white">{ocrStatus || 'Reading text…'}</p>
-                  </div>
-                )}
-              </>
+              scanning && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/60">
+                  <Loader2 className="h-8 w-8 animate-spin text-white" />
+                  <p className="text-xs font-bold text-white">{ocrStatus || 'Reading text…'}</p>
+                </div>
+              )
             )}
           </div>
 
           {/* Controls */}
-          <div className="flex flex-col items-center gap-3 px-4 pb-8 pt-4">
+          <div className="flex shrink-0 flex-col items-center gap-2.5 px-1 pb-4 pt-3">
             {errorMessage && (
-              <p className="w-full rounded-xl bg-red-500/15 px-3 py-2 text-center text-xs font-semibold text-red-300">
+              <p className="w-full rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-center text-xs font-semibold text-rose-600 dark:text-rose-300">
                 {errorMessage}
               </p>
             )}
@@ -370,7 +364,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition active:scale-95"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-elevated text-ink transition active:scale-95"
                 aria-label="Upload photo"
                 title="Upload photo instead"
               >
@@ -380,16 +374,16 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                 type="button"
                 onClick={handleCapture}
                 disabled={scanning || !cameraReady}
-                className="flex h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-white bg-teal-500 shadow-lg transition active:scale-95 disabled:opacity-40"
+                className="flex h-[72px] w-[72px] items-center justify-center rounded-full border-4 border-background bg-brand shadow-lg transition active:scale-95 disabled:opacity-40"
                 aria-label="Capture and scan"
               >
-                <Camera className="h-7 w-7 text-white" />
+                <Camera className="h-7 w-7 text-on-brand" />
               </button>
               <button
                 type="button"
                 onClick={switchCamera}
                 disabled={scanning || !!cameraError}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition active:scale-95 disabled:opacity-40"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-elevated text-ink transition active:scale-95 disabled:opacity-40"
                 aria-label={
                   facingMode === 'environment' ? 'Switch to front camera' : 'Switch to back camera'
                 }
@@ -398,9 +392,6 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                 <SwitchCamera className="h-5 w-5" />
               </button>
             </div>
-            <p className="text-center text-[10px] font-medium text-stone-500">
-              Photos stay on your device — only the extracted text is translated.
-            </p>
           </div>
           <input
             ref={fileInputRef}
@@ -416,17 +407,17 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
         </div>
       ) : (
         /* Result phase */
-        <div className="mx-auto flex min-h-[calc(100vh-65px)] w-full max-w-md flex-col gap-3 overflow-y-auto px-4 pb-28 pt-4">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-1 py-3">
           {/* Scanned text */}
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-3">
+          <section className="rounded-2xl border border-line bg-elevated p-3">
             <div className="mb-2 flex items-center justify-between">
-              <span className="text-[11px] font-black uppercase tracking-wider text-teal-300">
+              <span className="text-[11px] font-black uppercase tracking-wider text-brand">
                 Detected Text
               </span>
               <button
                 type="button"
                 onClick={handleClear}
-                className="text-[11px] font-bold text-stone-400 hover:text-white"
+                className="text-[11px] font-bold text-muted transition-colors hover:text-ink"
               >
                 Clear
               </button>
@@ -439,7 +430,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
               }}
               rows={4}
               placeholder="Detected text appears here — edit if needed"
-              className="w-full resize-none rounded-xl border border-white/10 bg-black/30 p-3 text-sm font-medium text-white placeholder:text-stone-500 focus:border-teal-400 focus:outline-none"
+              className="w-full resize-none rounded-xl border border-line bg-canvas p-3 text-sm font-medium text-ink placeholder:text-muted focus:border-brand focus:outline-none"
             />
           </section>
 
@@ -500,7 +491,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                 setSourceLanguage('auto');
                 setTranslation(null);
               }}
-              className="-mt-1 text-[11px] font-bold text-teal-300 hover:text-teal-200"
+              className="-mt-1 text-[11px] font-bold text-brand hover:text-brand-strong"
             >
               ← Use auto-detect instead
             </button>
@@ -511,7 +502,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             type="button"
             onClick={handleTranslate}
             disabled={translating}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-teal-500 text-sm font-black text-on-brand shadow-lg transition active:scale-[0.98] disabled:opacity-50"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-brand text-sm font-black text-on-brand shadow-lg transition active:scale-[0.98] disabled:opacity-50"
           >
             {translating ? (
               <>
@@ -525,33 +516,33 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
           </button>
 
           {errorMessage && (
-            <p className="rounded-xl bg-red-500/15 px-3 py-2 text-center text-xs font-semibold text-red-300">
+            <p className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-center text-xs font-semibold text-rose-600 dark:text-rose-300">
               {errorMessage}
             </p>
           )}
           {infoMessage && (
-            <p className="rounded-xl bg-teal-500/15 px-3 py-2 text-center text-xs font-semibold text-teal-300">
+            <p className="rounded-xl border border-brand/30 bg-brand-soft px-3 py-2 text-center text-xs font-semibold text-brand">
               {infoMessage}
             </p>
           )}
 
           {/* Translation result */}
           {translation && (
-            <section className="rounded-2xl border border-teal-400/30 bg-teal-500/10 p-4">
-              <p className="mb-1 text-[11px] font-black uppercase tracking-wider text-teal-300">
+            <section className="rounded-2xl border border-brand/30 bg-brand-soft p-4">
+              <p className="mb-1 text-[11px] font-black uppercase tracking-wider text-brand">
                 Translation
               </p>
-              <p className="text-lg font-bold leading-snug text-white">{translation.translation}</p>
+              <p className="text-lg font-bold leading-snug text-ink">{translation.translation}</p>
               {translation.literalMeaning && (
-                <p className="mt-2 text-xs italic text-stone-400">{translation.literalMeaning}</p>
+                <p className="mt-2 text-xs italic text-muted">{translation.literalMeaning}</p>
               )}
               {translation.pronunciation && (
-                <p className="mt-1 text-xs text-stone-400">
+                <p className="mt-1 text-xs text-muted">
                   Pronunciation: {translation.pronunciation}
                 </p>
               )}
               {translation.notes && (
-                <p className="mt-1 text-[11px] text-stone-500">{translation.notes}</p>
+                <p className="mt-1 text-[11px] text-muted">{translation.notes}</p>
               )}
             </section>
           )}
@@ -562,7 +553,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
               <button
                 type="button"
                 onClick={handleListen}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-white transition active:scale-95"
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated text-xs font-bold text-ink transition active:scale-95"
               >
                 {speaking ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -574,14 +565,14 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-white transition active:scale-95"
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated text-xs font-bold text-ink transition active:scale-95"
               >
                 <Copy className="h-4 w-4" /> Copy
               </button>
               <button
                 type="button"
                 onClick={handleRescan}
-                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-white transition active:scale-95"
+                className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated text-xs font-bold text-ink transition active:scale-95"
               >
                 <RefreshCw className="h-4 w-4" /> Rescan
               </button>
@@ -591,7 +582,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             <button
               type="button"
               onClick={handleRescan}
-              className="flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 text-xs font-bold text-white transition active:scale-95"
+              className="flex min-h-[46px] w-full items-center justify-center gap-1.5 rounded-xl border border-line bg-elevated text-xs font-bold text-ink transition active:scale-95"
             >
               <RefreshCw className="h-4 w-4" /> Rescan
             </button>
@@ -599,7 +590,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
           <button
             type="button"
             onClick={handleClear}
-            className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-stone-400 hover:text-white"
+            className="flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl text-xs font-bold text-muted transition-colors hover:text-ink"
           >
             <Trash2 className="h-4 w-4" /> Clear All
           </button>

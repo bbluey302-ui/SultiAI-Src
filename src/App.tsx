@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { NavTab, Navigation } from './components/Navigation';
+import { useKeyboardNav } from './hooks/useKeyboardNav';
 import { TopHeader } from './components/TopHeader';
 import {
   UserProfile,
@@ -61,11 +62,6 @@ const ProfileScreen = lazy(() =>
 );
 const LessonPlayer = lazy(() =>
   import('./components/LessonPlayer').then((m) => ({ default: m.LessonPlayer }))
-);
-const ScannerScreen = lazy(() =>
-  import('./components/scanner/ScannerScreen').then((m) => ({
-    default: m.ScannerScreen,
-  }))
 );
 const CapstoneAuditModal = lazy(() =>
   import('./components/CapstoneAuditModal').then((m) => ({ default: m.CapstoneAuditModal }))
@@ -184,10 +180,9 @@ export default function App() {
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [showDialectModal, setShowDialectModal] = useState(false);
   const [sultiInitialViewMode, setSultiInitialViewMode] = useState<
-    'hub' | 'chat_hub' | 'text_translator' | 'live_translation' | 'voice_hub'
+    'hub' | 'chat_hub' | 'text_translator' | 'live_translation' | 'voice_hub' | 'scanner'
   >('hub');
   const [learnInitialTool, setLearnInitialTool] = useState<string | null>(null);
-  const [showScanner, setShowScanner] = useState(false);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
   const [sultiHubResetNonce, setSultiHubResetNonce] = useState(0);
   const [showWearableControlCenter, setShowWearableControlCenter] = useState(false);
@@ -202,6 +197,10 @@ export default function App() {
     return new URLSearchParams(window.location.search).get('simulated') === '1';
   });
   const hasEvaluatedWearableRouteRef = useRef(false);
+
+  // Hide the bottom nav + collapse --nav-height while the virtual keyboard is
+  // open so chat composers stay above the keyboard instead of stacking nav on top.
+  useKeyboardNav();
 
   useEffect(() => {
     const onPopState = () => {
@@ -871,9 +870,8 @@ export default function App() {
                     }}
                     onOpenScanner={() => {
                       setSultiPrefillPrompt(undefined);
-                      setSultiInitialViewMode('hub');
+                      setSultiInitialViewMode('scanner');
                       navigateToTab('sulti');
-                      setShowScanner(true);
                     }}
                     onGoToLearn={() => navigateToTab('learn')}
                     onGoToProfile={() => navigateToTab('profile')}
@@ -913,7 +911,6 @@ export default function App() {
                     initialPrompt={sultiPrefillPrompt}
                     initialViewMode={sultiInitialViewMode}
                     hubResetNonce={sultiHubResetNonce}
-                    onOpenScanner={() => setShowScanner(true)}
                   />
                 )}
 
@@ -976,9 +973,6 @@ export default function App() {
                   onClose={() => setShowDialectModal(false)}
                 />
               )}
-
-              {/* Camera Text Scanner & Multilingual Translator */}
-              {showScanner && <ScannerScreen onClose={() => setShowScanner(false)} />}
 
               {/* Wearable Control Center — opens over the current tab */}
               {showWearableControlCenter && (

@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { lazy, Suspense, useCallback, useState, useEffect } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { TargetDialect } from '../types';
 import {
@@ -12,6 +12,7 @@ import {
   fetchUserConversations,
   createConversation,
   updateConversationTitle,
+  updateConversationTargetLanguage,
   archiveConversation,
   deleteConversation,
   fetchConversationMessages,
@@ -26,6 +27,11 @@ import { SultiVoiceAgentHub } from './sulti/SultiVoiceAgentHub';
 import { SultiVoiceSessionModal } from './sulti/SultiVoiceSessionModal';
 import { LiveTranslationPanel } from './liveTranslation/LiveTranslationPanel';
 import { TextTranslatorPanel } from './sulti/TextTranslatorPanel';
+
+// Kept lazy so the Tesseract.js OCR bundle only loads when the scanner opens.
+const ScannerScreen = lazy(() =>
+  import('./scanner/ScannerScreen').then((m) => ({ default: m.ScannerScreen }))
+);
 import { SultiCreationStudio } from './SultiCreationStudio';
 import { TokenStoreModal } from './sulti/TokenStoreModal';
 import { TokenWalletSummary, fetchWalletSummary } from '../services/tokenService';
@@ -50,7 +56,6 @@ interface SultiScreenProps {
   initialVoiceMode?: boolean;
   initialViewMode?: SultiViewMode;
   hubResetNonce?: number;
-  onOpenScanner?: () => void;
 }
 
 export type SultiViewMode =
@@ -60,6 +65,7 @@ export type SultiViewMode =
   | 'voice_hub'
   | 'live_translation'
   | 'text_translator'
+  | 'scanner'
   | 'studio';
 
 export const SultiScreen: React.FC<SultiScreenProps> = ({
@@ -72,7 +78,6 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   initialVoiceMode = false,
   initialViewMode,
   hubResetNonce = 0,
-  onOpenScanner,
 }) => {
   const [viewMode, setViewMode] = useState<SultiViewMode>(
     initialViewMode ?? (initialVoiceMode ? 'voice_hub' : 'hub')
@@ -102,7 +107,8 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   const [hubLoading, setHubLoading] = useState(Boolean(userId));
   const [activeVoiceSessionConfig, setActiveVoiceSessionConfig] = useState<{
     coachId: AiCoachId;
-    targetLanguage: MajorAiLanguage;
+    /** Catalog language id — majors or any TTS-capable catalog language. */
+    targetLanguage: string;
     scenarioTitle: string;
     difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   } | null>(null);
@@ -364,6 +370,14 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     setConversations((prev) => prev.map((c) => (c.id === convoId ? { ...c, title: newTitle } : c)));
   };
 
+  // Handler: Change a conversation's target practice language
+  const handleUpdateConversationLanguage = async (convoId: string, lang: string) => {
+    await updateConversationTargetLanguage(convoId, lang);
+    setConversations((prev) =>
+      prev.map((c) => (c.id === convoId ? { ...c, targetLanguage: lang } : c))
+    );
+  };
+
   // Handler: Archive conversation
   const handleArchiveConversation = async (convoId: string, archive: boolean) => {
     await archiveConversation(convoId, archive);
@@ -397,11 +411,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     'sulti-container pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-6))]';
 
   return (
-    <div
-      className={
-        isWorkspace ? 'mx-auto w-full max-w-none px-0 pb-0 sm:max-w-2xl sm:px-3' : 'w-full'
-      }
-    >
+    <div className={isWorkspace ? 'sulti-container pb-0' : 'w-full'}>
       {/* ======================================================================= */}
       {/* VIEW 1: CREATION STUDIO                                                 */}
       {/* ======================================================================= */}
@@ -430,7 +440,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
           onNavigateToVoice={() => setViewMode('voice_hub')}
           onNavigateToTranslation={() => setViewMode('live_translation')}
           onNavigateToTextTranslator={() => setViewMode('text_translator')}
-          onNavigateToScanner={onOpenScanner}
+          onNavigateToScanner={() => setViewMode('scanner')}
           onOpenConversation={handleOpenConversation}
           recentConversations={conversations}
           recentVoiceSessions={voiceSessions}
@@ -477,6 +487,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
           onBack={() => setViewMode('chat_hub')}
           onSendMessage={handleSendMessageInWorkspace}
           onRename={(newTitle) => handleRenameConversation(activeConvo.id, newTitle)}
+          onUpdateTargetLanguage={(lang) => handleUpdateConversationLanguage(activeConvo.id, lang)}
           onArchive={(archive) => handleArchiveConversation(activeConvo.id, archive)}
           onDelete={() => handleDeleteConversation(activeConvo.id)}
         />
@@ -534,6 +545,17 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
             Back to Sulti hub
           </button>
           <TextTranslatorPanel />
+        </div>
+      )}
+
+      {/* ======================================================================= */}
+      {/* VIEW 8: SCAN & TRANSLATE (camera OCR → translate)                        */}
+      {/* ======================================================================= */}
+      {viewMode === 'scanner' && (
+        <div className="sulti-container pb-0">
+          <Suspense fallback={null}>
+            <ScannerScreen onClose={() => setViewMode('hub')} />
+          </Suspense>
         </div>
       )}
 
