@@ -29,7 +29,7 @@ import { translateLearnerText } from '../../services/learnerContentService';
 import { getLanguageById, type LanguageCatalogEntry } from '../../data/languageCatalog';
 import { LanguageSelectorModal } from '../sulti/LanguageSelectorModal';
 import { MicDeviceSelector } from '../shared/MicDeviceSelector';
-import { authHeaders } from '../../services/tokenService';
+import { speakSpeech } from '../../services/speechPipeline';
 import {
   LiveTranslationError,
   suggestLiveReply,
@@ -190,8 +190,9 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
 
   const recorderRef = useRef<VoiceLoopRecorder | null>(null);
   const vadTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const ttsAudioRef = useRef<HTMLAudioElement | null>(null);
-  const ttsResolveRef = useRef<(() => void) | null>(null);
+  // Bumped by stopTts() to interrupt in-flight speech playback (ElevenLabs
+  // audio or the browser-speech fallback) without reaching into the player.
+  const ttsGenerationRef = useRef(0);
   const sessionActiveRef = useRef(false);
   const listeningRef = useRef(false);
   const activeTurnRef = useRef(false);
@@ -261,19 +262,9 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
   };
 
   const stopTts = () => {
-    // Resolve any playback promise that is waiting so the session can settle.
-    ttsResolveRef.current?.();
-    ttsResolveRef.current = null;
-    const audio = ttsAudioRef.current;
-    if (audio) {
-      try {
-        audio.pause();
-        audio.src = '';
-      } catch {
-        // ignore
-      }
-      ttsAudioRef.current = null;
-    }
+    // Interrupt any in-flight playback so the session can settle, and cancel
+    // browser speech used by the fallback path.
+    ttsGenerationRef.current += 1;
     try {
       window.speechSynthesis?.cancel();
     } catch {
@@ -289,77 +280,26 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
     // The TTS toggle controls automatic playback. Tapping a play button always
     // plays the line, even when automatic speech is turned off.
     if (options.auto && !ttsEnabledRef.current) return;
-    const aborted = () => Boolean(options.abortOnStop) && !sessionActiveRef.current;
+    const generation = ttsGenerationRef.current;
+    const shouldInterrupt = () =>
+      ttsGenerationRef.current !== generation ||
+      (Boolean(options.abortOnStop) && !sessionActiveRef.current);
+    if (shouldInterrupt()) return;
     try {
-      const response = await fetch('/api/sulti/tts', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(await authHeaders()),
-        },
-        body: JSON.stringify({ text, agentId: 'jen', language }),
-      });
-      if (!response.ok) {
-        throw new Error(`Text-to-speech failed (${response.status})`);
-      }
-      const blob = await response.blob();
-      if (aborted()) return;
-      const url = URL.createObjectURL(blob);
-      const audio = new Audio(url);
-      ttsAudioRef.current = audio;
-      await new Promise<void>((resolve) => {
-        let settled = false;
-        let timer: number | undefined;
-        const finish = () => {
-          if (settled) return;
-          settled = true;
-          if (timer) window.clearTimeout(timer);
-          if (ttsResolveRef.current === finish) ttsResolveRef.current = null;
-          URL.revokeObjectURL(url);
-          if (ttsAudioRef.current === audio) ttsAudioRef.current = null;
-          resolve();
-        };
-        ttsResolveRef.current = finish;
-        // Guard against an audio element that never fires ended/error.
-        timer = window.setTimeout(() => {
-          try {
-            audio.pause();
-          } catch {
-            // ignore
-          }
-          finish();
-        }, 30000);
-        audio.onended = finish;
-        audio.onerror = finish;
-        const played = audio.play();
-        if (played && typeof played.catch === 'function') played.catch(finish);
+      // Shared speech pipeline — same TTS endpoint, playback caps, interrupt
+      // handling, and browser fallback the Voice Agent session uses.
+      await speakSpeech({
+        text,
+        agentId: 'jen',
+        language,
+        rate: 0.92,
+        shouldInterrupt,
+        maxMs: 30_000,
+        fetchTimeoutMs: 15_000,
+        fallbackToBrowser: ttsEnabledRef.current,
       });
     } catch (ttsError) {
       console.warn('Translated speech playback failed:', ttsError);
-      if (aborted()) return;
-      if (ttsEnabledRef.current && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 0.92;
-        utterance.lang =
-          language === 'english' ? 'en-US' : language === 'filipino' ? 'fil-PH' : 'fil-PH';
-        await new Promise<void>((resolve) => {
-          let settled = false;
-          let timer: number | undefined;
-          const finish = () => {
-            if (settled) return;
-            settled = true;
-            if (timer) window.clearTimeout(timer);
-            if (ttsResolveRef.current === finish) ttsResolveRef.current = null;
-            resolve();
-          };
-          ttsResolveRef.current = finish;
-          timer = window.setTimeout(finish, 30000);
-          utterance.onend = finish;
-          utterance.onerror = finish;
-          window.speechSynthesis.speak(utterance);
-        });
-      }
     }
   };
 

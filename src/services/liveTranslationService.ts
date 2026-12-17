@@ -3,6 +3,7 @@
 // browser.
 
 import { authHeaders } from './tokenService';
+import { SpeechPipelineError, transcribeAudioClip } from './speechPipeline';
 
 // Language ids come from src/data/languageCatalog.ts — the backend accepts any
 // catalog id for translation, and Whisper auto-detects anything outside the
@@ -47,54 +48,27 @@ export async function transcribeLiveAudio(input: {
   mimeType: string;
   sourceLanguage: LiveSourceLanguage;
 }): Promise<LiveTranscription> {
-  const response = await fetch('/api/sulti/whisper-transcribe', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(await authHeaders()),
-    },
-    body: JSON.stringify({
+  // Shared speech pipeline — the same Groq Whisper → Scribe recognizer the
+  // Voice Agent session uses, so both features hear speech identically.
+  try {
+    const result = await transcribeAudioClip({
       audioBase64: input.audioBase64,
       mimeType: input.mimeType,
-      // 'auto' reaches Groq Whisper as an omitted language hint so it can
-      // detect Bisaya, Filipino, or English from the audio itself.
       language: input.sourceLanguage,
       agentId: 'jen',
-    }),
-  });
-
-  const body = (await response.json().catch(() => ({}))) as {
-    transcription?: string;
-    provider?: string;
-    modelRef?: string;
-    latencyMs?: number;
-    error?: string;
-    code?: string;
-  };
-
-  if (!response.ok) {
-    throw new LiveTranslationError(
-      body.error || `Speech recognition failed (${response.status})`,
-      body.code || 'STT_FAILED',
-      response.status
-    );
+    });
+    return {
+      transcription: result.text,
+      provider: result.provider,
+      modelRef: result.model || result.provider,
+      latencyMs: result.latencyMs,
+    };
+  } catch (err) {
+    if (err instanceof SpeechPipelineError) {
+      throw new LiveTranslationError(err.message, err.code, err.status);
+    }
+    throw err;
   }
-
-  const transcription = String(body.transcription || '').trim();
-  if (!transcription) {
-    throw new LiveTranslationError(
-      'No speech was detected in that segment. Try again a little closer to the microphone.',
-      'EMPTY_TRANSCRIPT',
-      422
-    );
-  }
-
-  return {
-    transcription,
-    provider: body.provider || 'speech-recognition',
-    modelRef: body.modelRef || body.provider || 'speech-recognition',
-    latencyMs: Number(body.latencyMs) || 0,
-  };
 }
 
 export async function suggestLiveReply(input: {

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   Mic,
   Volume2,
-  Clock,
   PhoneOff,
   Sparkles,
   ArrowRight,
@@ -14,16 +13,21 @@ import {
   Check,
   RotateCcw,
   Pencil,
+  SkipForward,
 } from 'lucide-react';
 import { AiCoachId, AiVoiceSession, MajorAiLanguage } from '../../types/aiHub';
 import { resolveCoach } from '../../services/customAgentsService';
 import { getAiPreferences } from '../../services/aiPreferences';
 import {
-  speakBisaya,
   createVoiceLoopRecorder,
   microphoneUnavailableMessage,
   VoiceLoopRecorder,
 } from '../../utils/audio';
+import {
+  SpeechPipelineError,
+  speakSpeech,
+  transcribeAudioClip,
+} from '../../services/speechPipeline';
 import { sounds } from '../../utils/soundEffects';
 import confetti from 'canvas-confetti';
 
@@ -110,6 +114,20 @@ const FALLBACK_LINES = [
   'Salamat sa pagpaambit. Unsa may imong gibati bahin niini?',
 ];
 
+const SESSION_LANG_LABELS: Record<string, string> = {
+  cebuano: 'Bisaya',
+  filipino: 'Filipino',
+  english: 'English',
+};
+
+const DETECTED_LANG_LABELS: Record<string, string> = {
+  cebuano: 'Cebuano / Bisaya',
+  bisaya: 'Cebuano / Bisaya',
+  filipino: 'Filipino / Tagalog',
+  tagalog: 'Filipino / Tagalog',
+  english: 'English',
+};
+
 const coachFirstName = (name: string) => name.replace('Sulti AI ', '');
 
 /** Strip Markdown and emoji so text-to-speech reads clean language. */
@@ -143,7 +161,6 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   const voiceAgentId = coach.voiceAgentId || coachId;
   const MAX_FREE_SECONDS = 120; // 2 minutes strict limit
 
-  const [secondsRemaining, setSecondsRemaining] = useState<number>(MAX_FREE_SECONDS);
   const [sessionActive, setSessionActive] = useState<boolean>(true);
   const [coachSpeaking, setCoachSpeaking] = useState<boolean>(false);
   const [connectionStatus, setConnectionStatus] = useState<'connecting' | 'connected' | 'ended'>(
@@ -157,6 +174,11 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   const [textFallback, setTextFallback] = useState<boolean>(false);
   const [offlineMode, setOfflineMode] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [connectError, setConnectError] = useState<string | null>(null);
+  const [bootNonce, setBootNonce] = useState<number>(0);
+  // Target = the language the coach speaks/replies in. Selectable mid-session
+  // for non-native learners; the learner's own speech is auto-detected.
+  const [sessionTargetLang, setSessionTargetLang] = useState<MajorAiLanguage>(targetLanguage);
   const [textInput, setTextInput] = useState<string>('');
   const [pendingTurn, setPendingTurn] = useState<string | null>(null);
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
@@ -179,12 +201,16 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   const turnIdRef = useRef<number>(0);
   const generationRef = useRef<number>(0);
   const loopRef = useRef<VoiceLoopRecorder | null>(null);
-  const audioElRef = useRef<HTMLAudioElement | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
   const fallbackLineRef = useRef<number>(0);
   const emptyTurnsRef = useRef<number>(0);
   const micErrorRef = useRef<string | null>(null);
   const pendingTurnRef = useRef<string | null>(null);
+  // Ref mirror so in-flight async turns always read the CURRENT target
+  // language even when the learner switches it mid-sentence.
+  const targetLangRef = useRef<MajorAiLanguage>(targetLanguage);
+  // Incremented to interrupt coach playback (skip intro / barge-in).
+  const speechSkipRef = useRef<number>(0);
 
   /** Auth + content headers for the metered voice endpoints. */
   const apiHeaders = (): Record<string, string> => ({
@@ -209,21 +235,24 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   };
 
   const stopPlayback = () => {
-    const audio = audioElRef.current;
-    if (audio) {
-      try {
-        audio.pause();
-        audio.src = '';
-      } catch {
-        // ignore
-      }
-      audioElRef.current = null;
-    }
+    // Bumping the skip token interrupts shared-pipeline playback (the player
+    // polls it every ~100ms); speechSynthesis.cancel() covers the fallback.
+    speechSkipRef.current += 1;
     try {
       window.speechSynthesis?.cancel();
     } catch {
       // ignore
     }
+  };
+
+  /** Stop coach playback early (skip intro / barge-in) and yield to the user. */
+  const interruptSpeech = stopPlayback;
+
+  const changeTargetLanguage = (lang: MajorAiLanguage) => {
+    if (lang === targetLangRef.current) return;
+    sounds.playTap();
+    targetLangRef.current = lang;
+    setSessionTargetLang(lang);
   };
 
   const nextFallbackLine = () => {
@@ -233,92 +262,70 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   };
 
   /**
-   * Speak a line with the character's ElevenLabs voice.
-   * Falls back to the browser voice when the gateway is unavailable.
+   * Speak a line through the shared speech pipeline (ElevenLabs TTS with
+   * browser-speech fallback — the same voice output Live Translation uses).
+   * Resolves early when the learner skips or barges in.
    */
   const speakLine = async (text: string, generation: number): Promise<void> => {
     if (!isCurrent(generation)) return;
-    try {
-      const response = await fetch('/api/sulti/tts', {
-        method: 'POST',
-        headers: apiHeaders(),
-        body: JSON.stringify({ text, agentId: voiceAgentId, language: targetLanguage }),
-      });
-
-      if (response.status === 402) {
-        onInsufficientTokens?.();
-        setErrorMessage('You ran out of AI tokens, so the coach cannot speak.');
-        void endSession('tokens');
-        return;
-      }
-      if (response.status === 401) {
-        setErrorMessage('Your session expired. Please sign in again.');
-        void endSession('auth');
-        return;
-      }
-      if (!response.ok) throw new Error(`TTS failed with ${response.status}`);
-
-      const blob = await response.blob();
-      if (!isCurrent(generation)) return;
-      const url = URL.createObjectURL(blob);
-      await new Promise<void>((resolve) => {
-        const audio = new Audio(url);
-        audioElRef.current = audio;
-        const done = () => {
-          URL.revokeObjectURL(url);
-          if (audioElRef.current === audio) audioElRef.current = null;
-          resolve();
-        };
-        audio.onended = done;
-        audio.onerror = done;
-        void audio.play().catch(done);
-      });
-    } catch {
-      if (!isCurrent(generation)) return;
-      // Browser speech can also hang, so cap it.
-      await Promise.race([speakBisaya(text, 0.9), new Promise((r) => setTimeout(r, 20_000))]);
-    }
+    const skipToken = speechSkipRef.current;
+    await speakSpeech({
+      text,
+      agentId: voiceAgentId,
+      language: targetLangRef.current,
+      rate: 0.9,
+      fetchTimeoutMs: 15_000,
+      maxMs: 30_000,
+      shouldInterrupt: () => speechSkipRef.current !== skipToken || !sessionActiveRef.current,
+      onError: (err) => {
+        if (err.status === 402) {
+          onInsufficientTokens?.();
+          setErrorMessage('You ran out of AI tokens, so the coach cannot speak.');
+          void endSession('tokens');
+          return true;
+        }
+        if (err.status === 401) {
+          setErrorMessage('Your session expired. Please sign in again.');
+          void endSession('auth');
+          return true;
+        }
+        return false;
+      },
+    });
   };
 
   const transcribeClip = async (
     clip: { base64Audio: string; mimeType: string },
     generation: number
   ): Promise<string> => {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 25_000);
     try {
-      const response = await fetch('/api/sulti/stt', {
-        method: 'POST',
-        headers: apiHeaders(),
-        signal: controller.signal,
-        body: JSON.stringify({
-          audioBase64: clip.base64Audio,
-          mimeType: clip.mimeType,
-          language: targetLanguage,
-          agentId: voiceAgentId,
-        }),
+      // Shared speech pipeline — the same Groq Whisper → Scribe recognizer
+      // Live Translation uses. 'auto' lets it detect whatever the learner
+      // actually spoke (Cebuano, Filipino, or English — incl. code-switching).
+      const result = await transcribeAudioClip({
+        audioBase64: clip.base64Audio,
+        mimeType: clip.mimeType,
+        language: 'auto',
+        agentId: voiceAgentId,
+        timeoutMs: 25_000,
       });
-
-      if (response.status === 402) {
-        onInsufficientTokens?.();
-        setErrorMessage('You ran out of AI tokens, so speech recognition stopped.');
-        void endSession('tokens');
-        return '';
-      }
-      if (response.status === 401) {
-        setErrorMessage('Your session expired. Please sign in again.');
-        void endSession('auth');
-        return '';
-      }
-      if (!response.ok) return '';
-
-      const data = await response.json();
       if (!isCurrent(generation)) return '';
-      return typeof data?.text === 'string' ? data.text.trim() : '';
-    } catch {
+      return result.text;
+    } catch (err) {
+      if (err instanceof SpeechPipelineError) {
+        if (err.status === 402) {
+          onInsufficientTokens?.();
+          setErrorMessage('You ran out of AI tokens, so speech recognition stopped.');
+          void endSession('tokens');
+          return '';
+        }
+        if (err.status === 401) {
+          setErrorMessage('Your session expired. Please sign in again.');
+          void endSession('auth');
+          return '';
+        }
+      }
       return '';
-    } finally {
-      clearTimeout(timeout);
     }
   };
 
@@ -334,10 +341,13 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
       content: turn.text,
     }));
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
     try {
       const response = await fetch('/api/sulti/chat', {
         method: 'POST',
         headers: apiHeaders(),
+        signal: controller.signal,
         body: JSON.stringify({
           message,
           history,
@@ -345,7 +355,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
           agentId: coach.id,
           agentName: coach.isCustom ? coach.name : undefined,
           agentPersona: coach.isCustom ? coach.systemPromptIntro : undefined,
-          targetLanguage,
+          targetLanguage: targetLangRef.current,
           userLevel: difficulty,
           targetDialect: 'davao_bisaya',
         }),
@@ -423,10 +433,13 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
         vocab: vocab.length > 0 ? vocab : undefined,
         analysis,
       };
-    } catch {
+    } catch (err) {
+      console.warn('Voice coach reply failed, using offline fallback:', err);
       if (!isCurrent(generation)) return null;
       setOfflineMode(true);
       return { text: nextFallbackLine() };
+    } finally {
+      clearTimeout(timeout);
     }
   };
 
@@ -518,6 +531,24 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
     setPhase('speaking');
     setStatusText(`${shortName} is speaking…`);
     setCoachSpeaking(true);
+
+    // Barge-in: if the learner starts talking over the coach, cut the coach
+    // off and hand them the floor. Requires a loud, sustained signal so coach
+    // playback leaking into the mic does not false-trigger.
+    const BARGE_THRESHOLD = 0.08;
+    let bargeCount = 0;
+    const bargeTimer = setInterval(() => {
+      if (!isCurrent(generation)) {
+        clearInterval(bargeTimer);
+        return;
+      }
+      const level = loopRef.current?.getLevel() ?? 0;
+      bargeCount = level > BARGE_THRESHOLD ? bargeCount + 1 : 0;
+      if (bargeCount >= 5) {
+        interruptSpeech();
+      }
+    }, 120);
+
     try {
       await speakLine(text, generation);
       // Follow the target-language line with its English translation so a
@@ -525,12 +556,13 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
       if (
         bilingual &&
         extras?.translation &&
-        targetLanguage !== 'english' &&
+        targetLangRef.current !== 'english' &&
         isCurrent(generation)
       ) {
         await speakLine(`In English: ${extras.translation}`, generation);
       }
     } finally {
+      clearInterval(bargeTimer);
       if (isCurrent(generation)) setCoachSpeaking(false);
     }
     if (!isCurrent(generation)) return;
@@ -721,7 +753,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
         body: JSON.stringify({
           userId,
           agentId: coach.id,
-          targetLanguage,
+          targetLanguage: targetLangRef.current,
           durationSeconds: elapsedSeconds,
           transcript: learnerTranscript,
           scenarioTitle,
@@ -766,7 +798,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
         // Empty string = not signed in; aiHubService skips remote persistence
         userId: userId || '',
         agentId: coach.id,
-        targetLanguage,
+        targetLanguage: targetLangRef.current,
         scenarioTitle,
         difficulty,
         startedAt: new Date(Date.now() - elapsedSeconds * 1000).toISOString(),
@@ -806,89 +838,118 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
     }
   }
 
-  // Initialize the voice session: greeting, microphone, then turn-by-turn loop.
+  // 2-minute strict countdown — runs for the whole modal lifetime, independent
+  // of connection retries.
   useEffect(() => {
-    const generation = generationRef.current + 1;
-    generationRef.current = generation;
-    sessionActiveRef.current = true;
-
-    sounds.playCorrect();
-
-    // 2-minute strict countdown, started immediately.
     timerRef.current = setInterval(() => {
       const next = Math.max(0, secondsRef.current - 1);
       secondsRef.current = next;
-      setSecondsRemaining(next);
       if (next <= 0) {
         if (timerRef.current) clearInterval(timerRef.current);
         timerRef.current = null;
         void endSession('timeout');
       }
     }, 1000);
+    return () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      timerRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Initialize the voice session: greeting, microphone, then turn-by-turn loop.
+  // Re-runs when the learner taps Retry after a connection failure.
+  useEffect(() => {
+    const generation = generationRef.current + 1;
+    generationRef.current = generation;
+    sessionActiveRef.current = true;
+    setSessionActive(true);
+    setConnectionStatus('connecting');
+    setConnectError(null);
+    setStatusText('Connecting to your coach…');
+
+    sounds.playCorrect();
 
     const connectTimer = setTimeout(async () => {
       if (!isCurrent(generation)) return;
       setConnectionStatus('connected');
 
-      // Request the mic in parallel with the greeting so the first learner turn
-      // is ready as soon as the coach stops talking.
-      const micPromise = createVoiceLoopRecorder();
+      try {
+        // Request the mic in parallel with the greeting so the first learner
+        // turn is ready as soon as the coach stops talking.
+        const micPromise = createVoiceLoopRecorder().catch((err) => {
+          console.warn('Voice session mic acquisition failed:', err);
+          return null;
+        });
 
-      await speakAndResume(coach.greetingMessage.text, generation, {
-        translation: coach.greetingMessage.translation,
-      });
-      if (!isCurrent(generation)) {
-        (await micPromise)?.dispose();
-        return;
-      }
+        await speakAndResume(coach.greetingMessage.text, generation, {
+          translation: coach.greetingMessage.translation,
+        });
+        if (!isCurrent(generation)) {
+          (await micPromise)?.dispose();
+          return;
+        }
 
-      const loop = await micPromise;
-      if (!isCurrent(generation)) {
-        loop?.dispose();
-        return;
-      }
-      if (!loop) {
-        micErrorRef.current = `${microphoneUnavailableMessage()} You can type your reply below.`;
-        setMicError(micErrorRef.current);
-        setPhase('listening');
-        setStatusText('Microphone unavailable — type your reply');
+        const loop = await micPromise;
+        if (!isCurrent(generation)) {
+          loop?.dispose();
+          return;
+        }
+        if (!loop) {
+          micErrorRef.current = `${microphoneUnavailableMessage()} You can type your reply below.`;
+          setMicError(micErrorRef.current);
+          setPhase('listening');
+          setStatusText('Microphone unavailable — type your reply');
+          setCoachSpeaking(false);
+          return;
+        }
+
+        loopRef.current = loop;
+        // The greeting path already tried to listen; start a fresh turn now
+        // that the recorder exists.
+        beginListening(generation);
+      } catch (err) {
+        console.error('Voice session failed to connect:', err);
+        if (!isCurrent(generation)) return;
+        const reason = err instanceof Error ? err.message : String(err);
+        setConnectError(
+          `Could not connect to ${coach.name}. ${reason || 'Check your connection and microphone permission, then try again.'}`
+        );
+        setStatusText('Connection failed');
+        setPhase('ended');
+        setSessionActive(false);
         setCoachSpeaking(false);
-        return;
       }
-
-      loopRef.current = loop;
-      // The greeting path already tried to listen; start a fresh turn now that
-      // the recorder exists.
-      beginListening(generation);
     }, 600);
 
     return () => {
       generationRef.current = generation + 1;
       sessionActiveRef.current = false;
       clearTimeout(connectTimer);
-      if (timerRef.current) clearInterval(timerRef.current);
       if (vadTimerRef.current) clearInterval(vadTimerRef.current);
-      timerRef.current = null;
       vadTimerRef.current = null;
       turnIdRef.current += 1;
       stopPlayback();
       loopRef.current?.dispose();
       loopRef.current = null;
     };
-    // Session props never change while the modal is open.
+    // Session props never change while the modal is open; bootNonce re-runs
+    // the bootstrap when the learner retries after a failure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [bootNonce]);
 
   // Keep the conversation thread pinned to the newest turn.
   useEffect(() => {
     transcriptEndRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [dialogueTurns, phase]);
 
-  // Format seconds into MM:SS
-  const formatTime = (secs: number) => {
-    const mins = Math.floor(secs / 60);
-    const remainder = secs % 60;
-    return `${mins.toString().padStart(2, '0')}:${remainder.toString().padStart(2, '0')}`;
+  const retryConnect = () => {
+    sounds.playTap();
+    setConnectError(null);
+    setErrorMessage(null);
+    setStatusText('Connecting to your coach…');
+    setPhase('connecting');
+    setBootNonce((n) => n + 1);
   };
 
   const isListening = phase === 'listening' && sessionActive;
@@ -904,34 +965,23 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 select-none animate-in fade-in">
-      <div className="w-full max-w-md bg-[#0A121D] rounded-3xl border border-cyan-500/30 overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
+      <div className="w-full max-w-md bg-elevated rounded-3xl border border-line overflow-hidden shadow-2xl flex flex-col max-h-[92vh]">
         {/* ===================================================================== */}
         {/* 1. TOP STATUS BAR                                                     */}
         {/* ===================================================================== */}
-        <div className="p-3.5 sm:p-4 bg-elevated border-b border-white/10 flex items-center justify-between gap-2">
+        <div className="p-3.5 sm:p-4 bg-surface border-b border-line flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                sessionActive ? 'bg-emerald-400 animate-ping' : 'bg-stone-500'
+                sessionActive ? 'bg-emerald-500 animate-ping' : 'bg-muted'
               }`}
             />
             <div className="min-w-0">
-              <span className="block text-[10px] sm:text-[11px] font-mono font-bold text-white uppercase tracking-wider truncate">
-                {sessionActive ? 'ElevenLabs Scribe' : 'Session Ended'}
+              <span className="block text-[10px] sm:text-[11px] font-mono font-bold text-ink uppercase tracking-wider truncate">
+                {sessionActive ? 'AI Speech Recognition' : 'Session Ended'}
               </span>
-              <span className="block text-[9.5px] text-stone-400 truncate">{statusText}</span>
+              <span className="block text-[9.5px] text-muted truncate">{statusText}</span>
             </div>
-          </div>
-
-          <div
-            className={`shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-2xl font-mono text-xs font-black shadow-inner ${
-              secondsRemaining <= 20
-                ? 'bg-rose-500/20 text-rose-300 border border-rose-500/50 animate-pulse'
-                : 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-            }`}
-          >
-            <Clock className="w-3.5 h-3.5" />
-            <span className="text-sm tabular-nums">{formatTime(secondsRemaining)}</span>
           </div>
         </div>
 
@@ -949,18 +999,18 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     alt={coach.name}
                     className={`w-20 h-20 rounded-3xl object-cover border-4 mx-auto transition-transform ${
                       coachSpeaking
-                        ? 'border-teal-400 scale-105 shadow-lg shadow-teal-500/30'
-                        : 'border-cyan-500/40'
+                        ? 'border-brand scale-105 shadow-lg shadow-brand/30'
+                        : 'border-line'
                     }`}
                   />
                   {coachSpeaking && (
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-teal-500 text-on-brand font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-brand text-on-brand font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <Volume2 className="w-3 h-3 animate-bounce" />
                       <span>Speaking</span>
                     </span>
                   )}
                   {isThinking && (
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-cyan-500 text-on-brand font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-brand text-on-brand font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <Loader2 className="w-3 h-3 animate-spin" />
                       <span>Thinking</span>
                     </span>
@@ -968,23 +1018,49 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                 </div>
 
                 <div className="min-w-0 px-2">
-                  <h2 className="font-display font-black text-lg sm:text-xl text-white break-words">
+                  <h2 className="font-display font-black text-lg sm:text-xl text-ink break-words">
                     {coach.name}
                   </h2>
-                  <p className="text-[11px] sm:text-xs text-cyan-400 font-medium leading-snug break-words">
+                  <p className="text-[11px] sm:text-xs text-brand font-medium leading-snug break-words">
                     {coach.role} ·{' '}
-                    {targetLanguage === 'cebuano' ? 'Cebuano / Bisaya' : targetLanguage}
+                    {sessionTargetLang === 'cebuano' ? 'Cebuano / Bisaya' : sessionTargetLang}
                   </p>
-                  <p className="text-[11px] text-stone-400 italic pt-1 line-clamp-2 max-w-xs mx-auto">
+                  <p className="text-[11px] text-muted italic pt-1 line-clamp-2 max-w-xs mx-auto">
                     Scenario: "{scenarioTitle}"
                   </p>
                 </div>
               </div>
 
+              {/* Target language — what the coach speaks; learner's own speech
+                  is auto-detected, so this only steers coach replies/TTS. */}
+              <div className="flex items-center justify-center gap-1.5">
+                <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-muted">
+                  Coach speaks
+                </span>
+                {(['cebuano', 'filipino', 'english'] as MajorAiLanguage[]).map((lang) => {
+                  const active = sessionTargetLang === lang;
+                  return (
+                    <button
+                      key={lang}
+                      type="button"
+                      onClick={() => changeTargetLanguage(lang)}
+                      aria-pressed={active}
+                      className={`min-h-[26px] rounded-lg border px-2 text-[9.5px] font-bold transition-all cursor-pointer ${
+                        active
+                          ? 'border-brand/50 bg-brand/10 text-brand'
+                          : 'border-line bg-surface text-muted hover:text-ink hover:border-brand/40'
+                      }`}
+                    >
+                      {SESSION_LANG_LABELS[lang]}
+                    </button>
+                  );
+                })}
+              </div>
+
               {/* Live conversation thread */}
-              <div className="p-3 rounded-2xl bg-elevated border border-white/10 space-y-2 min-h-[140px] max-h-[210px] overflow-y-auto">
+              <div className="p-3 rounded-2xl bg-surface border border-line space-y-2 min-h-[140px] max-h-[210px] overflow-y-auto">
                 {dialogueTurns.length === 0 && (
-                  <p className="text-center text-[11px] text-stone-400 italic py-6">
+                  <p className="text-center text-[11px] text-muted italic py-6">
                     Your coach is about to say hello…
                   </p>
                 )}
@@ -997,23 +1073,30 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     <div
                       className={`max-w-[85%] rounded-2xl px-3 py-2 border ${
                         turn.speaker === 'user'
-                          ? 'bg-cyan-600/25 border-cyan-500/40 text-right'
-                          : 'bg-[#0A121D] border-white/10'
+                          ? 'bg-brand/10 border-brand/30 text-right'
+                          : 'bg-app border-line'
                       }`}
                     >
                       <div
                         className={`text-[9px] font-mono uppercase tracking-wider font-bold mb-0.5 ${
-                          turn.speaker === 'user' ? 'text-cyan-300' : 'text-teal-400'
+                          turn.speaker === 'user' ? 'text-brand' : 'text-muted'
                         }`}
                       >
                         {turn.speaker === 'user' ? 'You' : shortName}
                       </div>
-                      <p className="text-[12px] text-stone-100 leading-relaxed break-words">
+                      <p className="text-[12px] text-ink leading-relaxed break-words">
                         {turn.text}
                       </p>
 
+                      {turn.speaker === 'user' && turn.detectedLanguage && (
+                        <div className="mt-1 text-[8.5px] font-mono uppercase tracking-wider text-muted">
+                          Heard:{' '}
+                          {DETECTED_LANG_LABELS[turn.detectedLanguage] || turn.detectedLanguage}
+                        </div>
+                      )}
+
                       {turn.speaker === 'user' && turn.intent && (
-                        <div className="mt-1 pt-1 border-t border-cyan-500/20 flex flex-wrap items-center justify-end gap-1 text-[8.5px] font-mono text-cyan-300/80">
+                        <div className="mt-1 pt-1 border-t border-brand/20 flex flex-wrap items-center justify-end gap-1 text-[8.5px] font-mono text-brand/80">
                           <span className="uppercase tracking-wider font-bold">Understood</span>
                           <span>
                             {INTENT_LABELS[turn.intent] || turn.intent.replace(/_/g, ' ')}
@@ -1025,11 +1108,11 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                       )}
 
                       {turn.translation && (
-                        <div className="mt-1.5 pt-1.5 border-t border-white/10 text-left">
-                          <span className="text-[8.5px] font-mono uppercase tracking-wider text-stone-500 font-bold">
+                        <div className="mt-1.5 pt-1.5 border-t border-line text-left">
+                          <span className="text-[8.5px] font-mono uppercase tracking-wider text-muted font-bold">
                             English
                           </span>
-                          <p className="text-[11px] text-stone-300 leading-snug break-words">
+                          <p className="text-[11px] text-ink leading-snug break-words">
                             {turn.translation}
                           </p>
                         </div>
@@ -1040,7 +1123,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                           {turn.vocab.map((word, wordIndex) => (
                             <span
                               key={`${word.term}-${wordIndex}`}
-                              className="text-[9px] px-1.5 py-0.5 rounded-md bg-teal-500/10 border border-teal-500/25 text-teal-200"
+                              className="text-[9px] px-1.5 py-0.5 rounded-md bg-brand/10 border border-brand/25 text-brand"
                             >
                               <strong className="font-bold">{word.term}</strong> = {word.meaning}
                             </span>
@@ -1052,17 +1135,17 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                 ))}
 
                 {isThinking && (
-                  <div className="flex items-center gap-2 text-[11px] text-cyan-300 italic">
+                  <div className="flex items-center gap-2 text-[11px] text-brand italic">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     <span>{shortName} is thinking…</span>
                   </div>
                 )}
 
                 {isListening && (
-                  <div className="flex items-center justify-end gap-1.5 text-[10.5px] text-stone-400 italic">
+                  <div className="flex items-center justify-end gap-1.5 text-[10.5px] text-muted italic">
                     <Mic
                       className={`w-3.5 h-3.5 ${
-                        micLevel > VOICE_THRESHOLD ? 'text-emerald-400' : 'text-stone-500'
+                        micLevel > VOICE_THRESHOLD ? 'text-emerald-500' : 'text-muted'
                       }`}
                     />
                     <span>
@@ -1074,6 +1157,24 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                 <div ref={transcriptEndRef} />
               </div>
 
+              {/* Skip intro — only while the coach's opening greeting plays and
+                  the learner hasn't spoken yet. */}
+              {phase === 'speaking' &&
+                sessionActive &&
+                !dialogueTurns.some((turn) => turn.speaker === 'user') && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sounds.playTap();
+                      interruptSpeech();
+                    }}
+                    className="mx-auto flex min-h-[30px] items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[10px] font-bold text-muted transition-colors hover:text-ink hover:border-brand/40 cursor-pointer"
+                  >
+                    <SkipForward className="h-3.5 w-3.5" />
+                    Skip intro
+                  </button>
+                )}
+
               {/* Pulsing Audio Waveform Visualizer */}
               <div className="flex items-center justify-center gap-1.5 py-1">
                 {waveform.map((h, i) => (
@@ -1083,25 +1184,52 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     className={`w-1.5 rounded-full transition-all duration-150 ${
                       sessionActive
                         ? isListening
-                          ? 'bg-cyan-400'
+                          ? 'bg-brand'
                           : coachSpeaking
-                            ? 'bg-teal-400'
-                            : 'bg-cyan-500/40'
-                        : 'bg-stone-700'
+                            ? 'bg-brand/70'
+                            : 'bg-brand/30'
+                        : 'bg-line'
                     }`}
                   />
                 ))}
               </div>
 
               {errorMessage && (
-                <div className="flex items-start gap-2 p-2.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-[11px] text-rose-200">
+                <div className="flex items-start gap-2 p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/40 text-[11px] text-rose-600 dark:text-rose-300">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
                   <span>{errorMessage}</span>
                 </div>
               )}
 
+              {connectError && (
+                <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/40 space-y-2.5">
+                  <p className="flex items-start gap-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-300">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{connectError}</span>
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={retryConnect}
+                      className="min-h-[40px] rounded-xl bg-brand text-on-brand text-xs font-black flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Retry
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void endSession('user')}
+                      className="min-h-[40px] rounded-xl border border-line bg-surface text-ink text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
+                    >
+                      <PhoneOff className="h-3.5 w-3.5" />
+                      End session
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {offlineMode && !errorMessage && (
-                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-amber-200 text-center">
+                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10.5px] text-amber-700 dark:text-amber-300 text-center">
                   AI provider is slow right now — using offline coach replies.
                 </div>
               )}
@@ -1109,7 +1237,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
               {/* Typed fallback when the microphone or speech recognition fails */}
               {(micError || textFallback) && (
                 <div className="space-y-2">
-                  <p className="text-[11px] text-amber-300 flex items-start gap-1.5">
+                  <p className="text-[11px] text-amber-600 dark:text-amber-300 flex items-start gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                     <span>
                       {micError ||
@@ -1128,12 +1256,12 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                       onChange={(event) => setTextInput(event.target.value)}
                       placeholder="Type your reply to the coach…"
                       aria-label="Type your reply to the coach"
-                      className="flex-1 min-h-[42px] px-3 rounded-2xl bg-elevated border border-white/10 text-xs text-white placeholder-stone-500 focus:outline-none focus:border-cyan-500"
+                      className="flex-1 min-h-[42px] px-3 rounded-2xl bg-surface border border-line text-xs text-ink placeholder-muted focus:outline-none focus:border-brand"
                     />
                     <button
                       type="submit"
                       disabled={!textInput.trim() || isThinking || !sessionActive}
-                      className="shrink-0 w-11 h-11 rounded-2xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-on-brand flex items-center justify-center cursor-pointer"
+                      className="shrink-0 w-11 h-11 rounded-2xl bg-brand hover:opacity-95 disabled:opacity-40 text-on-brand flex items-center justify-center cursor-pointer"
                       aria-label="Send typed reply"
                     >
                       <Send className="w-4 h-4" />
@@ -1145,24 +1273,22 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
               {/* Controls */}
               <div className="pt-1 space-y-2">
                 {pendingTurn && (
-                  <div className="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 space-y-2 animate-in fade-in">
-                    <div className="text-[9px] font-mono uppercase tracking-wider text-cyan-300 font-bold">
+                  <div className="p-3 rounded-2xl bg-brand/5 border border-brand/25 space-y-2 animate-in fade-in">
+                    <div className="text-[9px] font-mono uppercase tracking-wider text-brand font-bold">
                       I heard you say
                     </div>
-                    <p className="text-[12px] text-white leading-snug break-words">
-                      “{pendingTurn}”
-                    </p>
+                    <p className="text-[12px] text-ink leading-snug break-words">“{pendingTurn}”</p>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => void confirmPendingTurn()}
-                        className="min-h-[38px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-on-brand font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                        className="min-h-[38px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Send to coach</span>
                       </button>
                       <button
                         onClick={retryPendingTurn}
-                        className="min-h-[38px] rounded-2xl bg-elevated border border-white/15 text-stone-200 font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                        className="min-h-[38px] rounded-2xl bg-surface border border-line text-ink font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Say again</span>
@@ -1170,7 +1296,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     </div>
                     <button
                       onClick={editPendingTurn}
-                      className="w-full min-h-[32px] rounded-xl text-[10.5px] font-bold text-stone-400 hover:text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                      className="w-full min-h-[32px] rounded-xl text-[10.5px] font-bold text-muted hover:text-ink flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Pencil className="w-3 h-3" />
                       <span>Type a correction instead</span>
@@ -1184,7 +1310,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                       sounds.playTap();
                       void finishTurn(generationRef.current, turnIdRef.current);
                     }}
-                    className="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-on-brand font-display font-black text-[11px] flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition-all"
+                    className="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-black text-[11px] flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition-all"
                   >
                     <ArrowRight className="w-4 h-4" />
                     <span>Done speaking — send my answer</span>
@@ -1210,53 +1336,53 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                 <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-2xl shadow-inner">
                   <Trophy className="w-6 h-6 text-emerald-400" />
                 </div>
-                <h3 className="font-display font-black text-base text-white">Session Completed!</h3>
-                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-elevated border border-white/10 max-w-full">
+                <h3 className="font-display font-black text-base text-ink">Session Completed!</h3>
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-surface border border-line max-w-full">
                   <img
                     src={coach.avatar}
                     alt={coach.name}
-                    className="w-5 h-5 rounded-full object-cover shrink-0 border border-cyan-500/30"
+                    className="w-5 h-5 rounded-full object-cover shrink-0 border border-line"
                   />
-                  <span className="text-[10.5px] font-black text-white truncate">{coach.name}</span>
-                  <span className="hidden sm:inline text-[9.5px] text-stone-400 truncate">
+                  <span className="text-[10.5px] font-black text-ink truncate">{coach.name}</span>
+                  <span className="hidden sm:inline text-[9.5px] text-muted truncate">
                     {coach.role}
                   </span>
                 </div>
-                <p className="text-xs text-stone-300">{sessionSummary.summary}</p>
+                <p className="text-xs text-ink">{sessionSummary.summary}</p>
               </div>
 
               {/* KPI Score Cards */}
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-3 rounded-2xl bg-elevated border border-white/10">
-                  <div className="text-lg font-black text-emerald-400 font-mono">
+                <div className="p-3 rounded-2xl bg-surface border border-line">
+                  <div className="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono">
                     {sessionSummary.speechScore}%
                   </div>
-                  <div className="text-[10px] font-mono text-stone-400 uppercase">Score</div>
+                  <div className="text-[10px] font-mono text-muted uppercase">Score</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-elevated border border-white/10">
-                  <div className="text-lg font-black text-cyan-400 font-mono">
+                <div className="p-3 rounded-2xl bg-surface border border-line">
+                  <div className="text-lg font-black text-brand font-mono">
                     {sessionSummary.durationSeconds}s
                   </div>
-                  <div className="text-[10px] font-mono text-stone-400 uppercase">Duration</div>
+                  <div className="text-[10px] font-mono text-muted uppercase">Duration</div>
                 </div>
-                <div className="p-3 rounded-2xl bg-elevated border border-white/10">
-                  <div className="text-lg font-black text-amber-400 font-mono">
+                <div className="p-3 rounded-2xl bg-surface border border-line">
+                  <div className="text-lg font-black text-amber-600 dark:text-amber-400 font-mono">
                     +{sessionSummary.earnedXp}
                   </div>
-                  <div className="text-[10px] font-mono text-stone-400 uppercase">XP Earned</div>
+                  <div className="text-[10px] font-mono text-muted uppercase">XP Earned</div>
                 </div>
               </div>
 
               {/* Key Coach Feedback */}
-              <div className="p-3.5 rounded-2xl bg-elevated border border-white/10 space-y-2">
-                <div className="text-xs font-bold text-teal-400 flex items-center gap-1.5">
+              <div className="p-3.5 rounded-2xl bg-surface border border-line space-y-2">
+                <div className="text-xs font-bold text-brand flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Coach Observations:</span>
                 </div>
-                <ul className="space-y-1 text-xs text-stone-200">
+                <ul className="space-y-1 text-xs text-ink">
                   {sessionSummary.feedback.map((item, idx) => (
                     <li key={idx} className="flex items-start gap-1.5">
-                      <span className="text-emerald-400 font-bold">•</span>
+                      <span className="text-emerald-500 font-bold">•</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -1264,15 +1390,15 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
               </div>
 
               {/* Learning Recommendations */}
-              <div className="p-3.5 rounded-2xl bg-cyan-950/40 border border-cyan-800/40 space-y-2">
-                <div className="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+              <div className="p-3.5 rounded-2xl bg-brand/5 border border-brand/20 space-y-2">
+                <div className="text-xs font-bold text-brand flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>Next Speaking Steps:</span>
                 </div>
-                <ul className="space-y-1 text-xs text-stone-300">
+                <ul className="space-y-1 text-xs text-ink">
                   {sessionSummary.recommendations.map((rec, idx) => (
                     <li key={idx} className="flex items-start gap-1.5">
-                      <span className="text-cyan-400 font-bold">•</span>
+                      <span className="text-brand font-bold">•</span>
                       <span>{rec}</span>
                     </li>
                   ))}
@@ -1283,7 +1409,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
               <div className="pt-2 flex items-center gap-2">
                 <button
                   onClick={onClose}
-                  className="flex-1 py-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-display font-black text-xs cursor-pointer shadow-md active:scale-95 transition-all text-center"
+                  className="flex-1 py-3 rounded-2xl bg-brand hover:opacity-95 text-on-brand font-display font-black text-xs cursor-pointer shadow-md active:scale-95 transition-all text-center"
                 >
                   Back to Voice Coaches
                 </button>

@@ -104,7 +104,11 @@ export async function speakBisaya(
  * Web Speech API playback with a Philippine-locale voice. Exported behavior is
  * shared by speakBisaya's fallback and its Filipino-first path.
  */
-async function speakViaWebSpeech(text: string, language: string, rate: number): Promise<void> {
+export async function speakViaWebSpeech(
+  text: string,
+  language: string,
+  rate: number
+): Promise<void> {
   if (!('speechSynthesis' in window)) {
     console.warn('Speech synthesis not supported in this browser');
     return;

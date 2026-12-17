@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Volume2,
   X,
-  Trophy,
   Settings2,
   Bot,
   Pencil,
@@ -103,15 +102,10 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
       (session) => session.status === 'completed' || session.status === 'timeout'
     );
     const totalSeconds = finished.reduce((sum, session) => sum + (session.durationSeconds || 0), 0);
-    const totalScore = finished.reduce(
-      (sum, session) => sum + (session.speechScoreAverage || 0),
-      0
-    );
 
     return {
       sessions: finished.length,
       minutes: totalSeconds > 0 ? Math.max(1, Math.round(totalSeconds / 60)) : 0,
-      averageScore: finished.length ? Math.round(totalScore / finished.length) : 0,
     };
   }, [recentSessions]);
 
@@ -191,60 +185,51 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
 
         {/* Microphone input picker — applies to every voice session */}
         <MicDeviceSelector />
+
+        {/* Live studio strip + compact stats — divided rows inside the same card */}
+        <div className="border-t border-line pt-3 space-y-2.5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-brand/25 bg-brand/10 text-brand text-[9.5px] font-mono font-black uppercase tracking-wider">
+                <Volume2 className="w-3 h-3" />
+                <span>Live Voice Studio</span>
+              </div>
+              <h2 className="font-display font-black text-sm text-ink mt-2">
+                Ready to speak, loud and proud
+              </h2>
+              <p className="text-[11px] text-muted leading-snug mt-0.5">
+                Live transcript · pronunciation score · coach feedback
+              </p>
+            </div>
+
+            <span className="shrink-0 flex h-11 w-11 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10 text-brand">
+              <Mic className="h-5 w-5" />
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-line bg-surface p-2.5 text-center">
+              <div className="flex items-center justify-center gap-1 text-[9px] font-mono font-bold uppercase tracking-wider text-muted">
+                <Mic className="w-3 h-3" />
+                <span>Sessions</span>
+              </div>
+              <div className="text-lg font-black font-mono text-ink leading-tight">
+                {sessionStats.sessions}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-line bg-surface p-2.5 text-center">
+              <div className="flex items-center justify-center gap-1 text-[9px] font-mono font-bold uppercase tracking-wider text-muted">
+                <Clock className="w-3 h-3" />
+                <span>Minutes</span>
+              </div>
+              <div className="text-lg font-black font-mono text-brand leading-tight">
+                {sessionStats.minutes}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      {/* Voice practice snapshot */}
-      <section className="rounded-3xl border border-line bg-elevated p-3.5 shadow-sm">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border border-brand/25 bg-brand/10 text-brand text-[9.5px] font-mono font-black uppercase tracking-wider">
-              <Volume2 className="w-3 h-3" />
-              <span>Live Voice Studio</span>
-            </div>
-            <h2 className="font-display font-black text-sm text-ink mt-2">
-              Ready to speak, loud and proud
-            </h2>
-            <p className="text-[11px] text-muted leading-snug mt-0.5">
-              Live transcript · pronunciation score · coach feedback
-            </p>
-          </div>
-
-          <span className="shrink-0 flex h-11 w-11 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10 text-brand">
-            <Mic className="h-5 w-5" />
-          </span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2 mt-3">
-          <div className="rounded-xl border border-line bg-surface p-2.5 text-center">
-            <div className="flex items-center justify-center gap-1 text-[9px] font-mono font-bold uppercase tracking-wider text-muted">
-              <Mic className="w-3 h-3" />
-              <span>Sessions</span>
-            </div>
-            <div className="text-lg font-black font-mono text-ink leading-tight">
-              {sessionStats.sessions}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-line bg-surface p-2.5 text-center">
-            <div className="flex items-center justify-center gap-1 text-[9px] font-mono font-bold uppercase tracking-wider text-muted">
-              <Clock className="w-3 h-3" />
-              <span>Minutes</span>
-            </div>
-            <div className="text-lg font-black font-mono text-brand leading-tight">
-              {sessionStats.minutes}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-line bg-surface p-2.5 text-center">
-            <div className="flex items-center justify-center gap-1 text-[9px] font-mono font-bold uppercase tracking-wider text-muted">
-              <Trophy className="w-3 h-3" />
-              <span>Avg score</span>
-            </div>
-            <div className="text-lg font-black font-mono text-emerald-600 dark:text-emerald-400 leading-tight">
-              {sessionStats.sessions ? `${sessionStats.averageScore}%` : '—'}
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Coach directory */}
       <section className="space-y-2.5">
@@ -480,7 +465,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
                           ? 'bg-brand text-on-brand border-transparent shadow-sm'
                           : isSupported
                             ? 'bg-surface border-line text-ink hover:border-brand/40'
-                            : 'opacity-40 cursor-not-allowed bg-surface border-transparent text-muted'
+                            : 'bg-surface border-dashed border-line text-ink/70 cursor-not-allowed'
                       }`}
                     >
                       {LANGUAGE_LABELS[lang]}
@@ -541,8 +526,8 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
                 <span>Session Duration: 2 Minutes (Free Plan)</span>
               </div>
               <p className="text-[11px] text-muted leading-relaxed">
-                You get a visible countdown, live transcript, and a full pronunciation score with
-                coach recommendations when the session ends.
+                Live transcript and a full pronunciation score with coach recommendations when the
+                session ends.
               </p>
             </div>
 
