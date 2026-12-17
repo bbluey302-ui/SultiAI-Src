@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Send, Languages } from 'lucide-react';
+import { ArrowLeft, Send, ChevronDown } from 'lucide-react';
 import { AiConversation, AiChatMessage } from '../../types/aiHub';
 import { SultiMessageRenderer } from './SultiMessageRenderer';
+import { LanguageSelectorModal } from './LanguageSelectorModal';
+import { ALL_LANGUAGES } from '../../data/languageCatalog';
 import { sounds } from '../../utils/soundEffects';
 import { resolveCoach } from '../../services/customAgentsService';
 
@@ -11,28 +13,25 @@ interface SultiChatWorkspaceProps {
   onBack: () => void;
   onSendMessage: (text: string, opts?: { alreadySaved?: boolean }) => Promise<void>;
   onRename: (newTitle: string) => void;
+  onUpdateTargetLanguage: (lang: string) => void;
   onArchive: (archive: boolean) => void;
   onDelete: () => void;
 }
-
-const LANGUAGE_LABELS: Record<string, string> = {
-  cebuano: 'Cebuano/Bisaya',
-  filipino: 'Filipino',
-  english: 'English',
-};
 
 export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
   conversation,
   messages,
   onBack,
   onSendMessage,
+  onUpdateTargetLanguage,
 }) => {
   const [inputValue, setInputValue] = useState('');
   const [sending, setSending] = useState(false);
+  const [langPickerOpen, setLangPickerOpen] = useState(false);
 
   const coach = resolveCoach(conversation.agentId);
   const targetLanguage = conversation.targetLanguage || 'cebuano';
-  const targetLabel = LANGUAGE_LABELS[targetLanguage] || targetLanguage;
+  const targetLabel = ALL_LANGUAGES.find((l) => l.id === targetLanguage)?.name || targetLanguage;
 
   const handleSend = async () => {
     const text = inputValue.trim();
@@ -52,7 +51,7 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
     // (--nav-height + bottom safe-area). 100dvh tracks mobile browser
     // chrome/keyboard resizes; overflow-hidden + min-h-0 keep the composer
     // anchored instead of letting the page push it off-screen.
-    <div className="flex h-[calc(100dvh-var(--nav-height)-max(6px,env(safe-area-inset-bottom))-env(safe-area-inset-top)-4rem)] flex-col overflow-hidden select-none">
+    <div className="flex h-[calc(100dvh-var(--nav-height)-var(--keyboard-height,0px)-max(6px,env(safe-area-inset-bottom))-env(safe-area-inset-top)-4rem)] flex-col overflow-hidden select-none">
       {/* Header: coach + language context */}
       <div className="z-10 shrink-0 border-b border-line bg-surface/95 px-1 pb-2.5 pt-1 backdrop-blur">
         <div className="flex items-center gap-2">
@@ -62,11 +61,10 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
               sounds.playTap();
               onBack();
             }}
-            className="flex min-h-[34px] items-center gap-1.5 rounded-2xl border border-line bg-elevated px-2.5 text-xs font-bold text-ink transition-all hover:border-brand/40 active:scale-95"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-elevated text-ink transition-all hover:border-brand/40 active:scale-95"
             aria-label="Back to Chat Hub"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Chat Hub</span>
           </button>
 
           <div className="min-w-0 flex-1">
@@ -75,21 +73,31 @@ export const SultiChatWorkspace: React.FC<SultiChatWorkspaceProps> = ({
               {conversation.scenarioTitle || conversation.title || 'General practice'}
             </p>
           </div>
-        </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-lg border border-brand/25 bg-brand-soft px-1.5 py-0.5 text-[9.5px] font-mono font-black uppercase tracking-wider text-brand">
-            Learning target: {targetLabel}
-          </span>
-          <span className="rounded-lg border border-line bg-elevated px-1.5 py-0.5 text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
-            Explanation: English
-          </span>
-          <span className="flex items-center gap-1 rounded-lg border border-line bg-elevated px-1.5 py-0.5 text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
-            <Languages className="h-2.5 w-2.5" />
-            {targetLanguage === 'english' ? 'English' : `English ↔ ${targetLabel}`}
-          </span>
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playTap();
+              setLangPickerOpen(true);
+            }}
+            className="flex min-h-[30px] shrink-0 items-center gap-1 rounded-full border border-brand/25 bg-brand-soft px-2.5 text-[10px] font-mono font-black uppercase tracking-wider text-brand transition-colors hover:border-brand/50"
+            aria-label={`Target language: ${targetLabel}. Tap to change.`}
+          >
+            <span className="max-w-[7.5rem] truncate">{targetLabel}</span>
+            <ChevronDown className="h-3 w-3" />
+          </button>
         </div>
       </div>
+
+      <LanguageSelectorModal
+        open={langPickerOpen}
+        title="Target practice language"
+        selectedId={targetLanguage}
+        scope="philippine"
+        selectionMode="target"
+        onSelect={(lang) => onUpdateTargetLanguage(lang.id)}
+        onClose={() => setLangPickerOpen(false)}
+      />
 
       {/* Messages — the only scrollable region inside the workspace */}
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-1 py-3">

@@ -81,6 +81,16 @@
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* While the virtual keyboard is open (chat composer, forms) the bottom nav
+   hides and --nav-height collapses so every shell reclaims the space. */
+html.keyboard-open {
+  --nav-height: 0px;
+}
+
+html.keyboard-open [data-app-nav] {
+  display: none;
+}
+
 /* `.dark` marks resolved dark appearance for `dark:` Tailwind variants.
    It no longer carries token values — palettes live on [data-theme]. */
 .dark {

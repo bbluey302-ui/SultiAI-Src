@@ -14,6 +14,8 @@ import {
   RotateCcw,
   Code,
   Table as TableIcon,
+  Languages,
+  ChevronDown,
 } from 'lucide-react';
 import { speakBisaya } from '../../utils/audio';
 import { sounds } from '../../utils/soundEffects';
@@ -72,8 +74,8 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedTable, setCopiedTable] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [showTranslation, setShowTranslation] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [showExtras, setShowExtras] = useState(false);
 
   const isCollapsible = collapsible && content.length > 260;
   const contentVisible = !isCollapsible || isExpanded;
@@ -382,45 +384,22 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
         </div>
       )}
 
-      {/* English Explanation & Bisaya Translation */}
-      {content && translation && (
-        <div className="space-y-2 pt-2 border-t border-line bg-surface/50 pb-2">
-          <div className="flex items-start gap-2 text-[11px] leading-relaxed">
-            <div className="flex-1 min-w-0">
-              <div className="font-medium text-emerald-400">English Explanation</div>
-              <p className="leading-relaxed">{content}</p>
-            </div>
-            <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center">
-              <span className="text-emerald-400 font-bold text-xs">EN</span>
-            </div>
+      {/* Concise English meaning of the target-language reply — shown once,
+          never repeating the primary message, and labeled for the actual
+          explanation language instead of a hardcoded "Bisaya". */}
+      {translation &&
+        translation.trim() &&
+        translation.trim().toLowerCase() !== (content || '').trim().toLowerCase() && (
+          <div className="flex items-start gap-2 rounded-xl border border-line bg-surface/60 px-2.5 py-1.5">
+            <Languages className="mt-0.5 h-3 w-3 shrink-0 text-muted" />
+            <p className="min-w-0 text-[11.5px] leading-relaxed text-muted">
+              <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-brand">
+                {targetLanguage === 'english' ? 'Meaning' : 'English'}
+              </span>{' '}
+              {translation}
+            </p>
           </div>
-          <div className="flex items-start gap-2 mt-1 text-[11px] leading-relaxed">
-            <div className="w-12 h-12 bg-amber-500/10 rounded-2xl flex items-center justify-center">
-              <span className="text-amber-400 font-bold text-xs">BIS</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="font-medium text-emerald-400">Bisaya Translation</div>
-              <p className="leading-relaxed">{translation}</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Original English Translation Toggle (fallback) */}
-      {translation && !content && (
-        <div className="flex items-center justify-between gap-2 pt-0.5 text-[11px] italic text-muted">
-          <div className="min-w-0 truncate">
-            {showTranslation ? `"${translation}"` : 'Translation hidden'}
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowTranslation(!showTranslation)}
-            className="shrink-0 text-[10px] font-semibold text-brand hover:underline"
-          >
-            {showTranslation ? 'Hide' : 'Translate'}
-          </button>
-        </div>
-      )}
+        )}
 
       {/* Language Corrections Card */}
       {corrections && corrections.original && (
@@ -465,59 +444,76 @@ export const SultiMessageRenderer: React.FC<SultiMessageRendererProps> = ({
         </div>
       )}
 
-      {/* Vocabulary and Phrase Breakdown Cards */}
-      {vocabularyBreakdown && vocabularyBreakdown.length > 0 && (
-        <div className="space-y-1.5 pt-1">
-          <div className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-brand">
-            <BookOpen className="h-3 w-3" />
-            <span>Vocabulary &amp; phrasing</span>
-          </div>
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-            {vocabularyBreakdown.map((item, idx) => {
-              const term = item.term || item.bisaya || '';
-              const meaning = item.meaning || item.english || '';
-              return (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-line bg-elevated p-2 text-xs"
-                >
-                  <div className="min-w-0 pr-1">
-                    <div className="flex items-center gap-1 truncate font-bold text-ink">
-                      <span className="truncate">{term}</span>
-                      {item.pos && (
-                        <span className="shrink-0 rounded bg-surface px-1 font-mono text-[9px] text-muted">
-                          {item.pos}
-                        </span>
-                      )}
-                    </div>
-                    <div className="truncate text-[11px] text-muted">{meaning}</div>
+      {/* Word breakdown & cultural tip — collapsed by default so chat stays
+          conversational; the learner can expand for detail on demand. */}
+      {role === 'assistant' &&
+        ((vocabularyBreakdown && vocabularyBreakdown.length > 0) || culturalTip) && (
+          <div className="space-y-1.5 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                sounds.playTap();
+                setShowExtras((value) => !value);
+              }}
+              className="flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-muted transition-colors hover:text-ink"
+              aria-expanded={showExtras}
+            >
+              <BookOpen className="h-3 w-3" />
+              <span>{showExtras ? 'Hide details' : 'Word breakdown & tip'}</span>
+              <ChevronDown
+                className={`h-3 w-3 transition-transform ${showExtras ? 'rotate-180' : ''}`}
+              />
+            </button>
+            {showExtras && (
+              <>
+                {vocabularyBreakdown && vocabularyBreakdown.length > 0 && (
+                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {vocabularyBreakdown.map((item, idx) => {
+                      const term = item.term || item.bisaya || '';
+                      const meaning = item.meaning || item.english || '';
+                      return (
+                        <div
+                          key={idx}
+                          className="flex items-center justify-between gap-2 rounded-xl border border-line bg-elevated p-2 text-xs"
+                        >
+                          <div className="min-w-0 pr-1">
+                            <div className="flex items-center gap-1 truncate font-bold text-ink">
+                              <span className="truncate">{term}</span>
+                              {item.pos && (
+                                <span className="shrink-0 rounded bg-surface px-1 font-mono text-[9px] text-muted">
+                                  {item.pos}
+                                </span>
+                              )}
+                            </div>
+                            <div className="truncate text-[11px] text-muted">{meaning}</div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSpeak(term)}
+                            className="shrink-0 rounded-lg p-1 text-muted transition-colors hover:bg-surface hover:text-ink"
+                            title={`Pronounce ${term}`}
+                            aria-label={`Pronounce ${term}`}
+                          >
+                            <Volume2 className="h-3 w-3" />
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleSpeak(term)}
-                    className="shrink-0 rounded-lg p-1 text-muted transition-colors hover:bg-surface hover:text-ink"
-                    title={`Pronounce ${term}`}
-                    aria-label={`Pronounce ${term}`}
-                  >
-                    <Volume2 className="h-3 w-3" />
-                  </button>
-                </div>
-              );
-            })}
+                )}
+                {culturalTip && (
+                  <div className="flex items-start gap-2 rounded-xl border border-purple-200 bg-purple-50 p-2.5 text-[11.5px] text-purple-900 dark:border-purple-800/40 dark:bg-purple-950/30 dark:text-purple-200">
+                    <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-purple-500" />
+                    <div className="min-w-0 leading-snug">
+                      <span className="font-bold">Cultural tip: </span>
+                      {culturalTip}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
-        </div>
-      )}
-
-      {/* Cultural & Etiquette Tip */}
-      {culturalTip && (
-        <div className="flex items-start gap-2 rounded-xl border border-purple-200 bg-purple-50 p-2.5 text-[11.5px] text-purple-900 dark:border-purple-800/40 dark:bg-purple-950/30 dark:text-purple-200">
-          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-purple-500" />
-          <div className="min-w-0 leading-snug">
-            <span className="font-bold">Cultural tip: </span>
-            {culturalTip}
-          </div>
-        </div>
-      )}
+        )}
 
       {/* Grounding Citations (Google Search & Google Maps) */}
       {(groundingSources && groundingSources.length > 0) || (mapsLinks && mapsLinks.length > 0) ? (
