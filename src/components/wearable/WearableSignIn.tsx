@@ -89,8 +89,8 @@ export const WearableSignIn: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#04121c] p-4 overflow-y-auto">
-      <div className="w-full max-w-xs rounded-3xl border border-white/10 bg-[#0a1a2b]/90 p-5 shadow-2xl backdrop-blur space-y-4">
+    <div className="min-h-screen w-full flex items-center justify-center bg-app p-4 overflow-y-auto">
+      <div className="w-full max-w-xs rounded-3xl border border-line bg-surface p-5 shadow-2xl backdrop-blur space-y-4">
         <div className="flex flex-col items-center gap-2 text-center">
           <div className="w-11 h-11 rounded-2xl overflow-hidden border border-teal-500/30 bg-teal-950/60 p-0.5">
             <img
@@ -101,11 +101,11 @@ export const WearableSignIn: React.FC = () => {
           </div>
           <div className="flex items-center gap-1.5">
             <Watch className="w-4 h-4 text-teal-400" />
-            <span className="font-display font-black tracking-tight text-white text-base leading-none">
+            <span className="font-display font-black tracking-tight text-ink text-base leading-none">
               Sulti<span className="text-teal-400">AI</span> Watch
             </span>
           </div>
-          <p className="text-[11px] text-slate-400 leading-snug">
+          <p className="text-[11px] text-muted leading-snug">
             {mode === 'login'
               ? 'Sign in to pair this watch with your account.'
               : 'Create an account to pair this watch.'}
@@ -113,13 +113,13 @@ export const WearableSignIn: React.FC = () => {
         </div>
 
         {error && (
-          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] flex items-start gap-1.5">
+          <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-[11px] flex items-start gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-px" />
             <span className="leading-snug">{error}</span>
           </div>
         )}
         {notice && (
-          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] leading-snug">
+          <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300 text-[11px] leading-snug">
             {notice}
           </div>
         )}
@@ -128,7 +128,7 @@ export const WearableSignIn: React.FC = () => {
           type="button"
           onClick={handleGoogle}
           disabled={isLoading}
-          className="w-full py-2.5 px-3 rounded-xl bg-white text-stone-900 text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60"
+          className="w-full py-2.5 px-3 rounded-xl bg-surface border border-line text-ink text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden>
             <path
@@ -152,17 +152,15 @@ export const WearableSignIn: React.FC = () => {
         </button>
 
         <div className="flex items-center gap-2">
-          <div className="flex-1 h-px bg-white/10" />
-          <span className="text-[9px] font-mono uppercase tracking-wider text-slate-500">
-            or email
-          </span>
-          <div className="flex-1 h-px bg-white/10" />
+          <div className="flex-1 h-px bg-line" />
+          <span className="text-[9px] font-mono uppercase tracking-wider text-muted">or email</span>
+          <div className="flex-1 h-px bg-line" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-2.5">
           {mode === 'signup' && (
             <div className="relative">
-              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
               <input
                 type="text"
                 value={name}
@@ -173,7 +171,7 @@ export const WearableSignIn: React.FC = () => {
             </div>
           )}
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
             <input
               type="email"
               required
@@ -185,7 +183,7 @@ export const WearableSignIn: React.FC = () => {
             />
           </div>
           <div className="relative">
-            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500" />
+            <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted" />
             <input
               type={showPassword ? 'text' : 'password'}
               required
@@ -199,7 +197,7 @@ export const WearableSignIn: React.FC = () => {
               type="button"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -219,7 +217,7 @@ export const WearableSignIn: React.FC = () => {
           </button>
         </form>
 
-        <p className="text-center text-[11px] text-slate-400">
+        <p className="text-center text-[11px] text-muted">
           {mode === 'login' ? 'New to SultiAI? ' : 'Already have an account? '}
           <button
             type="button"
@@ -228,13 +226,13 @@ export const WearableSignIn: React.FC = () => {
               setError(null);
               setNotice(null);
             }}
-            className="font-bold text-teal-400 hover:text-teal-300"
+            className="font-bold text-brand hover:text-brand-strong"
           >
             {mode === 'login' ? 'Create account' : 'Sign in'}
           </button>
         </p>
 
-        <p className="text-center text-[9px] text-slate-600">
+        <p className="text-center text-[9px] text-muted">
           {isSupabaseLive ? 'Secured by SultiAI' : 'Auth unavailable'}
         </p>
       </div>

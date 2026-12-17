@@ -134,7 +134,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="min-h-dvh min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
+    <div className="min-h-screen min-h-dvh bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
       {/* Interactive broken-glass touch effect (visual only) */}
       <GlassCrackOverlay />
 

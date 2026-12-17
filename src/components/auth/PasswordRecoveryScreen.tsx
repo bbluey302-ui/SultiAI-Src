@@ -100,7 +100,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
   };
 
   return (
-    <div className="min-h-dvh min-h-screen bg-[#0A121D] text-on-brand flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand relative overflow-hidden font-sans">
+    <div className="min-h-screen min-h-dvh bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand relative overflow-hidden font-sans">
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-teal-600/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -114,7 +114,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
             />
           </div>
           <div>
-            <div className="font-display font-black text-lg tracking-tight leading-none text-white">
+            <div className="font-display font-black text-lg tracking-tight leading-none text-ink">
               Sulti<span className="text-teal-400">AI</span>
             </div>
             <p className="text-[9.5px] font-mono text-stone-400 tracking-wider uppercase mt-0.5">
@@ -126,7 +126,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
         <button
           type="button"
           onClick={handleCancel}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-elevated border border-white/10 text-[10px] font-mono text-stone-400 hover:text-white hover:border-white/20 transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-elevated border border-line text-[10px] font-mono text-stone-400 hover:text-ink hover:border-brand transition-colors cursor-pointer"
         >
           <X className="w-3 h-3" />
           Cancel
@@ -135,12 +135,12 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
 
       <main className="w-full max-w-md mx-auto px-5 py-4 flex-1 flex flex-col justify-center relative z-10">
         {succeeded ? (
-          <div className="bg-elevated rounded-3xl p-7 border border-white/10 shadow-2xl text-center space-y-4 backdrop-blur-xl animate-in fade-in">
+          <div className="bg-elevated rounded-3xl p-7 border border-line shadow-2xl text-center space-y-4 backdrop-blur-xl animate-in fade-in">
             <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8 text-emerald-400" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="font-display font-black text-2xl tracking-tight text-white">
+              <h1 className="font-display font-black text-2xl tracking-tight text-ink">
                 Password updated
               </h1>
               <p className="text-sm text-stone-400">
@@ -173,14 +173,14 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
                 <Sparkles className="w-3.5 h-3.5 text-teal-400" />
                 <span>Link verified — set a new password</span>
               </div>
-              <h1 className="font-display font-black text-2xl sm:text-3xl tracking-tight text-white">
+              <h1 className="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink">
                 Choose a new password
               </h1>
               <p className="text-xs sm:text-sm text-stone-400 max-w-xs mx-auto">
                 Pick a password you have not used before. This recovery link can only be used once.
               </p>
               {email && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-elevated border border-white/10 text-stone-300 text-xs font-mono">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-elevated border border-line text-muted text-xs font-mono">
                   <KeyRound className="w-3.5 h-3.5 text-teal-400" />
                   {email}
                 </div>
@@ -190,7 +190,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
             <form
               method="post"
               onSubmit={handleSubmit}
-              className="bg-elevated rounded-3xl p-6 border border-white/10 shadow-2xl space-y-4 backdrop-blur-xl"
+              className="bg-elevated rounded-3xl p-6 border border-line shadow-2xl space-y-4 backdrop-blur-xl"
             >
               {error && (
                 <div className="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2 animate-in fade-in">
@@ -200,7 +200,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
               )}
 
               <div className="space-y-1">
-                <label className="text-[11px] font-mono font-bold text-stone-300 uppercase tracking-wider flex items-center gap-1.5">
+                <label className="text-[11px] font-mono font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
                   <Lock className="w-3 h-3 text-teal-400" />
                   New Password
                 </label>
@@ -215,12 +215,12 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
                       if (error) setError(null);
                     }}
                     placeholder="••••••••••••"
-                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-stone-900/80 border border-white/15 focus:border-teal-400 focus:outline-none text-sm text-white placeholder-stone-500 transition-colors"
+                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-app border border-line focus:border-teal-400 focus:outline-none text-sm text-ink placeholder-stone-500 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink transition-colors"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -229,7 +229,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-mono font-bold text-stone-300 uppercase tracking-wider flex items-center gap-1.5">
+                <label className="text-[11px] font-mono font-bold text-muted uppercase tracking-wider flex items-center gap-1.5">
                   <Lock className="w-3 h-3 text-teal-400" />
                   Confirm New Password
                 </label>
@@ -244,12 +244,12 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
                       if (error) setError(null);
                     }}
                     placeholder="••••••••••••"
-                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-stone-900/80 border border-white/15 focus:border-teal-400 focus:outline-none text-sm text-white placeholder-stone-500 transition-colors"
+                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-app border border-line focus:border-teal-400 focus:outline-none text-sm text-ink placeholder-stone-500 transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirm((prev) => !prev)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-white transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-ink transition-colors"
                     aria-label={showConfirm ? 'Hide password' : 'Show password'}
                   >
                     {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -316,11 +316,11 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
                 )}
               </button>
 
-              <div className="pt-1 border-t border-white/10 text-center">
+              <div className="pt-1 border-t border-line text-center">
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="text-xs text-stone-400 hover:text-white transition-colors cursor-pointer"
+                  className="text-xs text-stone-400 hover:text-ink transition-colors cursor-pointer"
                 >
                   Cancel and return to sign in
                 </button>
