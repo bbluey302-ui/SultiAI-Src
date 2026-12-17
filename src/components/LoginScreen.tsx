@@ -134,7 +134,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="min-h-screen min-h-dvh bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
+    <div className="min-h-screen min-h-dvh bg-app text-ink flex flex-col justify-between selection:bg-brand/30 relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
       {/* Interactive broken-glass touch effect (visual only) */}
       <GlassCrackOverlay />
 
@@ -145,7 +145,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
       {/* Top Brand Bar */}
       <header className="w-full max-w-md mx-auto px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-1 sm:px-5 sm:pt-6 sm:pb-2 flex items-center justify-between gap-2 relative z-10">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl overflow-hidden border border-teal-500/30 bg-teal-50 dark:bg-teal-950/60 p-0.5 shadow-md flex items-center justify-center">
+          <div className="w-9 h-9 rounded-2xl overflow-hidden border border-brand/30 bg-surface p-0.5 shadow-md flex items-center justify-center">
             <img
               src={ASSETS.logo}
               alt="SultiAI logo"
@@ -153,10 +153,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
             />
           </div>
           <div>
-            <div className="font-display font-black text-lg tracking-tight leading-none text-stone-900 dark:text-white flex items-center gap-1">
-              Sulti<span className="text-teal-600 dark:text-teal-400">AI</span>
+            <div className="font-display font-black text-lg tracking-tight leading-none text-ink flex items-center gap-1">
+              Sulti<span className="text-brand">AI</span>
             </div>
-            <p className="text-[9.5px] font-mono text-stone-500 dark:text-stone-400 tracking-wider uppercase mt-0.5">
+            <p className="text-[9.5px] font-mono text-muted tracking-wider uppercase mt-0.5">
               Language Learning Hub
             </p>
           </div>
@@ -167,12 +167,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
       <main className="w-full max-w-md mx-auto px-2.5 py-2 sm:px-5 sm:py-4 flex-1 flex flex-col justify-center relative z-10">
         {/* Welcome Hero */}
         <div className="text-center space-y-1.5 mb-6 animate-in fade-in slide-in-from-bottom-3 duration-500">
-          <h1 className="font-display font-black text-2xl sm:text-3xl tracking-tight text-stone-900 dark:text-white">
+          <h1 className="font-display font-black text-2xl sm:text-3xl tracking-tight text-ink">
             {mode === 'login' && 'Welcome to SultiAI'}
             {mode === 'signup' && 'Create your SultiAI account'}
             {mode === 'forgot' && 'Reset your password'}
           </h1>
-          <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 max-w-xs mx-auto">
+          <p className="text-xs sm:text-sm text-muted max-w-xs mx-auto">
             {mode === 'login' && 'Practice Bisaya, Filipino, and English at your own pace.'}
             {mode === 'signup' && 'Track streaks, save vocabulary, and earn gems across devices.'}
             {mode === 'forgot' &&
@@ -181,7 +181,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
         </div>
 
         {/* Authentication Card */}
-        <div className="rounded-3xl p-6 border-2 border-ink/60 bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:border-white/50 dark:from-[#1B3242] dark:via-elevated dark:to-cyan-950/40 shadow-xl shadow-teal-900/10 backdrop-blur-xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 [animation-delay:120ms]">
+        <div className="rounded-3xl p-6 border border-line bg-elevated shadow-xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 [animation-delay:120ms]">
           {/* PROVIDER 1: Google Provider Button */}
           {mode !== 'forgot' && (
             <div className="space-y-3">
@@ -189,7 +189,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={isLoading}
-                className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-teal-50/80 hover:-translate-y-px hover:shadow-md text-stone-900 font-bold text-sm flex items-center justify-center gap-3 transition-all duration-150 shadow-sm active:scale-[0.98] cursor-pointer disabled:opacity-60 border-2 border-ink/60 dark:border-white/50 dark:bg-white/95"
+                className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-900 font-bold text-sm flex items-center justify-center gap-3 transition-all duration-150 shadow-sm active:scale-[0.98] cursor-pointer disabled:opacity-60 border border-line"
               >
                 {/* Official Google Icon SVG */}
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
@@ -215,11 +215,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
 
               {/* Or Divider */}
               <div className="flex items-center gap-3">
-                <div className="flex-1 h-px bg-teal-200/80 dark:bg-teal-400/30" />
-                <span className="text-[11px] font-mono text-teal-700 dark:text-teal-300 uppercase tracking-wider font-bold">
+                <div className="flex-1 h-px bg-line" />
+                <span className="text-[11px] font-mono text-muted uppercase tracking-wider font-bold">
                   OR CONTINUE WITH EMAIL
                 </span>
-                <div className="flex-1 h-px bg-teal-200/80 dark:bg-teal-400/30" />
+                <div className="flex-1 h-px bg-line" />
               </div>
             </div>
           )}
@@ -243,8 +243,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
           <form method="post" onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'signup' && (
               <div className="space-y-1">
-                <label className="text-[11px] font-mono font-black text-teal-800 dark:text-teal-200 uppercase tracking-wider flex items-center gap-1.5">
-                  <User className="w-3 h-3 text-teal-500 dark:text-teal-400" />
+                <label className="text-[11px] font-mono font-black text-muted uppercase tracking-wider flex items-center gap-1.5">
+                  <User className="w-3 h-3 text-brand" />
                   Pangalan (Display Name)
                 </label>
                 <input
@@ -252,14 +252,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Juan Dela Cruz"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-teal-50/70 border-2 border-ink/50 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 text-sm text-stone-900 placeholder-stone-400 transition-colors dark:bg-stone-900/80 dark:border-white/40 dark:focus:border-teal-300 dark:text-white dark:placeholder-stone-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 text-sm text-ink placeholder-muted transition-colors"
                 />
               </div>
             )}
 
             <div className="space-y-1">
-              <label className="text-[11px] font-mono font-black text-teal-800 dark:text-teal-200 uppercase tracking-wider flex items-center gap-1.5">
-                <Mail className="w-3 h-3 text-teal-500 dark:text-teal-400" />
+              <label className="text-[11px] font-mono font-black text-muted uppercase tracking-wider flex items-center gap-1.5">
+                <Mail className="w-3 h-3 text-brand" />
                 Email Address
               </label>
               <input
@@ -268,15 +268,15 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="genesis@jmc.edu.ph"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-teal-50/70 border-2 border-ink/50 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 text-sm text-stone-900 placeholder-stone-400 transition-colors dark:bg-stone-900/80 dark:border-white/40 dark:focus:border-teal-300 dark:text-white dark:placeholder-stone-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 text-sm text-ink placeholder-muted transition-colors"
               />
             </div>
 
             {mode !== 'forgot' && (
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-mono font-black text-teal-800 dark:text-teal-200 uppercase tracking-wider flex items-center gap-1.5">
-                    <Lock className="w-3 h-3 text-teal-500 dark:text-teal-400" />
+                  <label className="text-[11px] font-mono font-black text-muted uppercase tracking-wider flex items-center gap-1.5">
+                    <Lock className="w-3 h-3 text-brand" />
                     Password
                   </label>
                   {mode === 'login' && (
@@ -288,7 +288,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                         setError(null);
                         setSuccessMessage(null);
                       }}
-                      className="text-[11px] font-bold text-teal-700 hover:text-teal-600 transition-colors cursor-pointer dark:text-teal-300 dark:hover:text-teal-200"
+                      className="text-[11px] font-bold text-brand hover:opacity-80 transition-colors cursor-pointer"
                     >
                       Forgot Password?
                     </button>
@@ -301,12 +301,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-teal-50/70 border-2 border-ink/50 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/30 text-sm text-stone-900 placeholder-stone-400 transition-colors dark:bg-stone-900/80 dark:border-white/40 dark:focus:border-teal-300 dark:text-white dark:placeholder-stone-500"
+                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-surface border border-line focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 text-sm text-ink placeholder-muted transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-900 transition-colors dark:text-stone-400 dark:hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -319,7 +319,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 rounded-2xl bg-teal-700 hover:bg-teal-600 text-on-brand font-black text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-md shadow-teal-900/40 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              className="w-full py-3 px-4 rounded-2xl bg-brand hover:opacity-95 text-on-brand font-black text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-md active:scale-[0.98] cursor-pointer disabled:opacity-60"
             >
               {isLoading ? (
                 <>
@@ -340,7 +340,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
           </form>
 
           {/* Mode Switcher Footer */}
-          <div className="pt-2 border-t-2 border-teal-200/80 dark:border-teal-400/40 text-center text-xs text-stone-600 dark:text-stone-300">
+          <div className="pt-2 border-t border-line text-center text-xs text-muted">
             {mode === 'login' ? (
               <p>
                 Create A New Account{' '}
@@ -352,7 +352,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                     setError(null);
                     setSuccessMessage(null);
                   }}
-                  className="font-black text-teal-700 hover:text-teal-600 underline cursor-pointer dark:text-teal-300 dark:hover:text-teal-200"
+                  className="font-black text-brand hover:opacity-80 underline cursor-pointer"
                 >
                   Sign Up
                 </button>
@@ -368,7 +368,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
                     setError(null);
                     setSuccessMessage(null);
                   }}
-                  className="font-black text-teal-700 hover:text-teal-600 underline cursor-pointer dark:text-teal-300 dark:hover:text-teal-200"
+                  className="font-black text-brand hover:opacity-80 underline cursor-pointer"
                 >
                   Balik sa Log In
                 </button>
