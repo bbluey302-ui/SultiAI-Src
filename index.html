@@ -14,21 +14,74 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#FAF8F5" />
     <script>
-      /* Apply the saved theme before first paint to avoid a theme flash. */
+      /* Apply saved appearance (theme, mode, accent, custom theme, prefs)
+         before first paint to avoid a flash of the wrong theme. Must stay
+         in sync with src/context/ThemeContext.tsx. */
       (function () {
         try {
-          var saved = localStorage.getItem('sultiai_theme_preference');
-          var legacy = { light: 'warm-paper', dark: 'midnight-slate', system: 'warm-paper' };
-          var theme = legacy[saved] || saved || 'warm-paper';
-          var valid = ['warm-paper', 'midnight-slate', 'forest-sage', 'high-contrast'];
-          if (valid.indexOf(theme) < 0) theme = 'warm-paper';
           var root = document.documentElement;
-          root.setAttribute('data-theme', theme);
-          if (theme === 'midnight-slate' || theme === 'high-contrast') {
+          var presets = ['warm-paper', 'midnight-slate', 'forest-sage', 'high-contrast'];
+          var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+          // Theme (migrate legacy key)
+          var theme = ls('sultiai-theme');
+          if (!theme || presets.indexOf(theme) < 0) {
+            var legacy = ls('sultiai_theme_preference');
+            theme = legacy === 'dark' ? 'midnight-slate'
+                 : presets.indexOf(legacy) >= 0 ? legacy
+                 : 'warm-paper';
+          }
+
+          // Saved custom themes + active id
+          var customs = [];
+          try { customs = JSON.parse(ls('sultiai-custom-themes') || '[]') || []; } catch (e) {}
+          var customId = ls('sultiai-theme:custom-id');
+          var activeCustom = null;
+          for (var i = 0; i < customs.length; i++) {
+            if (customs[i] && customs[i].id === customId) { activeCustom = customs[i]; break; }
+          }
+          if (theme === 'custom' && activeCustom) {
+            root.setAttribute('data-theme', 'custom');
+            root.style.setProperty('--ct-bg', activeCustom.background);
+            root.style.setProperty('--ct-surface', activeCustom.surface);
+            root.style.setProperty('--ct-elevated', activeCustom.surface);
+            root.style.setProperty('--ct-accent', activeCustom.accent);
+            root.style.setProperty('--ct-text', activeCustom.text);
+            root.style.setProperty('--ct-border', activeCustom.border);
+            root.style.setProperty('--ct-scheme', activeCustom.dark ? 'dark' : 'light');
+          } else {
+            root.setAttribute('data-theme', theme === 'custom' ? 'warm-paper' : theme);
+          }
+
+          // Mode: light | dark | system
+          var mode = ls('sultiai-theme-mode');
+          if (mode !== 'light' && mode !== 'dark' && mode !== 'system') mode = 'system';
+          var sysDark = false;
+          try { sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+          var modeDark = mode === 'dark' || (mode === 'system' && sysDark);
+          var themeDark = theme === 'midnight-slate' || theme === 'high-contrast' ||
+                          !!(activeCustom && activeCustom.dark);
+          if (modeDark || themeDark) {
             root.classList.add('dark');
           }
+
+          // Accent override
+          var accent = ls('sultiai-accent-color');
+          if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+            root.style.setProperty('--accent-user', accent.toUpperCase());
+          }
+
+          // Appearance prefs
+          try {
+            var prefs = JSON.parse(ls('sultiai-appearance-preferences') || '{}') || {};
+            if (prefs.fontSize === 'small' || prefs.fontSize === 'large') {
+              root.setAttribute('data-text', prefs.fontSize);
+            }
+            if (prefs.density === 'compact') root.setAttribute('data-density', 'compact');
+            if (prefs.reduceMotion === true) root.setAttribute('data-motion', 'reduce');
+          } catch (e) {}
         } catch (e) {
-          /* storage unavailable — default light theme applies */
+          /* storage unavailable — default Warm Paper applies */
         }
       })();
     </script>

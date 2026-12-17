@@ -41,7 +41,7 @@ import { UserProfile, TargetDialect, LearnerBadgeState } from '../types';
 import { buildCurrentWeek, LearnerActivityMonth } from '../services/activityService';
 import { sounds } from '../utils/soundEffects';
 import { StreakCalendar } from './StreakCalendar';
-import { useTheme, AppTheme } from '../context/ThemeContext';
+import { ThemeStudio } from './ThemeStudio';
 import { VOICE_LEVELS, getStoredVoiceProgress } from '../data/voiceGamificationData';
 import { ALL_LANGUAGE_PATHS } from '../data/languageJourneyData';
 import { TOOLKIT_MODULES } from '../data/toolkitModulesData';
@@ -80,38 +80,6 @@ interface ProfileScreenProps {
 
 export type ProfileTab = 'overview' | 'account' | 'progress' | 'preferences' | 'security';
 
-const THEME_OPTIONS: {
-  id: AppTheme;
-  label: string;
-  description: string;
-  swatch: { bg: string; surface: string; accent: string; text: string };
-}[] = [
-  {
-    id: 'warm-paper',
-    label: 'Warm Paper',
-    description: 'Warm off-white · deep teal',
-    swatch: { bg: '#FAF8F5', surface: '#FFFFFF', accent: '#0F766E', text: '#1C1917' },
-  },
-  {
-    id: 'midnight-slate',
-    label: 'Midnight Slate',
-    description: 'Deep slate · warm amber',
-    swatch: { bg: '#0F172A', surface: '#1E293B', accent: '#F59E0B', text: '#F8FAFC' },
-  },
-  {
-    id: 'forest-sage',
-    label: 'Forest Sage',
-    description: 'Soft sage · deep forest',
-    swatch: { bg: '#F2F5F2', surface: '#FFFFFF', accent: '#2D6A4F', text: '#1B2620' },
-  },
-  {
-    id: 'high-contrast',
-    label: 'High Contrast',
-    description: 'Pure black · safety yellow',
-    swatch: { bg: '#000000', surface: '#121212', accent: '#FACC15', text: '#FFFFFF' },
-  },
-];
-
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   profile,
   monthActivity,
@@ -124,10 +92,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenLogin,
   badgeStates = [],
 }) => {
-  const { theme, setTheme } = useTheme();
+  const [voiceProgress] = useState(getStoredVoiceProgress);
   const [activeModal, setActiveModal] = useState<ProfileActiveModal>(null);
   const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
-  const [voiceProgress] = useState(getStoredVoiceProgress);
 
   // Password reset state in security tab
   const completedSet = new Set(profile.completedLessons);
@@ -685,75 +652,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       {/* ==================================================================== */}
       {activeTab === 'preferences' && (
         <div className="space-y-3.5 animate-in fade-in duration-150">
-          {/* Theme Selector — 4 crafted palettes with color-swatch previews */}
-          <div className="p-4 rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/40 shadow-md space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-2 font-display">
-                <Sun className="w-4 h-4 text-amber-500" />
-                Appearance & Theme
-              </h3>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-bold border border-teal-200/60 dark:border-teal-500/30">
-                {THEME_OPTIONS.find((t) => t.id === theme)?.label}
-              </span>
-            </div>
-
-            <p className="text-xs text-stone-500 dark:text-stone-400 leading-relaxed">
-              Pick a crafted palette — every screen, card, and accent updates instantly and is
-              remembered on this device.
+          {/* Theme Studio — presets, accents, custom builder, prefs */}
+          <div className="space-y-1">
+            <h3 className="px-1 text-xs font-black text-stone-900 dark:text-white flex items-center gap-2 font-display">
+              <Sun className="w-4 h-4 text-amber-500" />
+              Appearance & Theme Studio
+            </h3>
+            <p className="px-1 text-[11px] text-stone-500 dark:text-stone-400">
+              Craft your perfect look — presets, accent colors, custom themes, and interface
+              preferences.
             </p>
-
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
-              {THEME_OPTIONS.map((option) => {
-                const isActive = theme === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => {
-                      sounds.playTap();
-                      setTheme(option.id);
-                    }}
-                    className={`rounded-2xl border-2 p-2.5 text-left transition-all cursor-pointer flex flex-col gap-2 ${
-                      isActive
-                        ? 'border-brand bg-brand-soft/60 shadow-md ring-2 ring-brand/40'
-                        : 'border-ink/30 dark:border-white/30 bg-white/60 dark:bg-white/5 hover:border-brand/50 active:scale-[0.98]'
-                    }`}
-                  >
-                    {/* Color-swatch preview: app bg + elevated card + accent dot */}
-                    <div
-                      className="relative h-14 w-full overflow-hidden rounded-xl border border-black/10"
-                      style={{ backgroundColor: option.swatch.bg }}
-                    >
-                      <div
-                        className="absolute left-2 top-2 h-9 w-14 rounded-md border border-black/10 shadow-sm"
-                        style={{ backgroundColor: option.swatch.surface }}
-                      />
-                      <div
-                        className="absolute bottom-2 right-2 h-4 w-4 rounded-full border border-black/15 shadow-sm"
-                        style={{ backgroundColor: option.swatch.accent }}
-                      />
-                      <div
-                        className="absolute bottom-2 left-2 h-1.5 w-8 rounded-full opacity-70"
-                        style={{ backgroundColor: option.swatch.text }}
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div
-                        className={`text-[11px] font-black truncate ${
-                          isActive ? 'text-brand' : 'text-stone-800 dark:text-stone-200'
-                        }`}
-                      >
-                        {option.label}
-                      </div>
-                      <div className="text-[9.5px] text-stone-500 dark:text-stone-400 leading-tight truncate">
-                        {option.description}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
           </div>
+          <ThemeStudio />
 
           {/* Notifications Preferences */}
           <button

@@ -1,25 +1,47 @@
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root,
-[data-theme='warm-paper'] {
+/* ==========================================================================
+   Semantic design tokens — single source of truth for every theme.
+   Components should prefer these vars (or the Tailwind aliases below)
+   over hardcoded hex values.
+   ========================================================================== */
+
+:root {
   color-scheme: light;
 
-  /* ---- Color tokens — Warm Paper (default light) --------------------- */
-  --bg-app: #FAF8F5;
-  --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #FFFFFF;
+  /* Core semantic palette — Warm Paper (default light) */
+  --background: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --border: #E5E0D8;
   --text-primary: #1C1917;
   --text-secondary: #57534E;
-  --border-subtle: #E5E0D8;
-  --border-brand: rgba(15, 118, 110, 0.2);
-  --accent-primary: #0F766E;
-  --accent-secondary: #0D9488;
-  --accent-cyan: #0891B2;
-  --accent-teal: #0F766E;
-  --accent-soft: #E4F2EF;
-  --on-brand: #FFFFFF;
+  --accent-base: #0F766E;
+  --accent-foreground: #FFFFFF;
+
+  /* Accent resolves the per-theme default unless the user picked one. */
+  --accent: var(--accent-user, var(--accent-base));
+  --accent-strong: color-mix(in srgb, var(--accent) 78%, #000000);
+  --accent-tint: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  --muted: color-mix(in srgb, var(--text-secondary) 55%, var(--background));
+  --input-background: color-mix(in srgb, var(--surface) 85%, var(--background));
+  --focus-ring: var(--accent);
+  --shadow: var(--shadow-2);
+
+  /* Legacy aliases consumed across the app */
+  --bg-app: var(--background);
+  --bg-surface: var(--surface);
+  --bg-surface-elevated: var(--surface-elevated);
+  --border-subtle: var(--border);
+  --border-brand: color-mix(in srgb, var(--accent) 30%, var(--border));
+  --accent-primary: var(--accent);
+  --accent-secondary: var(--accent-strong);
+  --accent-cyan: var(--accent);
+  --accent-teal: var(--accent);
+  --accent-soft: var(--accent-tint);
+  --on-brand: var(--accent-foreground);
 
   /* ---- Radius tokens ----------------------------------------------- */
   --radius-12: 12px;
@@ -54,84 +76,94 @@
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* `.dark` is kept as the class hook for `dark:` variants and legacy
-   surfaces; its token values mirror Midnight Slate. `[data-theme]` blocks
-   below always win when a named theme is applied. */
+/* `.dark` marks resolved dark appearance for `dark:` Tailwind variants.
+   It no longer carries token values — palettes live on [data-theme]. */
 .dark {
   color-scheme: dark;
-  --bg-app: #0F172A;
-  --bg-surface: #1E293B;
-  --bg-surface-elevated: #273549;
-  --text-primary: #F8FAFC;
-  --text-secondary: #CBD5E1;
-  --border-subtle: #334155;
-  --border-brand: rgba(245, 158, 11, 0.3);
-  --accent-primary: #F59E0B;
-  --accent-secondary: #FBBF24;
-  --accent-cyan: #38BDF8;
-  --accent-teal: #F59E0B;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --on-brand: #1C1917;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-2: 0 2px 8px rgba(0, 0, 0, 0.28), 0 16px 32px -20px rgba(0, 0, 0, 0.6);
-  --shadow-3: 0 4px 12px rgba(0, 0, 0, 0.3), 0 24px 48px -24px rgba(0, 0, 0, 0.72);
-  --shadow-soft-value: var(--shadow-2);
-  --shadow-featured: var(--shadow-3);
 }
 
 /* ---- Named themes ---------------------------------------------------- */
 
 [data-theme='midnight-slate'] {
   color-scheme: dark;
-  --bg-app: #0F172A;
-  --bg-surface: #1E293B;
-  --bg-surface-elevated: #273549;
+  --background: #0F172A;
+  --surface: #1E293B;
+  --surface-elevated: #273549;
+  --border: #334155;
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
-  --border-subtle: #334155;
-  --border-brand: rgba(245, 158, 11, 0.3);
-  --accent-primary: #F59E0B;
-  --accent-secondary: #FBBF24;
-  --accent-cyan: #38BDF8;
-  --accent-teal: #F59E0B;
-  --accent-soft: rgba(245, 158, 11, 0.14);
-  --on-brand: #1C1917;
+  --accent-base: #F59E0B;
+  --accent-foreground: #1C1917;
 }
 
 [data-theme='forest-sage'] {
   color-scheme: light;
-  --bg-app: #F2F5F2;
-  --bg-surface: #FFFFFF;
-  --bg-surface-elevated: #FFFFFF;
+  --background: #F2F5F2;
+  --surface: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --border: #D4DDD4;
   --text-primary: #1B2620;
   --text-secondary: #4A5D52;
-  --border-subtle: #D4DDD4;
-  --border-brand: rgba(45, 106, 79, 0.22);
-  --accent-primary: #2D6A4F;
-  --accent-secondary: #40916C;
-  --accent-cyan: #5B8C7D;
-  --accent-teal: #2D6A4F;
-  --accent-soft: #E3EFE7;
-  --on-brand: #FFFFFF;
+  --accent-base: #2D6A4F;
+  --accent-foreground: #FFFFFF;
 }
 
 [data-theme='high-contrast'] {
   color-scheme: dark;
-  --bg-app: #000000;
-  --bg-surface: #121212;
-  --bg-surface-elevated: #1A1A1A;
+  --background: #000000;
+  --surface: #121212;
+  --surface-elevated: #1A1A1A;
+  --border: #FFFFFF;
   --text-primary: #FFFFFF;
   --text-secondary: #E5E5E5;
-  --border-subtle: #FFFFFF;
-  --border-brand: rgba(250, 204, 21, 0.55);
-  --accent-primary: #FACC15;
-  --accent-secondary: #FDE047;
-  --accent-cyan: #FACC15;
-  --accent-teal: #FACC15;
-  --accent-soft: rgba(250, 204, 21, 0.15);
-  --on-brand: #000000;
+  --accent-base: #FACC15;
+  --accent-foreground: #000000;
 }
 
+/* User-built themes inject --ct-* custom properties inline on <html>. */
+[data-theme='custom'] {
+  color-scheme: var(--ct-scheme, light);
+  --background: var(--ct-bg, #FAF8F5);
+  --surface: var(--ct-surface, #FFFFFF);
+  --surface-elevated: var(--ct-elevated, var(--ct-surface, #FFFFFF));
+  --border: var(--ct-border, #E5E0D8);
+  --text-primary: var(--ct-text, #1C1917);
+  --text-secondary: color-mix(in srgb, var(--ct-text, #1C1917) 72%, var(--ct-bg, #FAF8F5));
+  --accent-base: var(--ct-accent, #0F766E);
+  --accent-foreground: var(--ct-on-accent, #FFFFFF);
+}
+
+/* Dark-mode variants for inherently light presets (mode = dark/system). */
+.dark[data-theme='warm-paper'],
+.dark:not([data-theme]) {
+  color-scheme: dark;
+  --background: #0F172A;
+  --surface: #1E293B;
+  --surface-elevated: #273549;
+  --border: #334155;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --accent-base: #14B8A6;
+  --accent-foreground: #042F2E;
+}
+
+.dark[data-theme='forest-sage'] {
+  color-scheme: dark;
+  --background: #0C1712;
+  --surface: #12211A;
+  --surface-elevated: #172A20;
+  --border: #26402F;
+  --text-primary: #E7F0E9;
+  --text-secondary: #A9BFB0;
+  --accent-base: #4C9A78;
+  --accent-foreground: #0B1F16;
+}
+
+/* ==========================================================================
+   Tailwind palette remap — every hardcoded utility (bg-teal-600,
+   text-stone-900, border-cyan-300 …) resolves through the semantic vars
+   above, so the whole app re-themes automatically.
+   ========================================================================== */
 @theme inline {
   --color-app: var(--bg-app);
   --color-surface: var(--bg-surface);
@@ -145,6 +177,165 @@
   --color-on-brand: var(--on-brand);
   --shadow-soft: var(--shadow-soft-value);
   --shadow-featured: var(--shadow-3);
+  --shadow: var(--shadow);
+
+  /* ---- Neutral ramp (stone/slate/gray/zinc/neutral) ------------------
+     Derived from the theme's text + background colors, so "dark text"
+     utilities stay readable in every palette. */
+  --color-stone-50: color-mix(in srgb, var(--text-primary) 4%, var(--background));
+  --color-stone-100: color-mix(in srgb, var(--text-primary) 8%, var(--background));
+  --color-stone-200: color-mix(in srgb, var(--text-primary) 15%, var(--background));
+  --color-stone-300: color-mix(in srgb, var(--text-primary) 30%, var(--background));
+  --color-stone-400: color-mix(in srgb, var(--text-primary) 48%, var(--background));
+  --color-stone-500: color-mix(in srgb, var(--text-primary) 62%, var(--background));
+  --color-stone-600: color-mix(in srgb, var(--text-primary) 74%, var(--background));
+  --color-stone-700: color-mix(in srgb, var(--text-primary) 84%, var(--background));
+  --color-stone-800: color-mix(in srgb, var(--text-primary) 92%, var(--background));
+  --color-stone-900: color-mix(in srgb, var(--text-primary) 96%, var(--background));
+  --color-stone-950: color-mix(in srgb, var(--text-primary) 99%, var(--background));
+  --color-slate-50: var(--color-stone-50);
+  --color-slate-100: var(--color-stone-100);
+  --color-slate-200: var(--color-stone-200);
+  --color-slate-300: var(--color-stone-300);
+  --color-slate-400: var(--color-stone-400);
+  --color-slate-500: var(--color-stone-500);
+  --color-slate-600: var(--color-stone-600);
+  --color-slate-700: var(--color-stone-700);
+  --color-slate-800: var(--color-stone-800);
+  --color-slate-900: var(--color-stone-900);
+  --color-slate-950: var(--color-stone-950);
+  --color-gray-50: var(--color-stone-50);
+  --color-gray-100: var(--color-stone-100);
+  --color-gray-200: var(--color-stone-200);
+  --color-gray-300: var(--color-stone-300);
+  --color-gray-400: var(--color-stone-400);
+  --color-gray-500: var(--color-stone-500);
+  --color-gray-600: var(--color-stone-600);
+  --color-gray-700: var(--color-stone-700);
+  --color-gray-800: var(--color-stone-800);
+  --color-gray-900: var(--color-stone-900);
+  --color-gray-950: var(--color-stone-950);
+  --color-zinc-50: var(--color-stone-50);
+  --color-zinc-100: var(--color-stone-100);
+  --color-zinc-200: var(--color-stone-200);
+  --color-zinc-300: var(--color-stone-300);
+  --color-zinc-400: var(--color-stone-400);
+  --color-zinc-500: var(--color-stone-500);
+  --color-zinc-600: var(--color-stone-600);
+  --color-zinc-700: var(--color-stone-700);
+  --color-zinc-800: var(--color-stone-800);
+  --color-zinc-900: var(--color-stone-900);
+  --color-zinc-950: var(--color-stone-950);
+  --color-neutral-50: var(--color-stone-50);
+  --color-neutral-100: var(--color-stone-100);
+  --color-neutral-200: var(--color-stone-200);
+  --color-neutral-300: var(--color-stone-300);
+  --color-neutral-400: var(--color-stone-400);
+  --color-neutral-500: var(--color-stone-500);
+  --color-neutral-600: var(--color-stone-600);
+  --color-neutral-700: var(--color-stone-700);
+  --color-neutral-800: var(--color-stone-800);
+  --color-neutral-900: var(--color-stone-900);
+  --color-neutral-950: var(--color-stone-950);
+
+  /* ---- Accent families follow --accent -------------------------------
+     teal/cyan/emerald/sky/blue/indigo/purple/violet utilities all resolve
+     to the user's accent color, keeping the app cohesive. */
+  --color-teal-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-teal-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-teal-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-teal-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-teal-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-teal-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-teal-600: var(--accent);
+  --color-teal-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-teal-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-teal-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-teal-950: color-mix(in srgb, var(--accent) 30%, #000000);
+
+  --color-cyan-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-cyan-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-cyan-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-cyan-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-cyan-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-cyan-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-cyan-600: var(--accent);
+  --color-cyan-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-cyan-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-cyan-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-cyan-950: color-mix(in srgb, var(--accent) 30%, #000000);
+
+  --color-emerald-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-emerald-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-emerald-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-emerald-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-emerald-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-emerald-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-emerald-600: var(--accent);
+  --color-emerald-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-emerald-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-emerald-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-emerald-950: color-mix(in srgb, var(--accent) 30%, #000000);
+
+  --color-sky-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-sky-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-sky-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-sky-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-sky-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-sky-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-sky-600: var(--accent);
+  --color-sky-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-sky-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-sky-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-sky-950: color-mix(in srgb, var(--accent) 30%, #000000);
+
+  --color-blue-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-blue-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-blue-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-blue-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-blue-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-blue-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-blue-600: var(--accent);
+  --color-blue-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-blue-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-blue-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-blue-950: color-mix(in srgb, var(--accent) 30%, #000000);
+
+  --color-indigo-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-indigo-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-indigo-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-indigo-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-indigo-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-indigo-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-indigo-600: var(--accent);
+  --color-indigo-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-indigo-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-indigo-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-indigo-950: color-mix(in srgb, var(--accent) 30%, #000000);
+
+  --color-purple-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-purple-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-purple-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-purple-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-purple-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-purple-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-purple-600: var(--accent);
+  --color-purple-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-purple-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-purple-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-purple-950: color-mix(in srgb, var(--accent) 30%, #000000);
+
+  --color-violet-50: color-mix(in srgb, var(--accent) 6%, var(--background));
+  --color-violet-100: color-mix(in srgb, var(--accent) 12%, var(--background));
+  --color-violet-200: color-mix(in srgb, var(--accent) 24%, var(--background));
+  --color-violet-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  --color-violet-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --color-violet-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-violet-600: var(--accent);
+  --color-violet-700: color-mix(in srgb, var(--accent) 80%, #000000);
+  --color-violet-800: color-mix(in srgb, var(--accent) 62%, #000000);
+  --color-violet-900: color-mix(in srgb, var(--accent) 45%, #000000);
+  --color-violet-950: color-mix(in srgb, var(--accent) 30%, #000000);
 }
 
 @layer base {
@@ -714,4 +905,45 @@
   .sulti-orb-thinking-dot {
     animation: none !important;
   }
+}
+
+/* ==========================================================================
+   Interface preferences — font size, density, reduce motion.
+   ========================================================================== */
+
+/* Density: Tailwind v4 spacing utilities are calc(var(--spacing) * n), so
+   overriding --spacing rescales padding/margins/gaps app-wide. */
+html[data-density='compact'] { --spacing: 0.225rem; }
+html[data-density='comfortable'] { --spacing: 0.25rem; }
+
+/* Font size: scale the text-* theme variables (rem line-heights preserved). */
+html[data-text='small'] {
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.1875rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.625rem;
+  --text-4xl: 1.875rem;
+}
+html[data-text='large'] {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.625rem;
+  --text-3xl: 1.9375rem;
+  --text-4xl: 2.25rem;
+}
+
+/* Reduce motion: honor the in-app toggle in addition to OS preference. */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
