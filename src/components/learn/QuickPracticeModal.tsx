@@ -1264,14 +1264,14 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200 select-none">
-      <div className="w-full max-w-lg max-h-[92vh] sm:max-h-[88vh] flex flex-col bg-white dark:bg-[#1B3242] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-300 dark:border-white/15 overflow-hidden transition-all animate-in slide-in-from-bottom-4 duration-250">
+      <div className="w-full max-w-lg max-h-[92vh] sm:max-h-[88vh] flex flex-col bg-white dark:bg-elevated rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-300 dark:border-white/15 overflow-hidden transition-all animate-in slide-in-from-bottom-4 duration-250">
         {/* Mobile Drag Indicator */}
         <div className="flex sm:hidden justify-center pt-2 pb-1 shrink-0">
           <div className="w-10 h-1 rounded-full bg-stone-300 dark:bg-stone-700" />
         </div>
 
         {/* Header */}
-        <div className="p-4 border-b border-stone-200 dark:border-white/15 space-y-2 bg-stone-50/80 dark:bg-[#1E3A4C]/80 shrink-0">
+        <div className="p-4 border-b border-stone-200 dark:border-white/15 space-y-2 bg-stone-50/80 dark:bg-surface/80 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-9 h-9 rounded-2xl flex items-center justify-center font-bold text-lg bg-teal-50 dark:bg-teal-950/80 border border-teal-200 dark:border-teal-500/30 text-teal-800 dark:text-teal-300 shadow-xs shrink-0">
@@ -1503,7 +1503,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                       sounds.playTap();
                       setShowScenarioAdventureFull(true);
                     }}
-                    className="p-3.5 bg-stone-50 dark:bg-[#1E3A4C] hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-2xl border border-stone-200 dark:border-white/15 hover:border-purple-300 dark:hover:border-purple-500/40 transition-all cursor-pointer group flex items-start gap-3"
+                    className="p-3.5 bg-stone-50 dark:bg-surface hover:bg-purple-50 dark:hover:bg-purple-950/40 rounded-2xl border border-stone-200 dark:border-white/15 hover:border-purple-300 dark:hover:border-purple-500/40 transition-all cursor-pointer group flex items-start gap-3"
                   >
                     <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 text-lg shadow-inner">
                       {sc.id === 'sc_market'
@@ -1590,7 +1590,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   return (
                     <div
                       key={phrase.id}
-                      className="p-3 bg-stone-50 dark:bg-[#1E3A4C] rounded-2xl border border-stone-200 dark:border-white/15 space-y-1 hover:border-amber-400 transition-colors"
+                      className="p-3 bg-stone-50 dark:bg-surface rounded-2xl border border-stone-200 dark:border-white/15 space-y-1 hover:border-amber-400 transition-colors"
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-[10px] font-mono uppercase text-amber-700 dark:text-amber-400 font-bold bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md">
@@ -1689,7 +1689,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 className={`min-h-[190px] p-6 rounded-3xl border text-center flex flex-col justify-between transition-all cursor-pointer select-none shadow-sm ${
                   isFlipped
                     ? 'bg-teal-600 text-on-brand border-teal-500'
-                    : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 dark:border-white/15 text-stone-900 dark:text-white'
+                    : 'bg-stone-50 dark:bg-surface border-stone-200 dark:border-white/15 text-stone-900 dark:text-white'
                 }`}
               >
                 <div className="text-[10px] font-mono uppercase tracking-wider opacity-75">
@@ -2005,7 +2005,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   return (
                     <div
                       key={idx}
-                      className="p-3.5 bg-stone-50 dark:bg-[#1E3A4C] rounded-2xl border border-stone-200 dark:border-white/15 space-y-1.5"
+                      className="p-3.5 bg-stone-50 dark:bg-surface rounded-2xl border border-stone-200 dark:border-white/15 space-y-1.5"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -2129,7 +2129,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                         ? idx === LISTENING_CHALLENGES[selectedCategory][0].correctAnswer
                           ? 'bg-emerald-500 text-on-brand border-emerald-600'
                           : 'bg-rose-500 text-white border-rose-600'
-                        : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 dark:border-white/15 text-stone-800 dark:text-stone-200 hover:border-teal-400'
+                        : 'bg-stone-50 dark:bg-surface border-stone-200 dark:border-white/15 text-stone-800 dark:text-stone-200 hover:border-teal-400'
                     }`}
                   >
                     {opt}
@@ -2243,7 +2243,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
           {/* ========================================================================= */}
           {tool === 'reading' && (
             <div className="space-y-4 py-1">
-              <div className="p-4 bg-stone-50 dark:bg-[#1E3A4C] rounded-3xl border border-stone-200 dark:border-white/15 space-y-2">
+              <div className="p-4 bg-stone-50 dark:bg-surface rounded-3xl border border-stone-200 dark:border-white/15 space-y-2">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 px-2 py-0.5 rounded-full">
                   Interactive Storybook · Graded Cultural Reading
                 </span>
@@ -2298,7 +2298,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   className={`w-full p-3 rounded-2xl border text-xs font-medium text-left cursor-pointer transition-all ${
                     readingAnswered
                       ? 'bg-emerald-600 text-on-brand border-emerald-600'
-                      : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 hover:border-teal-400'
+                      : 'bg-stone-50 dark:bg-surface border-stone-200 hover:border-teal-400'
                   }`}
                 >
                   ✓ Every Sunday (Kada Domingo / Tuwing Linggo)
@@ -2306,7 +2306,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
 
                 <button
                   onClick={() => sounds.playWrong()}
-                  className="w-full p-3 rounded-2xl border text-xs font-medium text-left bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 hover:border-teal-400 cursor-pointer"
+                  className="w-full p-3 rounded-2xl border text-xs font-medium text-left bg-stone-50 dark:bg-surface border-stone-200 hover:border-teal-400 cursor-pointer"
                 >
                   Every Friday evening
                 </button>
@@ -2424,7 +2424,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                         ? idx === CULTURE_LORE[selectedCategory][0].correctIndex
                           ? 'bg-emerald-600 text-on-brand border-emerald-600'
                           : 'bg-rose-500 text-white border-rose-600'
-                        : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 dark:border-white/15 hover:border-emerald-500'
+                        : 'bg-stone-50 dark:bg-surface border-stone-200 dark:border-white/15 hover:border-emerald-500'
                     }`}
                   >
                     {opt}
@@ -2489,7 +2489,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 ].map((item) => (
                   <div
                     key={item.id}
-                    className="p-3 bg-stone-50 dark:bg-[#1E3A4C] rounded-2xl border border-stone-200 dark:border-white/15 flex items-center justify-between gap-3"
+                    className="p-3 bg-stone-50 dark:bg-surface rounded-2xl border border-stone-200 dark:border-white/15 flex items-center justify-between gap-3"
                   >
                     <div>
                       <div className="font-bold text-xs text-stone-900 dark:text-white">

@@ -130,7 +130,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* CULTURAL EXPRESSION OF THE DAY — soft teal/mint card (matches Progress & Scanner) */}
       <div className="pt-5">
-        <div className="relative overflow-hidden rounded-none sm:rounded-2xl border-x-0 sm:border-x border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 px-4 min-[360px]:px-5 py-4 shadow-2xs space-y-3">
+        <div className="relative overflow-hidden rounded-none sm:rounded-2xl border-x-0 sm:border-x border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 px-4 min-[360px]:px-5 py-4 shadow-2xs space-y-3">
           <div
             className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-teal-400/10 blur-2xl"
             aria-hidden

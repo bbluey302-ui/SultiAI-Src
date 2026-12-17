@@ -253,12 +253,28 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     [activeCustomId, customThemes]
   );
 
-  const effectiveTheme: ThemeId = activeCustomTheme ? 'custom' : presetTheme;
-
   const modeDark = mode === 'dark' || (mode === 'system' && systemDark);
+
+  /* Mode + preset are ONE source of truth: the resolved mode picks the
+     light/dark variant of the preset, so light text vars can never be
+     active over dark surfaces (or vice versa).
+       - dark mode  + light preset  -> midnight-slate
+       - light mode + midnight-slate -> warm-paper
+       - forest-sage follows the mode the same way; high-contrast and
+         custom themes carry their own darkness and are left untouched. */
+  const isLightPreset = presetTheme === 'warm-paper' || presetTheme === 'forest-sage';
+  const syncedPreset: PresetTheme =
+    modeDark && isLightPreset
+      ? 'midnight-slate'
+      : !modeDark && presetTheme === 'midnight-slate'
+        ? 'warm-paper'
+        : presetTheme;
+
+  const effectiveTheme: ThemeId = activeCustomTheme ? 'custom' : syncedPreset;
+
   const themeIsDark =
-    effectiveTheme === 'custom' ? !!activeCustomTheme?.dark : DARK_PRESETS.has(presetTheme);
-  const isDark = modeDark || themeIsDark;
+    effectiveTheme === 'custom' ? !!activeCustomTheme?.dark : DARK_PRESETS.has(syncedPreset);
+  const isDark = themeIsDark;
 
   /* Apply everything to <html>. */
   useEffect(() => {
@@ -369,11 +385,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const setPresetTheme = useCallback((t: PresetTheme) => {
     setPresetThemeState(t);
     setActiveCustomId(null);
+    // Keep mode synchronized with the picked palette's nature.
+    setModeState(DARK_PRESETS.has(t) ? 'dark' : 'light');
   }, []);
 
   const selectCustomTheme = useCallback((id: string | null) => {
     setActiveCustomId(id);
-    if (id) setPresetThemeState('warm-paper'); // underlying preset is irrelevant while custom is active
+    if (id) {
+      const t = customThemesRef.current.find((c) => c.id === id);
+      setPresetThemeState('warm-paper'); // underlying preset irrelevant while custom is active
+      setModeState(t?.dark ? 'dark' : 'light');
+    }
   }, []);
 
   const saveCustomTheme = useCallback((t: Omit<CustomTheme, 'id' | 'dark'>): CustomTheme => {
@@ -406,7 +428,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setActiveCustomId((prev) => (prev === id ? null : prev));
   }, []);
 
-  const setMode = useCallback((m: ThemeMode) => setModeState(m), []);
+  const setMode = useCallback((m: ThemeMode) => {
+    setModeState(m);
+    // Mode only drives preset palettes — leave custom themes so the switch
+    // is never a silent no-op.
+    setActiveCustomId(null);
+  }, []);
   const setAccent = useCallback((a: string) => setAccentState(a), []);
 
   const setPrefs = useCallback((p: Partial<AppearancePrefs>) => {

@@ -28,7 +28,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onCha
             localStorage.setItem('sultiai_selected_language', e.target.value);
           }
         }}
-        className="text-xs font-bold bg-white dark:bg-[#1B3242] border border-stone-200 dark:border-white/15 rounded-xl px-2 py-1.5"
+        className="text-xs font-bold bg-white dark:bg-elevated border border-stone-200 dark:border-white/15 rounded-xl px-2 py-1.5"
       >
         {LANGUAGES.map((lang) => (
           <option key={lang.id} value={lang.id}>

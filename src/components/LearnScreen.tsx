@@ -241,7 +241,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       {/* ========================================================================= */}
       {showCertificateModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm bg-white dark:bg-[#1B3242] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-sm bg-white dark:bg-elevated rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => {
                 sounds.playTap();
@@ -275,7 +275,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
             </div>
 
             {/* Server-verified credential data */}
-            <div className="bg-stone-50 dark:bg-[#1E3A4C] rounded-2xl p-3.5 border border-stone-200 dark:border-white/15 text-left space-y-1.5 text-xs font-mono">
+            <div className="bg-stone-50 dark:bg-surface rounded-2xl p-3.5 border border-stone-200 dark:border-white/15 text-left space-y-1.5 text-xs font-mono">
               <div className="flex justify-between text-stone-600 dark:text-stone-300">
                 <span>Curriculum:</span>
                 <span className="font-bold text-stone-900 dark:text-white">

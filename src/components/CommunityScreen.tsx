@@ -213,7 +213,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
   return (
     <div className="space-y-4 pb-24 px-4 min-[360px]:px-5 pt-0 max-w-[480px] mx-auto">
       {/* Community Header & Action — full-bleed padded container */}
-      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-x-0 sm:border-x-2 border-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/60 dark:via-[#1B3242] dark:to-cyan-950/40 shadow-md p-4 min-[360px]:px-5">
+      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-x-0 sm:border-x-2 border-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/60 dark:via-elevated dark:to-cyan-950/40 shadow-md p-4 min-[360px]:px-5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="font-display font-black text-lg sm:text-xl text-stone-900 dark:text-white">
@@ -273,7 +273,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
           return (
             <div
               key={post.id}
-              className={`bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/40 rounded-2xl p-4 border-2 border-ink/60 dark:border-white/50 shadow-lg space-y-3 transition-opacity ${
+              className={`bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:from-teal-950/50 dark:via-elevated dark:to-cyan-950/40 rounded-2xl p-4 border-2 border-ink/60 dark:border-white/50 shadow-lg space-y-3 transition-opacity ${
                 isReported ? 'opacity-40 pointer-events-none' : ''
               }`}
             >
@@ -452,7 +452,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       {/* New Post Modal */}
       {showNewPostModal && (
         <div className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-teal-200/70 dark:border-teal-500/20">
+          <div className="bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-teal-200/70 dark:border-teal-500/20">
             <div className="flex items-center justify-between border-b border-teal-100 dark:border-teal-500/15 pb-2">
               <h3 className="font-display font-black text-sm text-stone-900 dark:text-white">
                 Share a Bisaya Learning Post
@@ -546,7 +546,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
       {/* Report Post Modal */}
       {reportModalPostId && (
         <div className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl p-5 max-w-xs w-full text-center space-y-4 shadow-2xl border border-teal-200/70 dark:border-teal-500/20">
+          <div className="bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 rounded-3xl p-5 max-w-xs w-full text-center space-y-4 shadow-2xl border border-teal-200/70 dark:border-teal-500/20">
             <div className="w-12 h-12 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-2xl mx-auto flex items-center justify-center border border-rose-200 dark:border-rose-900/40">
               <AlertTriangle className="w-6 h-6" />
             </div>

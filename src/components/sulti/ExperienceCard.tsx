@@ -123,7 +123,7 @@ export const ExperienceTile: React.FC<ExperienceTileProps> = ({
         onClick();
       }}
       aria-label={`${title}. ${actionLabel || description}`}
-      className={`rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-2xs press group flex h-full min-h-[150px] w-full flex-col items-start p-3.5 text-left ${theme.hoverBorder}`}
+      className={`rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 shadow-2xs press group flex h-full min-h-[150px] w-full flex-col items-start p-3.5 text-left ${theme.hoverBorder}`}
     >
       <div className="flex w-full items-start justify-between gap-2">
         <span
@@ -198,7 +198,7 @@ export const ExperienceRow: React.FC<ExperienceRowProps> = ({
         onClick();
       }}
       aria-label={`${title}. ${actionLabel || description}`}
-      className={`press group flex w-full items-center text-left rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-md ${
+      className={`press group flex w-full items-center text-left rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 shadow-md ${
         isTool ? 'gap-2.5 p-3' : 'gap-3 p-3.5'
       } ${theme.hoverBorder}`}
     >

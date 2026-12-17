@@ -61,7 +61,7 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
                   sounds.playTap();
                   onSelectCourse(courseItem);
                 }}
-                className="p-4 sm:p-5 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 hover:from-teal-100/80 dark:hover:from-teal-950/50 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xs hover:shadow-md transition-all cursor-pointer group space-y-3.5 relative overflow-hidden active:scale-[0.99]"
+                className="p-4 sm:p-5 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 hover:from-teal-100/80 dark:hover:from-teal-950/50 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xs hover:shadow-md transition-all cursor-pointer group space-y-3.5 relative overflow-hidden active:scale-[0.99]"
               >
                 {/* Accent glow corner */}
                 <div className="absolute top-0 right-0 w-28 h-28 bg-teal-500/5 dark:bg-teal-400/5 rounded-full blur-xl pointer-events-none" />
@@ -110,7 +110,7 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
                       {courseItem.roadmapSteps.slice(0, 5).map((step, idx) => (
                         <div
                           key={step.id}
-                          className="flex items-center gap-1.5 shrink-0 px-2 py-1 rounded-lg bg-white/80 dark:bg-[#1B3242] border border-teal-200/70 dark:border-teal-500/25 text-[10px] font-mono font-bold text-stone-600 dark:text-stone-300"
+                          className="flex items-center gap-1.5 shrink-0 px-2 py-1 rounded-lg bg-white/80 dark:bg-elevated border border-teal-200/70 dark:border-teal-500/25 text-[10px] font-mono font-bold text-stone-600 dark:text-stone-300"
                         >
                           <span className="w-3.5 h-3.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-700 dark:text-teal-300 text-[9px] flex items-center justify-center font-black">
                             {idx + 1}
@@ -158,7 +158,7 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
           })}
 
           {filteredCourses.length === 0 && (
-            <div className="p-8 rounded-3xl bg-white dark:bg-[#1B3242] border border-dashed border-stone-300 dark:border-white/15 text-center space-y-1.5">
+            <div className="p-8 rounded-3xl bg-white dark:bg-elevated border border-dashed border-stone-300 dark:border-white/15 text-center space-y-1.5">
               <p className="text-2xl">📚</p>
               <p className="font-display font-black text-sm text-stone-900 dark:text-white">
                 No courses available yet
@@ -175,7 +175,7 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
       {/* 2. EARNED CERTIFICATE (ONLY WHEN LEGITIMATE)                              */}
       {/* ========================================================================= */}
       {certificateReady && (
-        <div className="p-4 bg-white dark:bg-[#1B3242] rounded-3xl border border-amber-200/80 dark:border-amber-500/30 shadow-xs flex items-center justify-between gap-3">
+        <div className="p-4 bg-white dark:bg-elevated rounded-3xl border border-amber-200/80 dark:border-amber-500/30 shadow-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/70 text-amber-600 dark:text-amber-300 border border-amber-200 dark:border-amber-600/30 flex items-center justify-center shrink-0">
               <Award className="w-5 h-5" />

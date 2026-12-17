@@ -37,7 +37,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, userB
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in select-none">
-      <div className="w-full max-w-md bg-white dark:bg-[#1B3242] rounded-3xl p-5 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 max-h-[90vh] flex flex-col relative overflow-hidden">
+      <div className="w-full max-w-md bg-white dark:bg-elevated rounded-3xl p-5 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 max-h-[90vh] flex flex-col relative overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between pb-2 border-b border-stone-100 dark:border-white/5">
           <div className="flex items-center gap-2">
@@ -74,7 +74,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, userB
             }}
             className={`flex-1 py-1.5 rounded-xl transition-all ${
               selectedFilter === 'all'
-                ? 'bg-white dark:bg-[#1E3A4C] text-stone-900 dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-surface text-stone-900 dark:text-white shadow-xs'
                 : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -100,7 +100,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, userB
             }}
             className={`flex-1 py-1.5 rounded-xl transition-all ${
               selectedFilter === 'locked'
-                ? 'bg-white dark:bg-[#1E3A4C] text-stone-900 dark:text-white shadow-xs'
+                ? 'bg-white dark:bg-surface text-stone-900 dark:text-white shadow-xs'
                 : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
             }`}
           >
@@ -121,7 +121,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, userB
                     badge.unlocked
                       ? isSelected
                         ? 'bg-teal-50 dark:bg-teal-950/60 border-teal-500 dark:border-teal-400 ring-2 ring-teal-500/20'
-                        : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200/80 dark:border-white/15 hover:border-teal-300'
+                        : 'bg-stone-50 dark:bg-surface border-stone-200/80 dark:border-white/15 hover:border-teal-300'
                       : 'bg-stone-100/60 dark:bg-stone-900/40 border-dashed border-stone-300 dark:border-white/15 opacity-70'
                   }`}
                 >
@@ -155,7 +155,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, userB
 
           {/* Selected Badge Detail Inspector */}
           {selectedBadge && (
-            <div className="mt-3 p-4 rounded-2xl bg-stone-50 dark:bg-[#1E3A4C] border border-stone-200 dark:border-white/15 space-y-2 animate-in fade-in">
+            <div className="mt-3 p-4 rounded-2xl bg-stone-50 dark:bg-surface border border-stone-200 dark:border-white/15 space-y-2 animate-in fade-in">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-xl shrink-0">
                   {selectedBadge.icon}

@@ -43,7 +43,7 @@ export const TutorInterestSection: React.FC = () => {
   return (
     <div className="space-y-2.5">
       {/* Coming Soon interest card — padded prompt + padded CTA button */}
-      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/30 shadow-md p-4 min-[360px]:px-5 space-y-3">
+      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-x-0 sm:border-x border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/50 dark:via-elevated dark:to-cyan-950/30 shadow-md p-4 min-[360px]:px-5 space-y-3">
         <div className="flex items-center gap-2">
           <span className="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 border border-amber-300/60 dark:border-amber-500/30 text-amber-800 dark:text-amber-200 text-[9px] font-mono font-bold uppercase tracking-wide">
             Coming Soon

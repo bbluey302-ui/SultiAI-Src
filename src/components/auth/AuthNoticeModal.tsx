@@ -98,7 +98,7 @@ export const AuthNoticeModal: React.FC<AuthNoticeModalProps> = ({
       aria-modal="true"
       aria-labelledby="auth-notice-title"
     >
-      <div className="w-full max-w-sm bg-[#1B3242] rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-sm bg-elevated rounded-3xl border border-white/10 shadow-2xl overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/[0.02]">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center">

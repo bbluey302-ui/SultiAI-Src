@@ -104,7 +104,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
   return (
     <div className="space-y-4 pb-12 select-none animate-in fade-in duration-200">
       {/* Unified header card: nav controls + title + mode switcher — full-bleed like HUMAN TUTORS */}
-      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-2 border-x-0 sm:border-x-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/30 shadow-md p-4 min-[360px]:px-5 space-y-3">
+      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-2 border-x-0 sm:border-x-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/50 dark:via-elevated dark:to-cyan-950/30 shadow-md p-4 min-[360px]:px-5 space-y-3">
         {/* Top Bar with Back Button */}
         <div className="flex items-center justify-between gap-3">
           <button
@@ -189,7 +189,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
         <div className="space-y-4">
           {/* Scenarios Grid */}
           {CHAT_SCENARIOS.length === 0 ? (
-            <div className="p-8 text-center rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 space-y-2">
+            <div className="p-8 text-center rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 space-y-2">
               <p className="text-sm font-bold text-stone-900 dark:text-white">No scenarios found</p>
               <p className="text-xs text-stone-500 dark:text-stone-400">
                 No scenarios are available right now.
@@ -203,7 +203,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                   <div
                     key={scen.id}
                     onClick={() => handleLaunchScenario(scen)}
-                    className="group p-4 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 hover:from-teal-100/80 dark:hover:from-teal-950/50 border-2 border-ink/40 dark:border-white/40 hover:border-teal-600/70 dark:hover:border-teal-400/60 transition-all cursor-pointer shadow-md active:scale-[0.98] space-y-3"
+                    className="group p-4 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 hover:from-teal-100/80 dark:hover:from-teal-950/50 border-2 border-ink/40 dark:border-white/40 hover:border-teal-600/70 dark:hover:border-teal-400/60 transition-all cursor-pointer shadow-md active:scale-[0.98] space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 space-y-1">
@@ -241,7 +241,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                       </div>
                     </div>
 
-                    <p className="text-xs text-stone-600 dark:text-[#8E9BAE] leading-relaxed">
+                    <p className="text-xs text-stone-600 dark:text-muted leading-relaxed">
                       {scen.description}
                     </p>
 
@@ -266,7 +266,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       {/* TAB 2: MY CONVERSATIONS (History Management, Rename, Archive, Delete)   */}
       {/* ======================================================================= */}
       {activeTab === 'history' && (
-        <div className="rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 shadow-md p-3.5 space-y-3">
+        <div className="rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 shadow-md p-3.5 space-y-3">
           {/* Status Sub-filter — inside the container */}
           <div className="flex items-center justify-center gap-1.5">
             {(['active', 'archived'] as const).map((filter) => (
@@ -418,7 +418,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       {/* ======================================================================= */}
       {renamingConvo && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 p-5 space-y-4 shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 p-5 space-y-4 shadow-2xl">
             <h3 className="font-display font-black text-sm text-stone-900 dark:text-white">
               Rename Conversation
             </h3>
@@ -453,7 +453,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
       {/* ======================================================================= */}
       {deletingConvoId && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border border-rose-500/30 p-5 space-y-3 shadow-2xl">
+          <div className="w-full max-w-sm rounded-3xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 border border-rose-500/30 p-5 space-y-3 shadow-2xl">
             <div className="flex items-center gap-2 text-rose-500 font-bold text-sm">
               <AlertCircle className="w-4 h-4" />
               <span>Delete Conversation?</span>

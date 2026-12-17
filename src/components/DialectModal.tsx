@@ -48,7 +48,7 @@ export const DialectModal: React.FC<DialectModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-stone-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#1B3242] rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-stone-200 dark:border-white/15 transition-colors">
+      <div className="bg-white dark:bg-elevated rounded-3xl p-5 max-w-sm w-full space-y-4 shadow-2xl border border-stone-200 dark:border-white/15 transition-colors">
         <div className="flex items-center justify-between border-b border-stone-100 dark:border-white/15 pb-2">
           <div className="flex items-center gap-2">
             <Globe className="w-5 h-5 text-teal-600 dark:text-teal-400" />

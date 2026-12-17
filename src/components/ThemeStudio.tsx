@@ -35,7 +35,7 @@ const SectionCard: React.FC<{
   hint?: string;
   children: React.ReactNode;
 }> = ({ icon, title, hint, children }) => (
-  <div className="p-4 rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/40 shadow-md space-y-3">
+  <div className="p-4 rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:from-teal-950/50 dark:via-elevated dark:to-cyan-950/40 shadow-md space-y-3">
     <div className="flex items-center gap-2">
       <span className="text-teal-600 dark:text-teal-300">{icon}</span>
       <h3 className="text-xs font-black text-stone-900 dark:text-white font-display">{title}</h3>
@@ -184,7 +184,7 @@ const ColorField: React.FC<{
           setText(e.target.value.toUpperCase());
           onChange(e.target.value.toUpperCase());
         }}
-        className="h-9 w-11 shrink-0 cursor-pointer rounded-lg border-2 border-ink/40 bg-white p-1 dark:bg-[#1B3242]"
+        className="h-9 w-11 shrink-0 cursor-pointer rounded-lg border-2 border-ink/40 bg-white p-1 dark:bg-elevated"
         aria-label={`${label} color picker`}
       />
       <div className="min-w-0 flex-1">
@@ -473,7 +473,7 @@ export const ThemeStudio: React.FC = () => {
               type="color"
               value={normalizeHex(accent === 'default' ? '#0F766E' : accent) ?? '#0F766E'}
               onChange={(e) => setAccent(e.target.value.toUpperCase())}
-              className="h-9 w-9 cursor-pointer rounded-full border-2 border-dashed border-ink/40 bg-white p-0.5 dark:bg-[#1B3242]"
+              className="h-9 w-9 cursor-pointer rounded-full border-2 border-dashed border-ink/40 bg-white p-0.5 dark:bg-elevated"
               title="Pick custom accent"
               aria-label="Custom accent color picker"
             />

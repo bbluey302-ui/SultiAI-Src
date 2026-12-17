@@ -181,7 +181,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
         </div>
 
         {/* Authentication Card */}
-        <div className="rounded-3xl p-6 border-2 border-ink/60 bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:border-white/50 dark:from-[#1B3242] dark:via-[#1B3242] dark:to-cyan-950/40 shadow-xl shadow-teal-900/10 backdrop-blur-xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 [animation-delay:120ms]">
+        <div className="rounded-3xl p-6 border-2 border-ink/60 bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:border-white/50 dark:from-[#1B3242] dark:via-elevated dark:to-cyan-950/40 shadow-xl shadow-teal-900/10 backdrop-blur-xl space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-500 [animation-delay:120ms]">
           {/* PROVIDER 1: Google Provider Button */}
           {mode !== 'forgot' && (
             <div className="space-y-3">

@@ -108,7 +108,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-stone-900/70 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-[#1B3242] rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden">
+      <div className="bg-white dark:bg-elevated rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl border border-stone-200 dark:border-white/15 overflow-hidden">
         {/* Header */}
         <div className="px-5 py-4 border-b border-stone-100 dark:border-white/15 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
           <div className="flex items-center gap-3">

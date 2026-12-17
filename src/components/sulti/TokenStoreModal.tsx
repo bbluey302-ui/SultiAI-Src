@@ -199,7 +199,7 @@ export const TokenStoreModal: React.FC<TokenStoreModalProps> = ({ onClose, onCha
       aria-label="AI token store"
     >
       <div
-        className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl border-t border-x border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/95 via-white to-cyan-50/70 dark:from-teal-950/60 dark:via-[#132A3C] dark:to-cyan-950/40 shadow-2xl animate-in slide-in-from-bottom duration-250"
+        className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl border-t border-x border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/95 via-white to-cyan-50/70 dark:from-teal-950/60 dark:via-elevated dark:to-cyan-950/40 shadow-2xl animate-in slide-in-from-bottom duration-250"
         onClick={(event) => event.stopPropagation()}
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)' }}
       >

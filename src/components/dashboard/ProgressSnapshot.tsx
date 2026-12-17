@@ -30,7 +30,7 @@ export const ProgressSnapshot: React.FC<ProgressSnapshotProps> = ({
 
   return (
     <div className="py-4">
-      <div className="relative overflow-hidden rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 p-4 shadow-2xs space-y-3">
+      <div className="relative overflow-hidden rounded-2xl border border-teal-200/70 dark:border-teal-500/20 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 p-4 shadow-2xs space-y-3">
         {/* Soft ambient glow — echoes the greeting hero */}
         <div
           className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full bg-teal-400/10 blur-2xl"

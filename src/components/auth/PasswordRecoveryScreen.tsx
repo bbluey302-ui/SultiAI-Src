@@ -126,7 +126,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
         <button
           type="button"
           onClick={handleCancel}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#1B3242] border border-white/10 text-[10px] font-mono text-stone-400 hover:text-white hover:border-white/20 transition-colors cursor-pointer"
+          className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-elevated border border-white/10 text-[10px] font-mono text-stone-400 hover:text-white hover:border-white/20 transition-colors cursor-pointer"
         >
           <X className="w-3 h-3" />
           Cancel
@@ -135,7 +135,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
 
       <main className="w-full max-w-md mx-auto px-5 py-4 flex-1 flex flex-col justify-center relative z-10">
         {succeeded ? (
-          <div className="bg-[#1B3242] rounded-3xl p-7 border border-white/10 shadow-2xl text-center space-y-4 backdrop-blur-xl animate-in fade-in">
+          <div className="bg-elevated rounded-3xl p-7 border border-white/10 shadow-2xl text-center space-y-4 backdrop-blur-xl animate-in fade-in">
             <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center">
               <CheckCircle2 className="w-8 h-8 text-emerald-400" />
             </div>
@@ -180,7 +180,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
                 Pick a password you have not used before. This recovery link can only be used once.
               </p>
               {email && (
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1B3242] border border-white/10 text-stone-300 text-xs font-mono">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-elevated border border-white/10 text-stone-300 text-xs font-mono">
                   <KeyRound className="w-3.5 h-3.5 text-teal-400" />
                   {email}
                 </div>
@@ -190,7 +190,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
             <form
               method="post"
               onSubmit={handleSubmit}
-              className="bg-[#1B3242] rounded-3xl p-6 border border-white/10 shadow-2xl space-y-4 backdrop-blur-xl"
+              className="bg-elevated rounded-3xl p-6 border border-white/10 shadow-2xl space-y-4 backdrop-blur-xl"
             >
               {error && (
                 <div className="p-3 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2 animate-in fade-in">

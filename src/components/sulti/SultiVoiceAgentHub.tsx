@@ -126,7 +126,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
   return (
     <div className="space-y-4 pb-12 select-none animate-in fade-in duration-200">
       {/* Unified header card: nav controls + title + mode switcher — full-bleed like Chat Agent */}
-      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-2 border-x-0 sm:border-x-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/50 dark:via-[#1B3242] dark:to-cyan-950/30 shadow-md p-4 min-[360px]:px-5 space-y-3">
+      <div className="-mx-4 min-[360px]:-mx-5 rounded-none sm:rounded-2xl border-2 border-x-0 sm:border-x-2 border-teal-300/80 dark:border-teal-500/40 bg-gradient-to-br from-teal-100/80 via-white to-cyan-100/60 dark:from-teal-950/50 dark:via-elevated dark:to-cyan-950/30 shadow-md p-4 min-[360px]:px-5 space-y-3">
         {/* Top bar */}
         <div className="flex items-center justify-between gap-2">
           <button
@@ -282,7 +282,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
               return (
                 <article
                   key={coach.id}
-                  className="p-3.5 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border-2 border-ink/40 dark:border-white/40 hover:border-teal-600/70 dark:hover:border-teal-400/60 transition-all shadow-md space-y-3"
+                  className="p-3.5 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 border-2 border-ink/40 dark:border-white/40 hover:border-teal-600/70 dark:hover:border-teal-400/60 transition-all shadow-md space-y-3"
                 >
                   <div className="flex items-start gap-3">
                     <div className="relative shrink-0">
@@ -405,7 +405,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
               return (
                 <div
                   key={session.id}
-                  className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 shadow-xs"
+                  className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 border border-teal-200/70 dark:border-teal-500/20 shadow-xs"
                 >
                   <img
                     src={sessionCoach.avatar}
@@ -447,7 +447,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
       {/* ======================================================================= */}
       {configuringCoach && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in">
-          <div className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-t-3xl sm:rounded-3xl border border-teal-200/70 dark:border-teal-500/20 p-4 sm:p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+          <div className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 rounded-t-3xl sm:rounded-3xl border border-teal-200/70 dark:border-teal-500/20 p-4 sm:p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between gap-3 pb-2 border-b border-teal-200/70 dark:border-teal-500/20">
               <div className="flex items-center gap-3 min-w-0">

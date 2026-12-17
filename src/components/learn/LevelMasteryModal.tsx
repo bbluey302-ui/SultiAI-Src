@@ -37,7 +37,7 @@ export const LevelMasteryModal: React.FC<LevelMasteryModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in select-none">
-      <div className="w-full max-w-sm bg-white dark:bg-[#1B3242] rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 text-center relative overflow-hidden">
+      <div className="w-full max-w-sm bg-white dark:bg-elevated rounded-3xl p-6 shadow-2xl border border-stone-200 dark:border-white/15 space-y-4 text-center relative overflow-hidden">
         {/* Close Button */}
         <button
           onClick={() => {
@@ -74,7 +74,7 @@ export const LevelMasteryModal: React.FC<LevelMasteryModalProps> = ({
         </div>
 
         {/* Checklist */}
-        <div className="bg-stone-50 dark:bg-[#1E3A4C] rounded-2xl p-4 border border-stone-200/90 dark:border-white/15 text-left space-y-2.5 font-mono text-xs">
+        <div className="bg-stone-50 dark:bg-surface rounded-2xl p-4 border border-stone-200/90 dark:border-white/15 text-left space-y-2.5 font-mono text-xs">
           {requirements.map((req) => (
             <div
               key={req.id}

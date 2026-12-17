@@ -108,7 +108,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 rounded-3xl border border-teal-200/70 dark:border-teal-500/20 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="edit-profile-title"
       >
@@ -173,7 +173,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               </div>
               <button
                 type="button"
-                className="absolute -bottom-1 -right-1 p-1.5 bg-teal-500 text-stone-950 rounded-full shadow-md border-2 border-white dark:border-[#1B3242]"
+                className="absolute -bottom-1 -right-1 p-1.5 bg-teal-500 text-stone-950 rounded-full shadow-md border-2 border-white dark:border-surface"
                 title="Change Profile Photo"
               >
                 <Camera className="w-3.5 h-3.5" />

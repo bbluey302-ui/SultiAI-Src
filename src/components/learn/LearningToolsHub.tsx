@@ -29,7 +29,7 @@ export const LearningToolsHub: React.FC<LearningToolsHubProps> = ({ profile, onO
               sounds.playTap();
               onOpenTool(tool.id);
             }}
-            className="w-full flex items-center gap-3 px-4 min-[360px]:px-5 py-3 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 hover:from-teal-100/80 dark:hover:from-teal-950/50 rounded-2xl border border-teal-200/70 dark:border-teal-500/20 text-left transition-all active:scale-[0.98] cursor-pointer group"
+            className="w-full flex items-center gap-3 px-4 min-[360px]:px-5 py-3 bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 hover:from-teal-100/80 dark:hover:from-teal-950/50 rounded-2xl border border-teal-200/70 dark:border-teal-500/20 text-left transition-all active:scale-[0.98] cursor-pointer group"
           >
             <span className="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200/60 dark:border-teal-500/20 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform">
               {tool.icon}

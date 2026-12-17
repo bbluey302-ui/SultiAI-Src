@@ -25,7 +25,7 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-[#1B3242] rounded-3xl p-5 border border-stone-200/90 dark:border-white/15 shadow-xs space-y-4 relative overflow-hidden transition-all hover:shadow-sm">
+    <div className="bg-white dark:bg-elevated rounded-3xl p-5 border border-stone-200/90 dark:border-white/15 shadow-xs space-y-4 relative overflow-hidden transition-all hover:shadow-sm">
       {/* Subtle brand tint background */}
       <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50/60 dark:bg-teal-500/10 rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none" />
 

@@ -248,10 +248,10 @@
      to the user's accent color, keeping the app cohesive. */
   --color-teal-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-teal-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-teal-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-teal-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-teal-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-teal-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-teal-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-teal-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-teal-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-teal-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-teal-600: var(--accent);
   --color-teal-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-teal-800: color-mix(in srgb, var(--accent) 62%, #000000);
@@ -260,10 +260,10 @@
 
   --color-cyan-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-cyan-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-cyan-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-cyan-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-cyan-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-cyan-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-cyan-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-cyan-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-cyan-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-cyan-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-cyan-600: var(--accent);
   --color-cyan-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-cyan-800: color-mix(in srgb, var(--accent) 62%, #000000);
@@ -272,10 +272,10 @@
 
   --color-emerald-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-emerald-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-emerald-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-emerald-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-emerald-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-emerald-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-emerald-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-emerald-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-emerald-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-emerald-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-emerald-600: var(--accent);
   --color-emerald-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-emerald-800: color-mix(in srgb, var(--accent) 62%, #000000);
@@ -284,10 +284,10 @@
 
   --color-sky-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-sky-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-sky-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-sky-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-sky-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-sky-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-sky-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-sky-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-sky-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-sky-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-sky-600: var(--accent);
   --color-sky-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-sky-800: color-mix(in srgb, var(--accent) 62%, #000000);
@@ -296,10 +296,10 @@
 
   --color-blue-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-blue-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-blue-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-blue-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-blue-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-blue-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-blue-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-blue-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-blue-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-blue-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-blue-600: var(--accent);
   --color-blue-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-blue-800: color-mix(in srgb, var(--accent) 62%, #000000);
@@ -308,10 +308,10 @@
 
   --color-indigo-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-indigo-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-indigo-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-indigo-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-indigo-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-indigo-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-indigo-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-indigo-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-indigo-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-indigo-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-indigo-600: var(--accent);
   --color-indigo-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-indigo-800: color-mix(in srgb, var(--accent) 62%, #000000);
@@ -320,10 +320,10 @@
 
   --color-purple-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-purple-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-purple-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-purple-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-purple-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-purple-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-purple-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-purple-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-purple-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-purple-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-purple-600: var(--accent);
   --color-purple-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-purple-800: color-mix(in srgb, var(--accent) 62%, #000000);
@@ -332,10 +332,10 @@
 
   --color-violet-50: color-mix(in srgb, var(--accent) 6%, var(--background));
   --color-violet-100: color-mix(in srgb, var(--accent) 12%, var(--background));
-  --color-violet-200: color-mix(in srgb, var(--accent) 24%, var(--background));
-  --color-violet-300: color-mix(in srgb, var(--accent) 45%, var(--surface));
-  --color-violet-400: color-mix(in srgb, var(--accent) 68%, var(--surface));
-  --color-violet-500: color-mix(in srgb, var(--accent) 88%, var(--surface));
+  --color-violet-200: color-mix(in srgb, var(--accent) 22%, #ffffff);
+  --color-violet-300: color-mix(in srgb, var(--accent) 42%, #ffffff);
+  --color-violet-400: color-mix(in srgb, var(--accent) 65%, #ffffff);
+  --color-violet-500: color-mix(in srgb, var(--accent) 85%, #ffffff);
   --color-violet-600: var(--accent);
   --color-violet-700: color-mix(in srgb, var(--accent) 80%, #000000);
   --color-violet-800: color-mix(in srgb, var(--accent) 62%, #000000);

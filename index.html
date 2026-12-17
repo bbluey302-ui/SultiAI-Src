@@ -40,6 +40,19 @@
           for (var i = 0; i < customs.length; i++) {
             if (customs[i] && customs[i].id === customId) { activeCustom = customs[i]; break; }
           }
+          // Mode + preset are synchronized (mirrors ThemeContext):
+          // dark mode + light preset -> midnight-slate;
+          // light mode + midnight-slate -> warm-paper.
+          var mode = ls('sultiai-theme-mode');
+          if (mode !== 'light' && mode !== 'dark' && mode !== 'system') mode = 'system';
+          var sysDark = false;
+          try { sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+          var modeDark = mode === 'dark' || (mode === 'system' && sysDark);
+          var isLightPreset = theme === 'warm-paper' || theme === 'forest-sage';
+          var synced = modeDark && isLightPreset ? 'midnight-slate'
+                     : !modeDark && theme === 'midnight-slate' ? 'warm-paper'
+                     : theme;
+
           if (theme === 'custom' && activeCustom) {
             root.setAttribute('data-theme', 'custom');
             root.style.setProperty('--ct-bg', activeCustom.background);
@@ -49,20 +62,12 @@
             root.style.setProperty('--ct-text', activeCustom.text);
             root.style.setProperty('--ct-border', activeCustom.border);
             root.style.setProperty('--ct-scheme', activeCustom.dark ? 'dark' : 'light');
+            if (activeCustom.dark) root.classList.add('dark');
           } else {
-            root.setAttribute('data-theme', theme === 'custom' ? 'warm-paper' : theme);
-          }
-
-          // Mode: light | dark | system
-          var mode = ls('sultiai-theme-mode');
-          if (mode !== 'light' && mode !== 'dark' && mode !== 'system') mode = 'system';
-          var sysDark = false;
-          try { sysDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
-          var modeDark = mode === 'dark' || (mode === 'system' && sysDark);
-          var themeDark = theme === 'midnight-slate' || theme === 'high-contrast' ||
-                          !!(activeCustom && activeCustom.dark);
-          if (modeDark || themeDark) {
-            root.classList.add('dark');
+            root.setAttribute('data-theme', synced === 'custom' ? 'warm-paper' : synced);
+            if (synced === 'midnight-slate' || synced === 'high-contrast') {
+              root.classList.add('dark');
+            }
           }
 
           // Accent override

@@ -45,7 +45,7 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-md bg-teal-50 dark:bg-[#1B3242] rounded-3xl border-2 border-ink/60 dark:border-white/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="w-full max-w-md bg-teal-50 dark:bg-elevated rounded-3xl border-2 border-ink/60 dark:border-white/50 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         role="dialog"
         aria-labelledby="security-title"
       >

@@ -472,7 +472,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
         {/* ======================================================================= */}
         {/* STEP 1 & 2: HEADER, THE SPEAKING CITY TITLE, LANGUAGE SELECTOR          */}
         {/* ======================================================================= */}
-        <div className="p-4 border-b border-white/10 bg-[#1B3242] shrink-0 space-y-2.5">
+        <div className="p-4 border-b border-white/10 bg-elevated shrink-0 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-teal-500 to-cyan-400 text-stone-900 flex items-center justify-center font-black text-xl shadow-md shrink-0">

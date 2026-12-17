@@ -46,7 +46,7 @@ export const AgentSettingsSheet: React.FC<AgentSettingsSheetProps> = ({ onClose 
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in">
-      <div className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-[#1B3242] dark:to-cyan-950/20 rounded-t-3xl sm:rounded-3xl border border-teal-200/70 dark:border-teal-500/20 p-4 sm:p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div className="w-full max-w-md bg-gradient-to-br from-teal-50/90 via-white to-cyan-50/60 dark:from-teal-950/30 dark:via-elevated dark:to-cyan-950/20 rounded-t-3xl sm:rounded-3xl border border-teal-200/70 dark:border-teal-500/20 p-4 sm:p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3 pb-2 border-b border-teal-200/70 dark:border-teal-500/20">
           <div>
             <h3 className="font-display font-black text-sm text-stone-900 dark:text-white">

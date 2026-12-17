@@ -108,7 +108,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({
       className={`${
         inModal
           ? 'space-y-3.5'
-          : 'bg-white dark:bg-[#1B3242] rounded-3xl p-4 sm:p-5 shadow-xs border border-stone-200/90 dark:border-white/15 space-y-4'
+          : 'bg-white dark:bg-elevated rounded-3xl p-4 sm:p-5 shadow-xs border border-stone-200/90 dark:border-white/15 space-y-4'
       } relative overflow-hidden transition-colors`}
     >
       {/* Background ambient decorative glow */}
@@ -156,7 +156,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({
             }}
             className={`flex-1 min-[380px]:flex-none px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer text-center ${
               viewMode === 'week'
-                ? 'bg-white dark:bg-[#1E3A4C] text-stone-900 dark:text-white shadow-2xs font-black'
+                ? 'bg-white dark:bg-surface text-stone-900 dark:text-white shadow-2xs font-black'
                 : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
             }`}
           >
@@ -169,7 +169,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({
             }}
             className={`flex-1 min-[380px]:flex-none px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer text-center ${
               viewMode === 'month'
-                ? 'bg-white dark:bg-[#1E3A4C] text-stone-900 dark:text-white shadow-2xs font-black'
+                ? 'bg-white dark:bg-surface text-stone-900 dark:text-white shadow-2xs font-black'
                 : 'text-stone-500 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
             }`}
           >
@@ -414,7 +414,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({
 
           {/* Metrics Breakdown for Selected Day */}
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center text-xs">
-            <div className="p-2 sm:p-2.5 bg-white dark:bg-[#1B3242] rounded-xl border border-stone-200/70 dark:border-white/15 shadow-2xs">
+            <div className="p-2 sm:p-2.5 bg-white dark:bg-elevated rounded-xl border border-stone-200/70 dark:border-white/15 shadow-2xs">
               <div className="text-stone-500 dark:text-stone-400 text-[9.5px] sm:text-[10px] font-medium flex items-center justify-center gap-1">
                 <Clock className="w-3 h-3 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span className="truncate">Time</span>
@@ -425,7 +425,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({
               </div>
             </div>
 
-            <div className="p-2 sm:p-2.5 bg-white dark:bg-[#1B3242] rounded-xl border border-stone-200/70 dark:border-white/15 shadow-2xs">
+            <div className="p-2 sm:p-2.5 bg-white dark:bg-elevated rounded-xl border border-stone-200/70 dark:border-white/15 shadow-2xs">
               <div className="text-stone-500 dark:text-stone-400 text-[9.5px] sm:text-[10px] font-medium flex items-center justify-center gap-1">
                 <Zap className="w-3 h-3 text-amber-500 shrink-0" />
                 <span className="truncate">XP</span>
@@ -435,7 +435,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({
               </div>
             </div>
 
-            <div className="p-2 sm:p-2.5 bg-white dark:bg-[#1B3242] rounded-xl border border-stone-200/70 dark:border-white/15 shadow-2xs">
+            <div className="p-2 sm:p-2.5 bg-white dark:bg-elevated rounded-xl border border-stone-200/70 dark:border-white/15 shadow-2xs">
               <div className="text-stone-500 dark:text-stone-400 text-[9.5px] sm:text-[10px] font-medium flex items-center justify-center gap-1">
                 <Award className="w-3 h-3 text-indigo-500 shrink-0" />
                 <span className="truncate">Lessons</span>
