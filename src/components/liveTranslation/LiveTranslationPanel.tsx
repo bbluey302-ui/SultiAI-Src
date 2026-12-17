@@ -704,12 +704,16 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
   return (
     <div
       className={
-        embedded
-          ? 'space-y-3'
-          : 'dark min-h-screen bg-[#0A121D] text-slate-100 selection:bg-teal-500/30'
+        embedded ? 'space-y-3' : 'min-h-screen min-h-dvh bg-app text-ink selection:bg-brand/30'
       }
     >
-      <div className={embedded ? 'space-y-3' : 'mx-auto w-full max-w-2xl px-4 pb-28 pt-3'}>
+      <div
+        className={
+          embedded
+            ? 'space-y-3'
+            : 'mx-auto w-full max-w-[480px] space-y-3 px-4 pb-[max(2rem,env(safe-area-inset-bottom))] pt-3'
+        }
+      >
         <header className="flex items-start gap-2.5">
           {!embedded && onClose && (
             <button
@@ -719,7 +723,7 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                 void handleStop();
                 onClose();
               }}
-              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-slate-300 transition-all active:scale-95"
+              className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl border border-line bg-surface text-muted transition-all active:scale-95"
               aria-label="Close live translation"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -750,8 +754,9 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
           </span>
         </header>
 
-        <section className="rounded-3xl border border-line bg-elevated p-3.5 shadow-sm">
-          <div className="flex items-start justify-between gap-2">
+        {/* Unified control card: status · mic · actions · language pair · options */}
+        <section className="overflow-hidden rounded-3xl border border-line bg-elevated shadow-sm">
+          <div className="flex items-start justify-between gap-2 p-3 pb-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-muted">
                 <Radio
@@ -762,7 +767,7 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
               <p className="mt-1 text-[10.5px] leading-snug text-muted">{statusCopy.detail}</p>
             </div>
             <div className="shrink-0 text-right">
-              <div className="font-mono text-lg font-black text-ink">
+              <div className="font-mono text-lg font-black tabular-nums text-ink">
                 {formatElapsed(elapsedSeconds)}
               </div>
               <div className="text-[9px] font-mono uppercase tracking-wider text-muted">
@@ -772,12 +777,12 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
           </div>
 
           {canStart && (
-            <div className="mt-3">
+            <div className="px-3 pb-2.5">
               <MicDeviceSelector />
             </div>
           )}
 
-          <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 px-3 pb-3">
             {canStart && (
               <button
                 type="button"
@@ -865,53 +870,53 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
               </>
             )}
           </div>
-        </section>
 
-        <section className="rounded-3xl border border-line bg-elevated p-3.5 shadow-sm space-y-3">
-          <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
-            <label className="min-w-0 space-y-1">
-              <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
-                Source
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectorTarget('source')}
-                aria-label="Select source language"
-                className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-3 text-[11px] font-bold text-ink outline-none transition-colors hover:border-brand/40 flex items-center justify-between gap-1.5 cursor-pointer"
-              >
-                <span className="truncate">
-                  {autoDetect ? 'Auto detect' : (sourceLangEntry?.name ?? sourceLanguage)}
+          <div className="border-t border-line px-3 py-2.5">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
+              <label className="min-w-0 space-y-1">
+                <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
+                  Source
                 </span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
-              </button>
-            </label>
+                <button
+                  type="button"
+                  onClick={() => setSelectorTarget('source')}
+                  aria-label="Select source language"
+                  className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-3 text-[11px] font-bold text-ink outline-none transition-colors hover:border-brand/40 flex items-center justify-between gap-1.5 cursor-pointer"
+                >
+                  <span className="truncate">
+                    {autoDetect ? 'Auto detect' : (sourceLangEntry?.name ?? sourceLanguage)}
+                  </span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
+                </button>
+              </label>
 
-            <button
-              type="button"
-              onClick={handleSwap}
-              className="mb-0.5 flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-all hover:text-brand active:scale-95"
-              aria-label="Swap source and target languages"
-            >
-              <ArrowRightLeft className="h-4 w-4" />
-            </button>
-
-            <label className="min-w-0 space-y-1">
-              <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
-                Target
-              </span>
               <button
                 type="button"
-                onClick={() => setSelectorTarget('target')}
-                aria-label="Select target language"
-                className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-3 text-[11px] font-bold text-ink outline-none transition-colors hover:border-brand/40 flex items-center justify-between gap-1.5 cursor-pointer"
+                onClick={handleSwap}
+                className="mb-0.5 flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-muted transition-all hover:text-brand active:scale-95"
+                aria-label="Swap source and target languages"
               >
-                <span className="truncate">{targetLangEntry?.name ?? targetLanguage}</span>
-                <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
+                <ArrowRightLeft className="h-4 w-4" />
               </button>
-            </label>
+
+              <label className="min-w-0 space-y-1">
+                <span className="block text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
+                  Target
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectorTarget('target')}
+                  aria-label="Select target language"
+                  className="min-h-[40px] w-full rounded-xl border border-line bg-surface px-3 text-[11px] font-bold text-ink outline-none transition-colors hover:border-brand/40 flex items-center justify-between gap-1.5 cursor-pointer"
+                >
+                  <span className="truncate">{targetLangEntry?.name ?? targetLanguage}</span>
+                  <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
+                </button>
+              </label>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-1.5 border-t border-line px-3 py-2.5">
             <button
               type="button"
               onClick={() => {
@@ -924,57 +929,48 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                 }
               }}
               aria-pressed={autoDetect}
-              className={`flex min-h-[32px] items-center gap-1.5 rounded-xl border px-2.5 text-[10px] font-bold transition-all ${
+              className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2 text-[10px] font-bold transition-all ${
                 autoDetect
-                  ? 'border-brand/30 bg-brand/10 text-brand'
-                  : 'border-line bg-surface text-muted'
+                  ? 'border-brand/40 bg-brand/10 text-brand'
+                  : 'border-line bg-surface text-ink'
               }`}
             >
               <Check className={`h-3 w-3 ${autoDetect ? 'opacity-100' : 'opacity-0'}`} />
-              Auto language detection
+              Auto detect
             </button>
             <button
               type="button"
               onClick={() => setTtsEnabled((value) => !value)}
               aria-pressed={ttsEnabled}
-              className={`flex min-h-[32px] items-center gap-1.5 rounded-xl border px-2.5 text-[10px] font-bold transition-all ${
+              className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2 text-[10px] font-bold transition-all ${
                 ttsEnabled
-                  ? 'border-brand/30 bg-brand/10 text-brand'
-                  : 'border-line bg-surface text-muted'
+                  ? 'border-brand/40 bg-brand/10 text-brand'
+                  : 'border-line bg-surface text-ink'
               }`}
             >
               {ttsEnabled ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
-              Speak translation
+              Speak
             </button>
             <button
               type="button"
               onClick={() => setSuggestReplies((value) => !value)}
               aria-pressed={suggestReplies}
-              className={`flex min-h-[32px] items-center gap-1.5 rounded-xl border px-2.5 text-[10px] font-bold transition-all ${
+              className={`flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border px-2 text-[10px] font-bold transition-all ${
                 suggestReplies
-                  ? 'border-brand/30 bg-brand/10 text-brand'
-                  : 'border-line bg-surface text-muted'
+                  ? 'border-brand/40 bg-brand/10 text-brand'
+                  : 'border-line bg-surface text-ink'
               }`}
             >
               <MessageSquare className="h-3 w-3" />
-              Reply suggestions
+              Replies
             </button>
             <button
               type="button"
               onClick={() => setSpeaker((value) => (value === 'A' ? 'B' : 'A'))}
-              className="flex min-h-[32px] items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-[10px] font-bold text-ink transition-all"
+              className="flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-[10px] font-bold text-ink transition-all"
             >
               <Sparkles className="h-3 w-3 text-brand" />
               Speaker {speaker}
-            </button>
-            <button
-              type="button"
-              onClick={handleClear}
-              disabled={turns.length === 0}
-              className="ml-auto flex min-h-[32px] items-center gap-1.5 rounded-xl border border-line bg-surface px-2.5 text-[10px] font-bold text-muted transition-all disabled:opacity-40"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Clear
             </button>
           </div>
         </section>
@@ -994,17 +990,28 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
           </div>
         )}
 
-        <section className="space-y-2.5">
-          <div className="flex items-center justify-between">
+        <section className="space-y-2">
+          <div className="flex items-center justify-between px-0.5">
             <h3 className="font-display text-xs font-black text-ink">Conversation</h3>
-            <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
-              {turns.length} {turns.length === 1 ? 'segment' : 'segments'}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[9.5px] font-mono font-bold uppercase tracking-wider text-muted">
+                {turns.length} {turns.length === 1 ? 'segment' : 'segments'}
+              </span>
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={turns.length === 0}
+                className="flex min-h-[28px] items-center gap-1 rounded-lg border border-line bg-surface px-2 text-[9.5px] font-bold text-muted transition-all hover:text-ink disabled:opacity-40"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Clear
+              </button>
+            </div>
           </div>
 
           {turns.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-line bg-elevated p-5 text-center">
-              <MicOff className="mx-auto h-6 w-6 text-muted" />
+            <div className="rounded-2xl border border-dashed border-line bg-elevated px-4 py-6 text-center">
+              <MicOff className="mx-auto h-5 w-5 text-muted" />
               <p className="mt-2 text-xs font-bold text-ink">No conversation yet</p>
               <p className="mx-auto mt-1 max-w-xs text-[10.5px] leading-snug text-muted">
                 Start listening and speak one complete thought at a time. Sulti shows the original
@@ -1012,7 +1019,7 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="max-h-[52dvh] space-y-2 overflow-y-auto rounded-2xl border border-line bg-surface/60 p-2">
               {turns.map((turn) => (
                 <article
                   key={turn.id}
@@ -1189,9 +1196,8 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
         </section>
 
         <p className="px-1 text-center text-[9.5px] leading-snug text-muted">
-          Segmented live translation: each pause sends one speech segment to recognition. Each turn
-          also shows a short meaning and, when enabled, an AI-suggested reply. Latency depends on
-          Whisper/Scribe and the translation provider.
+          Each pause sends one speech segment for recognition and translation. Replies and meaning
+          notes appear when enabled.
         </p>
       </div>
 

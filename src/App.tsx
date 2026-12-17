@@ -62,11 +62,6 @@ const ProfileScreen = lazy(() =>
 const LessonPlayer = lazy(() =>
   import('./components/LessonPlayer').then((m) => ({ default: m.LessonPlayer }))
 );
-const LiveTranslationScreen = lazy(() =>
-  import('./components/liveTranslation/LiveTranslationScreen').then((m) => ({
-    default: m.LiveTranslationScreen,
-  }))
-);
 const ScannerScreen = lazy(() =>
   import('./components/scanner/ScannerScreen').then((m) => ({
     default: m.ScannerScreen,
@@ -188,12 +183,11 @@ export default function App() {
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [showDialectModal, setShowDialectModal] = useState(false);
-  const [showLiveTranslation, setShowLiveTranslation] = useState(false);
+  const [sultiInitialViewMode, setSultiInitialViewMode] = useState<
+    'hub' | 'chat_hub' | 'text_translator' | 'live_translation'
+  >('hub');
   const [showScanner, setShowScanner] = useState(false);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
-  const [sultiInitialViewMode, setSultiInitialViewMode] = useState<
-    'hub' | 'chat_hub' | 'text_translator'
-  >('hub');
   const [sultiHubResetNonce, setSultiHubResetNonce] = useState(0);
   const [showWearableControlCenter, setShowWearableControlCenter] = useState(false);
   const [showWearableRoute, setShowWearableRoute] = useState(() => {
@@ -787,7 +781,7 @@ export default function App() {
           )
         ) : !authReady ? (
           /* Brand splash while the real Supabase session (JWT) is restored */
-          <div className="flex min-h-dvh min-h-screen flex-col items-center justify-center gap-5 bg-app">
+          <div className="flex min-h-screen min-h-dvh flex-col items-center justify-center gap-5 bg-app">
             <img
               src={ASSETS.logo}
               alt="SultiAI"
@@ -800,7 +794,7 @@ export default function App() {
         ) : !authSession ? (
           <LoginScreen />
         ) : (
-          <div className="min-h-dvh min-h-screen w-full overflow-x-clip bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand transition-colors duration-200">
+          <div className="min-h-screen min-h-dvh w-full overflow-x-clip bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand transition-colors duration-200">
             {/* Top Mobile App Bar */}
             <TopHeader
               streak={profile.streakDays}
@@ -854,9 +848,23 @@ export default function App() {
                       setSultiInitialViewMode('text_translator');
                       navigateToTab('sulti');
                     }}
-                    onOpenWearableControlCenter={() => setShowWearableControlCenter(true)}
-                    onOpenLiveTranslation={() => setShowLiveTranslation(true)}
-                    onOpenScanner={() => setShowScanner(true)}
+                    onOpenWearableControlCenter={() => {
+                      setSultiPrefillPrompt(undefined);
+                      setSultiInitialViewMode('hub');
+                      navigateToTab('sulti');
+                      setShowWearableControlCenter(true);
+                    }}
+                    onOpenLiveTranslation={() => {
+                      setSultiPrefillPrompt(undefined);
+                      setSultiInitialViewMode('live_translation');
+                      navigateToTab('sulti');
+                    }}
+                    onOpenScanner={() => {
+                      setSultiPrefillPrompt(undefined);
+                      setSultiInitialViewMode('hub');
+                      navigateToTab('sulti');
+                      setShowScanner(true);
+                    }}
                     onGoToLearn={() => navigateToTab('learn')}
                     onGoToProfile={() => navigateToTab('profile')}
                     onUseStreakFreeze={handleUseStreakFreeze}
@@ -912,6 +920,7 @@ export default function App() {
                     onNavigateToLearn={() => navigateToTab('learn')}
                     onOpenSultiChat={(prompt) => {
                       setSultiPrefillPrompt(prompt);
+                      setSultiInitialViewMode('chat_hub');
                       navigateToTab('sulti');
                     }}
                     onLogout={handleLogout}
@@ -954,11 +963,6 @@ export default function App() {
                   onSelect={handleUpdateDialect}
                   onClose={() => setShowDialectModal(false)}
                 />
-              )}
-
-              {/* Real-world Live Translation */}
-              {showLiveTranslation && (
-                <LiveTranslationScreen onClose={() => setShowLiveTranslation(false)} />
               )}
 
               {/* Camera Text Scanner & Multilingual Translator */}

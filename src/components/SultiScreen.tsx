@@ -502,11 +502,11 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       {/* VIEW 6: LIVE TRANSLATION                                               */}
       {/* ======================================================================= */}
       {viewMode === 'live_translation' && (
-        <div className={`${contentShell} space-y-3`}>
+        <div className={`${contentShell} space-y-2.5`}>
           <button
             type="button"
             onClick={() => setViewMode('hub')}
-            className="press flex min-h-11 items-center gap-2 rounded-[var(--radius-12)] border border-line bg-surface px-3 text-xs font-bold text-ink"
+            className="press -ml-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-xs font-bold text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4 text-brand" aria-hidden />
             Back to Sulti hub
@@ -524,11 +524,11 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       {/* VIEW 7: TEXT TRANSLATOR                                                 */}
       {/* ======================================================================= */}
       {viewMode === 'text_translator' && (
-        <div className={`${contentShell} space-y-3`}>
+        <div className={`${contentShell} space-y-2.5`}>
           <button
             type="button"
             onClick={() => setViewMode('hub')}
-            className="press flex min-h-11 items-center gap-2 rounded-[var(--radius-12)] border border-line bg-surface px-3 text-xs font-bold text-ink"
+            className="press -ml-1 inline-flex min-h-9 items-center gap-1.5 rounded-lg px-1 text-xs font-bold text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="h-4 w-4 text-brand" aria-hidden />
             Back to Sulti hub
