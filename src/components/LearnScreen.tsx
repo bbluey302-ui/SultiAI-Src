@@ -45,6 +45,9 @@ interface LearnScreenProps {
   onClaimCertificate?: (
     language: LearnerCertificateState['language']
   ) => Promise<LearnerCertificateState>;
+  /** One-shot deep link: open a QuickPracticeModal tool (e.g. 'flashcards'). */
+  initialToolRequest?: string | null;
+  onInitialToolConsumed?: () => void;
 }
 
 export const LearnScreen: React.FC<LearnScreenProps> = ({
@@ -57,6 +60,8 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   badgeStates = [],
   certificate = null,
   onClaimCertificate,
+  initialToolRequest = null,
+  onInitialToolConsumed,
 }) => {
   // Three primary Learn sections. Language Journey is the default for first-time
   // learners; returning learners keep their last selected section.
@@ -107,6 +112,16 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       setCurriculumView('list');
     }
   };
+
+  // Deep link from other tabs (e.g. Home "Words") — open the requested
+  // practice tool once, then clear the request so revisits stay clean.
+  useEffect(() => {
+    if (!initialToolRequest) return;
+    setActiveQuickTool(initialToolRequest);
+    handleSelectSection('tools');
+    onInitialToolConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialToolRequest]);
 
   const handleSelectCourse = (course: CourseData) => {
     setSelectedCourse(course);

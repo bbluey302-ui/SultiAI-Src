@@ -1,11 +1,12 @@
 import React from 'react';
-import { Languages, Brain, MessageSquare, ArrowRight } from 'lucide-react';
+import { Languages, Brain, MessageSquare, Mic, ArrowRight } from 'lucide-react';
 import { sounds } from '../../utils/soundEffects';
 
 interface QuickPracticeRowProps {
   onStartTranslator: () => void;
   onStartVocabulary: () => void;
   onStartChat: () => void;
+  onStartVoice?: () => void;
 }
 
 interface PracticeItem {
@@ -29,6 +30,7 @@ export const QuickPracticeRow: React.FC<QuickPracticeRowProps> = ({
   onStartTranslator,
   onStartVocabulary,
   onStartChat,
+  onStartVoice,
 }) => {
   const items: PracticeItem[] = [
     {
@@ -52,6 +54,17 @@ export const QuickPracticeRow: React.FC<QuickPracticeRowProps> = ({
       actionLabel: 'Chat',
       onPress: onStartChat,
     },
+    ...(onStartVoice
+      ? [
+          {
+            title: 'Voice Agent',
+            subtitle: 'AI coach nga mo-listen nimo',
+            icon: <Mic className="w-4 h-4" />,
+            actionLabel: 'Speak',
+            onPress: onStartVoice,
+          },
+        ]
+      : []),
   ];
 
   return (

@@ -184,8 +184,9 @@ export default function App() {
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [showDialectModal, setShowDialectModal] = useState(false);
   const [sultiInitialViewMode, setSultiInitialViewMode] = useState<
-    'hub' | 'chat_hub' | 'text_translator' | 'live_translation'
+    'hub' | 'chat_hub' | 'text_translator' | 'live_translation' | 'voice_hub'
   >('hub');
+  const [learnInitialTool, setLearnInitialTool] = useState<string | null>(null);
   const [showScanner, setShowScanner] = useState(false);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
   const [sultiHubResetNonce, setSultiHubResetNonce] = useState(0);
@@ -843,6 +844,15 @@ export default function App() {
                       setSultiInitialViewMode('chat_hub');
                       navigateToTab('sulti');
                     }}
+                    onOpenWords={() => {
+                      setLearnInitialTool('flashcards');
+                      navigateToTab('learn');
+                    }}
+                    onOpenVoiceAgent={() => {
+                      setSultiPrefillPrompt(undefined);
+                      setSultiInitialViewMode('voice_hub');
+                      navigateToTab('sulti');
+                    }}
                     onOpenTextTranslator={() => {
                       setSultiPrefillPrompt(undefined);
                       setSultiInitialViewMode('text_translator');
@@ -888,6 +898,8 @@ export default function App() {
                     badgeStates={learnerProgress?.badges || []}
                     certificate={learnerProgress?.certificate || null}
                     onClaimCertificate={handleClaimCertificate}
+                    initialToolRequest={learnInitialTool}
+                    onInitialToolConsumed={() => setLearnInitialTool(null)}
                   />
                 )}
 

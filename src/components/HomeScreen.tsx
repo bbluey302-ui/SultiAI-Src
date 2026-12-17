@@ -20,6 +20,8 @@ interface HomeScreenProps {
   onOpenSulti: (prefillPrompt?: string) => void;
   onOpenSultiChat?: () => void;
   onOpenTextTranslator?: () => void;
+  onOpenWords?: () => void;
+  onOpenVoiceAgent?: () => void;
   onOpenWearableControlCenter?: () => void;
   onOpenLiveTranslation: () => void;
   onOpenScanner?: () => void;
@@ -35,6 +37,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenSulti,
   onOpenSultiChat,
   onOpenTextTranslator,
+  onOpenWords,
+  onOpenVoiceAgent,
   onOpenWearableControlCenter,
   onOpenLiveTranslation,
   onOpenScanner,
@@ -58,8 +62,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* ZONE 4: QUICK PRACTICE ROW */}
       <QuickPracticeRow
         onStartTranslator={() => (onOpenTextTranslator ? onOpenTextTranslator() : onOpenSulti())}
-        onStartVocabulary={() => onGoToLearn()}
+        onStartVocabulary={() => (onOpenWords ? onOpenWords() : onGoToLearn())}
         onStartChat={() => (onOpenSultiChat ? onOpenSultiChat() : onOpenSulti())}
+        onStartVoice={onOpenVoiceAgent}
       />
 
       {/* WEARABLE + SCANNER TOOL CARDS */}
