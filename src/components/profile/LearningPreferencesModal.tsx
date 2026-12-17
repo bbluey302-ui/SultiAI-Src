@@ -5,6 +5,13 @@ import { sounds } from '../../utils/soundEffects';
 import { addNotification } from '../../utils/notificationService';
 import { AI_COACHES } from '../../data/aiCoachesData';
 import { AiCoachId } from '../../types/aiHub';
+import {
+  SULTI_VOICE_PROFILES,
+  getActiveVoiceProfile,
+  setActiveVoiceProfile,
+  voiceProfileTtsParams,
+} from '../../services/voiceConfig';
+import { speakBisaya } from '../../utils/audio';
 
 interface LearningPreferencesModalProps {
   profile: UserProfile;
@@ -35,6 +42,27 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
     const saved = localStorage.getItem('sultiai_audio_speed');
     return saved ? parseFloat(saved) : 1.0;
   });
+  const [voiceProfileId, setVoiceProfileId] = useState<string>(() => getActiveVoiceProfile().id);
+  const [previewingVoiceId, setPreviewingVoiceId] = useState<string | null>(null);
+
+  const handleVoicePreview = async (profileId: string) => {
+    const profile = SULTI_VOICE_PROFILES.find((p) => p.id === profileId);
+    if (!profile) return;
+    sounds.playTap();
+    setPreviewingVoiceId(profileId);
+    try {
+      const params = voiceProfileTtsParams(profile);
+      await speakBisaya(
+        'Kumusta! Hello! Nice to meet you.',
+        0.9,
+        'cebuano',
+        params.agentId,
+        params.voiceId
+      );
+    } finally {
+      setPreviewingVoiceId(null);
+    }
+  };
 
   const handleSave = () => {
     sounds.playTap();
@@ -42,6 +70,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
     localStorage.setItem('sultiai_selected_language', selectedLanguage);
     localStorage.setItem('sultiai_preferred_coach', preferredCoach);
     localStorage.setItem('sultiai_audio_speed', playbackSpeed.toString());
+    setActiveVoiceProfile(voiceProfileId);
 
     onSavePreferences({
       targetDialect,
@@ -256,7 +285,70 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
             </div>
           </div>
 
-          {/* SECTION 4: AUDIO PLAYBACK SPEED */}
+          {/* SECTION 4: VOICE & CHARACTER TONE */}
+          <div className="space-y-2">
+            <label className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">
+              <Volume2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+              Voice & Character Tone
+            </label>
+            <p className="text-[10.5px] text-stone-500 dark:text-stone-400">
+              Applies to every speaker button — greetings, expressions, posts, and translations.
+            </p>
+            <div className="grid grid-cols-1 gap-2">
+              {SULTI_VOICE_PROFILES.map((profile) => {
+                const isSelected = voiceProfileId === profile.id;
+                const isPreviewing = previewingVoiceId === profile.id;
+                return (
+                  <div
+                    key={profile.id}
+                    className={`p-2.5 rounded-2xl border flex items-center gap-2.5 transition-all ${
+                      isSelected
+                        ? 'bg-teal-50/80 dark:bg-teal-950/60 border-teal-500 shadow-xs ring-1 ring-teal-500/30'
+                        : 'bg-teal-50/70 dark:bg-teal-500/15 border-teal-200/70 dark:border-teal-500/20'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sounds.playTap();
+                        setVoiceProfileId(profile.id);
+                      }}
+                      className="flex-1 min-w-0 flex items-center gap-2.5 text-left cursor-pointer"
+                    >
+                      <div
+                        className={`w-4 h-4 rounded-full border shrink-0 flex items-center justify-center ${
+                          isSelected
+                            ? 'border-teal-500 bg-teal-500 text-on-brand'
+                            : 'border-teal-400'
+                        }`}
+                      >
+                        {isSelected && <Check className="w-2.5 h-2.5" />}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-black text-stone-900 dark:text-white truncate">
+                          {profile.label}
+                        </div>
+                        <div className="text-[9.5px] text-stone-500 dark:text-stone-400 truncate">
+                          {profile.description}
+                        </div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleVoicePreview(profile.id)}
+                      disabled={isPreviewing}
+                      aria-label={`Preview ${profile.label}`}
+                      className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center hover:bg-teal-100 dark:hover:bg-teal-900/60 disabled:opacity-50 transition-colors cursor-pointer shrink-0"
+                    >
+                      <Volume2 className={`w-3.5 h-3.5 ${isPreviewing ? 'animate-pulse' : ''}`} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* SECTION 5: AUDIO PLAYBACK SPEED */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-xs font-black text-stone-900 dark:text-white flex items-center gap-1.5">

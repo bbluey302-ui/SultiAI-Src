@@ -3,6 +3,7 @@
 import { authHeaders } from '../services/tokenService';
 import { normalizeBisayaForSpeech } from './bisayaSpeech';
 import { getPreferredMicDeviceId, microphoneErrorMessage, requestMicStream } from './micDevices';
+import { activeVoiceTtsParams } from '../services/voiceConfig';
 
 let activePlayback: HTMLAudioElement | null = null;
 let lastMicError: unknown = null;
@@ -52,9 +53,14 @@ export async function speakBisaya(
   text: string,
   rate: number = 0.88,
   language: string = 'cebuano',
-  agentId: 'adam' | 'jen' | 'kevin' | 'mika' | 'gentech' = 'jen'
+  agentId?: string | null,
+  voiceId?: string
 ): Promise<void> {
   stopBisayaPlayback();
+
+  // When no coach/agent is specified, speaker buttons follow the user's active
+  // voice profile (SultiAI character tone or premade ElevenLabs voice).
+  const voice = agentId != null ? { agentId, voiceId } : activeVoiceTtsParams();
 
   // ElevenLabs multilingual TTS pronounces Bisaya correctly with the raw
   // text, so it stays the primary path for every language.
@@ -69,7 +75,8 @@ export async function speakBisaya(
       },
       body: JSON.stringify({
         text,
-        agentId,
+        agentId: voice.agentId,
+        voiceId: voice.voiceId,
         language,
       }),
     });

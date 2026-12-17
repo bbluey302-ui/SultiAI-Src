@@ -142,7 +142,8 @@ function unique(values: string[]): string[] {
 export async function synthesizeSpeech(
   text: string,
   agentId: AgentId,
-  language = 'english'
+  language = 'english',
+  voiceOverride?: string
 ): Promise<{ audio: Buffer; cached: boolean; voiceId: string; model: string; keyAlias: string }> {
   const clean = (text || '').trim().slice(0, 2000);
   if (!clean) throw new ElevenLabsError('Text is required', 400);
@@ -150,6 +151,7 @@ export async function synthesizeSpeech(
   const model = elevenLabsTtsModel(language);
   const dbVoice = await dbVoiceId(agentId, language);
   const candidates = unique([
+    voiceOverride || '',
     dbVoice || '',
     elevenLabsVoiceId(agentId, language),
     ...VOICE_FALLBACKS[agentId],
