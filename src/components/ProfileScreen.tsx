@@ -62,6 +62,7 @@ import { SavedPhrasesModal } from './profile/SavedPhrasesModal';
 import { TranslateModal } from './profile/TranslateModal';
 import { supabase } from '../services/supabaseClient';
 import { deleteMyAccount } from '../services/accountService';
+import { fetchLeaderboard, type LeaderboardEntry } from '../services/learnerProgressService';
 import { UserAvatar } from './shared/UserAvatar';
 
 interface ProfileScreenProps {
@@ -95,6 +96,21 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [voiceProgress] = useState(getStoredVoiceProgress);
   const [activeModal, setActiveModal] = useState<ProfileActiveModal>(null);
   const [activeTab, setActiveTab] = useState<ProfileTab>('overview');
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchLeaderboard()
+      .then((rows) => {
+        if (!cancelled) setLeaderboard(rows.slice(0, 10));
+      })
+      .catch(() => {
+        if (!cancelled) setLeaderboard([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Password reset state in security tab
   const completedSet = new Set(profile.completedLessons);
@@ -289,6 +305,92 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 onNavigateToLearn?.();
               }}
             />
+          </div>
+
+          {/* Leaderboard — top learners ranked by total XP */}
+          <div className="rounded-2xl border-2 border-ink/40 dark:border-white/40 bg-gradient-to-br from-teal-100/90 via-white to-cyan-100/70 dark:from-teal-950/50 dark:via-elevated dark:to-cyan-950/40 p-4 shadow-md space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-amber-500" />
+                <h3 className="font-display font-black text-xs text-stone-900 dark:text-white">
+                  Leaderboard
+                </h3>
+              </div>
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-400">
+                Highest XP
+              </span>
+            </div>
+
+            {leaderboard === null ? (
+              <div className="space-y-2">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="skeleton h-10 rounded-xl" />
+                ))}
+              </div>
+            ) : leaderboard.length === 0 ? (
+              <p className="py-3 text-center text-[11px] text-stone-500 dark:text-stone-400">
+                No learners on the board yet — be the first to earn XP!
+              </p>
+            ) : (
+              <ol className="max-h-64 space-y-1.5 overflow-y-auto pr-0.5">
+                {leaderboard.map((entry) => {
+                  const isMe =
+                    entry.isCurrentUser ||
+                    entry.id === profile.id ||
+                    entry.name?.trim().toLowerCase() === profile.name.trim().toLowerCase();
+                  const rankTone =
+                    entry.rank === 1
+                      ? 'text-amber-500'
+                      : entry.rank === 2
+                        ? 'text-stone-400'
+                        : entry.rank === 3
+                          ? 'text-amber-700 dark:text-amber-400'
+                          : 'text-stone-400 dark:text-stone-500';
+                  const levelLabel = entry.level
+                    ? entry.level.charAt(0).toUpperCase() + entry.level.slice(1)
+                    : 'Beginner';
+                  return (
+                    <li
+                      key={entry.id}
+                      className={`flex items-center gap-2.5 rounded-xl border px-2.5 py-2 ${
+                        isMe
+                          ? 'border-teal-500/60 bg-teal-500/10 dark:bg-teal-500/15'
+                          : 'border-teal-200/60 bg-white/60 dark:border-teal-500/15 dark:bg-elevated/60'
+                      }`}
+                    >
+                      <span
+                        className={`w-6 shrink-0 text-center font-mono text-xs font-black ${rankTone}`}
+                      >
+                        {entry.rank}
+                      </span>
+                      <UserAvatar
+                        src={entry.avatar}
+                        name={entry.name}
+                        alt={`${entry.name}'s avatar`}
+                        className="h-7 w-7 shrink-0 rounded-full border border-teal-200/70 dark:border-teal-500/20"
+                        fallbackClassName="text-[10px]"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="flex items-center gap-1.5 truncate text-[11px] font-bold text-stone-900 dark:text-white">
+                          <span className="truncate">{entry.name}</span>
+                          {isMe && (
+                            <span className="shrink-0 rounded-full bg-teal-500 px-1.5 py-px text-[8px] font-black uppercase tracking-wide text-on-brand">
+                              You
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-[9.5px] font-mono font-bold uppercase tracking-wider text-stone-400">
+                          {levelLabel}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[11px] font-black tabular-nums text-teal-600 dark:text-teal-400">
+                        {entry.xp.toLocaleString()} XP
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
           </div>
         </div>
       )}

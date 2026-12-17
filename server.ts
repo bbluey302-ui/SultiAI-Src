@@ -452,6 +452,146 @@ app.post('/api/learner/activity', async (req: Request, res: Response) => {
 });
 
 // ----------------------------------------------------------------------------
+// Gamification leaderboard: ranked by total XP mirrored into learner_accounts.
+// Level is a derived tier (XP thresholds) — learner_accounts has no level
+// column, and the browser never supplies rank or XP.
+// ----------------------------------------------------------------------------
+const LEADERBOARD_LEVELS: [number, string][] = [
+  [1000, 'Master'],
+  [500, 'Fluent'],
+  [250, 'Conversationalist'],
+  [100, 'Explorer'],
+  [0, 'Beginner'],
+];
+
+function leaderboardLevel(xp: number): string {
+  for (const [min, label] of LEADERBOARD_LEVELS) {
+    if (xp >= min) return label;
+  }
+  return 'Beginner';
+}
+
+// Accounts hidden from the public leaderboard (e.g. a tester's secondary
+// sign-in). Comma-separated env override; defaults to the known duplicate.
+const LEADERBOARD_EXCLUDED_EMAILS = new Set(
+  (process.env.LEADERBOARD_EXCLUDED_EMAILS || 'diazgenesis833@gmail.com')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean)
+);
+
+app.get('/api/leaderboard', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+
+  if (!supabaseServer) {
+    return res.status(503).json({ error: 'Leaderboard storage is not configured' });
+  }
+
+  try {
+    // XP comes from two server ledgers: learner_daily_activity.xp_earned
+    // (lessons + voice + drills, written by recordActivity) and
+    // completed_lessons.xp_awarded (legacy completions). Lesson XP lands in
+    // both, so each learner's total is the MAX of the two sums — never the
+    // sum of both, which would double-count.
+    const [lessonsRes, activityRes, profilesRes, accountsRes] = await Promise.all([
+      supabaseServer.from('completed_lessons').select('user_id, xp_awarded').limit(20000),
+      supabaseServer.from('learner_daily_activity').select('user_id, xp_earned').limit(50000),
+      supabaseServer.from('profiles').select('id, full_name, avatar_url, streak_days'),
+      supabaseServer.from('learner_accounts').select('id, name, email, streak_days'),
+    ]);
+
+    if (lessonsRes.error) {
+      console.error('[leaderboard] lessons query failed:', lessonsRes.error.message);
+      return res.status(500).json({ error: 'Failed to load leaderboard' });
+    }
+
+    const lessonXpByUser = new Map<string, number>();
+    for (const row of lessonsRes.data || []) {
+      const uid = row.user_id as string;
+      lessonXpByUser.set(
+        uid,
+        (lessonXpByUser.get(uid) || 0) + Math.max(0, Number(row.xp_awarded) || 0)
+      );
+    }
+
+    const activityXpByUser = new Map<string, number>();
+    for (const row of activityRes.data || []) {
+      const uid = row.user_id as string;
+      activityXpByUser.set(
+        uid,
+        (activityXpByUser.get(uid) || 0) + Math.max(0, Number(row.xp_earned) || 0)
+      );
+    }
+
+    const xpByUser = new Map<string, number>();
+    for (const uid of new Set([...lessonXpByUser.keys(), ...activityXpByUser.keys()])) {
+      xpByUser.set(uid, Math.max(lessonXpByUser.get(uid) || 0, activityXpByUser.get(uid) || 0));
+    }
+
+    const profileById = new Map<string, any>();
+    for (const row of profilesRes.data || []) profileById.set(row.id as string, row);
+    const accountById = new Map<string, any>();
+    for (const row of accountsRes.data || []) accountById.set(row.id as string, row);
+
+    // Hide specific accounts (matched by learner_accounts.email) from the board.
+    const excludedIds = new Set(
+      (accountsRes.data || [])
+        .filter((row) => LEADERBOARD_EXCLUDED_EMAILS.has(String(row.email || '').toLowerCase()))
+        .map((row) => row.id as string)
+    );
+
+    // Union of everyone with earned XP plus known learner profiles/accounts.
+    const userIds = new Set<string>([
+      ...xpByUser.keys(),
+      ...profileById.keys(),
+      ...accountById.keys(),
+    ]);
+    for (const uid of excludedIds) userIds.delete(uid);
+
+    const entries = [...userIds]
+      .map((uid) => {
+        const profile = profileById.get(uid);
+        const account = accountById.get(uid);
+        const xp = xpByUser.get(uid) || 0;
+        return {
+          id: uid,
+          name: (profile?.full_name as string) || (account?.name as string) || 'Learner',
+          avatar: (profile?.avatar_url as string) || null,
+          xp,
+          streak: Math.max(0, Number(profile?.streak_days ?? account?.streak_days) || 0),
+          level: leaderboardLevel(xp),
+          isCurrentUser: uid === identity.userId,
+        };
+      })
+      .filter((entry) => entry.xp > 0 || entry.isCurrentUser)
+      .sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
+
+    // The same learner can exist under two auth identities (email + Google
+    // sign-up) with identical display names. Collapse duplicates by name,
+    // keeping the highest-XP row and always preferring the caller's own.
+    const deduped = new Map<string, (typeof entries)[number]>();
+    for (const entry of entries) {
+      const key = entry.name.trim().toLowerCase();
+      const existing = deduped.get(key);
+      if (!existing || entry.isCurrentUser || (entry.xp > existing.xp && !existing.isCurrentUser)) {
+        deduped.set(key, entry);
+      }
+    }
+
+    return res.json(
+      [...deduped.values()]
+        .sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name))
+        .slice(0, 50)
+        .map((entry, index) => ({ ...entry, rank: index + 1 }))
+    );
+  } catch (error: any) {
+    console.error('[leaderboard] unexpected error:', error?.message);
+    return res.status(500).json({ error: 'Failed to load leaderboard' });
+  }
+});
+
+// ----------------------------------------------------------------------------
 // Server-owned graded progress: completed lessons, XP, badges, certificates.
 // The browser may submit a lesson id and a self-reported score; language, XP
 // and badge/certificate eligibility are derived server-side.
@@ -1258,6 +1398,20 @@ Respond strictly in JSON:
     },
   });
 
+  // Persist the verified practice award into the daily activity ledger so it
+  // counts toward streak minutes, today XP, and the leaderboard total.
+  if (identity.userId) {
+    try {
+      await recordActivity(identity.userId, {
+        minutes: voiceMinutes,
+        xp: earnedXp,
+        lessons: 0,
+      });
+    } catch (activityError) {
+      console.warn('[voice-session] activity write failed:', activityError);
+    }
+  }
+
   res.json({
     success: true,
     sessionId,
@@ -1278,7 +1432,7 @@ Respond strictly in JSON:
 // ============================================================================
 
 app.post('/api/sulti/tts', async (req: Request, res: Response) => {
-  const { text, agentId = 'jen', language = 'english' } = req.body || {};
+  const { text, agentId = 'jen', language = 'english', voiceId } = req.body || {};
 
   if (!text || typeof text !== 'string') {
     return res.status(400).json({ error: 'text is required' });
@@ -1314,7 +1468,11 @@ app.post('/api/sulti/tts', async (req: Request, res: Response) => {
   }
 
   try {
-    const result = await synthesizeSpeech(text, coachId, language);
+    // Optional explicit ElevenLabs voice id (user-selected voice profile).
+    // It is tried first; the agent's normal resolution + fallbacks still apply.
+    const voiceOverride =
+      typeof voiceId === 'string' && /^[A-Za-z0-9]{10,40}$/.test(voiceId) ? voiceId : undefined;
+    const result = await synthesizeSpeech(text, coachId, language, voiceOverride);
     void recordUsage({
       userId: identity.userId,
       agentId: coachId,

@@ -76,6 +76,23 @@ export async function completeLearnerLesson(input: {
   });
 }
 
+export interface LeaderboardEntry {
+  rank: number;
+  /** Supabase user id (UUID text) — matches profile.id for the current user. */
+  id: string;
+  name: string;
+  xp: number;
+  streak: number;
+  /** Derived XP tier: Beginner / Explorer / Conversationalist / Fluent / Master */
+  level?: string;
+  avatar?: string | null;
+  isCurrentUser?: boolean;
+}
+
+export async function fetchLeaderboard(): Promise<LeaderboardEntry[]> {
+  return request<LeaderboardEntry[]>('/api/leaderboard');
+}
+
 export async function claimLearnerCertificate(
   _language: MajorLanguageId = 'cebuano'
 ): Promise<LearnerCertificateState> {

@@ -204,6 +204,7 @@ export async function getLeaderboard(period: string): Promise<any[]> {
           name: p.userName || 'Anonymous',
           xp: p.totalXp || 0,
           streak: p.streak || 0,
+          level: p.level || 'beginner',
           avatar: p.avatar || null,
         }))
       );
@@ -217,6 +218,7 @@ export async function getLeaderboard(period: string): Promise<any[]> {
       username: schema.users.username,
       xp: schema.learnerProfiles.totalXp,
       streak: schema.learnerProfiles.streak,
+      level: schema.learnerProfiles.level,
     })
     .from(schema.learnerProfiles)
     .innerJoin(schema.users, eq(schema.users.userId, schema.learnerProfiles.userId))

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coins, Plus, Sparkles } from 'lucide-react';
+import { Coins, Plus } from 'lucide-react';
 import { formatTokens } from '../../services/tokenService';
 
 export interface HeaderStat {
@@ -11,12 +11,10 @@ export interface HeaderStat {
 
 interface SultiGreetingHeaderProps {
   userName?: string;
-  /** Compact subtitle shown under the greeting */
-  tagline?: string;
   /** Live stats rendered in the single-row strip (Chats, Voice sessions) */
   stats?: HeaderStat[];
   onOpenMascot?: () => void;
-  /** AI token balance shown as the first strip cell */
+  /** AI token balance shown as a compact chip beside the greeting */
   tokenBalance?: number | null;
   tokenPlan?: string;
   tokenLoading?: boolean;
@@ -32,7 +30,6 @@ interface SultiGreetingHeaderProps {
  */
 export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
   userName = 'Learner',
-  tagline = 'Your multilingual AI communication hub.',
   stats = [],
   tokenBalance,
   tokenPlan,
@@ -80,24 +77,13 @@ export const SultiGreetingHeader: React.FC<SultiGreetingHeaderProps> = ({
       <div className="sulti-container relative z-10 pb-4 pt-3.5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">
-              Sulti AI Hub
-            </p>
-            <h1 className="mt-1 break-words text-[24px] font-extrabold leading-[1.15] tracking-tight text-ink min-[360px]:text-[26px]">
+            <h1 className="break-words text-[24px] font-extrabold leading-[1.15] tracking-tight text-ink min-[360px]:text-[26px]">
               Hello, {firstName}! <span className="inline-block animate-wave">👋</span>
             </h1>
-            <p className="mt-1 text-[13px] font-medium leading-snug text-muted">{tagline}</p>
-          </div>
-
-          <div
-            className="mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-brand shadow-[var(--shadow-1)]"
-            aria-hidden
-          >
-            <Sparkles className="h-5 w-5" />
           </div>
         </div>
 
-        {/* ONE single-row stat strip — 3 equal cells */}
+        {/* ONE single-row stat strip — Tokens + live counts */}
         <div className="mt-3.5 grid grid-cols-3 divide-x divide-teal-200/60 dark:divide-teal-500/20 overflow-hidden rounded-2xl border border-teal-200/70 dark:border-teal-500/25 bg-teal-50/70 dark:bg-teal-950/50 shadow-[var(--shadow-1)] backdrop-blur">
           {onOpenTokenStore ? (
             <button

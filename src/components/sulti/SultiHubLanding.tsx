@@ -61,7 +61,6 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
       {/* Edge-to-edge hero with a single-row stats strip (incl. AI token balance) */}
       <SultiGreetingHeader
         userName={userName}
-        tagline="Your multilingual AI communication hub."
         stats={headerStats}
         statsLoading={loadingRecent}
         tokenBalance={tokenBalance}

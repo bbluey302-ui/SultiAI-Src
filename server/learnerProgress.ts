@@ -105,7 +105,7 @@ async function loadCertificateRow(userId: string): Promise<CertificateRow | null
 async function awardBadgesIfNeeded(
   userId: string,
   completed: CompletedLessonRow[],
-  streakDays: number,
+  streakDays: number
 ): Promise<LearnerBadgeState[]> {
   if (!supabaseServer) throw new LearnerProgressUnavailableError('Supabase is not configured');
 
@@ -124,7 +124,7 @@ async function awardBadgesIfNeeded(
           badge_id: badge.id,
           earned_at: now,
         })),
-        { onConflict: 'user_id,badge_id', ignoreDuplicates: true },
+        { onConflict: 'user_id,badge_id', ignoreDuplicates: true }
       )
       .select('badge_id, earned_at');
 
@@ -146,7 +146,7 @@ async function awardBadgesIfNeeded(
 
 function buildCertificateState(
   completed: CompletedLessonRow[],
-  row: CertificateRow | null,
+  row: CertificateRow | null
 ): LearnerCertificateState {
   const eligibility = getCertificateEligibility(completed);
   return {
@@ -161,11 +161,36 @@ export async function getLearnerProgress(userId: string): Promise<LearnerProgres
 
   const xpByLanguage = emptyXpByLanguage();
   for (const row of completed) {
-    const language = row.language === 'cebuano' || row.language === 'filipino' || row.language === 'english'
-      ? row.language
-      : null;
+    const language =
+      row.language === 'cebuano' || row.language === 'filipino' || row.language === 'english'
+        ? row.language
+        : null;
     if (!language) continue;
     xpByLanguage[language] += Math.max(0, Number(row.xp_awarded) || 0);
+  }
+
+  const lessonsXp = Object.values(xpByLanguage).reduce((total, value) => total + value, 0);
+
+  // Voice sessions, drills and other practice award XP through
+  // learner_daily_activity rather than completed_lessons. Lesson XP is
+  // written to both ledgers, so the learner's total is the MAX of the two
+  // sums — identical rule to /api/leaderboard — never their sum.
+  let activityXp = 0;
+  try {
+    if (supabaseServer) {
+      const { data: activityRows, error: activityError } = await supabaseServer
+        .from('learner_daily_activity')
+        .select('xp_earned')
+        .eq('user_id', userId);
+      if (!activityError && Array.isArray(activityRows)) {
+        activityXp = activityRows.reduce(
+          (total, row: any) => total + Math.max(0, Number(row.xp_earned) || 0),
+          0
+        );
+      }
+    }
+  } catch (error) {
+    console.warn('[learner-progress] activity XP unavailable:', error);
   }
 
   let streakDays = 0;
@@ -181,7 +206,7 @@ export async function getLearnerProgress(userId: string): Promise<LearnerProgres
 
   return {
     completedLessons: completed.map((row) => row.lesson_id),
-    xp: Object.values(xpByLanguage).reduce((total, value) => total + value, 0),
+    xp: Math.max(lessonsXp, activityXp),
     xpByLanguage,
     streakDays,
     completedCount: completed.length,
@@ -244,7 +269,7 @@ export async function claimLearnerCertificate(userId: string): Promise<LearnerCe
  */
 export async function syncLearnerAccountMirror(
   userId: string,
-  progress: LearnerProgressSnapshot,
+  progress: LearnerProgressSnapshot
 ): Promise<void> {
   if (!supabaseServer) return;
   try {
