@@ -1,11 +1,66 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
+export type AppTheme = 'warm-paper' | 'midnight-slate' | 'forest-sage' | 'high-contrast';
+
+/** Legacy modes from the previous light/dark/system selector. */
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+export const APP_THEMES: AppTheme[] = [
+  'warm-paper',
+  'midnight-slate',
+  'forest-sage',
+  'high-contrast',
+];
+
+const DARK_THEMES = new Set<AppTheme>(['midnight-slate', 'high-contrast']);
+
+const THEME_META: Record<AppTheme, { label: string; description: string; themeColor: string }> = {
+  'warm-paper': {
+    label: 'Warm Paper',
+    description: 'Warm off-white with deep teal accents',
+    themeColor: '#FAF8F5',
+  },
+  'midnight-slate': {
+    label: 'Midnight Slate',
+    description: 'Deep slate with warm amber accents',
+    themeColor: '#0F172A',
+  },
+  'forest-sage': {
+    label: 'Forest Sage',
+    description: 'Soft sage green with deep forest accents',
+    themeColor: '#F2F5F2',
+  },
+  'high-contrast': {
+    label: 'High Contrast',
+    description: 'Maximum readability, black and yellow',
+    themeColor: '#000000',
+  },
+};
+
+export const themeMeta = (theme: AppTheme) => THEME_META[theme];
+
+function migrateLegacyTheme(saved: string | null): AppTheme {
+  switch (saved) {
+    case 'dark':
+      return 'midnight-slate';
+    case 'forest-sage':
+    case 'high-contrast':
+    case 'midnight-slate':
+    case 'warm-paper':
+      return saved;
+    default:
+      // 'light', 'system', missing, or unknown -> default light theme
+      return 'warm-paper';
+  }
+}
+
 interface ThemeContextType {
+  theme: AppTheme;
+  setTheme: (theme: AppTheme) => void;
+  isDark: boolean;
+  /** Legacy API kept for older call sites. */
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
-  isDark: boolean;
   toggleTheme: () => void;
 }
 
@@ -14,79 +69,55 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = 'sultiai_theme_preference';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>(() => {
+  const [theme, setThemeState] = useState<AppTheme>(() => {
     try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
-      if (saved === 'light' || saved === 'dark' || saved === 'system') {
-        return saved;
-      }
+      return migrateLegacyTheme(localStorage.getItem(THEME_STORAGE_KEY));
     } catch {
-      // ignore
+      return 'warm-paper';
     }
-    return 'system';
   });
 
-  const [isDark, setIsDark] = useState<boolean>(false);
+  const [isDark, setIsDark] = useState<boolean>(DARK_THEMES.has(theme));
 
-  // Compute and apply actual theme class to root
+  // Apply data-theme + .dark class to <html>. The same logic runs in an
+  // inline <head> script (index.html) so there is no flash before hydration.
   useEffect(() => {
-    const updateActualTheme = () => {
-      let resolvedDark = false;
-      if (themeMode === 'system') {
-        resolvedDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      } else {
-        resolvedDark = themeMode === 'dark';
-      }
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    const dark = DARK_THEMES.has(theme);
+    setIsDark(dark);
+    root.classList.toggle('dark', dark);
+    document.body.classList.toggle('dark', dark);
 
-      setIsDark(resolvedDark);
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute('content', THEME_META[theme].themeColor);
 
-      const root = document.documentElement;
-      if (resolvedDark) {
-        root.classList.add('dark');
-        document.body.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-        document.body.classList.remove('dark');
-      }
-
-      const themeColor = document.querySelector('meta[name="theme-color"]');
-      if (themeColor) {
-        themeColor.setAttribute('content', resolvedDark ? '#08121D' : '#F7F9FA');
-      }
-    };
-
-    updateActualTheme();
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleSystemChange = () => {
-      if (themeMode === 'system') {
-        updateActualTheme();
-      }
-    };
-
-    mediaQuery.addEventListener('change', handleSystemChange);
-    return () => mediaQuery.removeEventListener('change', handleSystemChange);
-  }, [themeMode]);
-
-  const setThemeMode = (mode: ThemeMode) => {
-    setThemeModeState(mode);
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, mode);
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // ignore
     }
+  }, [theme]);
+
+  const setTheme = (next: AppTheme) => setThemeState(next);
+
+  // Legacy light/dark/system mapping for compatibility.
+  const setThemeMode = (mode: ThemeMode) => {
+    if (mode === 'dark') setThemeState('midnight-slate');
+    else if (mode === 'light') setThemeState('warm-paper');
+    else setThemeState('warm-paper'); // 'system' resolves to default light
   };
 
+  const themeMode: ThemeMode = isDark ? 'dark' : 'light';
+
   const toggleTheme = () => {
-    if (isDark) {
-      setThemeMode('light');
-    } else {
-      setThemeMode('dark');
-    }
+    setThemeState(isDark ? 'warm-paper' : 'midnight-slate');
   };
 
   return (
-    <ThemeContext.Provider value={{ themeMode, setThemeMode, isDark, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ theme, setTheme, isDark, themeMode, setThemeMode, toggleTheme }}
+    >
       {children}
     </ThemeContext.Provider>
   );

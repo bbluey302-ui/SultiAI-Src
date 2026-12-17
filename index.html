@@ -12,7 +12,26 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#F7F9FA" />
+    <meta name="theme-color" content="#FAF8F5" />
+    <script>
+      /* Apply the saved theme before first paint to avoid a theme flash. */
+      (function () {
+        try {
+          var saved = localStorage.getItem('sultiai_theme_preference');
+          var legacy = { light: 'warm-paper', dark: 'midnight-slate', system: 'warm-paper' };
+          var theme = legacy[saved] || saved || 'warm-paper';
+          var valid = ['warm-paper', 'midnight-slate', 'forest-sage', 'high-contrast'];
+          if (valid.indexOf(theme) < 0) theme = 'warm-paper';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          if (theme === 'midnight-slate' || theme === 'high-contrast') {
+            root.classList.add('dark');
+          }
+        } catch (e) {
+          /* storage unavailable — default light theme applies */
+        }
+      })();
+    </script>
     <script>
       // Apply the saved theme before first paint to avoid a light flash.
       (function () {
