@@ -18,9 +18,12 @@ interface LanguageSelectorModalProps {
    * 'target' is used by Target-language pickers: only Philippine languages with
    * translationSupported stay selectable; every other catalog entry (Worldwide
    * languages and any unsupported item) renders disabled under "Coming Soon".
+   * 'voice' is used by Voice Agent target pickers: every Philippine language
+   * and dialect stays selectable (non-native Cebuano/Bisaya research scope);
+   * worldwide languages are excluded from the list entirely.
    * Source pickers keep the default 'all' behavior.
    */
-  selectionMode?: 'all' | 'target';
+  selectionMode?: 'all' | 'target' | 'voice';
   onSelect: (language: LanguageCatalogEntry) => void;
   onClose: () => void;
 }
@@ -68,9 +71,17 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
   const trimmedQuery = query.trim();
 
   // Target pickers only allow Philippine languages that are enabled for
-  // translation. Everything else is surfaced under "Coming Soon" (disabled).
-  const isComingSoon = (lang: LanguageCatalogEntry) =>
-    selectionMode === 'target' && !(lang.category === 'philippine' && lang.translationSupported);
+  // translation; voice pickers allow every Philippine language and dialect.
+  // Everything else is surfaced under "Coming Soon".
+  const isComingSoon = (lang: LanguageCatalogEntry) => {
+    if (selectionMode === 'target') {
+      return !(lang.category === 'philippine' && lang.translationSupported);
+    }
+    if (selectionMode === 'voice') {
+      return lang.category !== 'philippine';
+    }
+    return false;
+  };
 
   const recentLanguages = useMemo(() => {
     if (trimmedQuery) return [];
@@ -98,11 +109,13 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
 
   const filteredComingSoon = useMemo(
     () =>
-      selectionMode === 'target'
-        ? ALL_LANGUAGES.filter((l) => matchesQuery(l, trimmedQuery) && isComingSoon(l))
+      selectionMode !== 'all'
+        ? (scope === 'philippine' ? PHILIPPINE_LANGUAGES : ALL_LANGUAGES).filter(
+            (l) => matchesQuery(l, trimmedQuery) && isComingSoon(l)
+          )
         : [],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trimmedQuery, selectionMode]
+    [scope, trimmedQuery, selectionMode]
   );
 
   if (!open) return null;
@@ -121,7 +134,7 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
         }}
         className={`w-full min-h-[46px] px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-3 text-left transition-colors ${
           comingSoon
-            ? 'bg-transparent border border-transparent text-muted cursor-not-allowed opacity-60'
+            ? 'bg-transparent border border-transparent text-ink/70 cursor-not-allowed'
             : `cursor-pointer ${
                 isSelected
                   ? 'bg-brand-soft border border-brand/30 text-brand'
@@ -188,7 +201,11 @@ export const LanguageSelectorModal: React.FC<LanguageSelectorModalProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Philippine or worldwide languages..."
+              placeholder={
+                scope === 'philippine'
+                  ? 'Search Philippine languages or dialects...'
+                  : 'Search Philippine or worldwide languages...'
+              }
               className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-canvas border border-line text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand/40"
             />
             {query && (

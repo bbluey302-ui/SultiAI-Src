@@ -113,7 +113,7 @@ export async function createConversation(data: {
   scenarioId?: string;
   scenarioTitle?: string;
   agentId: AiCoachId;
-  targetLanguage: MajorAiLanguage;
+  targetLanguage: string;
   supportingLanguage?: MajorAiLanguage;
   initialMessage?: {
     role: 'assistant' | 'user';
@@ -207,6 +207,27 @@ export async function updateConversationTitle(convoId: string, title: string): P
 
   const list = getLocalConversations().map((c) =>
     c.id === convoId ? { ...c, title, updatedAt: new Date().toISOString() } : c
+  );
+  saveLocalConversations(list);
+}
+
+export async function updateConversationTargetLanguage(
+  convoId: string,
+  targetLanguage: string
+): Promise<void> {
+  if (supabase) {
+    try {
+      await supabase
+        .from('ai_conversations')
+        .update({ target_language: targetLanguage, updated_at: new Date().toISOString() })
+        .eq('id', convoId);
+    } catch {
+      // ignore
+    }
+  }
+
+  const list = getLocalConversations().map((c) =>
+    c.id === convoId ? { ...c, targetLanguage, updatedAt: new Date().toISOString() } : c
   );
   saveLocalConversations(list);
 }

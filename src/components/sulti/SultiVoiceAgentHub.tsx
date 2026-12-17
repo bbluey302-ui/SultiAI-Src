@@ -11,6 +11,8 @@ import {
   Settings2,
   Bot,
   Pencil,
+  Globe2,
+  ChevronDown,
 } from 'lucide-react';
 import { AiCoach, AiCoachId, AiVoiceSession, MajorAiLanguage } from '../../types/aiHub';
 import { AI_COACHES } from '../../data/aiCoachesData';
@@ -18,25 +20,34 @@ import { resolveCoach, useCustomCoaches } from '../../services/customAgentsServi
 import { AgentSettingsSheet } from './AgentSettingsSheet';
 import { CustomBotBuilderModal } from './CustomBotBuilderModal';
 import { MicDeviceSelector } from '../shared/MicDeviceSelector';
+import { LanguageSelectorModal } from './LanguageSelectorModal';
+import { getLanguageById } from '../../data/languageCatalog';
 import { sounds } from '../../utils/soundEffects';
 
 interface SultiVoiceAgentHubProps {
-  currentLanguage: MajorAiLanguage;
+  currentLanguage: string;
   recentSessions?: AiVoiceSession[];
   onBackToHub: () => void;
   onStartVoiceSession: (config: {
     coachId: AiCoachId;
-    targetLanguage: MajorAiLanguage;
+    /** Catalog language id — majors or any TTS-capable catalog language. */
+    targetLanguage: string;
     scenarioTitle: string;
     difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
   }) => void;
 }
 
-const LANGUAGE_LABELS: Record<MajorAiLanguage, string> = {
+const LANGUAGE_LABELS: Record<string, string> = {
   cebuano: 'Bisaya',
   filipino: 'Filipino',
   english: 'English',
 };
+
+/** Quick-select majors shown as buttons; everything else uses the catalog picker. */
+const MAJOR_LANGUAGE_IDS: MajorAiLanguage[] = ['cebuano', 'filipino', 'english'];
+
+const languageLabel = (id: string): string =>
+  LANGUAGE_LABELS[id] ?? getLanguageById(id)?.name ?? id;
 
 const formatDuration = (seconds: number) => {
   const safe = Math.max(0, Math.round(seconds || 0));
@@ -52,7 +63,8 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
   onStartVoiceSession,
 }) => {
   const [configuringCoach, setConfiguringCoach] = useState<AiCoach | null>(null);
-  const [targetLang, setTargetLang] = useState<MajorAiLanguage>(currentLanguage);
+  const [targetLang, setTargetLang] = useState<string>(currentLanguage);
+  const [langPickerOpen, setLangPickerOpen] = useState(false);
   const [selectedScenarioGoal, setSelectedScenarioGoal] = useState<string>('');
   const [difficulty, setDifficulty] = useState<'Beginner' | 'Intermediate' | 'Advanced'>(
     'Beginner'
@@ -256,7 +268,9 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
         ) : (
           <div className="space-y-2.5">
             {filteredCoaches.map((coach) => {
-              const matchesCurrentLanguage = coach.supportedLanguages.includes(currentLanguage);
+              const matchesCurrentLanguage = coach.supportedLanguages.includes(
+                currentLanguage as MajorAiLanguage
+              );
 
               return (
                 <article className="p-3.5 rounded-2xl bg-elevated border border-line shadow-sm space-y-3">
@@ -448,11 +462,12 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
               </button>
             </div>
 
-            {/* Target Language Selection */}
+            {/* Target Language Selection — quick majors plus the full
+                TTS-capable catalog via the searchable picker. */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-ink">Target Speaking Language</label>
               <div className="grid grid-cols-3 gap-2">
-                {(['cebuano', 'filipino', 'english'] as MajorAiLanguage[]).map((lang) => {
+                {MAJOR_LANGUAGE_IDS.map((lang) => {
                   const isSupported = configuringCoach.supportedLanguages.includes(lang);
                   const isSelected = targetLang === lang;
                   return (
@@ -473,6 +488,35 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
                   );
                 })}
               </div>
+
+              {/* Expanded catalog picker — shows the active selection when a
+                  non-major language is chosen so it never looks unselected. */}
+              <button
+                type="button"
+                onClick={() => {
+                  sounds.playTap();
+                  setLangPickerOpen(true);
+                }}
+                className={`w-full min-h-[40px] px-3 rounded-xl text-xs font-bold border flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                  MAJOR_LANGUAGE_IDS.includes(targetLang as MajorAiLanguage)
+                    ? 'bg-surface border-line text-muted hover:border-brand/40 hover:text-ink'
+                    : 'bg-brand/10 border-brand/40 text-brand'
+                }`}
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Globe2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="truncate">
+                    {MAJOR_LANGUAGE_IDS.includes(targetLang as MajorAiLanguage)
+                      ? 'More languages…'
+                      : languageLabel(targetLang)}
+                  </span>
+                </span>
+                {MAJOR_LANGUAGE_IDS.includes(targetLang as MajorAiLanguage) ? (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" />
+                ) : (
+                  <Check className="w-4 h-4 shrink-0" />
+                )}
+              </button>
             </div>
 
             {/* Practice Goal / Scenario Selector */}
@@ -555,6 +599,22 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
       )}
 
       {settingsOpen && <AgentSettingsSheet onClose={() => setSettingsOpen(false)} />}
+
+      {/* Expanded voice-language picker — every catalog language the speech
+          stack can both speak (TTS) and translate. Coach personas are
+          multilingual, so any voice-capable language is a valid target. */}
+      <LanguageSelectorModal
+        open={langPickerOpen}
+        title="Voice practice language"
+        selectedId={targetLang}
+        scope="philippine"
+        selectionMode="voice"
+        onSelect={(lang) => {
+          sounds.playTap();
+          setTargetLang(lang.id);
+        }}
+        onClose={() => setLangPickerOpen(false)}
+      />
     </div>
   );
 };

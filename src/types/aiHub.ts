@@ -88,7 +88,8 @@ export interface AiConversation {
   scenarioId?: string;
   scenarioTitle?: string;
   agentId: AiCoachId;
-  targetLanguage: MajorAiLanguage;
+  /** Catalog language id — majors plus Philippine dialects. */
+  targetLanguage: string;
   supportingLanguage?: MajorAiLanguage;
   status: 'active' | 'archived';
   messageCount: number;
@@ -101,7 +102,8 @@ export interface AiVoiceSession {
   id: string;
   userId: string;
   agentId: AiCoachId;
-  targetLanguage: MajorAiLanguage;
+  /** Catalog language id — majors plus any TTS-capable catalog language. */
+  targetLanguage: string;
   scenarioTitle?: string;
   difficulty?: 'Beginner' | 'Intermediate' | 'Advanced';
   startedAt: string;

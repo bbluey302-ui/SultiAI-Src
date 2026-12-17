@@ -14,6 +14,7 @@ import {
 import { fetchUserConversations, fetchUserVoiceSessions } from '../../services/aiHubService';
 import { AiConversation, AiVoiceSession } from '../../types/aiHub';
 import { resolveCoach } from '../../services/customAgentsService';
+import { getLanguageById } from '../../data/languageCatalog';
 import { sounds } from '../../utils/soundEffects';
 import { useAuth } from '../../context/AuthContext';
 
@@ -188,7 +189,8 @@ export const AiActivityModal: React.FC<AiActivityModalProps> = ({
                               {s.scenarioTitle || 'Speaking Practice'}
                             </div>
                             <div className="text-[10px] text-stone-500 dark:text-stone-400">
-                              Coach: {coach?.name || s.agentId} · {s.targetLanguage}
+                              Coach: {coach?.name || s.agentId} ·{' '}
+                              {getLanguageById(s.targetLanguage)?.name || s.targetLanguage}
                             </div>
                           </div>
                         </div>

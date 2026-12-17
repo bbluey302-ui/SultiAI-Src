@@ -14,10 +14,13 @@ import {
   RotateCcw,
   Pencil,
   SkipForward,
+  Globe2,
 } from 'lucide-react';
-import { AiCoachId, AiVoiceSession, MajorAiLanguage } from '../../types/aiHub';
+import { AiCoachId, AiVoiceSession } from '../../types/aiHub';
 import { resolveCoach } from '../../services/customAgentsService';
 import { getAiPreferences } from '../../services/aiPreferences';
+import { getLanguageById } from '../../data/languageCatalog';
+import { LanguageSelectorModal } from './LanguageSelectorModal';
 import {
   createVoiceLoopRecorder,
   microphoneUnavailableMessage,
@@ -37,7 +40,8 @@ interface SultiVoiceSessionModalProps {
   /** Supabase JWT for metered ElevenLabs STT/TTS calls */
   authToken?: string;
   coachId: AiCoachId;
-  targetLanguage: MajorAiLanguage;
+  /** Catalog language id — majors or any TTS-capable catalog language. */
+  targetLanguage: string;
   scenarioTitle: string;
   difficulty?: 'Beginner' | 'Intermediate' | 'Advanced';
   onClose: () => void;
@@ -120,6 +124,12 @@ const SESSION_LANG_LABELS: Record<string, string> = {
   english: 'English',
 };
 
+/** Quick-switch majors; any other catalog id renders via the catalog name. */
+const SESSION_MAJOR_LANGS = ['cebuano', 'filipino', 'english'];
+
+const sessionLangLabel = (id: string): string =>
+  SESSION_LANG_LABELS[id] ?? getLanguageById(id)?.name ?? id;
+
 const DETECTED_LANG_LABELS: Record<string, string> = {
   cebuano: 'Cebuano / Bisaya',
   bisaya: 'Cebuano / Bisaya',
@@ -178,7 +188,8 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   const [bootNonce, setBootNonce] = useState<number>(0);
   // Target = the language the coach speaks/replies in. Selectable mid-session
   // for non-native learners; the learner's own speech is auto-detected.
-  const [sessionTargetLang, setSessionTargetLang] = useState<MajorAiLanguage>(targetLanguage);
+  const [sessionTargetLang, setSessionTargetLang] = useState<string>(targetLanguage);
+  const [langPickerOpen, setLangPickerOpen] = useState(false);
   const [textInput, setTextInput] = useState<string>('');
   const [pendingTurn, setPendingTurn] = useState<string | null>(null);
   const [isEvaluating, setIsEvaluating] = useState<boolean>(false);
@@ -208,7 +219,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   const pendingTurnRef = useRef<string | null>(null);
   // Ref mirror so in-flight async turns always read the CURRENT target
   // language even when the learner switches it mid-sentence.
-  const targetLangRef = useRef<MajorAiLanguage>(targetLanguage);
+  const targetLangRef = useRef<string>(targetLanguage);
   // Incremented to interrupt coach playback (skip intro / barge-in).
   const speechSkipRef = useRef<number>(0);
 
@@ -248,7 +259,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
   /** Stop coach playback early (skip intro / barge-in) and yield to the user. */
   const interruptSpeech = stopPlayback;
 
-  const changeTargetLanguage = (lang: MajorAiLanguage) => {
+  const changeTargetLanguage = (lang: string) => {
     if (lang === targetLangRef.current) return;
     sounds.playTap();
     targetLangRef.current = lang;
@@ -1022,8 +1033,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     {coach.name}
                   </h2>
                   <p className="text-[11px] sm:text-xs text-brand font-medium leading-snug break-words">
-                    {coach.role} ·{' '}
-                    {sessionTargetLang === 'cebuano' ? 'Cebuano / Bisaya' : sessionTargetLang}
+                    {coach.role} · {sessionLangLabel(sessionTargetLang)}
                   </p>
                   <p className="text-[11px] text-muted italic pt-1 line-clamp-2 max-w-xs mx-auto">
                     Scenario: "{scenarioTitle}"
@@ -1037,7 +1047,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                 <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-muted">
                   Coach speaks
                 </span>
-                {(['cebuano', 'filipino', 'english'] as MajorAiLanguage[]).map((lang) => {
+                {SESSION_MAJOR_LANGS.map((lang) => {
                   const active = sessionTargetLang === lang;
                   return (
                     <button
@@ -1055,6 +1065,31 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     </button>
                   );
                 })}
+
+                {/* Active non-major target — stays visible so the learner
+                    always sees what the coach is speaking. */}
+                {!SESSION_MAJOR_LANGS.includes(sessionTargetLang) && (
+                  <button
+                    type="button"
+                    onClick={() => setLangPickerOpen(true)}
+                    aria-pressed="true"
+                    className="min-h-[26px] max-w-[110px] truncate rounded-lg border border-brand/50 bg-brand/10 px-2 text-[9.5px] font-bold text-brand transition-all cursor-pointer"
+                    title={sessionLangLabel(sessionTargetLang)}
+                  >
+                    {sessionLangLabel(sessionTargetLang)}
+                  </button>
+                )}
+
+                {/* Expanded catalog picker — any voice-capable language. */}
+                <button
+                  type="button"
+                  onClick={() => setLangPickerOpen(true)}
+                  aria-label="More languages"
+                  title="More languages"
+                  className="flex min-h-[26px] min-w-[26px] items-center justify-center rounded-lg border border-line bg-surface px-1.5 text-muted transition-colors hover:text-ink hover:border-brand/40 cursor-pointer"
+                >
+                  <Globe2 className="h-3.5 w-3.5" />
+                </button>
               </div>
 
               {/* Live conversation thread */}
@@ -1418,6 +1453,22 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
           )}
         </div>
       </div>
+
+      {/* Expanded target-language picker — any voice-capable catalog language.
+          Switching mid-session only steers the coach's replies/TTS; the
+          learner's own speech stays auto-detected. */}
+      <LanguageSelectorModal
+        open={langPickerOpen}
+        title="Coach speaking language"
+        selectedId={sessionTargetLang}
+        scope="philippine"
+        selectionMode="voice"
+        onSelect={(lang) => {
+          sounds.playTap();
+          changeTargetLanguage(lang.id);
+        }}
+        onClose={() => setLangPickerOpen(false)}
+      />
     </div>
   );
 };
