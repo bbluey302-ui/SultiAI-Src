@@ -79,7 +79,7 @@ export const LearningToolkitDrawer: React.FC<LearningToolkitDrawerProps> = ({
               }}
               className={`px-3 py-1.5 rounded-xl shrink-0 transition-all cursor-pointer ${
                 selectedCategory === cat.id
-                  ? 'bg-teal-600 text-white shadow-xs'
+                  ? 'bg-teal-600 text-on-brand shadow-xs'
                   : 'bg-stone-100 dark:bg-stone-800/60 text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700'
               }`}
             >

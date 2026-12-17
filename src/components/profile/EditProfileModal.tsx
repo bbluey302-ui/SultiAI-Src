@@ -136,7 +136,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
               onClose();
             }}
             disabled={saving}
-            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -258,7 +258,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
                   }}
                   className={`py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     dailyGoalMinutes === mins
-                      ? 'bg-teal-600 text-white shadow-xs font-black'
+                      ? 'bg-teal-600 text-on-brand shadow-xs font-black'
                       : 'bg-teal-50 dark:bg-teal-950/60 text-stone-600 dark:text-stone-300 hover:bg-teal-100 dark:hover:bg-teal-900/60'
                   }`}
                 >

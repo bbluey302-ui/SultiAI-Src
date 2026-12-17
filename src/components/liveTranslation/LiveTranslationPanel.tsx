@@ -1026,7 +1026,9 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
                     <span className="flex items-center gap-1.5 font-mono text-[9.5px] font-black uppercase tracking-wider text-ink">
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full text-[9px] ${
-                          turn.speaker === 'A' ? 'bg-brand text-on-brand' : 'bg-cyan-600 text-white'
+                          turn.speaker === 'A'
+                            ? 'bg-brand text-on-brand'
+                            : 'bg-cyan-600 text-on-brand'
                         }`}
                       >
                         {turn.speaker}

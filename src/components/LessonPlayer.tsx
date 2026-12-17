@@ -436,7 +436,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
             <div className="space-y-2">
               <button
                 onClick={() => void saveCompletion(finalScore)}
-                className="w-full min-h-[48px] bg-teal-600 hover:bg-teal-500 text-white rounded-2xl font-black text-xs py-3 px-4 transition-all btn-3d-teal shadow-md cursor-pointer"
+                className="w-full min-h-[48px] bg-teal-600 hover:bg-teal-500 text-on-brand rounded-2xl font-black text-xs py-3 px-4 transition-all btn-3d-teal shadow-md cursor-pointer"
               >
                 Retry Save
               </button>
@@ -457,7 +457,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
                 onClose();
               }}
               disabled={saveState.status !== 'saved'}
-              className="w-full min-h-[48px] bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-black text-xs py-3 px-4 transition-all btn-3d-teal shadow-md cursor-pointer"
+              className="w-full min-h-[48px] bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed text-on-brand rounded-2xl font-black text-xs py-3 px-4 transition-all btn-3d-teal shadow-md cursor-pointer"
             >
               {saveState.status === 'saving' ? 'Saving Verified Progress…' : 'Continue'}
             </button>
@@ -754,7 +754,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
                   <button
                     key={i}
                     onClick={() => handleToggleWord(word)}
-                    className="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold rounded-xl min-h-[36px] btn-3d-teal cursor-pointer"
+                    className="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-on-brand text-xs font-bold rounded-xl min-h-[36px] btn-3d-teal cursor-pointer"
                   >
                     {word}
                   </button>
@@ -786,7 +786,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
             {!feedback && assembledWords.length > 0 && (
               <button
                 onClick={handleVerifyAssembly}
-                className="w-full min-h-[46px] bg-teal-600 hover:bg-teal-500 text-white rounded-2xl text-xs font-black py-2.5 transition-all btn-3d-teal shadow-md cursor-pointer"
+                className="w-full min-h-[46px] bg-teal-600 hover:bg-teal-500 text-on-brand rounded-2xl text-xs font-black py-2.5 transition-all btn-3d-teal shadow-md cursor-pointer"
               >
                 Check Phrasing
               </button>
@@ -891,7 +891,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
             <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 onClick={() => setShowExitConfirm(false)}
-                className="py-2.5 px-3 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold btn-3d-teal"
+                className="py-2.5 px-3 bg-teal-600 hover:bg-teal-500 text-on-brand rounded-xl text-xs font-bold btn-3d-teal"
               >
                 Keep Learning
               </button>

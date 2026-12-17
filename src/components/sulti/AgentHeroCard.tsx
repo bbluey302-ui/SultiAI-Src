@@ -279,7 +279,7 @@ export const AgentHeroCard: React.FC<AgentHeroCardProps> = ({
                   selected
                     ? isChat
                       ? 'bg-brand text-on-brand border-brand shadow-xs'
-                      : 'bg-cyan-700 text-white border-cyan-700 shadow-xs'
+                      : 'bg-cyan-700 text-on-brand border-cyan-700 shadow-xs'
                     : 'bg-elevated border-line text-muted hover:text-ink hover:border-brand/40'
                 }`}
               >
@@ -302,7 +302,7 @@ export const AgentHeroCard: React.FC<AgentHeroCardProps> = ({
         className={`relative z-10 w-full min-h-[48px] mt-3.5 rounded-2xl px-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer active:scale-[0.99] shadow-sm ${
           isChat
             ? 'bg-brand text-on-brand hover:bg-brand/90'
-            : 'bg-cyan-700 text-white hover:bg-cyan-800'
+            : 'bg-cyan-700 text-on-brand hover:bg-cyan-800'
         }`}
       >
         <span className="flex items-center gap-2 min-w-0">

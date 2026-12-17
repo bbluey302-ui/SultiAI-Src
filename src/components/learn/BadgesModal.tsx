@@ -87,7 +87,7 @@ export const BadgesModal: React.FC<BadgesModalProps> = ({ isOpen, onClose, userB
             }}
             className={`flex-1 py-1.5 rounded-xl transition-all ${
               selectedFilter === 'unlocked'
-                ? 'bg-teal-600 text-white shadow-xs'
+                ? 'bg-teal-600 text-on-brand shadow-xs'
                 : 'text-stone-500 hover:text-stone-900 dark:hover:text-white'
             }`}
           >

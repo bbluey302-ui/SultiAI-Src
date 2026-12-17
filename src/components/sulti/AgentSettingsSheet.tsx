@@ -62,7 +62,7 @@ export const AgentSettingsSheet: React.FC<AgentSettingsSheetProps> = ({ onClose 
               onClose();
             }}
             aria-label="Close settings"
-            className="shrink-0 w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+            className="shrink-0 w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -97,7 +97,7 @@ export const AgentSettingsSheet: React.FC<AgentSettingsSheetProps> = ({ onClose 
                   <span
                     className={`shrink-0 w-8 h-8 rounded-xl flex items-center justify-center ${
                       active
-                        ? 'bg-cyan-600 text-white'
+                        ? 'bg-cyan-600 text-on-brand'
                         : 'bg-teal-100 dark:bg-teal-500/10 text-stone-600 dark:text-stone-300'
                     }`}
                   >
@@ -168,7 +168,7 @@ export const AgentSettingsSheet: React.FC<AgentSettingsSheetProps> = ({ onClose 
             sounds.playTap();
             onClose();
           }}
-          className="w-full min-h-[44px] rounded-2xl bg-teal-700 dark:bg-teal-500 text-white dark:text-teal-950 font-display font-black text-xs cursor-pointer active:scale-98 transition-all"
+          className="w-full min-h-[44px] rounded-2xl bg-teal-700 dark:bg-teal-500 text-on-brand dark:text-teal-950 font-display font-black text-xs cursor-pointer active:scale-98 transition-all"
         >
           Done
         </button>

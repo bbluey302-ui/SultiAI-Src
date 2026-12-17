@@ -19,14 +19,19 @@
   --text-primary: #1C1917;
   --text-secondary: #57534E;
   --accent-base: #0F766E;
-  --accent-foreground: #FFFFFF;
+  --accent-foreground: var(--accent-fg-user, #FFFFFF);
+
+  /* Text-on-surface aliases + form control tokens */
+  --surface-foreground: var(--text-primary);
+  --background-foreground: var(--text-primary);
+  --input-text: var(--text-primary);
+  --input-background: color-mix(in srgb, var(--surface) 85%, var(--background));
 
   /* Accent resolves the per-theme default unless the user picked one. */
   --accent: var(--accent-user, var(--accent-base));
   --accent-strong: color-mix(in srgb, var(--accent) 78%, #000000);
   --accent-tint: color-mix(in srgb, var(--accent) 13%, var(--surface));
   --muted: color-mix(in srgb, var(--text-secondary) 55%, var(--background));
-  --input-background: color-mix(in srgb, var(--surface) 85%, var(--background));
   --focus-ring: var(--accent);
   --shadow: var(--shadow-2);
 
@@ -93,7 +98,7 @@
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
   --accent-base: #F59E0B;
-  --accent-foreground: #1C1917;
+  --accent-foreground: var(--accent-fg-user, #1C1917);
 }
 
 [data-theme='forest-sage'] {
@@ -105,7 +110,7 @@
   --text-primary: #1B2620;
   --text-secondary: #4A5D52;
   --accent-base: #2D6A4F;
-  --accent-foreground: #FFFFFF;
+  --accent-foreground: var(--accent-fg-user, #FFFFFF);
 }
 
 [data-theme='high-contrast'] {
@@ -117,7 +122,7 @@
   --text-primary: #FFFFFF;
   --text-secondary: #E5E5E5;
   --accent-base: #FACC15;
-  --accent-foreground: #000000;
+  --accent-foreground: var(--accent-fg-user, #000000);
 }
 
 /* User-built themes inject --ct-* custom properties inline on <html>. */
@@ -130,7 +135,7 @@
   --text-primary: var(--ct-text, #1C1917);
   --text-secondary: color-mix(in srgb, var(--ct-text, #1C1917) 72%, var(--ct-bg, #FAF8F5));
   --accent-base: var(--ct-accent, #0F766E);
-  --accent-foreground: var(--ct-on-accent, #FFFFFF);
+  --accent-foreground: var(--accent-fg-user, var(--ct-on-accent, #FFFFFF));
 }
 
 /* Dark-mode variants for inherently light presets (mode = dark/system). */
@@ -144,7 +149,7 @@
   --text-primary: #F8FAFC;
   --text-secondary: #CBD5E1;
   --accent-base: #14B8A6;
-  --accent-foreground: #042F2E;
+  --accent-foreground: var(--accent-fg-user, #042F2E);
 }
 
 .dark[data-theme='forest-sage'] {
@@ -156,7 +161,7 @@
   --text-primary: #E7F0E9;
   --text-secondary: #A9BFB0;
   --accent-base: #4C9A78;
-  --accent-foreground: #0B1F16;
+  --accent-foreground: var(--accent-fg-user, #0B1F16);
 }
 
 /* ==========================================================================
@@ -946,4 +951,25 @@ html[data-motion='reduce'] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/* ==========================================================================
+   Form control readability — native inputs/selects/textareas always inherit
+   the theme's input tokens so browser defaults never produce invisible text.
+   :where() keeps specificity at zero so component classes still win.
+   ========================================================================== */
+:where(input, select, textarea) {
+  background-color: var(--input-background);
+  color: var(--input-text);
+}
+:where(input::placeholder, textarea::placeholder) {
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+:where(select) {
+  color-scheme: inherit;
+}
+:where(select option) {
+  background-color: var(--surface);
+  color: var(--text-primary);
 }

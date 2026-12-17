@@ -66,7 +66,7 @@ export const AdminReset: React.FC = () => {
       <button
         type="submit"
         disabled={status === 'loading'}
-        className="w-full py-2.5 bg-teal-600 text-white rounded-xl font-bold text-sm"
+        className="w-full py-2.5 bg-teal-600 text-on-brand rounded-xl font-bold text-sm"
       >
         {status === 'loading' ? 'Saving...' : 'Reset Password'}
       </button>

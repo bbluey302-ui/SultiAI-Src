@@ -337,7 +337,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="rounded-2xl bg-teal-500 px-4 py-2 text-xs font-black text-white"
+                  className="rounded-2xl bg-teal-500 px-4 py-2 text-xs font-black text-on-brand"
                 >
                   Upload Photo Instead
                 </button>
@@ -511,7 +511,7 @@ export const ScannerScreen: React.FC<{ onClose: () => void }> = ({ onClose }) =>
             type="button"
             onClick={handleTranslate}
             disabled={translating}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-teal-500 text-sm font-black text-white shadow-lg transition active:scale-[0.98] disabled:opacity-50"
+            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-teal-500 text-sm font-black text-on-brand shadow-lg transition active:scale-[0.98] disabled:opacity-50"
           >
             {translating ? (
               <>

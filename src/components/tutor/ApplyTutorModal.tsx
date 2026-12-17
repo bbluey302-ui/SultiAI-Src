@@ -324,7 +324,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     }}
                     className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
                       language === 'cebuano'
-                        ? 'bg-blue-600 text-white border-blue-700 font-black shadow-xs ring-2 ring-blue-300 dark:ring-blue-800'
+                        ? 'bg-blue-600 text-on-brand border-blue-700 font-black shadow-xs ring-2 ring-blue-300 dark:ring-blue-800'
                         : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/15 hover:bg-stone-100'
                     }`}
                   >
@@ -356,7 +356,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                     }}
                     className={`p-2.5 rounded-2xl border text-center transition-all cursor-pointer ${
                       language === 'both'
-                        ? 'bg-emerald-600 text-white border-emerald-700 font-black shadow-xs ring-2 ring-emerald-300 dark:ring-emerald-800'
+                        ? 'bg-emerald-600 text-on-brand border-emerald-700 font-black shadow-xs ring-2 ring-emerald-300 dark:ring-emerald-800'
                         : 'bg-stone-50 dark:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-white/15 hover:bg-stone-100'
                     }`}
                   >
@@ -507,7 +507,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                         onClick={() => toggleSpecialty(spec)}
                         className={`px-2.5 py-1 rounded-xl text-[11px] font-medium transition-colors cursor-pointer border ${
                           isSelected
-                            ? 'bg-teal-600 text-white border-teal-700 shadow-2xs font-bold'
+                            ? 'bg-teal-600 text-on-brand border-teal-700 shadow-2xs font-bold'
                             : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border-stone-200/80 dark:border-white/5 hover:bg-stone-200'
                         }`}
                       >
@@ -549,7 +549,7 @@ export const ApplyTutorModal: React.FC<ApplyTutorModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black flex items-center gap-2 shadow-xs cursor-pointer transition-all disabled:opacity-50 text-xs"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-black flex items-center gap-2 shadow-xs cursor-pointer transition-all disabled:opacity-50 text-xs"
                 >
                   {isSubmitting ? (
                     <span>Gisumite...</span>

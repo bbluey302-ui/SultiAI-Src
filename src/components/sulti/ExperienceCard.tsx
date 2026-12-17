@@ -17,13 +17,13 @@ const ACCENT: Record<
   cyan: {
     tile: 'border-cyan-500/25 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300',
     badge: 'border-line bg-elevated/70 text-muted',
-    pill: 'bg-cyan-600 text-white group-hover:bg-cyan-500',
+    pill: 'bg-cyan-600 text-on-brand group-hover:bg-cyan-500',
     hoverBorder: 'hover:border-cyan-500/40',
   },
   teal: {
     tile: 'border-teal-500/25 bg-teal-500/10 text-teal-700 dark:text-teal-300',
     badge: 'border-line bg-elevated/70 text-muted',
-    pill: 'bg-teal-700 text-white group-hover:bg-teal-600',
+    pill: 'bg-teal-700 text-on-brand group-hover:bg-teal-600',
     hoverBorder: 'hover:border-teal-600/70',
   },
 };
@@ -81,7 +81,7 @@ export const FeaturedExperienceCard: React.FC<FeaturedExperienceCardProps> = ({
     </span>
 
     <span
-      className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-teal-700 px-2.5 py-1 text-[10px] font-bold text-white shadow-[var(--shadow-1)] transition-all group-hover:bg-teal-600 group-hover:shadow-md"
+      className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-teal-700 px-2.5 py-1 text-[10px] font-bold text-on-brand shadow-[var(--shadow-1)] transition-all group-hover:bg-teal-600 group-hover:shadow-md"
       aria-hidden
     >
       {actionLabel}

@@ -134,7 +134,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -158,7 +158,7 @@ export const AvatarSelectionModal: React.FC<AvatarSelectionModalProps> = ({
                 <ImagePlus className="w-6 h-6" />
               </div>
             )}
-            <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] border-2 border-white dark:border-[#1B3242]">
+            <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 text-on-brand flex items-center justify-center text-[10px] border-2 border-white dark:border-[#1B3242]">
               ✓
             </span>
           </div>

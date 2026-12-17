@@ -22,6 +22,7 @@ import {
   normalizeHex,
   isDarkColor,
 } from '../context/ThemeContext';
+import { checkThemeContrast } from '../utils/colorContrast';
 import { sounds } from '../utils/soundEffects';
 
 /* ------------------------------------------------------------------ */
@@ -261,6 +262,10 @@ export const ThemeStudio: React.FC = () => {
   const [confirmReset, setConfirmReset] = useState(false);
 
   const draftDark = useMemo(() => isDarkColor(draft.background), [draft.background]);
+
+  /* WCAG contrast check — warns live; text auto-adjusts on save. */
+  const contrastIssues = useMemo(() => checkThemeContrast(draft), [draft]);
+  const needsTextFix = contrastIssues.some((i) => i.pair !== 'accent-foreground');
 
   /* Live-preview draft colors on the whole app while the builder is open. */
   useEffect(() => {
@@ -599,11 +604,38 @@ export const ThemeStudio: React.FC = () => {
               </p>
             </div>
 
+            {/* Contrast warning — WCAG AA enforcement */}
+            {contrastIssues.length > 0 && (
+              <div className="rounded-xl border-2 border-amber-400/80 bg-amber-50/90 p-2.5 text-[10.5px] font-semibold leading-relaxed text-amber-950 dark:border-amber-500/50 dark:bg-amber-950/50 dark:text-amber-200">
+                <div className="flex items-center gap-1.5 font-black">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  Contrast warning
+                </div>
+                <ul className="mt-1 list-disc pl-4">
+                  {contrastIssues.map((issue) => (
+                    <li key={issue.pair}>
+                      {issue.pair === 'text-background' &&
+                        `Text vs background: ${issue.ratio.toFixed(1)}:1 (needs 4.5:1)`}
+                      {issue.pair === 'text-surface' &&
+                        `Text vs card surface: ${issue.ratio.toFixed(1)}:1 (needs 4.5:1)`}
+                      {issue.pair === 'accent-foreground' &&
+                        `Text on accent buttons may be hard to read (${issue.ratio.toFixed(1)}:1)`}
+                    </li>
+                  ))}
+                </ul>
+                {needsTextFix && (
+                  <p className="mt-1 font-bold">
+                    Text color will auto-adjust to the most readable option when you apply.
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => closeBuilder(true)}
-                className="flex-1 rounded-2xl border-2 border-teal-600 bg-teal-600 px-4 py-2.5 text-xs font-black text-white shadow-md transition-all hover:bg-teal-700 active:scale-[0.98]"
+                className="flex-1 rounded-2xl border-2 border-teal-600 bg-teal-600 px-4 py-2.5 text-xs font-black text-on-brand shadow-md transition-all hover:bg-teal-700 active:scale-[0.98]"
               >
                 {editingId ? 'Save Changes' : 'Apply Theme'}
               </button>

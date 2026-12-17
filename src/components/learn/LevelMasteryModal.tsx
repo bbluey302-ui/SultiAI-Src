@@ -103,7 +103,7 @@ export const LevelMasteryModal: React.FC<LevelMasteryModalProps> = ({
         {allMet ? (
           <button
             onClick={handleUnlockClick}
-            className="w-full py-3.5 px-4 bg-teal-600 hover:bg-teal-500 active:scale-98 text-white rounded-2xl font-display font-black text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
+            className="w-full py-3.5 px-4 bg-teal-600 hover:bg-teal-500 active:scale-98 text-on-brand rounded-2xl font-display font-black text-sm shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all"
           >
             <Sparkles className="w-4 h-4" />
             <span>🔓 Continue to {level.code}</span>

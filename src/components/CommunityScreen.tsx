@@ -229,7 +229,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
               sounds.playTap();
               setShowNewPostModal(true);
             }}
-            className="shrink-0 min-h-[38px] whitespace-nowrap bg-teal-700 hover:bg-teal-600 text-white px-3.5 py-1.5 rounded-full text-[11px] font-black flex items-center gap-1.5 transition-all shadow-sm cursor-pointer active:scale-[0.98]"
+            className="shrink-0 min-h-[38px] whitespace-nowrap bg-teal-700 hover:bg-teal-600 text-on-brand px-3.5 py-1.5 rounded-full text-[11px] font-black flex items-center gap-1.5 transition-all shadow-sm cursor-pointer active:scale-[0.98]"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Create a post</span>
@@ -326,7 +326,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     onClick={() => handlePlayAudio(post.id, post.contentBisaya)}
                     className={`p-1.5 rounded-xl shrink-0 transition-all cursor-pointer ${
                       isPlayingAudio
-                        ? 'bg-teal-500 text-white animate-pulse'
+                        ? 'bg-teal-500 text-on-brand animate-pulse'
                         : 'bg-teal-50 dark:bg-teal-950/80 hover:bg-teal-100 dark:hover:bg-teal-900/80 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-500/30'
                     } active:scale-[0.95]`}
                     title={isPlayingAudio ? 'Stop playback' : 'Listen to phrase'}
@@ -425,7 +425,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                     <button
                       onClick={() => handleAddComment(post.id)}
                       disabled={isSubmitting || !newCommentText.trim()}
-                      className="min-h-[42px] px-3.5 bg-teal-600 hover:bg-teal-500 text-white rounded-2xl text-xs font-black flex items-center justify-center btn-3d-teal shadow-sm cursor-pointer disabled:opacity-50 active:scale-[0.98]"
+                      className="min-h-[42px] px-3.5 bg-teal-600 hover:bg-teal-500 text-on-brand rounded-2xl text-xs font-black flex items-center justify-center btn-3d-teal shadow-sm cursor-pointer disabled:opacity-50 active:scale-[0.98]"
                     >
                       {isSubmitting ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -533,7 +533,7 @@ export const CommunityScreen: React.FC<CommunityScreenProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs btn-3d-teal shadow-md disabled:opacity-50 active:scale-[0.98]"
+                  className="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-black text-xs btn-3d-teal shadow-md disabled:opacity-50 active:scale-[0.98]"
                 >
                   {isSubmitting ? 'Publishing…' : 'Publish Post'}
                 </button>

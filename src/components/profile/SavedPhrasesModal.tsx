@@ -110,7 +110,7 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center"
             aria-label="Close saved phrases"
           >
             <X className="w-4 h-4" />
@@ -153,7 +153,7 @@ export const SavedPhrasesModal: React.FC<SavedPhrasesModalProps> = ({ onClose })
             <button
               type="submit"
               disabled={isSaving || !phrase.trim()}
-              className="w-full min-h-[42px] rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="w-full min-h-[42px] rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               {isSaving ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

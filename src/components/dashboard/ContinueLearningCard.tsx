@@ -122,7 +122,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
       {/* Action Button */}
       <button
         onClick={handleClick}
-        className="w-full min-h-[46px] bg-stone-900 hover:bg-stone-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-stone-950 rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-between transition-all btn-3d-dark dark:btn-3d-teal shadow-xs cursor-pointer relative z-10"
+        className="w-full min-h-[46px] bg-stone-900 hover:bg-stone-800 dark:bg-teal-500 dark:hover:bg-teal-400 text-on-brand dark:text-stone-950 rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-between transition-all btn-3d-dark dark:btn-3d-teal shadow-xs cursor-pointer relative z-10"
       >
         <span className="font-display">Continue Activity</span>
         <div className="flex items-center gap-1 text-teal-400 dark:text-stone-950">

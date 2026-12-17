@@ -208,7 +208,7 @@ export const WearableSignIn: React.FC = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60"
+            className="w-full py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand text-xs font-bold flex items-center justify-center gap-2 active:scale-[0.99] disabled:opacity-60"
           >
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />

@@ -166,7 +166,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               onClick={() => handleSelectSection(section.id)}
               className={`flex-1 min-h-[44px] px-1 py-1.5 flex flex-col items-center justify-center gap-1 rounded-xl transition-all duration-150 cursor-pointer active:scale-[0.97] ${
                 active
-                  ? 'bg-teal-700 text-white shadow-md ring-1 ring-teal-800/30'
+                  ? 'bg-teal-700 text-on-brand shadow-md ring-1 ring-teal-800/30'
                   : 'text-teal-800 dark:text-teal-200 bg-teal-100/80 dark:bg-teal-500/20 border border-teal-300/70 dark:border-teal-400/40 hover:bg-teal-200/90 dark:hover:bg-teal-500/30 hover:border-teal-400 dark:hover:border-teal-300/60 hover:text-teal-900 dark:hover:text-teal-100'
               }`}
             >
@@ -323,7 +323,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
               <button
                 onClick={handleCopyCertCode}
                 disabled={!activeCertificate?.code || certLoading}
-                className="w-full py-3 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-98 transition-all"
+                className="w-full py-3 bg-teal-600 hover:bg-teal-500 disabled:opacity-50 disabled:cursor-not-allowed text-on-brand rounded-2xl font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-98 transition-all"
               >
                 {certLoading ? (
                   <>

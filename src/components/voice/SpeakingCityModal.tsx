@@ -530,7 +530,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                 onClick={() => handleSwitchLanguage('cebuano')}
                 className={`py-1.5 px-3 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer ${
                   selectedLanguage === 'cebuano'
-                    ? 'bg-teal-600 text-white shadow-xs font-black'
+                    ? 'bg-teal-600 text-on-brand shadow-xs font-black'
                     : 'text-stone-400 hover:text-white'
                 }`}
               >
@@ -542,7 +542,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                 onClick={() => handleSwitchLanguage('filipino')}
                 className={`py-1.5 px-3 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer ${
                   selectedLanguage === 'filipino'
-                    ? 'bg-teal-600 text-white shadow-xs font-black'
+                    ? 'bg-teal-600 text-on-brand shadow-xs font-black'
                     : 'text-stone-400 hover:text-white'
                 }`}
               >
@@ -561,7 +561,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                   }}
                   className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                     viewMode === 'map'
-                      ? 'bg-teal-600 text-white'
+                      ? 'bg-teal-600 text-on-brand'
                       : 'text-stone-400 hover:text-white'
                   }`}
                   title="Interactive Map View"
@@ -575,7 +575,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                   }}
                   className={`p-1.5 rounded-lg transition-all cursor-pointer ${
                     viewMode === 'list'
-                      ? 'bg-teal-600 text-white'
+                      ? 'bg-teal-600 text-on-brand'
                       : 'text-stone-400 hover:text-white'
                   }`}
                   title="Destination List View"
@@ -713,7 +713,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       sounds.playTap();
                       setMissionStep('example');
                     }}
-                    className="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-display font-black text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-98 transition-all"
+                    className="w-full py-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-display font-black text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-98 transition-all"
                   >
                     <span>Proceed to Example Dialogue</span>
                     <ArrowRight className="w-4 h-4" />
@@ -738,7 +738,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all ${
                         isPlayingExample
                           ? 'bg-amber-600 text-white animate-pulse'
-                          : 'bg-teal-600 hover:bg-teal-500 text-white'
+                          : 'bg-teal-600 hover:bg-teal-500 text-on-brand'
                       }`}
                     >
                       <Volume2 className="w-3.5 h-3.5" />
@@ -793,7 +793,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         sounds.playTap();
                         setMissionStep('recording');
                       }}
-                      className="flex-1 py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-display font-black text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-98 transition-all"
+                      className="flex-1 py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-display font-black text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-98 transition-all"
                     >
                       <span>I Am Ready to Speak</span>
                       <ArrowRight className="w-4 h-4" />
@@ -825,7 +825,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                       className={`w-24 h-24 mx-auto rounded-full flex flex-col items-center justify-center transition-all cursor-pointer active:scale-95 shadow-xl ${
                         isRecording
                           ? 'bg-rose-600 text-white animate-pulse ring-8 ring-rose-500/30'
-                          : 'bg-teal-600 hover:bg-teal-500 text-white shadow-teal-500/30'
+                          : 'bg-teal-600 hover:bg-teal-500 text-on-brand shadow-teal-500/30'
                       }`}
                     >
                       {isRecording ? <MicOff className="w-8 h-8" /> : <Mic className="w-8 h-8" />}
@@ -1047,7 +1047,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         sounds.playTap();
                         setActiveMission(null);
                       }}
-                      className="flex-1 py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-display font-black text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-98 transition-all"
+                      className="flex-1 py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-display font-black text-xs flex items-center justify-center gap-2 shadow-md cursor-pointer active:scale-98 transition-all"
                     >
                       <span>Return to The Speaking City</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1127,7 +1127,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                         <span className="text-[11px] font-mono text-amber-400 font-bold">
                           +{mission.xpReward} XP
                         </span>
-                        <div className="w-7 h-7 rounded-lg bg-teal-950/80 group-hover:bg-teal-600 text-teal-400 group-hover:text-white flex items-center justify-center transition-colors">
+                        <div className="w-7 h-7 rounded-lg bg-teal-950/80 group-hover:bg-teal-600 text-teal-400 group-hover:text-on-brand flex items-center justify-center transition-colors">
                           <ArrowRight className="w-3.5 h-3.5" />
                         </div>
                       </div>
@@ -1267,7 +1267,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                             </div>
                           )}
                           {isAllCompleted && (
-                            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center">
+                            <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-on-brand flex items-center justify-center">
                               <Check className="w-2.5 h-2.5" />
                             </div>
                           )}
@@ -1316,7 +1316,7 @@ export const SpeakingCityModal: React.FC<SpeakingCityModalProps> = ({
                     const cafe = destinations.find((d) => d.id === 'cafe_restaurant');
                     if (cafe) setSelectedDestination(cafe);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1 cursor-pointer active:scale-95 transition-all shadow-xs"
+                  className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs flex items-center gap-1 cursor-pointer active:scale-95 transition-all shadow-xs"
                 >
                   <span>Explore Hub</span>
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -269,7 +269,7 @@ export const ContinueLearningCard: React.FC<ContinueLearningCardProps> = ({
             {primary && (
               <span
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
-                  primary.kind === 'voice' ? 'bg-cyan-700 text-white' : 'bg-brand text-on-brand'
+                  primary.kind === 'voice' ? 'bg-cyan-700 text-on-brand' : 'bg-brand text-on-brand'
                 }`}
                 aria-hidden
               >

@@ -231,7 +231,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
               onClose();
             }}
             aria-label="Close bot builder"
-            className="shrink-0 w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+            className="shrink-0 w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -358,7 +358,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                     aria-pressed={active}
                     className={`min-h-[34px] px-2.5 rounded-xl text-[11px] font-bold border transition-all cursor-pointer flex items-center gap-1 ${
                       active
-                        ? 'bg-teal-600 text-white border-teal-500'
+                        ? 'bg-teal-600 text-on-brand border-teal-500'
                         : 'bg-teal-50 dark:bg-black/30 text-stone-600 dark:text-stone-300 border-teal-200/70 dark:border-teal-500/20'
                     }`}
                   >
@@ -509,7 +509,7 @@ export const CustomBotBuilderModal: React.FC<CustomBotBuilderModalProps> = ({
                     aria-pressed={active}
                     className={`p-2 rounded-2xl border text-center transition-all cursor-pointer ${
                       active
-                        ? 'bg-cyan-600 text-white border-cyan-500'
+                        ? 'bg-cyan-600 text-on-brand border-cyan-500'
                         : 'bg-teal-50/70 dark:bg-black/30 text-stone-700 dark:text-stone-300 border-teal-200/70 dark:border-teal-500/20'
                     }`}
                   >

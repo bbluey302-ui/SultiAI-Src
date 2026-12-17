@@ -131,7 +131,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
             </button>
             <button
               onClick={handleStartGeneralChat}
-              className="px-3 py-1.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-md"
+              className="px-3 py-1.5 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs flex items-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-md"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Chat</span>
@@ -158,7 +158,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
             }}
             className={`flex-1 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'scenarios'
-                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-xs'
+                ? 'bg-teal-600 dark:bg-teal-500 text-on-brand shadow-xs'
                 : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
             }`}
           >
@@ -172,7 +172,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
             }}
             className={`flex-1 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
               activeTab === 'history'
-                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-xs'
+                ? 'bg-teal-600 dark:bg-teal-500 text-on-brand shadow-xs'
                 : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
             }`}
           >
@@ -249,7 +249,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                       <span className="text-[11px] text-stone-500 dark:text-stone-400 truncate max-w-[200px]">
                         🎯 {scen.suggestedGoal}
                       </span>
-                      <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-teal-700 group-hover:bg-teal-600 px-2.5 py-1 text-[10px] font-bold text-white transition-colors">
+                      <span className="flex items-center gap-1 whitespace-nowrap rounded-full bg-teal-700 group-hover:bg-teal-600 px-2.5 py-1 text-[10px] font-bold text-on-brand transition-colors">
                         <span>Start Scenario</span>
                         <ChevronRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                       </span>
@@ -278,7 +278,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                 }}
                 className={`px-3 py-1 rounded-xl text-xs font-bold capitalize transition-all cursor-pointer ${
                   historyFilter === filter
-                    ? 'bg-teal-600 text-white shadow-xs'
+                    ? 'bg-teal-600 text-on-brand shadow-xs'
                     : 'bg-teal-50 dark:bg-teal-950/60 text-stone-600 dark:text-stone-400 border border-teal-200/70 dark:border-teal-500/20'
                 }`}
               >
@@ -303,7 +303,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
               </div>
               <button
                 onClick={handleStartGeneralChat}
-                className="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs cursor-pointer"
               >
                 Start a Conversation
               </button>
@@ -362,7 +362,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                           sounds.playTap();
                           onOpenConversation(convo.id);
                         }}
-                        className="px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs cursor-pointer transition-colors shadow-xs"
+                        className="px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs cursor-pointer transition-colors shadow-xs"
                       >
                         Resume
                       </button>
@@ -373,7 +373,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                           setRenamingConvo({ id: convo.id, currentTitle: convo.title });
                           setRenameInput(convo.title);
                         }}
-                        className="p-1.5 rounded-xl hover:bg-teal-50 dark:hover:bg-teal-500/15 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-xl hover:bg-teal-50 dark:hover:bg-teal-500/15 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-on-brand cursor-pointer"
                         title="Rename conversation"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -384,7 +384,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
                           sounds.playTap();
                           onArchiveConversation(convo.id, !isArchived);
                         }}
-                        className="p-1.5 rounded-xl hover:bg-teal-50 dark:hover:bg-teal-500/15 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white cursor-pointer"
+                        className="p-1.5 rounded-xl hover:bg-teal-50 dark:hover:bg-teal-500/15 text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-on-brand cursor-pointer"
                         title={isArchived ? 'Restore conversation' : 'Archive conversation'}
                       >
                         {isArchived ? (
@@ -439,7 +439,7 @@ export const SultiChatAgentHub: React.FC<SultiChatAgentHubProps> = ({
               </button>
               <button
                 onClick={handleConfirmRename}
-                className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs cursor-pointer"
               >
                 Save Title
               </button>

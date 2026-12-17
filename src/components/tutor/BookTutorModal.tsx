@@ -112,7 +112,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
         {/* Header */}
         <div className="px-5 py-4 border-b border-stone-100 dark:border-white/15 flex items-center justify-between bg-stone-50/70 dark:bg-stone-800/40 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-teal-600 text-white font-black flex items-center justify-center font-display text-sm shrink-0 shadow-xs">
+            <div className="w-10 h-10 rounded-2xl bg-teal-600 text-on-brand font-black flex items-center justify-center font-display text-sm shrink-0 shadow-xs">
               {tutor.avatarInitials}
             </div>
             <div className="min-w-0">
@@ -405,7 +405,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black flex items-center gap-2 shadow-xs cursor-pointer transition-all disabled:opacity-50 text-xs"
+                  className="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-black flex items-center gap-2 shadow-xs cursor-pointer transition-all disabled:opacity-50 text-xs"
                 >
                   {isSubmitting ? (
                     <span>Gipadala...</span>

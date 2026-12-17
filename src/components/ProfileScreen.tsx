@@ -197,7 +197,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             }}
             className={`min-h-[38px] py-1.5 px-1 text-[11px] font-bold rounded-xl transition-all cursor-pointer text-center truncate active:scale-[0.97] ${
               activeTab === 'overview'
-                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-sm font-black'
+                ? 'bg-teal-600 dark:bg-teal-500 text-on-brand shadow-sm font-black'
                 : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
             }`}
           >
@@ -210,7 +210,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             }}
             className={`min-h-[38px] py-1.5 px-1 text-[11px] font-bold rounded-xl transition-all cursor-pointer text-center truncate active:scale-[0.97] ${
               activeTab === 'account'
-                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-sm font-black'
+                ? 'bg-teal-600 dark:bg-teal-500 text-on-brand shadow-sm font-black'
                 : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
             }`}
           >
@@ -223,7 +223,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             }}
             className={`min-h-[38px] py-1.5 px-1 text-[11px] font-bold rounded-xl transition-all cursor-pointer text-center truncate active:scale-[0.97] ${
               activeTab === 'progress'
-                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-sm font-black'
+                ? 'bg-teal-600 dark:bg-teal-500 text-on-brand shadow-sm font-black'
                 : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
             }`}
           >
@@ -236,7 +236,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             }}
             className={`min-h-[38px] py-1.5 px-1 text-[11px] font-bold rounded-xl transition-all cursor-pointer text-center truncate active:scale-[0.97] ${
               activeTab === 'preferences'
-                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-sm font-black'
+                ? 'bg-teal-600 dark:bg-teal-500 text-on-brand shadow-sm font-black'
                 : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
             }`}
           >
@@ -249,7 +249,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             }}
             className={`min-h-[38px] py-1.5 px-1 text-[11px] font-bold rounded-xl transition-all cursor-pointer text-center truncate active:scale-[0.97] ${
               activeTab === 'security'
-                ? 'bg-teal-600 dark:bg-teal-500 text-white shadow-sm font-black'
+                ? 'bg-teal-600 dark:bg-teal-500 text-on-brand shadow-sm font-black'
                 : 'text-teal-800/80 dark:text-teal-200/80 hover:text-teal-950 dark:hover:text-teal-100'
             }`}
           >

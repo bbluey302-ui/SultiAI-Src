@@ -616,7 +616,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                 onClick={() => handleSelectLanguage('cebuano')}
                 className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition-all cursor-pointer ${
                   selectedLanguage === 'cebuano'
-                    ? 'bg-purple-600 text-white shadow-xs'
+                    ? 'bg-purple-600 text-on-brand shadow-xs'
                     : 'text-stone-400 hover:text-white'
                 }`}
               >
@@ -626,7 +626,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                 onClick={() => handleSelectLanguage('filipino')}
                 className={`px-2.5 py-1 rounded-lg font-bold text-[11px] transition-all cursor-pointer ${
                   selectedLanguage === 'filipino'
-                    ? 'bg-purple-600 text-white shadow-xs'
+                    ? 'bg-purple-600 text-on-brand shadow-xs'
                     : 'text-stone-400 hover:text-white'
                 }`}
               >
@@ -694,7 +694,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                   }}
                   className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap border transition-all cursor-pointer ${
                     selectedCategory === 'all'
-                      ? 'bg-purple-600 text-white border-purple-500 shadow-sm'
+                      ? 'bg-purple-600 text-on-brand border-purple-500 shadow-sm'
                       : 'bg-white/5 text-stone-400 border-white/10 hover:border-white/20'
                   }`}
                 >
@@ -709,7 +709,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-xl font-bold whitespace-nowrap border flex items-center gap-1.5 transition-all cursor-pointer ${
                       selectedCategory === cat.id
-                        ? 'bg-purple-600 text-white border-purple-500 shadow-sm'
+                        ? 'bg-purple-600 text-on-brand border-purple-500 shadow-sm'
                         : 'bg-white/5 text-stone-400 border-white/10 hover:border-white/20'
                     }`}
                   >
@@ -1012,7 +1012,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                     </p>
                     <button
                       onClick={handleContinueDialogue}
-                      className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all"
+                      className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-on-brand rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all"
                     >
                       <span>Continue Dialogue</span>
                       <ArrowRight className="w-4 h-4" />
@@ -1039,7 +1039,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                             onClick={() => handleSelectChoice(choice)}
                             className={`p-3 rounded-xl border transition-all cursor-pointer ${
                               isSelected
-                                ? 'bg-purple-950/60 border-purple-500 text-white shadow-md'
+                                ? 'bg-purple-950/60 border-purple-500 text-on-brand shadow-md'
                                 : 'bg-black/30 border-white/10 text-stone-200 hover:bg-white/5 hover:border-white/20'
                             }`}
                           >
@@ -1081,7 +1081,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                           );
                           if (chosen) handleConfirmChoice(chosen);
                         }}
-                        className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all mt-2"
+                        className="w-full py-3 bg-purple-600 hover:bg-purple-500 text-on-brand rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all mt-2"
                       >
                         <span>Say this & Continue</span>
                         <ArrowRight className="w-4 h-4" />
@@ -1107,7 +1107,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                             className={`flex-1 py-2.5 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                               isSelected
                                 ? blankFeedback?.isCorrect
-                                  ? 'bg-teal-900 border-teal-500 text-white'
+                                  ? 'bg-teal-900 border-teal-500 text-on-brand'
                                   : 'bg-rose-950 border-rose-500 text-white'
                                 : 'bg-black/40 border-white/10 hover:border-white/20 text-stone-200'
                             }`}
@@ -1134,7 +1134,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                     {blankFeedback?.isCorrect && (
                       <button
                         onClick={handleAdvanceFillBlank}
-                        className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-white rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all"
+                        className="w-full py-3 bg-teal-600 hover:bg-teal-500 text-on-brand rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-1.5 cursor-pointer shadow-md transition-all"
                       >
                         <span>Advance Story</span>
                         <ArrowRight className="w-4 h-4" />
@@ -1173,7 +1173,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                         className={`w-14 h-14 rounded-full flex items-center justify-center text-xl cursor-pointer transition-all shadow-lg active:scale-95 ${
                           isRecording
                             ? 'bg-rose-600 hover:bg-rose-500 text-white animate-pulse'
-                            : 'bg-purple-600 hover:bg-purple-500 text-white'
+                            : 'bg-purple-600 hover:bg-purple-500 text-on-brand'
                         }`}
                         title={isRecording ? 'Stop Recording' : 'Start Recording'}
                       >
@@ -1209,7 +1209,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                       <button
                         onClick={handleSubmitSpokenResponse}
                         disabled={isEvaluatingSpeech}
-                        className="w-full py-3 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
+                        className="w-full py-3 bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-on-brand rounded-xl font-display font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer shadow-md transition-all"
                       >
                         {isEvaluatingSpeech ? (
                           <>
@@ -1331,7 +1331,7 @@ export const ScenarioAdventureModal: React.FC<ScenarioAdventureModalProps> = ({
                     sounds.playTap();
                     setCurrentScreen('library');
                   }}
-                  className="flex-1 py-3 bg-purple-600 hover:bg-purple-500 text-white rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-purple-600/30"
+                  className="flex-1 py-3 bg-purple-600 hover:bg-purple-500 text-on-brand rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-purple-600/30"
                 >
                   <span>Story Library</span>
                   <ArrowRight className="w-4 h-4" />

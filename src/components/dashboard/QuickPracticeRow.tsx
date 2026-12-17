@@ -23,7 +23,7 @@ const ICON_CLASS =
   'w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-500/40 flex items-center justify-center shrink-0';
 
 const ACTION_CLASS =
-  'flex shrink-0 items-center gap-1 rounded-full bg-teal-600 dark:bg-teal-500 px-3.5 py-1.5 text-[11px] font-black text-white shadow-sm transition-all group-hover:bg-teal-700 dark:group-hover:bg-teal-400 group-hover:shadow-md';
+  'flex shrink-0 items-center gap-1 rounded-full bg-teal-600 dark:bg-teal-500 px-3.5 py-1.5 text-[11px] font-black text-on-brand shadow-sm transition-all group-hover:bg-teal-700 dark:group-hover:bg-teal-400 group-hover:shadow-md';
 
 export const QuickPracticeRow: React.FC<QuickPracticeRowProps> = ({
   onStartTranslator,

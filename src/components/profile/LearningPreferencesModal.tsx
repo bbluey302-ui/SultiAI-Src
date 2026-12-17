@@ -93,7 +93,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -189,7 +189,9 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                     <div className="pt-0.5">
                       <div
                         className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                          isSelected ? 'border-teal-500 bg-teal-500 text-white' : 'border-teal-400'
+                          isSelected
+                            ? 'border-teal-500 bg-teal-500 text-on-brand'
+                            : 'border-teal-400'
                         }`}
                       >
                         {isSelected && <span className="text-[10px] font-bold">✓</span>}
@@ -280,7 +282,7 @@ export const LearningPreferencesModal: React.FC<LearningPreferencesModalProps> =
                   }}
                   className={`py-2 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
                     playbackSpeed === s.val
-                      ? 'bg-teal-600 text-white font-black shadow-xs'
+                      ? 'bg-teal-600 text-on-brand font-black shadow-xs'
                       : 'bg-teal-50 dark:bg-teal-950/60 text-stone-600 dark:text-stone-300'
                   }`}
                 >

@@ -7,6 +7,16 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import {
+  normalizeHex,
+  isDarkBackground,
+  pickReadableText,
+  autoFixTextColor,
+} from '../utils/colorContrast';
+
+/* Re-exported for existing consumers (ThemeStudio). */
+export { normalizeHex };
+export const isDarkColor = isDarkBackground;
 
 /* ==========================================================================
    SultiAI Appearance engine
@@ -179,52 +189,6 @@ function readPrefs(): AppearancePrefs {
   };
 }
 
-/* --------------------------- color utilities ---------------------------- */
-
-export function hexToRgb(hex: string): [number, number, number] | null {
-  const m = /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(hex.trim());
-  if (!m) return null;
-  let h = m[1];
-  if (h.length === 3)
-    h = h
-      .split('')
-      .map((c) => c + c)
-      .join('');
-  const n = parseInt(h, 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-export function normalizeHex(input: string): string | null {
-  const rgb = hexToRgb(input);
-  if (!rgb) return null;
-  return (
-    '#' +
-    rgb
-      .map((v) => v.toString(16).padStart(2, '0'))
-      .join('')
-      .toUpperCase()
-  );
-}
-
-/** Relative luminance proxy (0 = black, 1 = white). */
-export function luminance(hex: string): number {
-  const rgb = hexToRgb(hex);
-  if (!rgb) return 1;
-  const [r, g, b] = rgb.map((v) => {
-    const s = v / 255;
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-export function isDarkColor(hex: string): boolean {
-  return luminance(hex) < 0.42;
-}
-
-function onColorFor(hex: string): string {
-  return luminance(hex) > 0.6 ? '#101418' : '#FFFFFF';
-}
-
 /* ------------------------------ context --------------------------------- */
 
 interface ThemeContextType {
@@ -306,8 +270,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     if (accent === 'default') {
       root.style.removeProperty('--accent-user');
+      root.style.removeProperty('--accent-fg-user');
     } else {
       root.style.setProperty('--accent-user', accent);
+      // WCAG-based foreground for anything rendered on the accent color.
+      root.style.setProperty('--accent-fg-user', pickReadableText(accent));
     }
 
     if (effectiveTheme === 'custom' && activeCustomTheme) {
@@ -318,7 +285,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       root.style.setProperty('--ct-accent', t.accent);
       root.style.setProperty('--ct-text', t.text);
       root.style.setProperty('--ct-border', t.border);
-      root.style.setProperty('--ct-on-accent', onColorFor(t.accent));
+      root.style.setProperty('--ct-on-accent', pickReadableText(t.accent));
       root.style.setProperty('--ct-scheme', t.dark ? 'dark' : 'light');
     } else {
       [
@@ -410,8 +377,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const saveCustomTheme = useCallback((t: Omit<CustomTheme, 'id' | 'dark'>): CustomTheme => {
+    // Guarantee readability: auto-adjust text if it fails WCAG AA on
+    // either the background or the surface.
+    const fixed = autoFixTextColor(t);
     const theme: CustomTheme = {
       ...t,
+      text: fixed.text,
       id: `ct-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       dark: isDarkColor(t.background),
     };
@@ -423,7 +394,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const updateCustomTheme = useCallback((id: string, t: Omit<CustomTheme, 'id' | 'dark'>) => {
     setCustomThemes((prev) =>
       prev.map((existing) =>
-        existing.id === id ? { ...existing, ...t, dark: isDarkColor(t.background) } : existing
+        existing.id === id
+          ? { ...existing, ...t, text: autoFixTextColor(t).text, dark: isDarkColor(t.background) }
+          : existing
       )
     );
   }, []);
@@ -456,7 +429,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     root.style.setProperty('--ct-accent', draft.accent);
     root.style.setProperty('--ct-text', draft.text);
     root.style.setProperty('--ct-border', draft.border);
-    root.style.setProperty('--ct-on-accent', onColorFor(draft.accent));
+    root.style.setProperty('--ct-on-accent', pickReadableText(draft.accent));
     const dark = isDarkColor(draft.background);
     root.style.setProperty('--ct-scheme', dark ? 'dark' : 'light');
     // Reflect the previewed palette's darkness in dark: variants too.

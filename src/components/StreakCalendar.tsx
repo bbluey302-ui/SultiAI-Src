@@ -221,7 +221,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({
                   onClick={() => handleSelectDay(day)}
                   className={`flex flex-col items-center py-1.5 sm:py-2 px-0.5 sm:px-1 rounded-2xl transition-all relative cursor-pointer glass-touch min-w-0 ${
                     isSelected
-                      ? 'bg-stone-900 dark:bg-teal-500 text-white dark:text-stone-950 shadow-md scale-105 ring-2 ring-stone-900 dark:ring-teal-400 ring-offset-1 sm:ring-offset-2 dark:ring-offset-[#1B3242]'
+                      ? 'bg-stone-900 dark:bg-teal-500 text-on-brand dark:text-stone-950 shadow-md scale-105 ring-2 ring-stone-900 dark:ring-teal-400 ring-offset-1 sm:ring-offset-2 dark:ring-offset-[#1B3242]'
                       : goalMet
                         ? 'bg-amber-50/80 dark:bg-amber-950/40 hover:bg-amber-100/90 text-stone-800 dark:text-stone-200 border border-amber-300/80 dark:border-amber-500/40 shadow-2xs'
                         : isToday

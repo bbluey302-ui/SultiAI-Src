@@ -146,7 +146,7 @@ export const LearnDashboard: React.FC<LearnDashboardProps> = ({
                         sounds.playTap();
                         onSelectCourse(courseItem);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-[0.98]"
+                      className="px-3 py-1.5 rounded-xl bg-teal-700 hover:bg-teal-600 text-on-brand font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs cursor-pointer active:scale-[0.98]"
                     >
                       <span>Explore Roadmap</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

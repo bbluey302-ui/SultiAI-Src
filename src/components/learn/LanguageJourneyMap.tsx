@@ -300,7 +300,7 @@ export const LanguageJourneyMap: React.FC<LanguageJourneyMapProps> = ({
                         disabled={isLocked && !unlocked}
                         className={`w-14 h-14 rounded-full flex flex-col items-center justify-center font-display font-black text-sm transition-all duration-200 cursor-pointer shadow-md relative ${
                           completed
-                            ? 'bg-teal-600 hover:bg-teal-500 text-white border-4 border-teal-200 dark:border-teal-800 active:scale-95 shadow-teal-500/20'
+                            ? 'bg-teal-600 hover:bg-teal-500 text-on-brand border-4 border-teal-200 dark:border-teal-800 active:scale-95 shadow-teal-500/20'
                             : isCurrent
                               ? 'bg-amber-500 hover:bg-amber-400 text-white border-4 border-amber-200 dark:border-amber-700 animate-pulse scale-105 shadow-amber-500/30'
                               : 'bg-stone-200 dark:bg-stone-800 text-stone-400 border-4 border-stone-300 dark:border-stone-700 opacity-60'

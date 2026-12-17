@@ -954,13 +954,13 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     }`}
                   />
                   {coachSpeaking && (
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-teal-500 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-teal-500 text-on-brand font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <Volume2 className="w-3 h-3 animate-bounce" />
                       <span>Speaking</span>
                     </span>
                   )}
                   {isThinking && (
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-cyan-500 text-white font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-cyan-500 text-on-brand font-mono text-[9px] font-bold uppercase tracking-wider shadow-sm flex items-center gap-1">
                       <Loader2 className="w-3 h-3 animate-spin" />
                       <span>Thinking</span>
                     </span>
@@ -1133,7 +1133,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     <button
                       type="submit"
                       disabled={!textInput.trim() || isThinking || !sessionActive}
-                      className="shrink-0 w-11 h-11 rounded-2xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-white flex items-center justify-center cursor-pointer"
+                      className="shrink-0 w-11 h-11 rounded-2xl bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 text-on-brand flex items-center justify-center cursor-pointer"
                       aria-label="Send typed reply"
                     >
                       <Send className="w-4 h-4" />
@@ -1155,7 +1155,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => void confirmPendingTurn()}
-                        className="min-h-[38px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
+                        className="min-h-[38px] rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-on-brand font-bold text-[11px] flex items-center justify-center gap-1.5 cursor-pointer active:scale-98 transition-all"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Send to coach</span>
@@ -1184,7 +1184,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
                       sounds.playTap();
                       void finishTurn(generationRef.current, turnIdRef.current);
                     }}
-                    className="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-black text-[11px] flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition-all"
+                    className="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-on-brand font-display font-black text-[11px] flex items-center justify-center gap-2 cursor-pointer active:scale-98 transition-all"
                   >
                     <ArrowRight className="w-4 h-4" />
                     <span>Done speaking — send my answer</span>
@@ -1283,7 +1283,7 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
               <div className="pt-2 flex items-center gap-2">
                 <button
                   onClick={onClose}
-                  className="flex-1 py-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-display font-black text-xs cursor-pointer shadow-md active:scale-95 transition-all text-center"
+                  className="flex-1 py-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-display font-black text-xs cursor-pointer shadow-md active:scale-95 transition-all text-center"
                 >
                   Back to Voice Coaches
                 </button>

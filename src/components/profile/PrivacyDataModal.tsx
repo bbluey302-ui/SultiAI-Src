@@ -139,7 +139,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -192,7 +192,7 @@ export const PrivacyDataModal: React.FC<PrivacyDataModalProps> = ({ profile, onC
             </p>
             <button
               onClick={handleExportData}
-              className="w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              className="w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-500 text-on-brand rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-xs"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Learning Records (.json)</span>

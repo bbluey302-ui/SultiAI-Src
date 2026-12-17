@@ -93,7 +93,7 @@ export const NotificationModal: React.FC<NotificationModalProps> = ({
         {/* Modal Header: Responsive and Clean */}
         <div className="px-3.5 sm:px-4 py-3 border-b border-stone-200 dark:border-white/15 flex items-center justify-between bg-stone-50/90 dark:bg-[#1E3A4C]/90 shrink-0 gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold shadow-xs shrink-0 relative">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-teal-600 text-on-brand flex items-center justify-center font-bold shadow-xs shrink-0 relative">
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-0.5 bg-rose-500 rounded-full border-2 border-white dark:border-[#1B3242] flex items-center justify-center text-[8px] font-black text-white">

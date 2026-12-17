@@ -1347,7 +1347,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   }}
                   className={`min-h-[40px] py-1.5 px-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-[0.97] ${
                     active
-                      ? 'bg-teal-600 text-white shadow-xs'
+                      ? 'bg-teal-600 text-on-brand shadow-xs'
                       : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/5'
                   }`}
                 >
@@ -1454,7 +1454,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     className={`flex-1 py-2.5 px-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all shadow-xs ${
                       voiceMicActive
                         ? 'bg-rose-600 text-white animate-pulse'
-                        : 'bg-teal-600 hover:bg-teal-500 text-white'
+                        : 'bg-teal-600 hover:bg-teal-500 text-on-brand'
                     }`}
                   >
                     <Mic className="w-4 h-4" />
@@ -1488,7 +1488,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     sounds.playTap();
                     setShowScenarioAdventureFull(true);
                   }}
-                  className="px-2.5 py-1 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold font-mono text-[11px] shadow-xs cursor-pointer flex items-center gap-1 transition-all"
+                  className="px-2.5 py-1 rounded-xl bg-purple-600 hover:bg-purple-500 text-on-brand font-bold font-mono text-[11px] shadow-xs cursor-pointer flex items-center gap-1 transition-all"
                 >
                   <span>Open Full Story Studio</span>
                   <ArrowRight className="w-3 h-3" />
@@ -1668,12 +1668,12 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     Box 1 (Daily)
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 2 ? 'bg-teal-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}
+                    className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 2 ? 'bg-teal-500 text-on-brand font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}
                   >
                     Box 2 (3-Days)
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 3 ? 'bg-emerald-500 text-white font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}
+                    className={`px-2 py-0.5 rounded-md ${currentFlashcard.box === 3 ? 'bg-emerald-500 text-on-brand font-bold' : 'bg-stone-200 dark:bg-stone-800 text-stone-500'}`}
                   >
                     Box 3 (Permanent)
                   </span>
@@ -1688,7 +1688,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                 }}
                 className={`min-h-[190px] p-6 rounded-3xl border text-center flex flex-col justify-between transition-all cursor-pointer select-none shadow-sm ${
                   isFlipped
-                    ? 'bg-teal-600 text-white border-teal-500'
+                    ? 'bg-teal-600 text-on-brand border-teal-500'
                     : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 dark:border-white/15 text-stone-900 dark:text-white'
                 }`}
               >
@@ -1735,7 +1735,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     setFlashcardStreak((prev) => prev + 1);
                     awardXp(15);
                   }}
-                  className="py-3 px-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
+                  className="py-3 px-3 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-xs"
                 >
                   <Check className="w-3.5 h-3.5" />
                   <span>Mastered (+15 XP)</span>
@@ -1767,7 +1767,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     }}
                     className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all cursor-pointer truncate ${
                       selectedDrillIndex === idx
-                        ? 'bg-blue-600 text-white shadow-2xs'
+                        ? 'bg-blue-600 text-on-brand shadow-2xs'
                         : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
                     }`}
                   >
@@ -1862,7 +1862,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     className={`flex-1 py-2.5 px-3 rounded-2xl font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all shadow-xs ${
                       pronounceMicActive
                         ? 'bg-rose-600 text-white animate-pulse'
-                        : 'bg-blue-600 hover:bg-blue-500 text-white'
+                        : 'bg-blue-600 hover:bg-blue-500 text-on-brand'
                     }`}
                   >
                     <Mic className="w-4 h-4" />
@@ -1912,7 +1912,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                         setAssembledTokens((prev) => prev.filter((_, i) => i !== idx));
                         setPuzzleTokens((prev) => [...prev, w]);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-2xs hover:bg-rose-500 transition-colors"
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600 text-on-brand text-xs font-bold shadow-2xs hover:bg-rose-500 transition-colors"
                     >
                       {w} ✕
                     </button>
@@ -1952,7 +1952,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   }
                 }}
                 disabled={assembledTokens.length === 0}
-                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-xs disabled:opacity-50 cursor-pointer active:scale-98 transition-all"
+                className="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-on-brand font-bold text-xs shadow-xs disabled:opacity-50 cursor-pointer active:scale-98 transition-all"
               >
                 Validate Sentence Assembly
               </button>
@@ -1989,7 +1989,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap cursor-pointer transition-all ${
                       selectedVaultTheme === idx
-                        ? 'bg-teal-600 text-white shadow-2xs'
+                        ? 'bg-teal-600 text-on-brand shadow-2xs'
                         : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300'
                     }`}
                   >
@@ -2053,7 +2053,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                           className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer transition-all ${
                             isMastered
                               ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                              : 'bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-teal-600 hover:text-white'
+                              : 'bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-teal-600 hover:text-on-brand'
                           }`}
                         >
                           {isMastered ? '✓ Banked in Vault' : '+ Add to My Vault'}
@@ -2084,7 +2084,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     onClick={() =>
                       handlePlayAudio(LISTENING_CHALLENGES[selectedCategory][0].audioPhrase)
                     }
-                    className="px-4 py-2 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
+                    className="px-4 py-2 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs inline-flex items-center gap-2 shadow-xs cursor-pointer active:scale-95"
                   >
                     <Volume2 className="w-4 h-4" />
                     <span>Play Audio ({audioSpeedSlow ? '0.8x Slow' : '1.0x Normal'})</span>
@@ -2127,7 +2127,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     className={`w-full p-3 rounded-2xl border text-xs font-medium text-left transition-all cursor-pointer ${
                       listeningSelectedOption === idx
                         ? idx === LISTENING_CHALLENGES[selectedCategory][0].correctAnswer
-                          ? 'bg-emerald-500 text-white border-emerald-600'
+                          ? 'bg-emerald-500 text-on-brand border-emerald-600'
                           : 'bg-rose-500 text-white border-rose-600'
                         : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 dark:border-white/15 text-stone-800 dark:text-stone-200 hover:border-teal-400'
                     }`}
@@ -2297,7 +2297,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                   }}
                   className={`w-full p-3 rounded-2xl border text-xs font-medium text-left cursor-pointer transition-all ${
                     readingAnswered
-                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      ? 'bg-emerald-600 text-on-brand border-emerald-600'
                       : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 hover:border-teal-400'
                   }`}
                 >
@@ -2422,7 +2422,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                     className={`w-full p-3 rounded-2xl border text-xs font-medium text-left transition-all cursor-pointer ${
                       cultureQuizSelection === idx
                         ? idx === CULTURE_LORE[selectedCategory][0].correctIndex
-                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          ? 'bg-emerald-600 text-on-brand border-emerald-600'
                           : 'bg-rose-500 text-white border-rose-600'
                         : 'bg-stone-50 dark:bg-[#1E3A4C] border-stone-200 dark:border-white/15 hover:border-emerald-500'
                     }`}
@@ -2510,7 +2510,7 @@ export const QuickPracticeModal: React.FC<QuickPracticeModalProps> = ({
                       className={`px-3 py-1.5 rounded-xl font-bold text-xs cursor-pointer transition-all ${
                         clearedMistakes.includes(item.id)
                           ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                          : 'bg-teal-600 text-white hover:bg-teal-500'
+                          : 'bg-teal-600 text-on-brand hover:bg-teal-500'
                       }`}
                     >
                       {clearedMistakes.includes(item.id) ? '✓ Cleared' : 'Re-practice'}

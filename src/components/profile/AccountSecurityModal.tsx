@@ -72,7 +72,7 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
               sounds.playTap();
               onClose();
             }}
-            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-950/60 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -170,7 +170,7 @@ export const AccountSecurityModal: React.FC<AccountSecurityModalProps> = ({
               sounds.playTap();
               onClose();
             }}
-            className="px-5 py-2 rounded-xl text-xs font-black bg-teal-600 hover:bg-teal-500 text-white shadow-md border-2 border-teal-800/60 active:scale-[0.98] transition-all cursor-pointer"
+            className="px-5 py-2 rounded-xl text-xs font-black bg-teal-600 hover:bg-teal-500 text-on-brand shadow-md border-2 border-teal-800/60 active:scale-[0.98] transition-all cursor-pointer"
           >
             Close
           </button>

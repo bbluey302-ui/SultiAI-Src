@@ -134,7 +134,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="min-h-dvh min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
+    <div className="min-h-dvh min-h-screen bg-app text-ink flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand relative overflow-x-hidden overflow-y-auto font-sans transition-colors duration-200 pb-[env(safe-area-inset-bottom)]">
       {/* Interactive broken-glass touch effect (visual only) */}
       <GlassCrackOverlay />
 
@@ -319,7 +319,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onSuccess }) => {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-3 px-4 rounded-2xl bg-teal-700 hover:bg-teal-600 text-white font-black text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-md shadow-teal-900/40 active:scale-[0.98] cursor-pointer disabled:opacity-60"
+              className="w-full py-3 px-4 rounded-2xl bg-teal-700 hover:bg-teal-600 text-on-brand font-black text-sm flex items-center justify-center gap-2 transition-all duration-150 shadow-md shadow-teal-900/40 active:scale-[0.98] cursor-pointer disabled:opacity-60"
             >
               {isLoading ? (
                 <>

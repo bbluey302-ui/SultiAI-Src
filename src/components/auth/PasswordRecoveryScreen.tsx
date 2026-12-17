@@ -100,7 +100,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
   };
 
   return (
-    <div className="min-h-dvh min-h-screen bg-[#0A121D] text-white flex flex-col justify-between selection:bg-teal-500 selection:text-white relative overflow-hidden font-sans">
+    <div className="min-h-dvh min-h-screen bg-[#0A121D] text-on-brand flex flex-col justify-between selection:bg-teal-500 selection:text-on-brand relative overflow-hidden font-sans">
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-teal-600/5 rounded-full blur-3xl pointer-events-none" />
 
@@ -160,7 +160,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
                 sounds.playTap();
                 onDone();
               }}
-              className="w-full py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-teal-900/40 active:scale-[0.99] cursor-pointer"
+              className="w-full py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-teal-900/40 active:scale-[0.99] cursor-pointer"
             >
               <span>Continue to Sign In</span>
               <ArrowRight className="w-4 h-4" />
@@ -301,7 +301,7 @@ export const PasswordRecoveryScreen: React.FC<PasswordRecoveryScreenProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-teal-900/40 active:scale-[0.99] cursor-pointer disabled:opacity-60"
+                className="w-full py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-teal-900/40 active:scale-[0.99] cursor-pointer disabled:opacity-60"
               >
                 {submitting ? (
                   <>

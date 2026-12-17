@@ -68,7 +68,7 @@ export const ChangePassword: React.FC<{ onDone?: () => void }> = ({ onDone }) =>
       <button
         type="submit"
         disabled={status === 'loading'}
-        className="w-full py-2.5 bg-teal-600 text-white rounded-xl font-bold text-sm shadow-xs disabled:opacity-50"
+        className="w-full py-2.5 bg-teal-600 text-on-brand rounded-xl font-bold text-sm shadow-xs disabled:opacity-50"
       >
         {status === 'loading' ? 'Saving...' : 'Change Password'}
       </button>

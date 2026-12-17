@@ -174,7 +174,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
         <div className="grid grid-cols-2 gap-1 rounded-2xl border border-teal-200/70 dark:border-teal-500/25 bg-teal-100/80 dark:bg-teal-950/60 p-1">
           <button
             type="button"
-            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl text-[11px] font-black bg-teal-600 dark:bg-teal-500 text-white shadow-sm"
+            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl text-[11px] font-black bg-teal-600 dark:bg-teal-500 text-on-brand shadow-sm"
           >
             <Mic className="h-3.5 w-3.5" />
             AI Conversation Practice
@@ -349,7 +349,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
                   <button
                     onClick={() => handleOpenConfig(coach)}
                     aria-label={`Start a voice session with ${coach.name}`}
-                    className="w-full min-h-[44px] px-3 rounded-2xl bg-teal-700 hover:bg-teal-600 text-white font-display font-black text-xs flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition-all shadow-sm"
+                    className="w-full min-h-[44px] px-3 rounded-2xl bg-teal-700 hover:bg-teal-600 text-on-brand font-display font-black text-xs flex items-center justify-between gap-2 cursor-pointer active:scale-[0.98] transition-all shadow-sm"
                   >
                     <span className="flex items-center gap-1.5 min-w-0">
                       <Mic className="w-4 h-4 shrink-0" />
@@ -468,7 +468,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
               <button
                 onClick={() => setConfiguringCoach(null)}
                 aria-label="Close coach settings"
-                className="shrink-0 w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-500 hover:text-stone-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+                className="shrink-0 w-8 h-8 rounded-full bg-teal-50 dark:bg-teal-500/15 text-stone-500 hover:text-stone-900 dark:hover:text-on-brand flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -490,7 +490,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
                       onClick={() => setTargetLang(lang)}
                       className={`min-h-[40px] p-2 rounded-2xl text-xs font-bold text-center border transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-cyan-600 text-white border-cyan-400 shadow-xs'
+                          ? 'bg-cyan-600 text-on-brand border-cyan-400 shadow-xs'
                           : isSupported
                             ? 'bg-teal-50/70 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/20 text-stone-800 dark:text-stone-300 hover:border-cyan-400'
                             : 'opacity-40 cursor-not-allowed bg-teal-50 dark:bg-teal-500/10 border-transparent text-stone-400'
@@ -541,7 +541,7 @@ export const SultiVoiceAgentHub: React.FC<SultiVoiceAgentHubProps> = ({
                     onClick={() => setDifficulty(level)}
                     className={`min-h-[40px] p-2 rounded-2xl text-[11px] font-bold text-center border transition-all cursor-pointer ${
                       difficulty === level
-                        ? 'bg-teal-600 text-white border-teal-400 shadow-xs'
+                        ? 'bg-teal-600 text-on-brand border-teal-400 shadow-xs'
                         : 'bg-teal-50/70 dark:bg-teal-500/10 border-teal-200/70 dark:border-teal-500/20 text-stone-800 dark:text-stone-300'
                     }`}
                   >

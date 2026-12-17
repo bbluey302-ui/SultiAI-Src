@@ -94,7 +94,7 @@ export const DailyMissionCard: React.FC<DailyMissionCardProps> = ({
       {/* Primary Hero CTA */}
       <button
         onClick={handleClick}
-        className="w-full min-h-[48px] bg-teal-600 hover:bg-teal-500 dark:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-stone-950 rounded-2xl text-xs font-black py-3 px-4 flex items-center justify-center gap-2 transition-all btn-3d-teal shadow-sm cursor-pointer relative z-10"
+        className="w-full min-h-[48px] bg-teal-600 hover:bg-teal-500 dark:bg-teal-500 dark:hover:bg-teal-400 text-on-brand dark:text-stone-950 rounded-2xl text-xs font-black py-3 px-4 flex items-center justify-center gap-2 transition-all btn-3d-teal shadow-sm cursor-pointer relative z-10"
       >
         <span>{isGoalMet ? 'Keep Practicing (Bonus XP)' : "Continue Today's Mission"}</span>
         <ArrowRight className="w-4 h-4" />

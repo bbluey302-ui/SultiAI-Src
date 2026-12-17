@@ -71,7 +71,7 @@ export const TutorInterestSection: React.FC = () => {
               sounds.playTap();
               setShowInterest(true);
             }}
-            className="w-full min-h-[34px] rounded-lg bg-teal-700 hover:bg-teal-600 text-white font-display font-bold text-[11px] px-3 py-1.5 cursor-pointer transition-all active:scale-[0.97] shadow-2xs"
+            className="w-full min-h-[34px] rounded-lg bg-teal-700 hover:bg-teal-600 text-on-brand font-display font-bold text-[11px] px-3 py-1.5 cursor-pointer transition-all active:scale-[0.97] shadow-2xs"
           >
             Book Filipino Tutor
           </button>
@@ -127,7 +127,7 @@ export const TutorInterestSection: React.FC = () => {
             {interestStatus === 'sent' ? (
               <div className="space-y-3">
                 <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-700/40 flex items-start gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                  <span className="w-7 h-7 rounded-full bg-emerald-500 text-on-brand flex items-center justify-center shrink-0">
                     <Check className="w-4 h-4" />
                   </span>
                   <div>
@@ -146,7 +146,7 @@ export const TutorInterestSection: React.FC = () => {
                     sounds.playTap();
                     closeInterest();
                   }}
-                  className="w-full min-h-[44px] rounded-xl bg-teal-700 hover:bg-teal-600 text-white font-display font-bold text-sm cursor-pointer transition-colors active:scale-[0.98]"
+                  className="w-full min-h-[44px] rounded-xl bg-teal-700 hover:bg-teal-600 text-on-brand font-display font-bold text-sm cursor-pointer transition-colors active:scale-[0.98]"
                 >
                   Done
                 </button>
@@ -184,7 +184,7 @@ export const TutorInterestSection: React.FC = () => {
                   type="button"
                   onClick={handleSubmitInterest}
                   disabled={interestStatus === 'sending'}
-                  className="w-full min-h-[44px] rounded-xl bg-teal-700 hover:bg-teal-600 disabled:opacity-60 text-white font-display font-bold text-sm cursor-pointer transition-colors active:scale-[0.98] flex items-center justify-center gap-1.5"
+                  className="w-full min-h-[44px] rounded-xl bg-teal-700 hover:bg-teal-600 disabled:opacity-60 text-on-brand font-display font-bold text-sm cursor-pointer transition-colors active:scale-[0.98] flex items-center justify-center gap-1.5"
                 >
                   {interestStatus === 'sending' ? (
                     <span>Sending…</span>

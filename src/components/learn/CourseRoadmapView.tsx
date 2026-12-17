@@ -262,9 +262,9 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                       <div
                         className={`w-10 h-10 rounded-2xl flex items-center justify-center font-display font-black text-sm shrink-0 shadow-xs ${
                           isCurrent
-                            ? 'bg-teal-600 text-white animate-pulse'
+                            ? 'bg-teal-600 text-on-brand animate-pulse'
                             : isCompleted
-                              ? 'bg-emerald-600 text-white'
+                              ? 'bg-emerald-600 text-on-brand'
                               : 'bg-stone-200 dark:bg-stone-800 text-stone-500'
                         }`}
                       >
@@ -360,7 +360,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                                 sounds.playTap();
                                 onStartLesson(les);
                               }}
-                              className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-black text-xs btn-3d-teal cursor-pointer shrink-0 flex items-center gap-1"
+                              className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-black text-xs btn-3d-teal cursor-pointer shrink-0 flex items-center gap-1"
                             >
                               <span>Start</span>
                               <Play className="w-3 h-3 fill-current" />
@@ -388,7 +388,7 @@ export const CourseRoadmapView: React.FC<CourseRoadmapViewProps> = ({
                                 `Gusto kong magpraktis og panagsulti bahin sa ${step.titleBisaya}.`
                               );
                             }}
-                            className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-bold text-xs cursor-pointer shadow-xs shrink-0"
+                            className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-on-brand font-bold text-xs cursor-pointer shadow-xs shrink-0"
                           >
                             Speak
                           </button>

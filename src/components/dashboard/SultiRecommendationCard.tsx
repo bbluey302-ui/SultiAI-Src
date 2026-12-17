@@ -95,7 +95,7 @@ export const SultiRecommendationCard: React.FC<SultiRecommendationCardProps> = (
       {/* Action CTA */}
       <button
         onClick={handleAction}
-        className="w-full min-h-[46px] bg-purple-700 hover:bg-purple-600 dark:bg-purple-600 dark:hover:bg-purple-500 text-white rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-between transition-all btn-3d-dark cursor-pointer shadow-xs relative z-10"
+        className="w-full min-h-[46px] bg-purple-700 hover:bg-purple-600 dark:bg-purple-600 dark:hover:bg-purple-500 text-on-brand rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-between transition-all btn-3d-dark cursor-pointer shadow-xs relative z-10"
       >
         <div className="flex items-center gap-1.5">
           <MessageSquare className="w-3.5 h-3.5" />

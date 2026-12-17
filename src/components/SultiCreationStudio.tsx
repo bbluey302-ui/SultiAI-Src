@@ -574,7 +574,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
                 onClick={() => setAspectRatio(ratio)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-all cursor-pointer ${
                   aspectRatio === ratio
-                    ? 'bg-teal-600 text-white'
+                    ? 'bg-teal-600 text-on-brand'
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                 }`}
               >
@@ -587,7 +587,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
           <button
             onClick={handleGenerateImage}
             disabled={isGeneratingImage || !imagePrompt.trim()}
-            className="w-full min-h-[44px] bg-teal-600 hover:bg-teal-500 disabled:opacity-40 text-white rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-center gap-2 transition-all btn-3d-teal cursor-pointer shadow-xs"
+            className="w-full min-h-[44px] bg-teal-600 hover:bg-teal-500 disabled:opacity-40 text-on-brand rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-center gap-2 transition-all btn-3d-teal cursor-pointer shadow-xs"
           >
             {isGeneratingImage ? (
               <>
@@ -798,7 +798,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
           <button
             onClick={handleGenerateMusic}
             disabled={isGeneratingMusic || !musicPrompt.trim()}
-            className="w-full min-h-[44px] bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-center gap-2 transition-all btn-3d-dark cursor-pointer shadow-xs"
+            className="w-full min-h-[44px] bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-on-brand rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-center gap-2 transition-all btn-3d-dark cursor-pointer shadow-xs"
           >
             {isGeneratingMusic ? (
               <>
@@ -821,7 +821,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={togglePlayMusic}
-                  className="w-10 h-10 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-sm cursor-pointer hover:bg-indigo-500 transition-colors"
+                  className="w-10 h-10 rounded-full bg-indigo-600 text-on-brand flex items-center justify-center shadow-sm cursor-pointer hover:bg-indigo-500 transition-colors"
                   title={isPlayingMusic ? 'Pause' : 'Play'}
                 >
                   {isPlayingMusic ? (
@@ -879,7 +879,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
                   type="button"
                   onClick={handleStartAudioRecording}
                   disabled={isTranscribing}
-                  className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer disabled:opacity-40"
+                  className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-500 text-on-brand flex items-center justify-center shadow-lg transition-transform active:scale-95 cursor-pointer disabled:opacity-40"
                   title="Click to start microphone recording"
                 >
                   <Mic className="w-7 h-7" />
@@ -1056,7 +1056,7 @@ export const SultiCreationStudio: React.FC<SultiCreationStudioProps> = ({
           <button
             onClick={handleSearchMaps}
             disabled={isSearchingMaps || !mapsQuery.trim()}
-            className="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-center gap-2 transition-all btn-3d-emerald cursor-pointer shadow-xs"
+            className="w-full min-h-[44px] bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-on-brand rounded-2xl text-xs font-black py-2.5 px-4 flex items-center justify-center gap-2 transition-all btn-3d-emerald cursor-pointer shadow-xs"
           >
             {isSearchingMaps ? (
               <>

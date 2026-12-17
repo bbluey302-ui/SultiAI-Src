@@ -165,7 +165,7 @@ export const AuthNoticeModal: React.FC<AuthNoticeModalProps> = ({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => sounds.playTap()}
-                className="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                className="w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Open my inbox</span>
                 <ExternalLink className="w-3.5 h-3.5" />

@@ -38,7 +38,7 @@ export const LiveTranslationCard: React.FC<LiveTranslationCardProps> = ({ onStar
           Voice-to-voice · 46 languages
         </span>
       </span>
-      <span className="flex shrink-0 items-center gap-1 rounded-full bg-teal-600 dark:bg-teal-500 px-3.5 py-1.5 text-[11px] font-black text-white shadow-sm transition-all group-hover:bg-teal-700 dark:group-hover:bg-teal-400 group-hover:shadow-md">
+      <span className="flex shrink-0 items-center gap-1 rounded-full bg-teal-600 dark:bg-teal-500 px-3.5 py-1.5 text-[11px] font-black text-on-brand shadow-sm transition-all group-hover:bg-teal-700 dark:group-hover:bg-teal-400 group-hover:shadow-md">
         Start
         <ArrowRight className="w-3 h-3" />
       </span>

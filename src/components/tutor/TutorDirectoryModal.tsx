@@ -149,7 +149,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
               }}
               className={`px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                 filterLang === 'cebuano'
-                  ? 'bg-blue-600 text-white shadow-xs'
+                  ? 'bg-blue-600 text-on-brand shadow-xs'
                   : 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/80 dark:border-blue-700/40 hover:bg-blue-100'
               }`}
             >
@@ -177,7 +177,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
               }}
               className={`px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                 filterLang === 'both'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-600 text-on-brand shadow-xs'
                   : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-700/40 hover:bg-emerald-100'
               }`}
             >
@@ -232,7 +232,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
           {/* Banner: Transparent Dual-Option Guide */}
           <div className="p-3.5 bg-gradient-to-r from-blue-50 via-teal-50/40 to-white dark:from-[#132735] dark:via-[#1B3242] dark:to-[#0f1d27] rounded-2xl border border-blue-200/80 dark:border-blue-500/20 flex items-start justify-between gap-3 shadow-2xs">
             <div className="flex items-start gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-xl bg-teal-600 text-on-brand flex items-center justify-center shrink-0 shadow-2xs">
                 <BookOpen className="w-4 h-4 text-white" />
               </div>
               <div>
@@ -386,7 +386,7 @@ export const TutorDirectoryModal: React.FC<TutorDirectoryModalProps> = ({
                         sounds.playTap();
                         setSelectedTutorForBooking(tutor);
                       }}
-                      className="flex-1 min-h-[40px] px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer active:scale-[0.98]"
+                      className="flex-1 min-h-[40px] px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-on-brand font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer active:scale-[0.98]"
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
                       <span>Book on SultiAI</span>
