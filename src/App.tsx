@@ -34,7 +34,7 @@ import {
   completeLearnerLesson,
   fetchLearnerProgress,
 } from './services/learnerProgressService';
-import { AUTH_CALLBACK_PATH } from './services/authRedirect';
+import { ASSETS } from './assets/images';
 import {
   clearTabState,
   getTabFromUrl,
@@ -786,16 +786,16 @@ export default function App() {
             </Suspense>
           )
         ) : !authReady ? (
-          /* Restoring the real Supabase session (JWT) before deciding */
-          <div className="min-h-screen bg-[#0A121D] text-white flex flex-col items-center justify-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-violet-500 flex items-center justify-center animate-pulse">
-              <span className="text-lg">🦉</span>
+          /* Brand splash while the real Supabase session (JWT) is restored */
+          <div className="flex min-h-dvh min-h-screen flex-col items-center justify-center gap-5 bg-app">
+            <img
+              src={ASSETS.logo}
+              alt="SultiAI"
+              className="h-14 w-auto animate-pulse object-contain sm:h-16"
+            />
+            <div className="h-0.5 w-24 overflow-hidden rounded-full bg-brand/20">
+              <div className="h-full w-1/3 animate-[pulse_1.2s_ease-in-out_infinite] rounded-full bg-brand" />
             </div>
-            <p className="text-xs font-mono font-bold tracking-wider text-stone-400 uppercase">
-              {window.location.pathname === AUTH_CALLBACK_PATH
-                ? 'Completing sign-in…'
-                : 'Restoring secure session…'}
-            </p>
           </div>
         ) : !authSession ? (
           <LoginScreen />
