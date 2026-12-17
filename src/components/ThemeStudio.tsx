@@ -846,7 +846,7 @@ export const ThemeStudio: React.FC = () => {
               Reset Appearance
             </h3>
             <p className="text-[10.5px] text-rose-700/80 dark:text-rose-300/70">
-              Restore Warm Paper, system mode, default accent, and clear saved custom themes.
+              Restore Light mode + Warm Paper, default accent, and clear saved custom themes.
             </p>
           </div>
           {confirmReset ? (
@@ -855,6 +855,9 @@ export const ThemeStudio: React.FC = () => {
               onClick={() => {
                 sounds.playTap();
                 resetAppearance();
+                setBuilderOpen(false);
+                setEditingId(null);
+                setDraft(DEFAULT_DRAFT);
                 setConfirmReset(false);
               }}
               className="shrink-0 rounded-xl border-2 border-rose-600 bg-rose-600 px-3 py-2 text-[11px] font-black text-white shadow-sm transition-all hover:bg-rose-700 active:scale-[0.97]"

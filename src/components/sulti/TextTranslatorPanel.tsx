@@ -386,7 +386,7 @@ export const TextTranslatorPanel: React.FC = () => {
                 type="button"
                 onClick={handlePaste}
                 aria-label="Paste text"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-canvas text-muted hover:text-ink border border-line transition-colors cursor-pointer"
+                className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[11px] font-bold text-muted transition-colors hover:border-brand/40 hover:text-ink cursor-pointer"
               >
                 <ClipboardPaste className="w-3.5 h-3.5" />
                 Paste
@@ -396,10 +396,10 @@ export const TextTranslatorPanel: React.FC = () => {
                   type="button"
                   onClick={handleToggleMic}
                   aria-label={listening ? 'Stop microphone' : 'Voice input'}
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                  className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 text-[11px] font-bold transition-colors cursor-pointer ${
                     listening
-                      ? 'bg-rose-500/15 text-rose-500 border-rose-500/30'
-                      : 'bg-canvas text-muted hover:text-ink border-line'
+                      ? 'border-rose-500/40 bg-rose-500/10 text-rose-500'
+                      : 'border-line bg-surface text-muted hover:border-brand/40 hover:text-ink'
                   }`}
                 >
                   {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
@@ -411,7 +411,7 @@ export const TextTranslatorPanel: React.FC = () => {
                   type="button"
                   onClick={handleClear}
                   aria-label="Clear source text"
-                  className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-canvas text-muted hover:text-ink border border-line transition-colors cursor-pointer"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-muted transition-colors hover:border-brand/40 hover:text-ink cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -448,7 +448,11 @@ export const TextTranslatorPanel: React.FC = () => {
               type="button"
               disabled={!sourceText.trim() || loading}
               onClick={() => void runTranslation(sourceText, sourceLanguage, targetLanguage, true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-brand text-on-brand text-xs font-bold shadow-sm hover:opacity-95 disabled:opacity-45 transition-opacity cursor-pointer"
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-4 text-xs font-bold transition-all cursor-pointer ${
+                !sourceText.trim() || loading
+                  ? 'border-line bg-surface text-muted'
+                  : 'border-transparent bg-brand text-on-brand shadow-sm hover:opacity-95 active:scale-[0.98]'
+              }`}
             >
               {loading ? (
                 <>
@@ -539,7 +543,15 @@ export const TextTranslatorPanel: React.FC = () => {
               {result.translation}
             </p>
           ) : (
-            <p className="py-6 text-sm text-muted/70 italic">Your translation will appear here.</p>
+            <div className="flex min-h-[120px] flex-col items-center justify-center gap-2 text-center">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-canvas text-muted">
+                <Languages className="h-4 w-4" />
+              </span>
+              <p className="text-xs font-semibold text-muted">Translation will appear here</p>
+              <p className="text-[10.5px] text-muted/70">
+                Type or speak in the source box to begin.
+              </p>
+            </div>
           )}
         </section>
       </div>

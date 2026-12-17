@@ -465,11 +465,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   }, []);
 
   const resetAppearance = useCallback(() => {
+    // Force a clean Light + Warm Paper state regardless of OS preference —
+    // 'system' mode on a dark OS would otherwise resolve to Midnight Slate.
     setPresetThemeState('warm-paper');
     setActiveCustomId(null);
-    setModeState('system');
+    setModeState('light');
     setAccentState('default');
     setPrefsState(DEFAULT_PREFS);
+    // Bump the nonce so the apply-effect re-runs even when every state value
+    // already equals the default — this also tears down any live custom-theme
+    // preview (data-theme='custom', --ct-* vars, .dark class).
+    setNonce((n) => n + 1);
     try {
       localStorage.removeItem(K.theme);
       localStorage.removeItem(`${K.theme}:custom-id`);
