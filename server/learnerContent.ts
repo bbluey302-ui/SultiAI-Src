@@ -117,7 +117,10 @@ export function cleanText(value: unknown, maxLength: number): string {
     .slice(0, maxLength);
 }
 
-export function normalizeLanguage(value: unknown, fallback: ContentLanguage = 'cebuano'): ContentLanguage {
+export function normalizeLanguage(
+  value: unknown,
+  fallback: ContentLanguage = 'cebuano'
+): ContentLanguage {
   return parseLanguage(value) || fallback;
 }
 
@@ -181,7 +184,11 @@ export async function createSavedPhrase(input: {
 
 export async function deleteSavedPhrase(userId: string, phraseId: string): Promise<void> {
   const phraseUuid = requireUuid(phraseId, 'phrase id');
-  const { error } = await db().from(SAVED_PHRASES).delete().eq('user_id', userId).eq('phrase_id', phraseUuid);
+  const { error } = await db()
+    .from(SAVED_PHRASES)
+    .delete()
+    .eq('user_id', userId)
+    .eq('phrase_id', phraseUuid);
   if (error) fail(error, SAVED_PHRASES);
 }
 
@@ -211,17 +218,18 @@ export async function listCommunityPosts(userId: string): Promise<CommunityPost[
   if (rows.length === 0) return [];
 
   const ids = rows.map((row: any) => row.post_id);
-  const [{ data: comments, error: commentError }, { data: likes, error: likeError }] = await Promise.all([
-    client
-      .from(COMMUNITY_COMMENTS)
-      .select('comment_id, post_id, author_name, body, created_at')
-      .in('post_id', ids)
-      .order('created_at', { ascending: false })
-      // Explicit caps avoid PostgREST's silent max_rows truncation. Large feeds
-      // show the newest comments/likes; moderation/admin views hold the full set.
-      .limit(1000),
-    client.from(COMMUNITY_LIKES).select('post_id, user_id').in('post_id', ids).limit(1000),
-  ]);
+  const [{ data: comments, error: commentError }, { data: likes, error: likeError }] =
+    await Promise.all([
+      client
+        .from(COMMUNITY_COMMENTS)
+        .select('comment_id, post_id, author_name, body, created_at')
+        .in('post_id', ids)
+        .order('created_at', { ascending: false })
+        // Explicit caps avoid PostgREST's silent max_rows truncation. Large feeds
+        // show the newest comments/likes; moderation/admin views hold the full set.
+        .limit(1000),
+      client.from(COMMUNITY_LIKES).select('post_id, user_id').in('post_id', ids).limit(1000),
+    ]);
 
   if (commentError) fail(commentError, COMMUNITY_COMMENTS);
   if (likeError) fail(likeError, COMMUNITY_LIKES);
@@ -334,7 +342,9 @@ export async function toggleCommunityLike(
     if (error) fail(error, COMMUNITY_LIKES);
     liked = false;
   } else {
-    const { error } = await client.from(COMMUNITY_LIKES).insert([{ post_id: postUuid, user_id: userId }]);
+    const { error } = await client
+      .from(COMMUNITY_LIKES)
+      .insert([{ post_id: postUuid, user_id: userId }]);
     // Two simultaneous likes can both pass the lookup. A unique-violation means
     // another request already inserted this learner's like, so treat it as liked.
     if (error?.code === '23505') liked = true;
@@ -386,14 +396,16 @@ export async function reportCommunityPost(input: {
   reason?: unknown;
 }): Promise<void> {
   const postUuid = requireUuid(input.postId, 'post id');
-  const { error } = await db().from(COMMUNITY_REPORTS).insert([
-    {
-      post_id: postUuid,
-      user_id: input.userId,
-      reason: cleanText(input.reason, 300) || 'Reported from the community feed',
-      status: 'open',
-    },
-  ]);
+  const { error } = await db()
+    .from(COMMUNITY_REPORTS)
+    .insert([
+      {
+        post_id: postUuid,
+        user_id: input.userId,
+        reason: cleanText(input.reason, 300) || 'Reported from the community feed',
+        status: 'open',
+      },
+    ]);
   if (error) fail(error, COMMUNITY_REPORTS);
 }
 
@@ -481,7 +493,9 @@ const TRANSLATION_LANGUAGE_LABELS: Record<string, string> = {
 };
 
 function resolveTranslationLanguage(raw: unknown, fallback?: string): string {
-  const key = String(raw || fallback || '').trim().toLowerCase();
+  const key = String(raw || fallback || '')
+    .trim()
+    .toLowerCase();
   if (TRANSLATION_LANGUAGE_LABELS[key]) return key;
   if (key === 'bisaya' || key === 'ceb') return 'cebuano';
   if (key === 'tagalog' || key === 'fil') return 'filipino';
@@ -490,6 +504,31 @@ function resolveTranslationLanguage(raw: unknown, fallback?: string): string {
     `Unsupported language "${String(raw || '')}". Please choose a supported language from the catalog.`,
     'INVALID_INPUT',
     400
+  );
+}
+
+/** Strip labels, quotes, and markdown artifacts models sometimes wrap around
+ * the actual translation so learners never see "Translation: ..." garbage. */
+function sanitizeTranslation(raw: unknown): string {
+  let t = cleanText(raw, 2000);
+  if (!t) return '';
+  t = t
+    .replace(/^(translation|cebuano|bisaya|filipino|tagalog|english|target)\s*:\s*/i, '')
+    .replace(/^["'`“”‘’]+|["'`“”‘’]+$/g, '')
+    .replace(/```[a-z]*|```/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t;
+}
+
+/** True when the "translation" is actually a refusal, apology, or meta note. */
+function looksLikeTranslationFailure(t: string): boolean {
+  const low = t.toLowerCase();
+  return (
+    t.length < 2 ||
+    /(i('m| am) sorry|i cannot|i can't|unable to|as an ai|here (is|are) the|sure[,!]? here|translation\s*:)/.test(
+      low
+    )
   );
 }
 
@@ -506,9 +545,13 @@ export async function translateLearnerText(input: {
   }
 
   const targetLanguage = resolveTranslationLanguage(input.targetLanguage, 'english');
-  const rawSource = String(input.sourceLanguage || 'auto').trim().toLowerCase();
+  const rawSource = String(input.sourceLanguage || 'auto')
+    .trim()
+    .toLowerCase();
   const sourceLanguage: string =
-    rawSource === 'auto' || rawSource === '' ? 'auto' : resolveTranslationLanguage(rawSource, 'cebuano');
+    rawSource === 'auto' || rawSource === ''
+      ? 'auto'
+      : resolveTranslationLanguage(rawSource, 'cebuano');
 
   if (sourceLanguage !== 'auto' && sourceLanguage === targetLanguage) {
     return {
@@ -541,37 +584,35 @@ export async function translateLearnerText(input: {
   "vocabulary": [{ "word": "key word or particle", "meaning": "concise English meaning" }]`
     : '';
 
-  const { data, result } = await chatJson<{
-    translation?: string;
-    detectedSourceLanguage?: string;
-    literalMeaning?: string;
-    register?: string;
-    notes?: string;
-    pronunciation?: string;
-    alternatives?: unknown[];
-    examples?: unknown[];
-    vocabulary?: unknown[];
-    confidence?: number;
-  }>({
-    agentId: targetLanguage === 'filipino' ? 'mika' : 'jen',
-    mode: 'evaluation',
-    temperature: 0.15,
-    maxTokens: includeLearning ? 1100 : 700,
-    userId: input.userId,
-    messages: [
-      {
-        role: 'system',
-        content: [
-          'You are SultiAI\'s Philippine language translator for Davao learners.',
-          'Translate faithfully between Cebuano/Bisaya, Filipino/Tagalog, and English.',
-          'When Cebuano/Bisaya is the target: prefer natural, conversational Cebuano/Bisaya; avoid awkward word-for-word translations; do NOT confuse Cebuano with Hiligaynon or other Visayan languages; recognize regional variations without labeling uncertain regional expressions as universally standard.',
-          'Preserve names, numbers, and relevant context. If the input is ambiguous, do not invent meanings.',
-          'Return ONLY the requested translation in the "translation" field with no extra explanations inside it. Do not add commentary outside the JSON object.',
-        ].join(' '),
-      },
-      {
-        role: 'user',
-        content: `Translate from ${sourceLabel} to ${targetLabel}.
+  // Retry once when the model returns a refusal/meta string instead of an
+  // actual translation — live translation must never show garbage output.
+  let data: Record<string, any> = {};
+  let result: { provider?: string; model?: string } = {};
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const strictNote =
+      attempt === 0
+        ? ''
+        : '\n\nYour previous reply was not a valid translation. Return ONLY the JSON object with the real translation.';
+    const attemptResult = await chatJson<Record<string, any>>({
+      agentId: targetLanguage === 'filipino' ? 'mika' : 'jen',
+      mode: 'evaluation',
+      temperature: 0.15,
+      maxTokens: includeLearning ? 1100 : 700,
+      userId: input.userId,
+      messages: [
+        {
+          role: 'system',
+          content: [
+            "You are SultiAI's Philippine language translator for Davao learners.",
+            'Translate faithfully between Cebuano/Bisaya, Filipino/Tagalog, and English.',
+            'When Cebuano/Bisaya is the target: prefer natural, conversational Cebuano/Bisaya; avoid awkward word-for-word translations; do NOT confuse Cebuano with Hiligaynon or other Visayan languages; recognize regional variations without labeling uncertain regional expressions as universally standard.',
+            'Preserve names, numbers, and relevant context. If the input is ambiguous, do not invent meanings.',
+            'Return ONLY the requested translation in the "translation" field with no extra explanations inside it. Do not add commentary outside the JSON object.',
+          ].join(' '),
+        },
+        {
+          role: 'user',
+          content: `Translate from ${sourceLabel} to ${targetLabel}.
 
 Text:
 """${text}"""
@@ -583,14 +624,23 @@ Return ONLY valid JSON:
   "literalMeaning": "short English meaning or literal gloss",
   "register": "formal | casual | polite | neutral",
   "notes": "one short usage or dialect note"${learningSchema}
-}`,
-      },
-    ],
-  });
+}${strictNote}`,
+        },
+      ],
+    });
+    data = attemptResult.data || {};
+    result = attemptResult.result || {};
+    const candidate = sanitizeTranslation(data.translation);
+    if (candidate && !looksLikeTranslationFailure(candidate)) break;
+  }
 
-  const translation = cleanText(data.translation, 2000);
+  const translation = sanitizeTranslation(data.translation);
   if (!translation) {
-    throw new ContentStoreError('The translation provider returned an empty result.', 'DB_ERROR', 502);
+    throw new ContentStoreError(
+      'The translation provider returned an empty result.',
+      'DB_ERROR',
+      502
+    );
   }
 
   const detectedSourceLanguage =
@@ -598,35 +648,41 @@ Return ONLY valid JSON:
       ? cleanText(data.detectedSourceLanguage, 32).toLowerCase() || null
       : sourceLanguage;
 
-  const alternatives = includeLearning && Array.isArray(data.alternatives)
-    ? data.alternatives.map((item) => cleanText(item, 240)).filter(Boolean).slice(0, 3)
-    : undefined;
+  const alternatives =
+    includeLearning && Array.isArray(data.alternatives)
+      ? data.alternatives
+          .map((item) => cleanText(item, 240))
+          .filter(Boolean)
+          .slice(0, 3)
+      : undefined;
 
-  const examples = includeLearning && Array.isArray(data.examples)
-    ? data.examples
-        .map((item) => {
-          if (!item || typeof item !== 'object') return null;
-          const record = item as Record<string, unknown>;
-          const phrase = cleanText(record.phrase, 240);
-          const meaning = cleanText(record.meaning, 240);
-          return phrase && meaning ? { phrase, meaning } : null;
-        })
-        .filter((item): item is TranslationExample => item !== null)
-        .slice(0, 3)
-    : undefined;
+  const examples =
+    includeLearning && Array.isArray(data.examples)
+      ? data.examples
+          .map((item) => {
+            if (!item || typeof item !== 'object') return null;
+            const record = item as Record<string, unknown>;
+            const phrase = cleanText(record.phrase, 240);
+            const meaning = cleanText(record.meaning, 240);
+            return phrase && meaning ? { phrase, meaning } : null;
+          })
+          .filter((item): item is TranslationExample => item !== null)
+          .slice(0, 3)
+      : undefined;
 
-  const vocabulary = includeLearning && Array.isArray(data.vocabulary)
-    ? data.vocabulary
-        .map((item) => {
-          if (!item || typeof item !== 'object') return null;
-          const record = item as Record<string, unknown>;
-          const word = cleanText(record.word, 100);
-          const meaning = cleanText(record.meaning, 200);
-          return word && meaning ? { word, meaning } : null;
-        })
-        .filter((item): item is TranslationVocabItem => item !== null)
-        .slice(0, 6)
-    : undefined;
+  const vocabulary =
+    includeLearning && Array.isArray(data.vocabulary)
+      ? data.vocabulary
+          .map((item) => {
+            if (!item || typeof item !== 'object') return null;
+            const record = item as Record<string, unknown>;
+            const word = cleanText(record.word, 100);
+            const meaning = cleanText(record.meaning, 200);
+            return word && meaning ? { word, meaning } : null;
+          })
+          .filter((item): item is TranslationVocabItem => item !== null)
+          .slice(0, 6)
+      : undefined;
 
   return {
     translation,
@@ -644,8 +700,8 @@ Return ONLY valid JSON:
           vocabulary: vocabulary?.length ? vocabulary : undefined,
         }
       : {}),
-    provider: result.provider,
-    model: result.model,
+    provider: result.provider || 'router',
+    model: result.model || 'unknown',
     latencyMs: Date.now() - startedAt,
   };
 }
@@ -718,7 +774,7 @@ export async function suggestLiveReply(input: {
       {
         role: 'system',
         content:
-          'You are SultiAI\'s live conversation assistant for Cebuano/Bisaya, Filipino/Tagalog, and English. Suggest one short, natural reply the listener can say next. Never invent facts, never answer on behalf of the other speaker, and never add commentary outside the JSON object.',
+          "You are SultiAI's live conversation assistant for Cebuano/Bisaya, Filipino/Tagalog, and English. Suggest one short, natural reply the listener can say next. Never invent facts, never answer on behalf of the other speaker, and never add commentary outside the JSON object.",
       },
       {
         role: 'user',

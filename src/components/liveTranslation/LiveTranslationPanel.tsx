@@ -134,6 +134,23 @@ const formatElapsed = (seconds: number) => {
   return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
 };
 
+/** True when a transcript is noise/too thin to translate meaningfully:
+ * almost no letters, or one character dominating (mic bumps, static). */
+const isDegenerateTranscript = (text: string): boolean => {
+  const trimmed = String(text || '').trim();
+  const letters = trimmed.replace(/[^\p{L}]/gu, '');
+  if (letters.length < 2) return true;
+  if (letters.length >= 4) {
+    const counts = new Map<string, number>();
+    for (const ch of letters.toLowerCase()) {
+      counts.set(ch, (counts.get(ch) || 0) + 1);
+    }
+    const max = Math.max(...counts.values());
+    if (max / letters.length > 0.7) return true;
+  }
+  return false;
+};
+
 const friendlyError = (error: unknown): string => {
   const status =
     error instanceof LiveTranslationError
@@ -361,6 +378,14 @@ export const LiveTranslationPanel: React.FC<LiveTranslationPanelProps> = ({
 
       // The learner may have pressed Stop while recognition was running.
       if (!sessionActiveRef.current) return;
+
+      // Skip noise/unclear audio — a degenerate transcript (silence, mic
+      // handling noise, repeated sounds) would only produce garbage
+      // translations, so it never reaches the translate endpoint.
+      if (isDegenerateTranscript(transcription.transcription)) {
+        setListenerState('listening');
+        return;
+      }
 
       const result = await translateLearnerText({
         text: transcription.transcription,
