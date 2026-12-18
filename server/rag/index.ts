@@ -14,9 +14,10 @@ import { COURSES } from '../../src/data/coursesData';
 import { CHAT_SCENARIOS } from '../../src/data/chatScenariosData';
 import { ALL_LANGUAGE_PATHS } from '../../src/data/languageJourneyData';
 import { supabaseServer } from '../supabaseServer';
+import { buildDatasetChunks } from './datasetChunks';
 
 export type RagSourceKind =
-  'curriculum' | 'course' | 'scenario' | 'journey' | 'community' | 'training';
+  'curriculum' | 'course' | 'scenario' | 'journey' | 'community' | 'training' | 'dataset';
 
 export interface RagChunk {
   id: string;
@@ -246,6 +247,38 @@ let dynamicChunks: RagChunk[] = [];
 let dynamicLoadedAt = 0;
 const DYNAMIC_TTL_MS = 5 * 60_000;
 
+// Local Trained_dataset/ files (scenario phrases, sentence pairs, CSVs).
+// Built once at first use; an inverted index keeps retrieval fast even with
+// ~10k dataset chunks.
+let datasetChunks: RagChunk[] | null = null;
+let datasetPostings: Map<string, RagChunk[]> | null = null;
+
+function getDatasetIndex(): { chunks: RagChunk[]; postings: Map<string, RagChunk[]> } {
+  if (!datasetChunks || !datasetPostings) {
+    datasetChunks = buildDatasetChunks();
+    // Two-pass index: skip ultra-frequent tokens (e.g. "sa", "ang" surviving
+    // in dataset keywords) so a common query token can't pull in thousands of
+    // candidates. Rare tokens still retrieve fine via other query terms.
+    const df = new Map<string, number>();
+    for (const chunk of datasetChunks) {
+      for (const token of new Set(chunk.keywords)) {
+        df.set(token, (df.get(token) || 0) + 1);
+      }
+    }
+    const MAX_DF = 1500;
+    datasetPostings = new Map();
+    for (const chunk of datasetChunks) {
+      for (const token of new Set(chunk.keywords)) {
+        if ((df.get(token) || 0) > MAX_DF) continue;
+        const list = datasetPostings.get(token);
+        if (list) list.push(chunk);
+        else datasetPostings.set(token, [chunk]);
+      }
+    }
+  }
+  return { chunks: datasetChunks, postings: datasetPostings };
+}
+
 function getStaticChunks(): RagChunk[] {
   if (!staticChunks) staticChunks = buildStaticChunks();
   return staticChunks;
@@ -333,7 +366,13 @@ async function loadDynamicChunks(): Promise<RagChunk[]> {
 
 function scoreChunk(chunk: RagChunk, query: string, queryTokens: string[]): number {
   if (queryTokens.length === 0) return 0;
-  const hay = ` ${normalize(chunk.title)} ${normalize(chunk.text)} `;
+  // Cache the normalized haystack on the chunk — dataset chunks can be scored
+  // repeatedly across queries and re-normalizing ~700 chars each time adds up.
+  const cacheable = chunk as RagChunk & { __hay?: string };
+  if (!cacheable.__hay) {
+    cacheable.__hay = ` ${normalize(chunk.title)} ${normalize(chunk.text)} `;
+  }
+  const hay = cacheable.__hay;
   const hayTokens = new Set(chunk.keywords);
 
   let score = 0;
@@ -370,20 +409,38 @@ export async function retrieveKnowledge(input: {
   const language = String(input.language || '').toLowerCase();
   const chunks = [...getStaticChunks(), ...(await loadDynamicChunks())];
 
-  const scored = chunks
-    .map((chunk) => {
-      let score = scoreChunk(chunk, query, queryTokens);
-      if (language && chunk.language) {
-        if (chunk.language.toLowerCase() === language) score *= 1.15;
-        else if (language !== 'english' && chunk.language.toLowerCase() !== 'english') score *= 0.9;
-      }
-      return { chunk, score };
-    })
-    .filter((x) => x.score >= 1.2)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topK);
+  const scoreOne = (chunk: RagChunk) => {
+    let score = scoreChunk(chunk, query, queryTokens);
+    if (language && chunk.language) {
+      if (chunk.language.toLowerCase() === language) score *= 1.15;
+      else if (language !== 'english' && chunk.language.toLowerCase() !== 'english') score *= 0.9;
+    }
+    return score;
+  };
 
-  return scored.map(({ chunk, score }) => ({
+  const scored = chunks
+    .map((chunk) => ({ chunk, score: scoreOne(chunk) }))
+    .filter((x) => x.score >= 1.2);
+
+  // Dataset chunks (~10k) are only scored when they share a query token —
+  // the postings index keeps this cheap; zero-overlap chunks would score ~0
+  // anyway (the exact-phrase bonus is covered because its tokens are in the
+  // query token set).
+  const { postings } = getDatasetIndex();
+  const datasetCandidates = new Map<string, RagChunk>();
+  for (const token of queryTokens) {
+    for (const chunk of postings.get(token) || []) {
+      datasetCandidates.set(chunk.id, chunk);
+    }
+  }
+  for (const chunk of datasetCandidates.values()) {
+    const score = scoreOne(chunk);
+    if (score >= 1.2) scored.push({ chunk, score });
+  }
+
+  const top = scored.sort((a, b) => b.score - a.score).slice(0, topK);
+
+  return top.map(({ chunk, score }) => ({
     id: chunk.id,
     source: chunk.source,
     title: chunk.title,
@@ -409,8 +466,9 @@ export function formatRagContext(hits: RagHit[]): string {
 export async function getRagStatus() {
   const staticCount = getStaticChunks().length;
   const dynamic = await loadDynamicChunks().catch(() => []);
+  const dataset = getDatasetIndex().chunks;
   const bySource: Record<string, number> = {};
-  for (const c of [...getStaticChunks(), ...dynamic]) {
+  for (const c of [...getStaticChunks(), ...dynamic, ...dataset]) {
     bySource[c.source] = (bySource[c.source] || 0) + 1;
   }
   return {
@@ -418,7 +476,8 @@ export async function getRagStatus() {
     mode: 'hybrid-lexical-rag',
     staticChunks: staticCount,
     dynamicChunks: dynamic.length,
-    totalChunks: staticCount + dynamic.length,
+    datasetChunks: dataset.length,
+    totalChunks: staticCount + dynamic.length + dataset.length,
     sources: bySource,
     dynamicLoadedAt: dynamicLoadedAt ? new Date(dynamicLoadedAt).toISOString() : null,
   };
