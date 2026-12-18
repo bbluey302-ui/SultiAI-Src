@@ -1,0 +1,499 @@
+{
+  "version": 1,
+  "generated": "2026-12-18",
+  "description": "Curated Cebuano/Bisaya scenario practice phrases for SultiAI fine-tuning. Each scenario groups situational key phrases with English glosses.",
+  "categories": {
+    "everyday_life": [
+      {
+        "id": "scn-el-01",
+        "title": "Morning Routine & Household",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          { "cebuano": "Maayong buntag, Kumusta man ka?", "english": "Good morning, how are you?" },
+          { "cebuano": "Maayo man, salamat. Ug ikaw?", "english": "I'm good, thanks. And you?" },
+          { "cebuano": "Aduna bay klase karong adlawa?", "english": "Is there class today?" },
+          {
+            "cebuano": "Antus lang, human na ko",
+            "english": "Just wait, I'll be done in a moment"
+          },
+          {
+            "cebuano": "Palihog kuhaon nako ang sweeper",
+            "english": "Please let me get the broom"
+          },
+          { "cebuano": "Adto na ta sa among balay", "english": "Let's go to our house now" }
+        ]
+      },
+      {
+        "id": "scn-el-02",
+        "title": "Cooking & Eating at Home",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          { "cebuano": "Unsa may luto para sa kan-unan?", "english": "What's cooked for lunch?" },
+          { "cebuano": "Gusto ko ug sikig", "english": "I want some rice" },
+          { "cebuano": "Tag-pila na ka-modo?", "english": "How many servings is that?" },
+          { "cebuano": "Pwede pa ug kan-on?", "english": "Can I have more to eat?" },
+          { "cebuano": "Hala na, ang kain na", "english": "Come on, it's eating time" },
+          {
+            "cebuano": "Luto-an nako ang among pagsa-adto",
+            "english": "I'll cook something for our trip"
+          }
+        ]
+      },
+      {
+        "id": "scn-el-03",
+        "title": "Errands & Appointments",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "Adto ko sa palengke karong hapon",
+            "english": "I'm going to the market this afternoon"
+          },
+          { "cebuano": "Pila ni nga mansanas?", "english": "How much are these apples?" },
+          { "cebuano": "Palit-an nako usa ka kilo", "english": "I'll buy one kilo" },
+          { "cebuano": "Sige na, kuhaon nako na", "english": "Okay, I'll take it now" },
+          { "cebuano": "Adto na ko sa dentista", "english": "I'm going to the dentist now" },
+          {
+            "cebuano": "Balik-an lang nako ug dapita",
+            "english": "I'll drop by again another time"
+          }
+        ]
+      }
+    ],
+    "work_career": [
+      {
+        "id": "scn-wc-01",
+        "title": "BPO Customer Support Call",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "Maayong kamanghapun, pwede ko tabangan?",
+            "english": "Good afternoon, may I help you?"
+          },
+          { "cebuano": "Palihog hold on lang sa linya", "english": "Please hold on the line" },
+          { "cebuano": "Unsa ang imong ticket number?", "english": "What is your ticket number?" },
+          { "cebuano": "I-check nako ang account nimo", "english": "Let me check your account" },
+          { "cebuano": "Na-resolve na ba ang isyu?", "english": "Has the issue been resolved?" },
+          {
+            "cebuano": "Pasensya sa paghulat, daghan kaayong tawag karon",
+            "english": "Sorry for the wait, there are many calls right now"
+          },
+          {
+            "cebuano": "I-escalate nako kini sa among team",
+            "english": "I'll escalate this to our team"
+          }
+        ]
+      },
+      {
+        "id": "scn-wc-02",
+        "title": "Office Meetings & Deadlines",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "Adto na ko sa meeting karong alas-dose",
+            "english": "I'm going to the meeting at twelve"
+          },
+          {
+            "cebuano": "Unsa ang deadline sa report?",
+            "english": "What is the deadline for the report?"
+          },
+          {
+            "cebuano": "Pwede nato i-review karong gabii?",
+            "english": "Can we review it tonight?"
+          },
+          { "cebuano": "I-send nako ang final version", "english": "I'll send the final version" },
+          {
+            "cebuano": "Kining report kay blangko pa man gud",
+            "english": "This report is still blank actually"
+          },
+          { "cebuano": "I-update nako ang spreadsheet", "english": "I'll update the spreadsheet" }
+        ]
+      },
+      {
+        "id": "scn-wc-03",
+        "title": "Job Interview Basics",
+        "difficulty": "Advanced",
+        "keyPhrases": [
+          {
+            "cebuano": "Maayong adlaw, ako si Genesis Diaz",
+            "english": "Good day, I am Genesis Diaz"
+          },
+          { "cebuano": "Nagtuon ko og computer science", "english": "I studied computer science" },
+          {
+            "cebuano": "Gusto nako mag-apply ani nga posisyon",
+            "english": "I would like to apply for this position"
+          },
+          {
+            "cebuano": "Pwede ba nako ipakita ang akong portfolio?",
+            "english": "May I show you my portfolio?"
+          },
+          {
+            "cebuano": "Salamat sa oportunidad, sir/ma'am",
+            "english": "Thank you for the opportunity"
+          },
+          {
+            "cebuano": "Balik-an lang nako kung naa bay update",
+            "english": "I'll follow up if there are updates"
+          }
+        ]
+      }
+    ],
+    "travel_transport": [
+      {
+        "id": "scn-tt-01",
+        "title": "Asking Directions",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          { "cebuano": "Asa ang terminal sa bus?", "english": "Where is the bus terminal?" },
+          { "cebuano": "Unsaon nako pag-adto sa lungsod?", "english": "How do I get to the city?" },
+          { "cebuano": "Palihog taud-i ko", "english": "Please tell me" },
+          { "cebuano": "Layo ba ni?", "english": "Is it far?" },
+          { "cebuano": "Adto ba ni sa palengke?", "english": "Does this go to the market?" },
+          { "cebuano": "Salamat kaayo sa tabang", "english": "Thank you very much for the help" }
+        ]
+      },
+      {
+        "id": "scn-tt-02",
+        "title": "Jeepney & Bus Riding",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "Naa bay jeepney padulong sa mall?",
+            "english": "Is there a jeepney going to the mall?"
+          },
+          { "cebuano": "Tag-pila ang plete?", "english": "How much is the fare?" },
+          { "cebuano": "Inday, pa-uli ko please", "english": "Ma'am, I'm getting off please" },
+          { "cebuano": "Palihog hulapi ko sa akoa nga libro", "english": "Please pass me my book" },
+          { "cebuano": "Full ba ni nga sakyan?", "english": "Is this ride full?" },
+          { "cebuano": "Sakayan ko diri ra ba?", "english": "Do I board here?" }
+        ]
+      },
+      {
+        "id": "scn-tt-03",
+        "title": "Airport & Hotel Check-in",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "Palit ko ug tiket padulong sa Manila",
+            "english": "I'll buy a ticket going to Manila"
+          },
+          {
+            "cebuano": "Naa bay flight nga sayo na?",
+            "english": "Is there an early flight available?"
+          },
+          { "cebuano": "Check-in ko ang akong ngalan", "english": "I'll check in under my name" },
+          {
+            "cebuano": "Aduna bay wifi dinhi sa hotel?",
+            "english": "Is there wifi here at the hotel?"
+          },
+          { "cebuano": "Unsaon nako pag-check out?", "english": "How do I check out?" },
+          {
+            "cebuano": "Pwede ba mag-extend og usa ka adlaw?",
+            "english": "Can I extend for one day?"
+          }
+        ]
+      }
+    ],
+    "social_conversations": [
+      {
+        "id": "scn-sc-01",
+        "title": "Meeting New Friends",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          {
+            "cebuano": "Pag-abot ko nimo, Genesis man ko",
+            "english": "Nice to meet you, I'm Genesis"
+          },
+          { "cebuano": "Asa ka man gikalas?", "english": "Where are you from?" },
+          { "cebuano": "Davao man ko, ikaw?", "english": "I'm from Davao, and you?" },
+          { "cebuano": "Gusto ka ba motambay?", "english": "Do you want to hang out?" },
+          { "cebuano": "Adto na ta sa kapeha", "english": "Let's go to the coffee shop" },
+          {
+            "cebuano": "Na-enjoy nako ang pag-istoryahan nimo",
+            "english": "I enjoyed talking with you"
+          }
+        ]
+      },
+      {
+        "id": "scn-sc-02",
+        "title": "Celebrations & Invitations",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "Happy birthday! Maayong awit-an tika",
+            "english": "Happy birthday! Have a great day"
+          },
+          {
+            "cebuano": "Salamat sa imbitasyon, excited kaayo ko",
+            "english": "Thanks for the invitation, I'm so excited"
+          },
+          { "cebuano": "Asa ta motambay?", "english": "Where shall we gather?" },
+          {
+            "cebuano": "Dala lang ko ang akong lugar",
+            "english": "I'll just bring my own place setting"
+          },
+          { "cebuano": "Happy anniversary sa ato", "english": "Happy anniversary to us" },
+          {
+            "cebuano": "Gihapon ko nimong kulaton ang party",
+            "english": "I'll still remember this party"
+          }
+        ]
+      },
+      {
+        "id": "scn-sc-03",
+        "title": "Giving Advice & Encouragement",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          { "cebuano": "Ayaw'g hilak, buhion na lang nimo", "english": "Don't cry, just wipe it" },
+          { "cebuano": "Sige lang, kaya nimo na", "english": "Just go for it, you can do it" },
+          { "cebuano": "Dugangan lang og pagsuway", "english": "Just add more effort" },
+          {
+            "cebuano": "Sigurado ko nga sakto nimong gibuhat",
+            "english": "I'm sure you did the right thing"
+          },
+          { "cebuano": "Malampos man gyud ang imo", "english": "May you truly succeed" },
+          {
+            "cebuano": "Ayaw na'g kabalaka, tabangan tika",
+            "english": "Don't worry, I'll help you"
+          }
+        ]
+      }
+    ],
+    "cebuano_practice": [
+      {
+        "id": "scn-cp-01",
+        "title": "Everyday Bisaya Expressions",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          { "cebuano": "Walay sapayan", "english": "It doesn't matter" },
+          { "cebuano": "Salami ra", "english": "Just kidding" },
+          { "cebuano": "Hala, sundo ko", "english": "Come on, listen to me" },
+          { "cebuano": "Ay, sakto gyud!", "english": "Oh, exactly!" },
+          { "cebuano": "Ingon nato 'y bisa", "english": "Whatever happens" },
+          { "cebuano": "Dunay laing paagi", "english": "There's another way" },
+          { "cebuano": "Mao nay sakto", "english": "That's right" },
+          { "cebuano": "Sigurado ka?", "english": "Are you sure?" }
+        ]
+      },
+      {
+        "id": "scn-cp-02",
+        "title": "Modal Particles & Nuance",
+        "difficulty": "Advanced",
+        "keyPhrases": [
+          { "cebuano": "Adto na man ko", "english": "I'm going now (man = just so you know)" },
+          { "cebuano": "Dili na pud ko muapil", "english": "I won't join in either (pud = also)" },
+          {
+            "cebuano": "Na-complete na gyud",
+            "english": "It's really already complete (gyud = truly)"
+          },
+          {
+            "cebuano": "Bitaw, daghan kaayong estudyante",
+            "english": "You know, there are many students"
+          },
+          { "cebuano": "Palang ko lang ni-test", "english": "I'm just testing this (lang = only)" },
+          { "cebuano": "Walay problema, pwede ra", "english": "No problem, it's okay" }
+        ]
+      },
+      {
+        "id": "scn-cp-03",
+        "title": "Bisaya Proverbs & Sayings",
+        "difficulty": "Advanced",
+        "keyPhrases": [
+          {
+            "cebuano": "Ang tan-aw sa kardeng magtudlo sa reydor",
+            "english": "The cart's view teaches the driver (lead by example)"
+          },
+          {
+            "cebuano": "Walay lutaw nga tanom nga walay ogmingan",
+            "english": "No plant grows without roots (everyone has origins)"
+          },
+          {
+            "cebuano": "Ang kalipay nagagmay sa liso",
+            "english": "Happiness is found in small things"
+          },
+          { "cebuano": "Dili gyud gyud ka putli", "english": "You are truly pure-hearted" },
+          {
+            "cebuano": "Usa ka putos, daghan kaayong sulod",
+            "english": "One package holds many things (don't judge by appearance)"
+          },
+          { "cebuano": "Ang katakna, ang niingon nalang", "english": "He who boasts talks loudest" }
+        ]
+      }
+    ],
+    "filipino_practice": [
+      {
+        "id": "scn-fp-01",
+        "title": "Polite Tagalog Markers",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          { "cebuano": "Magandang umaga po", "english": "Good morning (polite)" },
+          { "cebuano": "Opo", "english": "Yes (respectful)" },
+          { "cebuano": "Hindi po", "english": "No (respectful)" },
+          { "cebuano": "Salamat po", "english": "Thank you (polite)" },
+          { "cebuano": "Paumanhin po", "english": "Excuse me / I'm sorry (polite)" },
+          { "cebuano": "Walang anuman po", "english": "You're welcome (polite)" },
+          { "cebuano": "Ingat po", "english": "Take care" }
+        ]
+      },
+      {
+        "id": "scn-fp-02",
+        "title": "Everyday Tagalog Conversation",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          { "cebuano": "Kumusta ka na?", "english": "How are you now?" },
+          { "cebuano": "Mabuti naman, salamat", "english": "I'm fine, thank you" },
+          { "cebuano": "Saan ka pupunta?", "english": "Where are you going?" },
+          { "cebuano": "Tara na tayo", "english": "Let's go already" },
+          {
+            "cebuano": "Tagal mo nang di kita nakita",
+            "english": "It's been so long since I saw you"
+          },
+          { "cebuano": "Bili mo na 'tong sining?", "english": "Did you buy this dish already?" },
+          { "cebuano": "Ang sarap naman", "english": "How delicious" }
+        ]
+      },
+      {
+        "id": "scn-fp-03",
+        "title": "Tagalog Idioms & Expressions",
+        "difficulty": "Advanced",
+        "keyPhrases": [
+          { "cebuano": "Baka mautak 'yan", "english": "That might drive you crazy" },
+          { "cebuano": "Tara, bili tayo", "english": "Come on, let's buy (let's eat)" },
+          { "cebuano": "Angarte lang", "english": "Just act natural / don't be shy" },
+          { "cebuano": "Kain tayo", "english": "Let's eat" },
+          { "cebuano": "Sige na, ikaw na", "english": "Okay, you go ahead" },
+          { "cebuano": "Ayoko nang magsalita", "english": "I don't want to talk anymore" }
+        ]
+      }
+    ],
+    "english_communication": [
+      {
+        "id": "scn-ec-01",
+        "title": "Clarifying & Repairing Conversation",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          {
+            "cebuano": "Could you repeat that, please?",
+            "english": "Could you repeat that, please?"
+          },
+          { "cebuano": "What does this word mean?", "english": "What does this word mean?" },
+          { "cebuano": "How do you pronounce this?", "english": "How do you pronounce this?" },
+          {
+            "cebuano": "Can you speak a little slower?",
+            "english": "Can you speak a little slower?"
+          },
+          { "cebuano": "I didn't catch that", "english": "I didn't catch that" },
+          { "cebuano": "Could you say that again?", "english": "Could you say that again?" }
+        ]
+      },
+      {
+        "id": "scn-ec-02",
+        "title": "Professional & Business English",
+        "difficulty": "Advanced",
+        "keyPhrases": [
+          {
+            "cebuano": "Let's schedule a follow-up meeting",
+            "english": "Let's schedule a follow-up meeting"
+          },
+          {
+            "cebuano": "Could you send me the report by Friday?",
+            "english": "Could you send me the report by Friday?"
+          },
+          {
+            "cebuano": "I have a question about the proposal",
+            "english": "I have a question about the proposal"
+          },
+          { "cebuano": "Let's touch base next week", "english": "Let's touch base next week" },
+          { "cebuano": "I'll circle back on that", "english": "I'll circle back on that" },
+          {
+            "cebuano": "Please find attached the document",
+            "english": "Please find attached the document"
+          }
+        ]
+      },
+      {
+        "id": "scn-ec-03",
+        "title": "Everyday English Small Talk",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          { "cebuano": "How has your week been?", "english": "How has your week been?" },
+          { "cebuano": "I'm still learning, sorry", "english": "I'm still learning, sorry" },
+          {
+            "cebuano": "My English is not perfect yet",
+            "english": "My English is not perfect yet"
+          },
+          { "cebuano": "That makes sense", "english": "That makes sense" },
+          { "cebuano": "I'll get back to you on that", "english": "I'll get back to you on that" },
+          { "cebuano": "Nice to finally meet you", "english": "Nice to finally meet you" }
+        ]
+      }
+    ],
+    "grammar_vocabulary": [
+      {
+        "id": "scn-gv-01",
+        "title": "Question Particles in Bisaya",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "Add 'ba' at the end to make a yes/no question",
+            "english": "Add 'ba' at the end to make a yes/no question"
+          },
+          { "cebuano": "Use 'unsay' to ask 'what is'", "english": "Use 'unsay' to ask 'what is'" },
+          { "cebuano": "Use 'asa' to ask 'where'", "english": "Use 'asa' to ask 'where'" },
+          { "cebuano": "Use 'kanus-a' to ask 'when'", "english": "Use 'kanus-a' to ask 'when'" },
+          {
+            "cebuano": "Use 'ngan' or 'kon' to ask 'why'",
+            "english": "Use 'ngan' or 'kon' to ask 'why'"
+          },
+          {
+            "cebuano": "Add 'man' for emphasis or mild insistence",
+            "english": "Add 'man' for emphasis or mild insistence"
+          }
+        ]
+      },
+      {
+        "id": "scn-gv-02",
+        "title": "Existence & Negation Words",
+        "difficulty": "Intermediate",
+        "keyPhrases": [
+          {
+            "cebuano": "'Aduna' means 'there is / there are'",
+            "english": "'Aduna' means 'there is / there are'"
+          },
+          {
+            "cebuano": "'Walay' means 'there is no / none'",
+            "english": "'Walay' means 'there is no / none'"
+          },
+          { "cebuano": "'Dili' means 'not / no'", "english": "'Dili' means 'not / no'" },
+          { "cebuano": "'Oo' means 'yes'", "english": "'Oo' means 'yes'" },
+          {
+            "cebuano": "'Basin' means 'maybe / perhaps'",
+            "english": "'Basin' means 'maybe / perhaps'"
+          },
+          {
+            "cebuano": "'Sigurado' means 'sure / certain'",
+            "english": "'Sigurado' means 'sure / certain'"
+          }
+        ]
+      },
+      {
+        "id": "scn-gv-03",
+        "title": "Connecting Words & Common Vocabulary",
+        "difficulty": "Beginner",
+        "keyPhrases": [
+          {
+            "cebuano": "'Kay' means 'because / since'",
+            "english": "'Kay' means 'because / since'"
+          },
+          { "cebuano": "'Ug' means 'and'", "english": "'Ug' means 'and'" },
+          { "cebuano": "'O' means 'or'", "english": "'O' means 'or'" },
+          { "cebuano": "'Pero' means 'but'", "english": "'Pero' means 'but'" },
+          {
+            "cebuano": "'Busa' means 'so / therefore'",
+            "english": "'Busa' means 'so / therefore'"
+          },
+          { "cebuano": "'Human' means 'after / when'", "english": "'Human' means 'after / when'" }
+        ]
+      }
+    ]
+  }
+}
