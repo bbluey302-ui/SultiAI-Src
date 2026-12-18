@@ -8,7 +8,8 @@ datasets
 transformers
 torch
 accelerate
-bitsandbytes   ; only needed for 4-bit/QLoRA on CUDA; safe to skip on CPU
+# bitsandbytes: only needed for 4-bit/QLoRA on CUDA; skip on CPU
+#   bitsandbytes
 
 # Optional fast path (Linux / Google Colab only — NOT Windows):
 #   pip install "unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git"
