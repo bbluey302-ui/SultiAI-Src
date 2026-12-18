@@ -60,6 +60,8 @@ def main() -> int:
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--max-seq-len", type=int, default=1024)
     ap.add_argument("--eval-ratio", type=float, default=0.05)
+    ap.add_argument("--max-records", type=int, default=0,
+                    help="Cap records used (0 = all). Useful for smoke tests.")
     ap.add_argument("--out", default=None, help="Output dir (default training_output/<ts>)")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -76,6 +78,9 @@ def main() -> int:
 
     pairs = [to_prompt_completion(r) for r in rows if (r.get("output") or "").strip()]
     random.shuffle(pairs)
+    if args.max_records and len(pairs) > args.max_records:
+        pairs = pairs[: args.max_records]
+        print(f"[train] capped to {args.max_records} records")
     n_eval = max(1, int(len(pairs) * args.eval_ratio)) if len(pairs) > 20 else 0
     eval_pairs = pairs[:n_eval]
     train_pairs = pairs[n_eval:]
@@ -97,16 +102,19 @@ def main() -> int:
         from trl import SFTConfig, SFTTrainer  # type: ignore
         from datasets import Dataset  # type: ignore
     except ImportError:
-        print(
-            "[train] unsloth/trl/datasets not installed.\n"
-            "Install with:\n"
-            "  pip install \"unsloth[colab-new] @ git+https://github.com/unslothai/unsloth.git\"\n"
-            "  pip install trl peft datasets transformers torch",
-            file=sys.stderr,
-        )
-        # Still leave the normalized pairs + metrics stub so the run is usable.
-        _write_metrics(out_dir, {"status": "deps_missing", "records": len(pairs)})
-        return 2
+        # Windows/local fallback: standard transformers + peft + trl.
+        # Slower than unsloth but works on Windows CPU/CUDA.
+        try:
+            return _train_standard(args, pairs, train_pairs, eval_pairs, out_dir, norm_path)
+        except ImportError as e:
+            print(
+                "[train] missing deps. Install with:\n"
+                "  py -m pip install -r training/requirements.txt\n"
+                f"(first missing: {e.name})",
+                file=sys.stderr,
+            )
+            _write_metrics(out_dir, {"status": "deps_missing", "records": len(pairs)})
+            return 2
 
     model, tokenizer = FastLanguageModel.from_pretrained(
         model_name=args.model,
@@ -172,6 +180,95 @@ def main() -> int:
 
     model.save_pretrained(os.path.join(out_dir, "adapter"))
     tokenizer.save_pretrained(os.path.join(out_dir, "adapter"))
+    _write_metrics(out_dir, metrics)
+    print(f"[train] done -> {out_dir}")
+    return 0
+
+
+def _train_standard(args, pairs, train_pairs, eval_pairs, out_dir, norm_path) -> int:
+    """Standard transformers+peft+trl path — works on Windows (no unsloth)."""
+    import torch
+    from datasets import Dataset  # type: ignore
+    from transformers import AutoModelForCausalLM, AutoTokenizer  # type: ignore
+    from peft import LoraConfig, get_peft_model  # type: ignore
+    from trl import SFTConfig, SFTTrainer  # type: ignore
+
+    use_cuda = torch.cuda.is_available()
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model,
+        torch_dtype=torch.bfloat16 if use_cuda else torch.float32,
+        device_map="auto" if use_cuda else None,
+        attn_implementation="sdpa" if use_cuda else "eager",
+    )
+    model.config.use_cache = False
+    model = get_peft_model(
+        model,
+        LoraConfig(
+            r=16,
+            lora_alpha=32,
+            lora_dropout=0.05,
+            bias="none",
+            task_type="CAUSAL_LM",
+            target_modules=[
+                "q_proj", "k_proj", "v_proj", "o_proj",
+                "gate_proj", "up_proj", "down_proj",
+            ],
+        ),
+    )
+
+    def format_example(ex):
+        return {
+            "text": tokenizer.apply_chat_template(
+                [
+                    {"role": "user", "content": ex["prompt"]},
+                    {"role": "assistant", "content": ex["completion"]},
+                ],
+                tokenize=False,
+            )
+        }
+
+    train_ds = Dataset.from_list(train_pairs).map(format_example)
+    eval_ds = Dataset.from_list(eval_pairs).map(format_example) if eval_pairs else None
+
+    trainer = SFTTrainer(
+        model=model,
+        tokenizer=tokenizer,
+        train_dataset=train_ds,
+        eval_dataset=eval_ds,
+        args=SFTConfig(
+            output_dir=out_dir,
+            num_train_epochs=args.epochs,
+            per_device_train_batch_size=args.batch_size,
+            per_device_eval_batch_size=args.batch_size,
+            learning_rate=args.lr,
+            logging_steps=20,
+            eval_strategy="epoch" if eval_ds else "no",
+            save_strategy="epoch",
+            bf16=use_cuda,
+            report_to=[],
+            dataset_text_field="text",
+            max_length=args.max_seq_len,
+        ),
+    )
+
+    result = trainer.train()
+    metrics = {
+        "status": "trained",
+        "backend": "transformers+peft+trl",
+        "device": "cuda" if use_cuda else "cpu",
+        "records": len(pairs),
+        "train_records": len(train_pairs),
+        "eval_records": len(eval_pairs),
+        "train_loss": getattr(result, "training_loss", None),
+        "metrics": trainer.state.log_history[-5:],
+    }
+
+    adapter_dir = os.path.join(out_dir, "adapter")
+    model.save_pretrained(adapter_dir)
+    tokenizer.save_pretrained(adapter_dir)
     _write_metrics(out_dir, metrics)
     print(f"[train] done -> {out_dir}")
     return 0
