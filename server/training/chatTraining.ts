@@ -74,6 +74,25 @@ export interface ChatTrainingTurn {
 const MIN_MESSAGE_LEN = 2;
 const MIN_RESPONSE_LEN = 10;
 
+// Older deployments of chat_training_logs predate the record_type column.
+// Detect support once and fall back to storing the type inside metadata so
+// logging keeps working on both schemas.
+let recordTypeColumn: boolean | null = null;
+export async function chatLogsSupportRecordType(): Promise<boolean> {
+  if (recordTypeColumn !== null) return recordTypeColumn;
+  if (!supabaseServer) return false;
+  try {
+    const { error } = await supabaseServer
+      .from('chat_training_logs')
+      .select('record_type')
+      .limit(0);
+    recordTypeColumn = !error;
+  } catch {
+    recordTypeColumn = false;
+  }
+  return recordTypeColumn;
+}
+
 /**
  * Record one completed interaction for the training pipeline.
  * Fire-and-forget: call with `void logChatTrainingTurn(...)`.
@@ -95,12 +114,13 @@ export async function logChatTrainingTurn(turn: ChatTrainingTurn): Promise<void>
     }
     if (await isTrainingOptedOut(turn.userId)) return;
 
+    const hasRecordType = await chatLogsSupportRecordType();
     const { error } = await supabaseServer.from('chat_training_logs').insert([
       {
         user_id: turn.userId || null,
         session_id: turn.sessionId || null,
         channel: turn.channel || 'chat',
-        record_type: recordType,
+        ...(hasRecordType ? { record_type: recordType } : {}),
         user_message: userMessage,
         assistant_response: assistantResponse || null,
         target_language: turn.targetLanguage || null,
@@ -108,7 +128,10 @@ export async function logChatTrainingTurn(turn: ChatTrainingTurn): Promise<void>
         agent_id: turn.agentId || null,
         user_feedback: turn.feedback ? redactPii(turn.feedback) : null,
         is_training_eligible: true,
-        metadata: turn.metadata || {},
+        metadata: {
+          ...(turn.metadata || {}),
+          ...(hasRecordType ? {} : { record_type: recordType }),
+        },
       },
     ]);
     if (error) {
@@ -268,11 +291,15 @@ export async function buildTrainingDataset(
 
   try {
     // 2. Query eligible logs (oldest -> newest so JSONL reads chronologically).
+    // record_type may not exist on older deployments — fall back to reading
+    // it from metadata.record_type (where the logger stashes it).
+    const hasRecordType = await chatLogsSupportRecordType();
+    const columns = hasRecordType
+      ? 'id, record_type, channel, user_message, assistant_response, target_language, target_dialect, agent_id, metadata, created_at'
+      : 'id, channel, user_message, assistant_response, target_language, target_dialect, agent_id, metadata, created_at';
     let query = db
       .from('chat_training_logs')
-      .select(
-        'id, record_type, channel, user_message, assistant_response, target_language, target_dialect, agent_id, metadata, created_at'
-      )
+      .select(columns)
       .eq('is_training_eligible', true)
       .order('created_at', { ascending: true })
       .limit(limit);
@@ -281,13 +308,14 @@ export async function buildTrainingDataset(
     const { data: logs, error: queryError } = await query;
     if (queryError) await fail(`Dataset query failed: ${queryError.message}`);
 
-    const rows = logs || [];
+    const rows = (logs || []) as any[];
     const records: TrainingDatasetRecord[] = rows
       .map((row: any) => {
         const meta = row.metadata || {};
+        const recordType: string = row.record_type || meta.record_type || 'chat_turn';
         // Community phrases store the native (Bisaya/Filipino) text in metadata
         // and the English gloss in user_message — emit them as translation pairs.
-        if (row.record_type === 'community_phrase') {
+        if (recordType === 'community_phrase') {
           return {
             instruction:
               'Translate the English phrase into natural, everyday ' +
@@ -298,7 +326,7 @@ export async function buildTrainingDataset(
             metadata: {
               log_id: row.id,
               channel: row.channel,
-              record_type: row.record_type,
+              record_type: recordType,
               target_language: row.target_language,
               target_dialect: row.target_dialect,
               agent_id: row.agent_id,
@@ -315,7 +343,7 @@ export async function buildTrainingDataset(
           metadata: {
             log_id: row.id,
             channel: row.channel,
-            record_type: row.record_type || 'chat_turn',
+            record_type: recordType,
             target_language: row.target_language,
             target_dialect: row.target_dialect,
             agent_id: row.agent_id,
@@ -330,7 +358,8 @@ export async function buildTrainingDataset(
     // live chat logs.
     const localRecords = loadLocalCorpusRecords();
     if (localRecords.length) {
-      records.push(...localRecords);
+      // Push in a loop — spreading ~170k records into push() overflows the stack.
+      for (const r of localRecords) records.push(r);
       console.log(`[TrainingPipeline] merged ${localRecords.length} local corpus records`);
     }
 
@@ -405,18 +434,22 @@ export async function getTrainingCorpusStats(): Promise<{
   };
   if (!supabaseServer) return empty;
   try {
+    const hasRecordType = await chatLogsSupportRecordType();
     const { data, error } = await supabaseServer
       .from('chat_training_logs')
-      .select('record_type, is_training_eligible');
+      .select(
+        hasRecordType ? 'record_type, is_training_eligible' : 'is_training_eligible, metadata'
+      );
     if (error) {
       console.warn('[TrainingPipeline] corpus stats failed:', error.message);
       return empty;
     }
     const stats = { ...empty, totalLogs: data?.length || 0 };
     const byRecordType: Record<string, number> = {};
-    for (const row of data || []) {
+    for (const row of (data || []) as any[]) {
       if (row.is_training_eligible) stats.eligibleLogs += 1;
-      const key = row.record_type || 'chat_turn';
+      const meta = row.metadata || {};
+      const key = row.record_type || meta.record_type || 'chat_turn';
       byRecordType[key] = (byRecordType[key] || 0) + 1;
     }
     stats.byRecordType = byRecordType;

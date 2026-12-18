@@ -15,6 +15,7 @@ import { CHAT_SCENARIOS } from '../../src/data/chatScenariosData';
 import { ALL_LANGUAGE_PATHS } from '../../src/data/languageJourneyData';
 import { supabaseServer } from '../supabaseServer';
 import { buildDatasetChunks } from './datasetChunks';
+import { chatLogsSupportRecordType } from '../training/chatTraining';
 
 export type RagSourceKind =
   'curriculum' | 'course' | 'scenario' | 'journey' | 'community' | 'training' | 'dataset';
@@ -326,20 +327,28 @@ async function loadDynamicChunks(): Promise<RagChunk[]> {
 
   try {
     // Eligible training records (PII already redacted at write time) can be
-    // reused as retrieval examples ("hybrid" use of training data).
-    const { data: logs } = await supabaseServer
+    // reused as retrieval examples ("hybrid" use of training data). Older
+    // deployments lack the record_type column — read it from metadata then.
+    const hasRecordType = await chatLogsSupportRecordType();
+    let logsQuery = supabaseServer
       .from('chat_training_logs')
       .select(
-        'id, record_type, user_message, assistant_response, target_language, target_dialect, metadata'
+        hasRecordType
+          ? 'id, record_type, user_message, assistant_response, target_language, target_dialect, metadata'
+          : 'id, user_message, assistant_response, target_language, target_dialect, metadata'
       )
-      .eq('is_training_eligible', true)
-      .in('record_type', ['community_phrase', 'feedback_correction'])
-      .order('created_at', { ascending: false })
-      .limit(1000);
-    for (const row of logs || []) {
-      const native = (row.metadata as any)?.nativeText;
+      .eq('is_training_eligible', true);
+    if (hasRecordType) {
+      logsQuery = logsQuery.in('record_type', ['community_phrase', 'feedback_correction']);
+    }
+    const { data: logs } = await logsQuery.order('created_at', { ascending: false }).limit(1000);
+    for (const row of (logs || []) as any[]) {
+      const meta = (row.metadata as any) || {};
+      const recordType: string = row.record_type || meta.record_type || 'chat_turn';
+      if (recordType !== 'community_phrase' && recordType !== 'feedback_correction') continue;
+      const native = meta.nativeText;
       const text =
-        row.record_type === 'community_phrase'
+        recordType === 'community_phrase'
           ? chunkText([`English: ${row.user_message || ''}`, native ? `Native: ${native}` : ''])
           : chunkText([
               `Original: ${row.user_message || ''}`,
@@ -348,7 +357,7 @@ async function loadDynamicChunks(): Promise<RagChunk[]> {
       const c = makeChunk(
         `training:${row.id}`,
         'training',
-        row.record_type === 'community_phrase' ? 'Community training phrase' : 'Learner correction',
+        recordType === 'community_phrase' ? 'Community training phrase' : 'Learner correction',
         text,
         row.target_language || 'cebuano',
         0.9
