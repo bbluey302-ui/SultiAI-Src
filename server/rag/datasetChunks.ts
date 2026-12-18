@@ -101,7 +101,7 @@ function chunkify(
         .map((t) => t.trim())
         .filter((t) => t.length >= 2)
     ),
-  ].slice(0, 80);
+  ].slice(0, 48);
   return {
     id,
     source: 'dataset' as RagSourceKind,
@@ -113,10 +113,12 @@ function chunkify(
   };
 }
 
-const BIBLE_MAX = 4000;
-const JSONL_MAX = 4000;
-const CEBUANO_CSV_MAX = 2500;
-const FILIPINO_CSV_MAX = 4000;
+// All rows are loaded — no sampling. The postings index + df cap in
+// index.ts keeps query-time scoring fast regardless of corpus size.
+const BIBLE_MAX = Infinity;
+const JSONL_MAX = Infinity;
+const CEBUANO_CSV_MAX = Infinity;
+const FILIPINO_CSV_MAX = Infinity;
 
 export function buildDatasetChunks(): RagChunk[] {
   const dir = datasetDir();

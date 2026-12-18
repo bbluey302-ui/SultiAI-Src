@@ -302,7 +302,7 @@ async function loadDynamicChunks(): Promise<RagChunk[]> {
       .select('post_id, title, content_bisaya, content_english, category, dialect_note')
       .eq('is_hidden', false)
       .order('created_at', { ascending: false })
-      .limit(120);
+      .limit(1000);
     for (const row of posts || []) {
       const c = makeChunk(
         `community:${row.post_id}`,
@@ -335,7 +335,7 @@ async function loadDynamicChunks(): Promise<RagChunk[]> {
       .eq('is_training_eligible', true)
       .in('record_type', ['community_phrase', 'feedback_correction'])
       .order('created_at', { ascending: false })
-      .limit(120);
+      .limit(1000);
     for (const row of logs || []) {
       const native = (row.metadata as any)?.nativeText;
       const text =
