@@ -128,3 +128,6 @@ landingpage/
 
 # Generated training-dataset exports (rebuilt by scripts)
 /training_data/
+
+# Python training run artifacts
+/training_output/
