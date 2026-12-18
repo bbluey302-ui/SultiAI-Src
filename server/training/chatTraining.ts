@@ -13,6 +13,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { supabaseServer } from '../supabaseServer';
 import { writeAuditLog } from '../supabaseServer';
+import { loadLocalCorpusRecords } from './localCorpus';
 
 // ---- PII redaction ---------------------------------------------------------
 
@@ -323,6 +324,15 @@ export async function buildTrainingDataset(
         };
       })
       .filter((r) => r.output.trim().length > 0);
+
+    // Merge the local Trained_dataset/ corpus (scenario phrases, sentence
+    // pairs, CSVs) so every build includes the curated/base data, not just
+    // live chat logs.
+    const localRecords = loadLocalCorpusRecords();
+    if (localRecords.length) {
+      records.push(...localRecords);
+      console.log(`[TrainingPipeline] merged ${localRecords.length} local corpus records`);
+    }
 
     // 3. Write the versioned JSONL artifact.
     fs.mkdirSync(outputDir, { recursive: true });

@@ -19,6 +19,9 @@ buildTrainingDataset()                (server/training/chatTraining.ts)
    │  npx tsx server/scripts/build-training-dataset.ts [--limit N] [--since ISO] [--name X]
    │  • status: building → built | failed  (public.training_datasets)
    │  • writes training_data/<dataset_id>.jsonl  (instruction/input/output + metadata)
+   │  • merges the local Trained_dataset/ corpus via loadLocalCorpusRecords()
+   │    (server/training/localCorpus.ts): scenario.json phrases, bible EN-CEB
+   │    pairs, ceb↔fil jsonl pairs, Cebuano/Filipino CSV sentences — all rows
    ▼
 public.training_datasets              (build metadata: dataset_id, record_count,
                                        source_range, file_path, built_at)
