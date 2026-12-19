@@ -124,6 +124,16 @@ export function dialectColor(dialectId: string | null | undefined): string {
   return DIALECT_COLOR_MAP[dialectId || ''] || '#94a3b8';
 }
 
+/** Contrasting text color for rendering on top of a dialect color. */
+export function dialectInk(dialectId: string | null | undefined): string {
+  const hex = dialectColor(dialectId).replace('#', '');
+  const r = parseInt(hex.slice(0, 2), 16) / 255;
+  const g = parseInt(hex.slice(2, 4), 16) / 255;
+  const b = parseInt(hex.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.62 ? '#1c1917' : '#ffffff';
+}
+
 export function dialectLabel(dialectId: string | null | undefined): string {
   if (!dialectId || dialectId === UNCERTAIN_DIALECT_ID) return UNCERTAIN_LABEL;
   return PHILIPPINE_DIALECTS.find((d) => d.id === dialectId)?.label || dialectId;

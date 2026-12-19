@@ -9,6 +9,7 @@ import {
   UNCERTAIN_DIALECT_ID,
   UNCERTAIN_LABEL,
   dialectColor,
+  dialectInk,
   dialectGreetings,
   dialectLabel,
 } from '../../data/dialectMapData';
@@ -22,6 +23,13 @@ import { speakBisaya } from '../../utils/audio';
 // Strictly lock the viewport to the Philippines.
 const PH_BOUNDS = L.latLngBounds([4.2, 114.5], [21.8, 129.0]);
 const PH_CENTER: [number, number] = [12.5, 122.5];
+
+// No-key basemap providers, tried in order. CARTO basemaps now require an
+// API key, so the primary is plain OSM and OSM France is the fallback.
+const TILE_URLS = [
+  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  'https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+];
 
 /** Seeded key cities — pins are colored by the dominant reported dialect of
  *  their province (first matching stats key wins; `keys` covers naming
@@ -117,6 +125,8 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [tileIndex, setTileIndex] = useState(0);
+  const [tilesFailed, setTilesFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -212,8 +222,8 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         </div>
       </div>
 
-      {/* Dialect filter pills */}
-      <div className="flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Dialect filter pills — full-bleed scroll, edge padding preserved */}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
           onClick={() => setFilter(null)}
           className="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
@@ -233,7 +243,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
             style={{
               borderColor: 'var(--border)',
               background: filter === id ? dialectColor(id) : 'var(--surface)',
-              color: filter === id ? '#fff' : 'var(--text-primary)',
+              color: filter === id ? dialectInk(id) : 'var(--text-primary)',
             }}
           >
             <span className="h-2 w-2 rounded-full" style={{ background: dialectColor(id) }} />
@@ -250,7 +260,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
       {/* Map */}
       <div className="relative flex-1 px-4 pb-2">
         <div
-          className="h-full w-full overflow-hidden rounded-2xl border"
+          className="relative h-full w-full overflow-hidden rounded-2xl border"
           style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
         >
           {loading ? (
@@ -272,8 +282,17 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
               style={{ background: 'var(--surface)' }}
             >
               <TileLayer
-                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+                url={TILE_URLS[tileIndex]}
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                eventHandlers={{
+                  tileerror: () => {
+                    setTileIndex((i) => {
+                      if (i + 1 < TILE_URLS.length) return i + 1;
+                      setTilesFailed(true);
+                      return i;
+                    });
+                  },
+                }}
               />
               <FitToBounds />
               <LockBounds />
@@ -306,6 +325,18 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                 );
               })}
             </MapContainer>
+          )}
+          {tilesFailed && !loading && (
+            <div
+              className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border px-3 py-2 text-center text-xs"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              Map tiles unavailable — check your connection. Dialect data below still works.
+            </div>
           )}
         </div>
 
