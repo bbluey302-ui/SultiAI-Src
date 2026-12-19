@@ -9,6 +9,7 @@
 
 import { chatJson, isUuid } from './ai';
 import { supabaseServer, usingServiceRole } from './supabaseServer';
+import { formatRagContext, retrieveKnowledge } from './rag';
 
 export type ContentLanguage = 'cebuano' | 'filipino' | 'english';
 
@@ -576,6 +577,21 @@ export async function translateLearnerText(input: {
   const targetLabel = TRANSLATION_LANGUAGE_LABELS[targetLanguage] || targetLanguage;
   const includeLearning = Boolean(input.includeLearningDetails) && targetLanguage === 'cebuano';
 
+  // Ground the translation in our own corpus (Trained_dataset pairs,
+  // curriculum, community phrases) instead of relying on the LLM alone.
+  // Retrieval is best-effort — a RAG failure must never block translation.
+  let ragContext = '';
+  try {
+    const hits = await retrieveKnowledge({
+      query: text,
+      language: targetLanguage,
+      topK: 3,
+    });
+    ragContext = formatRagContext(hits);
+  } catch {
+    ragContext = '';
+  }
+
   const learningSchema = includeLearning
     ? `,
   "pronunciation": "syllable-by-syllable pronunciation guide for the translation",
@@ -616,7 +632,7 @@ export async function translateLearnerText(input: {
 
 Text:
 """${text}"""
-
+${ragContext}
 Return ONLY valid JSON:
 {
   "translation": "natural translation only",

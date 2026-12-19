@@ -101,6 +101,17 @@ export async function transcribeAudioClip(
       latencyMs?: number;
     };
     const text = String(body.transcription || body.text || '').trim();
+    // Server flagged the clip as silence/noise (hallucination filtered):
+    // return an empty transcript so callers skip the turn silently instead
+    // of surfacing an error for every background-noise segment.
+    if (!text && (body as { noSpeech?: boolean }).noSpeech) {
+      return {
+        text: '',
+        provider: body.provider || 'speech-recognition',
+        model: body.model || body.provider || 'speech-recognition',
+        latencyMs: Number(body.latencyMs) || 0,
+      };
+    }
     if (!text) {
       throw new SpeechPipelineError(
         'No speech was detected in that clip. Try again a little closer to the microphone.',

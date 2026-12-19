@@ -1893,6 +1893,7 @@ app.post('/api/sulti/transcribe-audio', async (req: Request, res: Response) => {
     return res.json({
       success: true,
       transcription: result.text,
+      noSpeech: !result.text,
       model: `${result.provider}/${result.model}`,
       provider: result.provider,
       wordCount: words.length,
