@@ -1,7 +1,33 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig } from 'vite';
+
+// The repository root also holds multi-GB data/training/admin/server folders.
+// Vite only serves the learner app from `src` + `index.html` in dev, so exclude
+// everything else from the file watcher. Without this, chokidar indexes the
+// whole workspace on startup and starves the HTTP server (page loads hang).
+const rootDir = import.meta.dirname.replace(/\\/g, '/');
+const ignoredWatchPaths = [
+  '**/.git/**',
+  '**/node_modules/**',
+  '**/dist/**',
+  '**/admin/**',
+  '**/server/**',
+  '**/web/**',
+  '**/landingpage/**',
+  '**/data_pipeline/**',
+  '**/models/**',
+  '**/training/**',
+  '**/training_data/**',
+  '**/training_output/**',
+  '**/Trained_dataset/**',
+  '**/android-react-native-backup/**',
+  '**/src-react-native-backup/**',
+  `${rootDir}/data/**`,
+  `${rootDir}/.expo/**`,
+  `${rootDir}/.gradle/**`,
+];
 
 export default defineConfig(() => {
   return {
@@ -21,10 +47,7 @@ export default defineConfig(() => {
       // `admin/.next` holds generated Next.js artifacts; the learner app must not
       // watch or serve them, otherwise every admin build triggers a full reload
       // from paths like admin/.next/server/app/*.
-      watch:
-        process.env.DISABLE_HMR === 'true'
-          ? null
-          : { ignored: ['**/admin/.next/**', '**/admin/dist/**', '**/dist/**', '**/.git/**'] },
+      watch: process.env.DISABLE_HMR === 'true' ? null : { ignored: ignoredWatchPaths },
     },
   };
 });

@@ -3506,14 +3506,15 @@ if (process.env.NODE_ENV === 'production') {
     res.sendFile(path.join(distDir, 'index.html'));
   });
 } else {
-  import('vite').then(async ({ createServer }) => {
-    const vite = await createServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-    console.log('Vite middleware mounted on Express development server');
+  // Wait for Vite (and its middleware) before opening the HTTP port so the
+  // browser never receives a 404 while Vite is still initializing.
+  const { createServer } = await import('vite');
+  const vite = await createServer({
+    server: { middlewareMode: true },
+    appType: 'spa',
   });
+  app.use(vite.middlewares);
+  console.log('Vite middleware mounted on Express development server');
 }
 
 // Create HTTP server to attach both Express and WebSocket Server
