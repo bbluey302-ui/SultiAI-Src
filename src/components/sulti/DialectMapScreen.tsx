@@ -162,7 +162,12 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
       setLocateMsg('Location is not supported on this device.');
       return;
     }
-    setLocateMsg(null);
+    // Geolocation requires a secure context (https:// or localhost).
+    if (!window.isSecureContext) {
+      setLocateMsg('Location needs HTTPS or localhost — open via https:// or http://localhost.');
+      return;
+    }
+    setLocateMsg('Locating…');
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords;
@@ -171,13 +176,17 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         setLocateMsg('Approximate location shown — never shared or saved.');
         window.setTimeout(() => setUserMarker(null), 15000);
       },
-      (err) =>
-        setLocateMsg(
+      (err) => {
+        const detail =
           err.code === err.PERMISSION_DENIED
-            ? 'Location permission denied.'
-            : 'Could not get your location — try again.'
-        ),
-      { timeout: 8000, maximumAge: 120000 }
+            ? 'Location permission denied — click the lock/tune icon in the address bar, set Location to Allow, then retry.'
+            : err.code === err.POSITION_UNAVAILABLE
+              ? 'Location unavailable — check that GPS/location services are on.'
+              : 'Location timed out — try again.';
+        setLocateMsg(detail);
+        console.warn('[dialect-map] geolocation error', err.code, err.message);
+      },
+      { timeout: 10000, maximumAge: 60000, enableHighAccuracy: false }
     );
   };
 
@@ -489,12 +498,11 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
         {locateMsg && (
           <div
-            className="absolute left-1/2 top-3 z-[500] -translate-x-1/2 rounded-full border px-3 py-1.5 text-[11px] shadow-sm"
+            className="absolute left-1/2 top-3 z-[500] w-max max-w-[85%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-sm leading-snug"
             style={{
               background: 'var(--surface)',
               borderColor: 'var(--border)',
               color: 'var(--text-secondary)',
-              whiteSpace: 'nowrap',
             }}
           >
             {locateMsg}
