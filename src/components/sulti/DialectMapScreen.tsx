@@ -32,7 +32,9 @@ import {
 import { speakBisaya } from '../../utils/audio';
 
 // Strictly lock the viewport to the Philippines.
-const PH_BOUNDS = L.latLngBounds([4.2, 114.5], [21.8, 129.0]);
+// Tight archipelago bounds — Batanes (~21.6N) to Tawi-Tawi (~4.4N),
+// Palawan west (~117E) to eastern Mindanao (~127E).
+const PH_BOUNDS = L.latLngBounds([4.35, 116.9], [21.6, 127.2]);
 const PH_CENTER: [number, number] = [12.5, 122.5];
 const WORLD_BOUNDS = L.latLngBounds([-85, -180], [85, 180]);
 
@@ -466,26 +468,31 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
               zoom={5}
               minZoom={2}
               maxZoom={11}
+              maxBoundsViscosity={1.0}
               zoomControl={true}
-              attributionControl={true}
+              attributionControl={scope === 'global'}
               className="h-full w-full"
-              style={{ background: 'var(--surface)' }}
+              style={{
+                background: scope === 'ph' ? 'var(--map-ocean, var(--surface))' : 'var(--surface)',
+              }}
             >
               <MapScopeController scope={scope} />
               <MapBridge onReady={setMapObj} />
-              <TileLayer
-                url={TILE_URLS[tileIndex]}
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                eventHandlers={{
-                  tileerror: () => {
-                    setTileIndex((i) => {
-                      if (i + 1 < TILE_URLS.length) return i + 1;
-                      setTilesFailed(true);
-                      return i;
-                    });
-                  },
-                }}
-              />
+              {scope === 'global' && (
+                <TileLayer
+                  url={TILE_URLS[tileIndex]}
+                  attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                  eventHandlers={{
+                    tileerror: () => {
+                      setTileIndex((i) => {
+                        if (i + 1 < TILE_URLS.length) return i + 1;
+                        setTilesFailed(true);
+                        return i;
+                      });
+                    },
+                  }}
+                />
+              )}
               <GeoJSON
                 key={JSON.stringify(dominant)}
                 data={geoJsonData}

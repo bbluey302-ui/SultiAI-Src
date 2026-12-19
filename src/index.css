@@ -20,6 +20,7 @@
   --text-secondary: #57534E;
   --accent-base: #0F766E;
   --accent-foreground: var(--accent-fg-user, #FFFFFF);
+  --map-ocean: #DCE9F5;
 
   /* Text-on-surface aliases + form control tokens */
   --surface-foreground: var(--text-primary);
@@ -109,6 +110,7 @@ html.keyboard-open [data-app-nav] {
   --text-secondary: #CBD5E1;
   --accent-base: #F59E0B;
   --accent-foreground: var(--accent-fg-user, #1C1917);
+  --map-ocean: #0B1526;
 }
 
 [data-theme='forest-sage'] {
@@ -121,6 +123,7 @@ html.keyboard-open [data-app-nav] {
   --text-secondary: #4A5D52;
   --accent-base: #2D6A4F;
   --accent-foreground: var(--accent-fg-user, #FFFFFF);
+  --map-ocean: #DEE9F2;
 }
 
 [data-theme='high-contrast'] {
@@ -133,6 +136,7 @@ html.keyboard-open [data-app-nav] {
   --text-secondary: #E5E5E5;
   --accent-base: #FACC15;
   --accent-foreground: var(--accent-fg-user, #000000);
+  --map-ocean: #050505;
 }
 
 /* User-built themes inject --ct-* custom properties inline on <html>. */
@@ -146,6 +150,7 @@ html.keyboard-open [data-app-nav] {
   --text-secondary: color-mix(in srgb, var(--ct-text, #1C1917) 72%, var(--ct-bg, #FAF8F5));
   --accent-base: var(--ct-accent, #0F766E);
   --accent-foreground: var(--accent-fg-user, var(--ct-on-accent, #FFFFFF));
+  --map-ocean: var(--ct-map-ocean, #DCE9F5);
 }
 
 /* Dark-mode variants for inherently light presets (mode = dark/system). */
@@ -160,6 +165,7 @@ html.keyboard-open [data-app-nav] {
   --text-secondary: #CBD5E1;
   --accent-base: #14B8A6;
   --accent-foreground: var(--accent-fg-user, #042F2E);
+  --map-ocean: #0B1526;
 }
 
 .dark[data-theme='forest-sage'] {
@@ -172,6 +178,7 @@ html.keyboard-open [data-app-nav] {
   --text-secondary: #A9BFB0;
   --accent-base: #4C9A78;
   --accent-foreground: var(--accent-fg-user, #0B1F16);
+  --map-ocean: #0B1712;
 }
 
 /* ==========================================================================
