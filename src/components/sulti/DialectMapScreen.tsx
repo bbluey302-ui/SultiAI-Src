@@ -230,6 +230,14 @@ interface ProvinceFeatureProps {
 
 const geoJsonData = provincesGeo as unknown as GeoJSON.FeatureCollection;
 
+/** Read a theme CSS variable at render time — Leaflet applies path colors
+ *  via SVG attributes where var() doesn't resolve, so resolve to real colors. */
+function cssVar(name: string, fallback: string): string {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+
 /** Modern pulsing map marker (Leaflet divIcon) — dialect-colored dot with a
  *  soft ping ring, optional report-count badge, and a selection ring. */
 function cityMarkerIcon(opts: {
@@ -242,19 +250,19 @@ function cityMarkerIcon(opts: {
   const { color, ink, count, selected, dimmed } = opts;
   const badge =
     count > 0
-      ? `<span class="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full border border-white px-1 text-[9px] font-bold leading-none shadow" style="background:${color};color:${ink}">${count}</span>`
+      ? `<span class="absolute -top-1 -right-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full border border-white px-0.5 text-[8px] font-bold leading-none shadow" style="background:${color};color:${ink}">${count > 9 ? '9+' : count}</span>`
       : '';
   const ring = selected
-    ? `<span class="absolute inline-flex h-10 w-10 rounded-full border-2" style="border-color:${color};opacity:.55"></span>`
+    ? `<span class="absolute inline-flex h-9 w-9 rounded-full border-2" style="border-color:${color};opacity:.6"></span>`
     : '';
   return L.divIcon({
     className: '',
-    iconSize: [40, 40],
-    iconAnchor: [20, 20],
-    html: `<div class="relative flex h-10 w-10 items-center justify-center" style="opacity:${dimmed ? 0.35 : 1}">
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+    html: `<div class="relative flex h-[34px] w-[34px] items-center justify-center" style="opacity:${dimmed ? 0.35 : 1}">
       ${ring}
-      <span class="absolute inline-flex h-8 w-8 animate-ping rounded-full" style="background:${color};opacity:.3"></span>
-      <span class="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-white shadow-md" style="background:${color};color:${ink}"></span>
+      <span class="absolute inline-flex h-[26px] w-[26px] animate-ping rounded-full" style="background:${color};opacity:.3"></span>
+      <span class="relative flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 border-white shadow-md" style="background:${color};color:${ink}"></span>
       ${badge}
     </div>`,
   });
@@ -466,12 +474,14 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
     const dimmed = Boolean(filter && dom !== filter);
     const hasData = Boolean(dom && dom !== UNCERTAIN_DIALECT_ID);
     const isSelected = name !== '' && selected === name;
+    // Land/stroke colors resolved from theme tokens — SVG attributes can't
+    // use var(), so cssVar() reads the computed value.
     return {
-      fillColor: dom ? dialectColor(dom) : 'var(--surface-elevated, #e2e8f0)',
-      fillOpacity: dimmed ? 0.08 : hasData ? 0.5 : 0.25,
-      color: 'var(--border, #cbd5e1)',
-      weight: isSelected ? 2.5 : 1,
-      opacity: dimmed ? 0.4 : 1,
+      fillColor: dom ? dialectColor(dom) : cssVar('--map-land', '#F3EDDF'),
+      fillOpacity: dimmed ? 0.06 : hasData ? 0.62 : 0.92,
+      color: cssVar('--map-land-stroke', cssVar('--border', '#8A7B5C')),
+      weight: isSelected ? 2.6 : 1.4,
+      opacity: dimmed ? 0.45 : 1,
     };
   };
 
@@ -520,42 +530,6 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
               ? 'Loading community dialect data…'
               : `${stats?.totalReports ?? 0} reports · region-level only, no exact locations`}
           </p>
-        </div>
-      </div>
-
-      {/* View scope toggle — Philippines (default) | Global */}
-      <div className="flex px-4 pb-2">
-        <div
-          className="flex rounded-full border p-0.5 shadow-sm"
-          style={{
-            borderColor: scope === 'ph' ? 'var(--accent)' : 'var(--border)',
-            background: 'var(--surface)',
-          }}
-          role="tablist"
-          aria-label="Map scope"
-        >
-          {(
-            [
-              { id: 'ph', label: 'Philippines', icon: MapIcon },
-              { id: 'global', label: 'Global', icon: Globe },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              role="tab"
-              aria-selected={scope === id}
-              onClick={() => setScope(id)}
-              className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200"
-              style={{
-                background: scope === id ? 'var(--accent, #0F5C4C)' : 'transparent',
-                color: scope === id ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
-                boxShadow: scope === id ? '0 1px 4px rgba(15, 92, 76, 0.35)' : 'none',
-              }}
-            >
-              <Icon className="h-3.5 w-3.5" aria-hidden />
-              {label}
-            </button>
-          ))}
         </div>
       </div>
 
@@ -733,6 +707,44 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
               )}
             </MapContainer>
           )}
+          {/* Floating scope toggle — centered top of the map canvas, clear
+              of the Leaflet zoom controls on the left */}
+          <div className="absolute left-1/2 top-3 z-[500] -translate-x-1/2">
+            <div
+              className="flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-sm"
+              style={{
+                borderColor: 'var(--border)',
+                background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
+              }}
+              role="tablist"
+              aria-label="Map scope"
+            >
+              {(
+                [
+                  { id: 'ph', label: 'Philippines', icon: MapIcon },
+                  { id: 'global', label: 'Global', icon: Globe },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={scope === id}
+                  onClick={() => setScope(id)}
+                  className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200"
+                  style={{
+                    background: scope === id ? 'var(--accent, #0F5C4C)' : 'transparent',
+                    color:
+                      scope === id ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
+                    boxShadow: scope === id ? '0 1px 4px rgba(15, 92, 76, 0.35)' : 'none',
+                  }}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {tilesFailed && !loading && (
             <div
               className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border px-3 py-2 text-center text-xs"
@@ -845,7 +857,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
         {locateMsg && (
           <div
-            className="absolute left-1/2 top-3 z-[500] w-max max-w-[80%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-md leading-snug backdrop-blur-sm"
+            className="absolute left-1/2 top-16 z-[500] w-max max-w-[80%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-md leading-snug backdrop-blur-sm"
             style={{
               background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
               borderColor: 'var(--border)',

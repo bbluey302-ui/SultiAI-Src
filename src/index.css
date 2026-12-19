@@ -21,6 +21,8 @@
   --accent-base: #0F766E;
   --accent-foreground: var(--accent-fg-user, #FFFFFF);
   --map-ocean: #DCE9F5;
+  --map-land: #F3EDDF;
+  --map-land-stroke: #A3906B;
 
   /* Text-on-surface aliases + form control tokens */
   --surface-foreground: var(--text-primary);
@@ -111,6 +113,8 @@ html.keyboard-open [data-app-nav] {
   --accent-base: #F59E0B;
   --accent-foreground: var(--accent-fg-user, #1C1917);
   --map-ocean: #0B1526;
+  --map-land: #1F2E44;
+  --map-land-stroke: #5B7290;
 }
 
 [data-theme='forest-sage'] {
@@ -124,6 +128,8 @@ html.keyboard-open [data-app-nav] {
   --accent-base: #2D6A4F;
   --accent-foreground: var(--accent-fg-user, #FFFFFF);
   --map-ocean: #DEE9F2;
+  --map-land: #EDF2E4;
+  --map-land-stroke: #9AAE8C;
 }
 
 [data-theme='high-contrast'] {
@@ -137,6 +143,8 @@ html.keyboard-open [data-app-nav] {
   --accent-base: #FACC15;
   --accent-foreground: var(--accent-fg-user, #000000);
   --map-ocean: #050505;
+  --map-land: #333333;
+  --map-land-stroke: #777777;
 }
 
 /* User-built themes inject --ct-* custom properties inline on <html>. */
@@ -151,6 +159,8 @@ html.keyboard-open [data-app-nav] {
   --accent-base: var(--ct-accent, #0F766E);
   --accent-foreground: var(--accent-fg-user, var(--ct-on-accent, #FFFFFF));
   --map-ocean: var(--ct-map-ocean, #DCE9F5);
+  --map-land: var(--ct-map-land, #F3EDDF);
+  --map-land-stroke: var(--ct-map-land-stroke, #A3906B);
 }
 
 /* Dark-mode variants for inherently light presets (mode = dark/system). */
@@ -166,6 +176,8 @@ html.keyboard-open [data-app-nav] {
   --accent-base: #14B8A6;
   --accent-foreground: var(--accent-fg-user, #042F2E);
   --map-ocean: #0B1526;
+  --map-land: #1F2E44;
+  --map-land-stroke: #5B7290;
 }
 
 .dark[data-theme='forest-sage'] {
@@ -179,6 +191,8 @@ html.keyboard-open [data-app-nav] {
   --accent-base: #4C9A78;
   --accent-foreground: var(--accent-fg-user, #0B1F16);
   --map-ocean: #0B1712;
+  --map-land: #14261C;
+  --map-land-stroke: #3E5C4B;
 }
 
 /* ==========================================================================
