@@ -586,6 +586,10 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
     }
   };
 
+  // While the search panel is open, rows 2-3 hide so results stay readable.
+  const searchPanelOpen =
+    searchResults.length > 0 || osmHits.length > 0 || (query.trim().length >= 3 && !osmLoading);
+
   const selectedAgg: ProvinceDialectStats | null = selected ? provinces[selected] || null : null;
   const selectedCity = selected
     ? SEED_CITIES.find((c) => cityStatsKey(c, provinces) === selected)
@@ -659,212 +663,270 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   };
 
   return (
-    <div className="flex h-full flex-col">
-      {/* Header */}
-      <div
-        className="flex items-center gap-2 px-4 pt-4 pb-2"
-        style={{ borderBottom: '1px solid var(--border)' }}
-      >
-        {onBack && (
-          <button
-            onClick={onBack}
-            aria-label="Back"
-            className="rounded-full p-2 transition-colors"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-        )}
-        <div>
-          <h1 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
-            Philippine Dialect Map
-          </h1>
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            {loading
-              ? 'Loading community dialect data…'
-              : `${stats?.totalReports ?? 0} reports · region-level only, no exact locations`}
-          </p>
-        </div>
-      </div>
-
-      {/* Search engine — local PH catalog first, Nominatim on submit only */}
-      <div className="relative">
-        <div
-          className="flex items-center gap-2 rounded-2xl border px-3 py-2 transition-all duration-200"
-          style={{
-            borderColor: 'var(--border)',
-            background: 'var(--surface)',
-          }}
-        >
-          {osmLoading ? (
-            <Loader2
-              className="h-4 w-4 shrink-0 animate-spin"
-              style={{ color: 'var(--text-secondary)' }}
-            />
-          ) : (
-            <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
-          )}
-          <input
-            value={query}
-            onChange={(ev) => {
-              setQuery(ev.target.value);
-              setOsmHits([]);
-            }}
-            onKeyDown={(ev) => {
-              if (ev.key === 'Enter') void handleSearchSubmit();
-              if (ev.key === 'Escape') {
-                setQuery('');
-                setOsmHits([]);
-              }
-            }}
-            placeholder="Search places, dialects, food, offices…"
-            className="w-full bg-transparent text-sm outline-none"
-            style={{ color: 'var(--text-primary)' }}
-          />
-          {query && (
+    <div
+      className="dialect-map-canvas relative h-full w-full overflow-hidden"
+      style={{ background: 'var(--map-ocean, var(--surface))' }}
+    >
+      {/* Floating top overlay — single column: search, pills, scope+count.
+          pointer-events-none on the column, auto on each row. */}
+      <div className="pointer-events-none absolute inset-x-3 top-3 z-[1000] flex flex-col gap-2">
+        {/* Row 1 — back button + full-width search pill */}
+        <div className="pointer-events-auto flex items-center gap-2">
+          {onBack && (
             <button
-              onClick={() => {
-                setQuery('');
-                setOsmHits([]);
+              onClick={onBack}
+              aria-label="Back"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition-transform active:scale-95"
+              style={{
+                background: 'color-mix(in srgb, var(--surface) 85%, transparent)',
+                borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
+                color: 'var(--text-primary)',
               }}
-              aria-label="Clear search"
-              className="shrink-0 rounded-full p-0.5 transition-colors hover:opacity-70"
             >
-              <X className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }} />
+              <ArrowLeft className="h-5 w-5" />
             </button>
           )}
+          <div className="relative min-w-0 flex-1">
+            <div
+              className="flex items-center gap-2 rounded-full border px-3.5 py-2.5 shadow-lg backdrop-blur-md transition-all duration-200"
+              style={{
+                borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
+                background: 'color-mix(in srgb, var(--surface) 85%, transparent)',
+              }}
+            >
+              {osmLoading ? (
+                <Loader2
+                  className="h-4 w-4 shrink-0 animate-spin"
+                  style={{ color: 'var(--text-secondary)' }}
+                />
+              ) : (
+                <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+              )}
+              <input
+                value={query}
+                onChange={(ev) => {
+                  setQuery(ev.target.value);
+                  setOsmHits([]);
+                }}
+                onKeyDown={(ev) => {
+                  if (ev.key === 'Enter') void handleSearchSubmit();
+                  if (ev.key === 'Escape') {
+                    setQuery('');
+                    setOsmHits([]);
+                  }
+                }}
+                placeholder="Search places, dialects, food, offices…"
+                className="w-full bg-transparent text-sm outline-none"
+                style={{ color: 'var(--text-primary)' }}
+              />
+              {query && (
+                <button
+                  onClick={() => {
+                    setQuery('');
+                    setOsmHits([]);
+                  }}
+                  aria-label="Clear search"
+                  className="shrink-0 rounded-full p-0.5 transition-colors hover:opacity-70"
+                >
+                  <X className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }} />
+                </button>
+              )}
+            </div>
+
+            {/* Results dropdown — opaque card above everything while open */}
+            {searchPanelOpen && (
+              <div
+                className="absolute inset-x-0 top-full z-[1200] mt-1.5 max-h-72 overflow-y-auto rounded-2xl border shadow-xl"
+                style={{
+                  background: 'var(--surface)',
+                  borderColor: 'var(--border)',
+                }}
+              >
+                {[...searchResults, ...osmHits].map((entry) => {
+                  const Icon = KIND_ICON[entry.kind] || MapPin;
+                  return (
+                    <button
+                      key={entry.id}
+                      onClick={() => handleSearchSelect(entry)}
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:opacity-80"
+                    >
+                      <span
+                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                        style={{
+                          background: 'var(--surface-elevated, var(--border))',
+                          color: 'var(--accent, #0F5C4C)',
+                        }}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className="block truncate text-sm font-medium"
+                          style={{ color: 'var(--text-primary)' }}
+                        >
+                          {entry.name}
+                        </span>
+                        <span
+                          className="block truncate text-[11px]"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          {KIND_LABEL[entry.kind]}
+                          {entry.hint ? ` · ${entry.hint}` : ''}
+                        </span>
+                      </span>
+                      {entry.dialectId && (
+                        <span
+                          className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            background: dialectColor(entry.dialectId) + '22',
+                            color: dialectColor(entry.dialectId),
+                          }}
+                        >
+                          {dialectLabel(entry.dialectId)}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                {searchResults.length === 0 && osmHits.length === 0 && query.trim().length >= 3 && (
+                  <div className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    {osmLoading
+                      ? 'Searching OpenStreetMap…'
+                      : 'No local matches — press Enter to search OpenStreetMap.'}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Results dropdown */}
-        {(searchResults.length > 0 || osmHits.length > 0) && (
-          <div
-            className="absolute inset-x-0 top-full z-[1000] mt-1.5 max-h-72 overflow-y-auto rounded-2xl border shadow-lg"
-            style={{
-              background: 'var(--surface)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            {[...searchResults, ...osmHits].map((entry) => {
-              const Icon = KIND_ICON[entry.kind] || MapPin;
-              return (
+        {/* Row 2 — dialect filter pills; hidden while search results show */}
+        {!searchPanelOpen && (
+          <div className="pointer-events-auto relative">
+            <div className="flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {filter !== null && (
                 <button
-                  key={entry.id}
-                  onClick={() => handleSearchSelect(entry)}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:opacity-80"
+                  onClick={() => handleFilterSelect(null)}
+                  className="flex shrink-0 items-center gap-1 rounded-full border border-dashed px-3 py-1 text-xs font-medium shadow-sm backdrop-blur-md transition-all duration-200"
+                  style={{
+                    borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
+                    background: 'color-mix(in srgb, var(--surface) 82%, transparent)',
+                    color: 'var(--text-secondary)',
+                  }}
                 >
-                  <span
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
-                    style={{
-                      background: 'var(--surface-elevated, var(--border))',
-                      color: 'var(--accent, #0F5C4C)',
-                    }}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="min-w-0 flex-1">
+                  <X className="h-3 w-3" />
+                  {dialectLabel(filter)}
+                </button>
+              )}
+              {presentDialects.map((id) => (
+                <button
+                  key={id}
+                  onClick={() => handleFilterSelect(id)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-sm backdrop-blur-md transition-all duration-200"
+                  style={{
+                    borderColor:
+                      filter === id
+                        ? dialectColor(id)
+                        : 'color-mix(in srgb, var(--border) 70%, transparent)',
+                    background:
+                      filter === id
+                        ? dialectColor(id)
+                        : 'color-mix(in srgb, var(--surface) 82%, transparent)',
+                    color: filter === id ? dialectInk(id) : 'var(--text-primary)',
+                    boxShadow: filter === id ? `0 1px 4px ${dialectColor(id)}55` : 'none',
+                  }}
+                >
+                  <span className="h-2 w-2 rounded-full" style={{ background: dialectColor(id) }} />
+                  {dialectLabel(id)}
+                  {dialectTotals[id] != null && (
                     <span
-                      className="block truncate text-sm font-medium"
-                      style={{ color: 'var(--text-primary)' }}
-                    >
-                      {entry.name}
-                    </span>
-                    <span
-                      className="block truncate text-[11px]"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {KIND_LABEL[entry.kind]}
-                      {entry.hint ? ` · ${entry.hint}` : ''}
-                    </span>
-                  </span>
-                  {entry.dialectId && (
-                    <span
-                      className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                      className="rounded-full px-1.5 text-[10px] font-bold"
                       style={{
-                        background: dialectColor(entry.dialectId) + '22',
-                        color: dialectColor(entry.dialectId),
+                        background:
+                          filter === id
+                            ? 'rgba(0,0,0,0.12)'
+                            : 'var(--surface-elevated, var(--border))',
+                        color: filter === id ? dialectInk(id) : 'var(--text-secondary)',
                       }}
                     >
-                      {dialectLabel(entry.dialectId)}
+                      {dialectTotals[id]}
                     </span>
                   )}
                 </button>
-              );
-            })}
-            {searchResults.length === 0 && osmHits.length === 0 && query.trim().length >= 3 && (
-              <div className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                {osmLoading
-                  ? 'Searching OpenStreetMap…'
-                  : 'No local matches — press Enter to search OpenStreetMap.'}
-              </div>
-            )}
+              ))}
+              {presentDialects.length === 0 && !loading && (
+                <span className="py-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  No dialect reports yet — use Chat, Voice, or Translator to contribute.
+                </span>
+              )}
+            </div>
+            {/* Right-edge fade — signals horizontal scrollability */}
+            <div
+              className="pointer-events-none absolute inset-y-0 right-0 w-8"
+              style={{
+                background:
+                  'linear-gradient(to left, var(--map-ocean, var(--surface)), transparent)',
+              }}
+            />
+          </div>
+        )}
+
+        {/* Row 3 — scope toggle + reports count; hidden while search shows */}
+        {!searchPanelOpen && (
+          <div className="pointer-events-auto flex items-center justify-center gap-1.5">
+            <div
+              className="flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-md"
+              style={{
+                borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
+                background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
+              }}
+              role="tablist"
+              aria-label="Map scope"
+            >
+              {(
+                [
+                  { id: 'ph', label: 'Philippines', icon: MapIcon },
+                  { id: 'global', label: 'Global', icon: Globe },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  role="tab"
+                  aria-selected={scope === id}
+                  onClick={() => setScope(id)}
+                  className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200"
+                  style={{
+                    background: scope === id ? 'var(--accent, #0F5C4C)' : 'transparent',
+                    color:
+                      scope === id ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
+                    boxShadow: scope === id ? '0 1px 4px rgba(15, 92, 76, 0.35)' : 'none',
+                  }}
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                  {label}
+                </button>
+              ))}
+            </div>
+            {/* Reports badge — preserves the count lost with the old header */}
+            <span
+              className="whitespace-nowrap rounded-full border px-2 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-md"
+              style={{
+                borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
+                background: 'color-mix(in srgb, var(--surface) 82%, transparent)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {loading ? '…' : `${totalReports} reports`}
+            </span>
           </div>
         )}
       </div>
 
-      {/* Dialect filter pills — "All" removed; tap active pill or chip to clear */}
-      <div className="relative -mx-4">
-        <div className="flex gap-2 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {filter !== null && (
-            <button
-              onClick={() => handleFilterSelect(null)}
-              className="flex shrink-0 items-center gap-1 rounded-full border border-dashed px-3 py-1 text-xs font-medium transition-all duration-200"
-              style={{
-                borderColor: 'var(--border)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              <X className="h-3 w-3" />
-              {dialectLabel(filter)}
-            </button>
-          )}
-          {presentDialects.map((id) => (
-            <button
-              key={id}
-              onClick={() => handleFilterSelect(id)}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-200"
-              style={{
-                borderColor: filter === id ? dialectColor(id) : 'var(--border)',
-                background: filter === id ? dialectColor(id) : 'var(--surface)',
-                color: filter === id ? dialectInk(id) : 'var(--text-primary)',
-                boxShadow: filter === id ? `0 1px 4px ${dialectColor(id)}55` : 'none',
-              }}
-            >
-              <span className="h-2 w-2 rounded-full" style={{ background: dialectColor(id) }} />
-              {dialectLabel(id)}
-              {dialectTotals[id] != null && (
-                <span
-                  className="rounded-full px-1.5 text-[10px] font-bold"
-                  style={{
-                    background:
-                      filter === id ? 'rgba(0,0,0,0.12)' : 'var(--surface-elevated, var(--border))',
-                    color: filter === id ? dialectInk(id) : 'var(--text-secondary)',
-                  }}
-                >
-                  {dialectTotals[id]}
-                </span>
-              )}
-            </button>
-          ))}
-          {presentDialects.length === 0 && !loading && (
-            <span className="py-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              No dialect reports yet — use Chat, Voice, or Translator to contribute.
-            </span>
-          )}
-        </div>
-        {/* Right-edge fade — signals horizontal scrollability */}
+      {/* Map — full-bleed canvas */}
+      <div className="absolute inset-0">
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-10"
-          style={{
-            background: 'linear-gradient(to left, var(--background), transparent)',
-          }}
-        />
-      </div>
-
-      {/* Map */}
-      <div className="relative min-h-0 flex-1 px-4 pb-2">
-        <div
-          className="relative h-full w-full overflow-hidden rounded-2xl border"
-          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+          className="relative h-full w-full overflow-hidden"
+          style={{ background: 'var(--map-ocean, var(--surface))' }}
         >
           {loading ? (
             <div className="flex h-full items-center justify-center gap-2">
@@ -962,47 +1024,9 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
               )}
             </MapContainer>
           )}
-          {/* Floating scope toggle — centered top of the map canvas, clear
-              of the Leaflet zoom controls on the left */}
-          <div className="absolute left-1/2 top-3 z-[500] -translate-x-1/2">
-            <div
-              className="flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-sm"
-              style={{
-                borderColor: 'var(--border)',
-                background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
-              }}
-              role="tablist"
-              aria-label="Map scope"
-            >
-              {(
-                [
-                  { id: 'ph', label: 'Philippines', icon: MapIcon },
-                  { id: 'global', label: 'Global', icon: Globe },
-                ] as const
-              ).map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  role="tab"
-                  aria-selected={scope === id}
-                  onClick={() => setScope(id)}
-                  className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200"
-                  style={{
-                    background: scope === id ? 'var(--accent, #0F5C4C)' : 'transparent',
-                    color:
-                      scope === id ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
-                    boxShadow: scope === id ? '0 1px 4px rgba(15, 92, 76, 0.35)' : 'none',
-                  }}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
           {tilesFailed && !loading && (
             <div
-              className="pointer-events-none absolute inset-x-4 top-4 rounded-xl border px-3 py-2 text-center text-xs"
+              className="pointer-events-none absolute inset-x-4 top-40 rounded-xl border px-3 py-2 text-center text-xs"
               style={{
                 background: 'var(--surface)',
                 borderColor: 'var(--border)',
@@ -1112,7 +1136,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
         {locateMsg && (
           <div
-            className="absolute left-1/2 top-16 z-[500] w-max max-w-[80%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-md leading-snug backdrop-blur-sm"
+            className="absolute left-1/2 top-40 z-[500] w-max max-w-[80%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-md leading-snug backdrop-blur-md"
             style={{
               background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
               borderColor: 'var(--border)',
@@ -1124,11 +1148,14 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         )}
       </div>
 
-      {/* Outside-PH note card — shown when Locate Me lands beyond tracked regions */}
+      {/* Outside-PH note card — floating bottom sheet over the map */}
       {outsidePh && !selected && (
         <div
-          className="mx-4 mb-4 rounded-2xl border p-4 shadow-lg"
-          style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+          className="absolute inset-x-3 bottom-16 z-[600] max-h-[45dvh] overflow-y-auto rounded-2xl border p-4 shadow-lg backdrop-blur-md"
+          style={{
+            background: 'color-mix(in srgb, var(--surface) 92%, transparent)',
+            borderColor: 'var(--border)',
+          }}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -1161,11 +1188,14 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         </div>
       )}
 
-      {/* Province detail card */}
+      {/* Province detail card — floating bottom sheet over the map */}
       {selected && (
         <div
-          className="mx-4 mb-2 rounded-2xl border p-3 shadow-xl"
-          style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+          className="absolute inset-x-3 bottom-16 z-[600] max-h-[45dvh] overflow-y-auto rounded-2xl border p-3 shadow-xl backdrop-blur-md"
+          style={{
+            background: 'color-mix(in srgb, var(--surface) 94%, transparent)',
+            borderColor: 'var(--border)',
+          }}
         >
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">

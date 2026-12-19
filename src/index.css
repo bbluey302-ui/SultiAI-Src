@@ -1,4 +1,10 @@
-@import "tailwindcss";
+/* Only scan the learner app. The repository root also contains multi-GB
+   admin/training/data folders; Tailwind's default automatic scan of the whole
+   root made dev CSS builds take 30+ seconds per request. */
+@import "tailwindcss" source(none);
+
+@source "../index.html";
+@source "./";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -945,3 +951,13 @@ html[data-motion='reduce'] *::after {
   background-color: var(--surface);
   color: var(--text-primary);
 }
+
+/* Dialect Map — relocate Leaflet zoom controls to the right edge above
+   Locate Me so they never collide with the floating search/pills overlay. */
+.dialect-map-canvas .leaflet-top.leaflet-left {
+  top: auto;
+  bottom: 5.25rem;
+  left: auto;
+  right: 0.75rem;
+}
+
