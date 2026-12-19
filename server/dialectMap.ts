@@ -110,6 +110,27 @@ export async function getDialectMapStats(_req: DialectReq, res: DialectRes) {
       .limit(50000);
     if (error) throw error;
 
+    // Layer-2 baseline: reference dialects per province (PSA/linguistic
+    // geography). Missing table or rows degrade gracefully to {}.
+    const baseline: Record<
+      string,
+      { region: string; primary: string; secondary: string | null; greeting: string | null }
+    > = {};
+    const { data: baselineRows } = await supabaseServer
+      .from('ph_province_dialects')
+      .select('province, region, primary_dialect, secondary_dialect, sample_greeting')
+      .limit(500);
+    for (const row of baselineRows || []) {
+      const province = String(row.province || '').trim();
+      if (!province) continue;
+      baseline[province] = {
+        region: String(row.region || ''),
+        primary: normalizeDialect(String(row.primary_dialect || '')),
+        secondary: row.secondary_dialect ? normalizeDialect(String(row.secondary_dialect)) : null,
+        greeting: row.sample_greeting ? String(row.sample_greeting) : null,
+      };
+    }
+
     interface ProvinceAgg {
       region: string;
       total: number;
@@ -159,6 +180,7 @@ export async function getDialectMapStats(_req: DialectReq, res: DialectRes) {
       provinces,
       regions,
       dominantDialect: dominant,
+      baseline,
     });
   } catch (err: any) {
     console.error('[dialect-map] stats failed:', err?.message || err);

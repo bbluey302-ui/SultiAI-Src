@@ -26,6 +26,7 @@ import {
 import {
   fetchDialectMapStats,
   type DialectMapStats,
+  type ProvinceBaseline,
   type ProvinceDialectStats,
 } from '../../services/dialectMapService';
 import { speakBisaya } from '../../utils/audio';
@@ -281,6 +282,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
   const dominant = stats?.dominantDialect || {};
   const provinces = stats?.provinces || {};
+  const baseline = stats?.baseline || {};
 
   // Dialects actually present in the data drive the filter pills.
   const presentDialects = useMemo(() => {
@@ -297,6 +299,20 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
     ? SEED_CITIES.find((c) => cityStatsKey(c, provinces) === selected)
     : undefined;
   const fallbackDialect = selectedCity?.expectedDialect || null;
+  // Layer-2 baseline lookup: exact province key first, then fuzzy match so
+  // GeoJSON names ('Davao') resolve to baseline rows ('Davao del Sur').
+  const baselineEntry: ProvinceBaseline | null = (() => {
+    if (!selected) return null;
+    if (baseline[selected]) return baseline[selected];
+    const lower = selected.toLowerCase();
+    const hit = Object.keys(baseline).find(
+      (k) =>
+        k.toLowerCase() === lower ||
+        k.toLowerCase().includes(lower) ||
+        lower.includes(k.toLowerCase())
+    );
+    return hit ? baseline[hit] : null;
+  })();
   const topDialects = selectedAgg
     ? Object.entries(selectedAgg.dialects)
         .sort((a, b) => b[1] - a[1])
@@ -646,7 +662,8 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                 style={{ color: 'var(--text-secondary)' }}
               >
                 <MapPin className="h-3 w-3" />
-                {selectedRegion || 'Philippines'} · {selectedAgg?.total ?? 0} reports
+                {selectedRegion || baselineEntry?.region || 'Philippines'} ·{' '}
+                {selectedAgg?.total ?? 0} reports
               </p>
             </div>
             <button
@@ -659,7 +676,48 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
           </div>
 
           {topDialects.length === 0 ? (
-            fallbackDialect ? (
+            baselineEntry ? (
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                    {dialectLabel(baselineEntry.primary)}
+                    {baselineEntry.secondary && baselineEntry.secondary !== 'uncertain' && (
+                      <span style={{ color: 'var(--text-secondary)' }}>
+                        {' '}
+                        · also {dialectLabel(baselineEntry.secondary)}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      background: 'var(--surface-elevated, var(--surface))',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    Baseline dialect (PSA/reference)
+                  </span>
+                </div>
+                {(baselineEntry.greeting ||
+                  (baselineEntry.primary !== 'uncertain' &&
+                    dialectGreetings(baselineEntry.primary)[0])) && (
+                  <button
+                    onClick={() =>
+                      void speakBisaya(
+                        baselineEntry.greeting || dialectGreetings(baselineEntry.primary)[0] || ''
+                      )
+                    }
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors"
+                    style={{ background: 'var(--surface-elevated, var(--surface))' }}
+                  >
+                    <Volume2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                    <span style={{ color: 'var(--text-primary)' }}>
+                      {baselineEntry.greeting || dialectGreetings(baselineEntry.primary)[0]}
+                    </span>
+                  </button>
+                )}
+              </div>
+            ) : fallbackDialect ? (
               <div className="mt-3 space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
@@ -750,10 +808,12 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
           )}
 
           {(() => {
+            const baselinePractice =
+              baselineEntry && baselineEntry.primary !== 'uncertain' ? baselineEntry.primary : null;
             const practiceDialect =
               topDialects.length > 0 && topDialects[0][0] !== UNCERTAIN_DIALECT_ID
                 ? topDialects[0][0]
-                : fallbackDialect;
+                : (baselinePractice ?? fallbackDialect);
             return (
               practiceDialect &&
               onPracticeDialect && (

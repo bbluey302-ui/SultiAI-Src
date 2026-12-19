@@ -21,12 +21,22 @@ export interface ProvinceDialectStats {
   sources: Record<string, number>;
 }
 
+export interface ProvinceBaseline {
+  region: string;
+  primary: string;
+  secondary: string | null;
+  greeting: string | null;
+}
+
 export interface DialectMapStats {
   totalReports: number;
   uncertainReports: number;
   provinces: Record<string, ProvinceDialectStats>;
   regions: Record<string, { total: number; dialects: Record<string, number> }>;
   dominantDialect: Record<string, string>;
+  /** Reference dialects per province (PSA/linguistic baseline) — fallback
+   *  when a province has no live reports. */
+  baseline?: Record<string, ProvinceBaseline>;
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
