@@ -191,6 +191,9 @@ export default function App() {
   const [learnInitialTool, setLearnInitialTool] = useState<string | null>(null);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
   const [sultiHubResetNonce, setSultiHubResetNonce] = useState(0);
+  // True only when the Dialect Map was opened from the Home screen card —
+  // lets the map's Back button return to Home instead of the Sulti hub.
+  const [dialectMapFromHome, setDialectMapFromHome] = useState(false);
   const [showWearableControlCenter, setShowWearableControlCenter] = useState(false);
   const [showWearableRoute, setShowWearableRoute] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -881,6 +884,7 @@ export default function App() {
                     }}
                     onOpenDialectMap={() => {
                       setSultiPrefillPrompt(undefined);
+                      setDialectMapFromHome(true);
                       setSultiInitialViewMode('dialect_map');
                       navigateToTab('sulti');
                     }}
@@ -922,6 +926,11 @@ export default function App() {
                     initialPrompt={sultiPrefillPrompt}
                     initialViewMode={sultiInitialViewMode}
                     hubResetNonce={sultiHubResetNonce}
+                    dialectMapFromHome={dialectMapFromHome}
+                    onExitToHome={() => {
+                      setDialectMapFromHome(false);
+                      navigateToTab('home');
+                    }}
                   />
                 )}
 

@@ -62,6 +62,10 @@ interface SultiScreenProps {
   initialVoiceMode?: boolean;
   initialViewMode?: SultiViewMode;
   hubResetNonce?: number;
+  /** True when the dialect map was opened from the Home screen card. */
+  dialectMapFromHome?: boolean;
+  /** Called when the map's Back button should return to the Home tab. */
+  onExitToHome?: () => void;
 }
 
 export type SultiViewMode =
@@ -85,6 +89,8 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   initialVoiceMode = false,
   initialViewMode,
   hubResetNonce = 0,
+  dialectMapFromHome = false,
+  onExitToHome,
 }) => {
   const [viewMode, setViewMode] = useState<SultiViewMode>(
     initialViewMode ?? (initialVoiceMode ? 'voice_hub' : 'hub')
@@ -101,6 +107,17 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       setViewMode('hub');
     }
   }, [hubResetNonce]);
+
+  // Remember whether the map was entered via the Home card so Back can
+  // return there; internal hub navigation keeps the hub as the exit target.
+  const [mapExitToHome, setMapExitToHome] = useState(false);
+  useEffect(() => {
+    if (initialViewMode === 'dialect_map') {
+      setMapExitToHome(dialectMapFromHome);
+    } else if (initialViewMode) {
+      setMapExitToHome(false);
+    }
+  }, [initialViewMode, dialectMapFromHome]);
   const [targetLanguage, setTargetLanguage] = useLearningLanguage();
 
   // Conversations and Messages State
@@ -607,7 +624,14 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
         <div className="flex h-[calc(100dvh_-_var(--nav-height)_-_env(safe-area-inset-bottom))] flex-col pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom))]">
           <Suspense fallback={null}>
             <DialectMapScreen
-              onBack={() => setViewMode('hub')}
+              onBack={
+                mapExitToHome && onExitToHome
+                  ? () => {
+                      setMapExitToHome(false);
+                      onExitToHome();
+                    }
+                  : () => setViewMode('hub')
+              }
               onPracticeDialect={handlePracticeDialect}
             />
           </Suspense>
