@@ -32,6 +32,7 @@ import {
   transcribeAudioClip,
 } from '../../services/speechPipeline';
 import { sounds } from '../../utils/soundEffects';
+import { reportDialectDetection } from '../../services/dialectMapService';
 import confetti from 'canvas-confetti';
 
 interface SultiVoiceSessionModalProps {
@@ -421,6 +422,17 @@ export const SultiVoiceSessionModal: React.FC<SultiVoiceSessionModalProps> = ({
             }))
             .filter((item: { term: string; meaning: string }) => item.term && item.meaning)
         : [];
+
+      // Dialect Map: reuse the per-turn dialect detection for aggregation.
+      if (data?.bertAnalysis?.dialect) {
+        reportDialectDetection({
+          dialect: String(data.bertAnalysis.dialect),
+          confidence: Number(
+            data.bertAnalysis.languageConfidence ?? data.bertAnalysis.confidence ?? 0
+          ),
+          sourceType: 'voice',
+        });
+      }
 
       const analysis =
         data?.bertAnalysis && typeof data.bertAnalysis.predictedIntent === 'string'

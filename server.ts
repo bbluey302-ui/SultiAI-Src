@@ -88,6 +88,7 @@ import {
   translateLearnerText,
 } from './server/learnerContent';
 import { formatRagContext, getRagStatus, retrieveKnowledge } from './server/rag';
+import { getDialectMapStats, reportDialectRegion } from './server/dialectMap';
 
 dotenv.config();
 // The legacy backend kept its provider keys in `server/.env`. Load it as a
@@ -3118,6 +3119,19 @@ app.post('/api/sulti/community/posts/:id/report', async (req: Request, res: Resp
   } catch (error) {
     return sendContentError(res, error);
   }
+});
+
+// Dialect Map — privacy-safe region-level dialect aggregation.
+app.post('/api/dialect-map/report', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  return reportDialectRegion(req, res);
+});
+
+app.get('/api/dialect-map/stats', async (req: Request, res: Response) => {
+  const identity = await resolveIdentity(req);
+  if (!requireVerifiedUser(identity, res)) return;
+  return getDialectMapStats(req, res);
 });
 
 app.post('/api/sulti/image-generate', async (req: Request, res: Response) => {

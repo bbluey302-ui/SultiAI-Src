@@ -1,0 +1,354 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { MapContainer, GeoJSON, TileLayer, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import { ArrowLeft, Loader2, MapPin, MessageSquare, Volume2 } from 'lucide-react';
+import provincesGeo from '../../data/philippinesProvinces.json';
+import {
+  PHILIPPINE_DIALECTS,
+  UNCERTAIN_DIALECT_ID,
+  UNCERTAIN_LABEL,
+  dialectColor,
+  dialectGreetings,
+  dialectLabel,
+} from '../../data/dialectMapData';
+import {
+  fetchDialectMapStats,
+  type DialectMapStats,
+  type ProvinceDialectStats,
+} from '../../services/dialectMapService';
+import { speakBisaya } from '../../utils/audio';
+
+// Strictly lock the viewport to the Philippines.
+const PH_BOUNDS = L.latLngBounds([4.2, 114.5], [21.8, 129.0]);
+const PH_CENTER: [number, number] = [12.5, 122.5];
+
+interface Props {
+  onBack?: () => void;
+  onPracticeDialect?: (dialectId: string) => void;
+}
+
+interface ProvinceFeatureProps {
+  name: string;
+  region: string;
+}
+
+const geoJsonData = provincesGeo as unknown as GeoJSON.FeatureCollection;
+
+function FitToBounds() {
+  const map = useMap();
+  useEffect(() => {
+    map.fitBounds(PH_BOUNDS, { padding: [8, 8] });
+  }, [map]);
+  return null;
+}
+
+function LockBounds() {
+  const map = useMap();
+  useEffect(() => {
+    map.setMaxBounds(PH_BOUNDS.pad(0.15));
+  }, [map]);
+  return null;
+}
+
+export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect }) => {
+  const [stats, setStats] = useState<DialectMapStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetchDialectMapStats().then((s) => {
+      if (!alive) return;
+      setStats(s);
+      setLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const dominant = stats?.dominantDialect || {};
+  const provinces = stats?.provinces || {};
+
+  // Dialects actually present in the data drive the filter pills.
+  const presentDialects = useMemo(() => {
+    const set = new Set<string>();
+    for (const agg of Object.values(provinces)) {
+      for (const d of Object.keys(agg.dialects)) set.add(d);
+    }
+    return [...set].sort();
+  }, [provinces]);
+
+  const selectedAgg: ProvinceDialectStats | null = selected ? provinces[selected] || null : null;
+  const selectedRegion = selectedAgg?.region || '';
+  const topDialects = selectedAgg
+    ? Object.entries(selectedAgg.dialects)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+    : [];
+
+  const styleFor = (feature?: GeoJSON.Feature) => {
+    const props = feature?.properties as ProvinceFeatureProps | undefined;
+    const name = props?.name || '';
+    const dom = name ? dominant[name] || null : null;
+    const dimmed = Boolean(filter && dom !== filter);
+    const hasData = Boolean(dom && dom !== UNCERTAIN_DIALECT_ID);
+    const isSelected = name !== '' && selected === name;
+    return {
+      fillColor: dom ? dialectColor(dom) : 'var(--surface-elevated, #e2e8f0)',
+      fillOpacity: dimmed ? 0.08 : hasData ? 0.5 : 0.25,
+      color: 'var(--border, #cbd5e1)',
+      weight: isSelected ? 2.5 : 1,
+      opacity: dimmed ? 0.4 : 1,
+    };
+  };
+
+  const onEachFeature = (feature: GeoJSON.Feature, layer: L.Layer) => {
+    const props = feature.properties as ProvinceFeatureProps | null;
+    const name = props?.name || 'Unknown';
+    layer.on({
+      click: () => setSelected((cur) => (cur === name ? null : name)),
+      mouseover: (e) => {
+        const target = e.target as L.Path;
+        target.setStyle({ weight: 2, fillOpacity: 0.7 });
+      },
+      mouseout: (e) => {
+        const target = e.target as L.Path;
+        target.setStyle(styleFor(feature));
+      },
+    });
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      {/* Header */}
+      <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+        {onBack && (
+          <button
+            onClick={onBack}
+            aria-label="Back"
+            className="rounded-full p-2 transition-colors"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+        )}
+        <div>
+          <h1 className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
+            Philippine Dialect Map
+          </h1>
+          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            {loading
+              ? 'Loading community dialect data…'
+              : `${stats?.totalReports ?? 0} reports · region-level only, no exact locations`}
+          </p>
+        </div>
+      </div>
+
+      {/* Dialect filter pills */}
+      <div className="flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <button
+          onClick={() => setFilter(null)}
+          className="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+          style={{
+            borderColor: 'var(--border)',
+            background: filter === null ? 'var(--accent)' : 'var(--surface)',
+            color: filter === null ? 'var(--accent-foreground)' : 'var(--text-secondary)',
+          }}
+        >
+          All
+        </button>
+        {presentDialects.map((id) => (
+          <button
+            key={id}
+            onClick={() => setFilter((cur) => (cur === id ? null : id))}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+            style={{
+              borderColor: 'var(--border)',
+              background: filter === id ? dialectColor(id) : 'var(--surface)',
+              color: filter === id ? '#fff' : 'var(--text-primary)',
+            }}
+          >
+            <span className="h-2 w-2 rounded-full" style={{ background: dialectColor(id) }} />
+            {dialectLabel(id)}
+          </button>
+        ))}
+        {presentDialects.length === 0 && !loading && (
+          <span className="py-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            No dialect reports yet — use Chat, Voice, or Translator to contribute.
+          </span>
+        )}
+      </div>
+
+      {/* Map */}
+      <div className="relative flex-1 px-4 pb-2">
+        <div
+          className="h-full w-full overflow-hidden rounded-2xl border"
+          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+        >
+          {loading ? (
+            <div className="flex h-full items-center justify-center gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" style={{ color: 'var(--accent)' }} />
+              <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                Loading map…
+              </span>
+            </div>
+          ) : (
+            <MapContainer
+              center={PH_CENTER}
+              zoom={5}
+              minZoom={5}
+              maxZoom={11}
+              zoomControl={true}
+              attributionControl={true}
+              className="h-full w-full"
+              style={{ background: 'var(--surface)' }}
+            >
+              <TileLayer
+                url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+              />
+              <FitToBounds />
+              <LockBounds />
+              <GeoJSON
+                key={JSON.stringify(dominant)}
+                data={geoJsonData}
+                style={styleFor}
+                onEachFeature={onEachFeature}
+              />
+            </MapContainer>
+          )}
+        </div>
+
+        {/* Legend */}
+        <div
+          className="pointer-events-none absolute bottom-4 left-8 rounded-xl border px-3 py-2 shadow-sm"
+          style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        >
+          <p
+            className="mb-1 text-[10px] font-semibold uppercase tracking-wide"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Dominant dialect
+          </p>
+          <div className="flex flex-wrap gap-x-3 gap-y-1">
+            {PHILIPPINE_DIALECTS.filter((d) => presentDialects.includes(d.id)).map((d) => (
+              <span
+                key={d.id}
+                className="flex items-center gap-1 text-[10px]"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
+                {d.label}
+              </span>
+            ))}
+            {presentDialects.length === 0 && (
+              <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                {UNCERTAIN_LABEL}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Province detail card */}
+      {selected && (
+        <div
+          className="mx-4 mb-4 rounded-2xl border p-4 shadow-lg"
+          style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                {selected}
+              </h2>
+              <p
+                className="flex items-center gap-1 text-xs"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <MapPin className="h-3 w-3" />
+                {selectedRegion || 'Philippines'} · {selectedAgg?.total ?? 0} reports
+              </p>
+            </div>
+            <button
+              onClick={() => setSelected(null)}
+              className="text-xs font-medium"
+              style={{ color: 'var(--accent)' }}
+            >
+              Close
+            </button>
+          </div>
+
+          {topDialects.length === 0 ? (
+            <p className="mt-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              No dialect reports for this area yet.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-2">
+              {topDialects.map(([dialect, count]) => {
+                const pct = selectedAgg ? Math.round((count / selectedAgg.total) * 100) : 0;
+                const greetings = dialectGreetings(
+                  dialect === UNCERTAIN_DIALECT_ID ? null : dialect
+                );
+                return (
+                  <div key={dialect}>
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                        {dialectLabel(dialect)}
+                      </span>
+                      <span style={{ color: 'var(--text-secondary)' }}>
+                        {pct}% · {count}
+                      </span>
+                    </div>
+                    <div
+                      className="mt-1 h-1.5 overflow-hidden rounded-full"
+                      style={{ background: 'var(--border)' }}
+                    >
+                      <div
+                        className="h-full rounded-full"
+                        style={{ width: `${pct}%`, background: dialectColor(dialect) }}
+                      />
+                    </div>
+                    {greetings.length > 0 && dialect === topDialects[0][0] && (
+                      <div className="mt-2 space-y-1">
+                        {greetings.slice(0, 3).map((g) => (
+                          <button
+                            key={g}
+                            onClick={() => void speakBisaya(g)}
+                            className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors"
+                            style={{ background: 'var(--surface-elevated, var(--surface))' }}
+                          >
+                            <Volume2
+                              className="h-3.5 w-3.5 shrink-0"
+                              style={{ color: 'var(--accent)' }}
+                            />
+                            <span style={{ color: 'var(--text-primary)' }}>{g}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {topDialects.length > 0 &&
+            topDialects[0][0] !== UNCERTAIN_DIALECT_ID &&
+            onPracticeDialect && (
+              <button
+                onClick={() => onPracticeDialect(topDialects[0][0])}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-opacity active:opacity-80"
+                style={{ background: 'var(--accent)', color: 'var(--accent-foreground)' }}
+              >
+                <MessageSquare className="h-4 w-4" />
+                Practice {dialectLabel(topDialects[0][0])} with Sulti AI
+              </button>
+            )}
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { BookOpenCheck, Camera, Languages, MessageSquare, Mic } from 'lucide-react';
+import { BookOpenCheck, Camera, Languages, Map, MessageSquare, Mic } from 'lucide-react';
 import { AiConversation, AiVoiceSession, MajorAiLanguage } from '../../types/aiHub';
 import { SultiGreetingHeader } from './SultiGreetingHeader';
 import { ExperienceRow, FeaturedExperienceCard } from './ExperienceCard';
@@ -14,6 +14,7 @@ interface SultiHubLandingProps {
   onNavigateToTranslation: () => void;
   onNavigateToTextTranslator?: () => void;
   onNavigateToScanner?: () => void;
+  onNavigateToDialectMap?: () => void;
   onOpenConversation: (convoId: string) => void;
   onReviewVoiceSession?: (session: AiVoiceSession) => void;
   recentConversations: AiConversation[];
@@ -36,6 +37,7 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
   onNavigateToTranslation,
   onNavigateToTextTranslator,
   onNavigateToScanner,
+  onNavigateToDialectMap,
   onOpenConversation,
   onReviewVoiceSession,
   recentConversations,
@@ -101,7 +103,7 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
         </section>
 
         {/* Supporting tools — same compact row design */}
-        {(onNavigateToTextTranslator || onNavigateToScanner) && (
+        {(onNavigateToTextTranslator || onNavigateToScanner || onNavigateToDialectMap) && (
           <section className="space-y-2" aria-label="Quick tools">
             <div className="space-y-2">
               {onNavigateToTextTranslator && (
@@ -125,6 +127,18 @@ export const SultiHubLanding: React.FC<SultiHubLandingProps> = ({
                   actionLabel="Open"
                   icon={<Camera className="h-4 w-4" aria-hidden />}
                   onClick={onNavigateToScanner}
+                />
+              )}
+
+              {onNavigateToDialectMap && (
+                <ExperienceRow
+                  variant="tool"
+                  accent="teal"
+                  title="Dialect Map"
+                  description="See which Philippine dialects are spoken where"
+                  actionLabel="Open"
+                  icon={<Map className="h-4 w-4" aria-hidden />}
+                  onClick={onNavigateToDialectMap}
                 />
               )}
             </div>

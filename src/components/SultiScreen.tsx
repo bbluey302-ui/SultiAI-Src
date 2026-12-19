@@ -32,6 +32,10 @@ import { TextTranslatorPanel } from './sulti/TextTranslatorPanel';
 const ScannerScreen = lazy(() =>
   import('./scanner/ScannerScreen').then((m) => ({ default: m.ScannerScreen }))
 );
+// Leaflet + province GeoJSON are heavy — load only when the map opens.
+const DialectMapScreen = lazy(() =>
+  import('./sulti/DialectMapScreen').then((m) => ({ default: m.DialectMapScreen }))
+);
 import { SultiCreationStudio } from './SultiCreationStudio';
 import { TokenStoreModal } from './sulti/TokenStoreModal';
 import { TokenWalletSummary, fetchWalletSummary } from '../services/tokenService';
@@ -42,6 +46,8 @@ import type {
 import { resolveCoach } from '../services/customAgentsService';
 import { sounds } from '../utils/soundEffects';
 import { useLearningLanguage } from '../hooks/useLearningLanguage';
+import { reportDialectDetection } from '../services/dialectMapService';
+import { dialectLabel, normalizeDialectId } from '../data/dialectMapData';
 
 interface SultiScreenProps {
   /** Real Supabase user id — all AI hub data is scoped to this account */
@@ -66,6 +72,7 @@ export type SultiViewMode =
   | 'live_translation'
   | 'text_translator'
   | 'scanner'
+  | 'dialect_map'
   | 'studio';
 
 export const SultiScreen: React.FC<SultiScreenProps> = ({
@@ -201,6 +208,14 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     };
   }, [userId]);
 
+  // Dialect Map: report the learner's profile dialect once (deduped
+  // session-side in the service). Fire-and-forget, never blocks UI.
+  useEffect(() => {
+    const dialect = normalizeDialectId(targetDialect);
+    if (dialect === 'uncertain') return;
+    reportDialectDetection({ dialect, confidence: 1, sourceType: 'profile' });
+  }, [targetDialect]);
+
   // Handle prefill prompt if passed from another screen
   useEffect(() => {
     if (initialPrompt && initialPrompt.trim()) {
@@ -237,7 +252,8 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     scenarioId?: string;
     scenarioTitle?: string;
     agentId: AiCoachId;
-    targetLanguage: MajorAiLanguage;
+    /** Catalog language id — majors plus Philippine dialects. */
+    targetLanguage: string;
     initialPrompt?: string;
   }) => {
     if (!userId) return;
@@ -271,6 +287,21 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   const handleOpenConversation = (convoId: string) => {
     setActiveConversationId(convoId);
     setViewMode('chat_workspace');
+  };
+
+  // Dialect Map → start a practice conversation in the region's dialect.
+  const handlePracticeDialect = (dialectId: string) => {
+    const major =
+      dialectId === 'english'
+        ? 'english'
+        : dialectId === 'tagalog' || dialectId === 'filipino'
+          ? 'filipino'
+          : 'cebuano';
+    void handleStartNewConversation({
+      title: `${dialectLabel(dialectId)} practice`,
+      agentId: 'jen',
+      targetLanguage: major,
+    });
   };
 
   // Handler: Send a message inside the active conversation workspace
@@ -330,6 +361,17 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
     }
 
     const data = await response.json();
+
+    // Dialect Map: reuse the NLP dialect detection already computed for this
+    // turn — coarse region aggregation happens server-side.
+    const analysis = data.bertAnalysis;
+    if (analysis?.dialect) {
+      reportDialectDetection({
+        dialect: analysis.dialect,
+        confidence: Number(analysis.languageConfidence ?? analysis.confidence ?? 0),
+        sourceType: 'chat',
+      });
+    }
 
     // 3. Save assistant reply with rich structured content
     const botMsg = await saveChatMessage({
@@ -441,6 +483,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
           onNavigateToTranslation={() => setViewMode('live_translation')}
           onNavigateToTextTranslator={() => setViewMode('text_translator')}
           onNavigateToScanner={() => setViewMode('scanner')}
+          onNavigateToDialectMap={() => setViewMode('dialect_map')}
           onOpenConversation={handleOpenConversation}
           recentConversations={conversations}
           recentVoiceSessions={voiceSessions}
@@ -555,6 +598,20 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
         <div className="sulti-container pb-0">
           <Suspense fallback={null}>
             <ScannerScreen onClose={() => setViewMode('hub')} />
+          </Suspense>
+        </div>
+      )}
+
+      {/* ======================================================================= */}
+      {/* VIEW 9: PHILIPPINE DIALECT MAP                                           */}
+      {/* ======================================================================= */}
+      {viewMode === 'dialect_map' && (
+        <div className="sulti-container flex h-[calc(100dvh_-_var(--nav-height)_-_env(safe-area-inset-bottom))] flex-col pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-4))]">
+          <Suspense fallback={null}>
+            <DialectMapScreen
+              onBack={() => setViewMode('hub')}
+              onPracticeDialect={handlePracticeDialect}
+            />
           </Suspense>
         </div>
       )}
