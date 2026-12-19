@@ -13,6 +13,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import provincesGeo from '../../data/philippinesProvinces.json';
+import centroids from '../../data/philippinesCentroids.json';
 import {
   PHILIPPINE_DIALECTS,
   UNCERTAIN_DIALECT_ID,
@@ -102,6 +103,50 @@ function cityStatsKey(
   return city.keys.find((k) => provinces[k]?.total) || city.keys[0];
 }
 
+const CENTROIDS = centroids as unknown as Record<string, [number, number]>;
+const MAX_MATCH_KM = 150;
+
+/** Nearest PH province centroid to a lat/lng — stays on-device, the raw
+ *  coordinates are never sent anywhere. Returns null when the fix is too
+ *  far from any tracked PH region. */
+function nearestProvince(
+  lat: number,
+  lng: number
+): { name: string; region: string; km: number } | null {
+  let best: { name: string; km: number } | null = null;
+  for (const [name, [clat, clng]] of Object.entries(CENTROIDS)) {
+    const km = Math.hypot((lat - clat) * 111, (lng - clng) * 111 * Math.cos((lat * Math.PI) / 180));
+    if (!best || km < best.km) best = { name, km };
+  }
+  if (!best || best.km > MAX_MATCH_KM) return null;
+  const region =
+    (
+      geoJsonData.features.find((f) => f.properties?.name === best!.name)?.properties as
+        ProvinceFeatureProps | undefined
+    )?.region || '';
+  return { name: best.name, region, km: best.km };
+}
+
+/** Map a GeoJSON province name to the key used in the stats aggregation
+ *  (report province names can differ, e.g. 'Metro Manila' vs 'Manila'). */
+function statsKeyFor(geoName: string, provinces: Record<string, ProvinceDialectStats>): string {
+  if (provinces[geoName]?.total) return geoName;
+  for (const city of SEED_CITIES) {
+    if (city.keys.includes(geoName)) {
+      const hit = city.keys.find((k) => provinces[k]?.total);
+      if (hit) return hit;
+    }
+  }
+  const lower = geoName.toLowerCase();
+  const fuzzy = Object.keys(provinces).find(
+    (k) =>
+      k.toLowerCase() === lower ||
+      k.toLowerCase().includes(lower) ||
+      lower.includes(k.toLowerCase())
+  );
+  return fuzzy || geoName;
+}
+
 interface Props {
   onBack?: () => void;
   onPracticeDialect?: (dialectId: string) => void;
@@ -153,6 +198,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   const [scope, setScope] = useState<MapScope>('ph');
   const [userMarker, setUserMarker] = useState<{ lat: number; lng: number } | null>(null);
   const [locateMsg, setLocateMsg] = useState<string | null>(null);
+  const [outsidePh, setOutsidePh] = useState(false);
   const [mapObj, setMapObj] = useState<L.Map | null>(null);
 
   // Privacy-safe locate: coordinates stay on-device, used only to pan the
@@ -172,8 +218,30 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
       (pos) => {
         const { latitude, longitude } = pos.coords;
         setUserMarker({ lat: latitude, lng: longitude });
-        mapObj?.flyTo([latitude, longitude], Math.max(mapObj.getZoom(), 9));
-        setLocateMsg('Approximate location shown — never shared or saved.');
+        // Match to the nearest tracked PH province and open its detail card.
+        const match = nearestProvince(latitude, longitude);
+        if (match) {
+          const key = statsKeyFor(match.name, provinces);
+          setSelected(key);
+          setOutsidePh(false);
+          const target = CENTROIDS[match.name];
+          if (target && mapObj) {
+            // Frame both the user fix and the matched province centroid.
+            mapObj.flyToBounds(
+              L.latLngBounds(
+                [Math.min(latitude, target[0]) - 0.3, Math.min(longitude, target[1]) - 0.5],
+                [Math.max(latitude, target[0]) + 0.3, Math.max(longitude, target[1]) + 0.5]
+              ),
+              { padding: [30, 30] }
+            );
+          }
+          setLocateMsg(`Matched: ${match.name}${match.region ? ` · ${match.region}` : ''}`);
+        } else {
+          setSelected(null);
+          setOutsidePh(true);
+          setLocateMsg('Outside tracked PH regions.');
+          mapObj?.flyTo([latitude, longitude], Math.max(mapObj.getZoom(), 4));
+        }
         window.setTimeout(() => setUserMarker(null), 15000);
       },
       (err) => {
@@ -246,7 +314,10 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
     const props = feature.properties as ProvinceFeatureProps | null;
     const name = props?.name || 'Unknown';
     layer.on({
-      click: () => setSelected((cur) => (cur === name ? null : name)),
+      click: () => {
+        setOutsidePh(false);
+        setSelected((cur) => (cur === name ? null : name));
+      },
       mouseover: (e) => {
         const target = e.target as L.Path;
         target.setStyle({ weight: 2, fillOpacity: 0.7 });
@@ -413,7 +484,10 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                       fillOpacity: hasReports ? 0.95 : 0.55,
                     }}
                     eventHandlers={{
-                      click: () => setSelected((cur) => (cur === key ? null : key)),
+                      click: () => {
+                        setOutsidePh(false);
+                        setSelected((cur) => (cur === key ? null : key));
+                      },
                     }}
                   />
                 );
@@ -498,7 +572,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
         {locateMsg && (
           <div
-            className="absolute left-1/2 top-3 z-[500] w-max max-w-[85%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-sm leading-snug"
+            className="absolute bottom-24 left-1/2 z-[500] w-max max-w-[80%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-sm leading-snug"
             style={{
               background: 'var(--surface)',
               borderColor: 'var(--border)',
@@ -509,6 +583,43 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
           </div>
         )}
       </div>
+
+      {/* Outside-PH note card — shown when Locate Me lands beyond tracked regions */}
+      {outsidePh && !selected && (
+        <div
+          className="mx-4 mb-4 rounded-2xl border p-4 shadow-lg"
+          style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                Outside tracked PH regions
+              </h2>
+              <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                Your approximate location is outside the Philippines coverage area.
+              </p>
+            </div>
+            <button
+              onClick={() => setOutsidePh(false)}
+              className="text-xs font-medium"
+              style={{ color: 'var(--accent)' }}
+            >
+              Close
+            </button>
+          </div>
+          <button
+            onClick={() => {
+              setScope('global');
+              setOutsidePh(false);
+            }}
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-opacity active:opacity-80"
+            style={{ background: 'var(--accent)', color: 'var(--accent-foreground)' }}
+          >
+            <Globe className="h-4 w-4" />
+            Switch to Global view
+          </button>
+        </div>
+      )}
 
       {/* Province detail card */}
       {selected && (
