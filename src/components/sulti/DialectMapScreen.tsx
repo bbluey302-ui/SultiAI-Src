@@ -1,8 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CircleMarker, MapContainer, GeoJSON, TileLayer, useMap } from 'react-leaflet';
+import { CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ArrowLeft, Loader2, MapPin, MessageSquare, Volume2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Crosshair,
+  Globe,
+  Loader2,
+  Map as MapIcon,
+  MapPin,
+  MessageSquare,
+  Volume2,
+} from 'lucide-react';
 import provincesGeo from '../../data/philippinesProvinces.json';
 import {
   PHILIPPINE_DIALECTS,
@@ -23,6 +32,7 @@ import { speakBisaya } from '../../utils/audio';
 // Strictly lock the viewport to the Philippines.
 const PH_BOUNDS = L.latLngBounds([4.2, 114.5], [21.8, 129.0]);
 const PH_CENTER: [number, number] = [12.5, 122.5];
+const WORLD_BOUNDS = L.latLngBounds([-85, -180], [85, 180]);
 
 // No-key basemap providers, tried in order. CARTO basemaps now require an
 // API key, so the primary is plain OSM and OSM France is the fallback.
@@ -104,19 +114,32 @@ interface ProvinceFeatureProps {
 
 const geoJsonData = provincesGeo as unknown as GeoJSON.FeatureCollection;
 
-function FitToBounds() {
+type MapScope = 'ph' | 'global';
+
+/** Applies the active view scope: PH locks bounds/zoom to the country,
+ *  Global unlocks and zooms out to the world. */
+function MapScopeController({ scope }: { scope: MapScope }) {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(PH_BOUNDS, { padding: [8, 8] });
-  }, [map]);
+    if (scope === 'ph') {
+      map.setMinZoom(5);
+      map.setMaxBounds(PH_BOUNDS.pad(0.15));
+      map.flyToBounds(PH_BOUNDS, { padding: [8, 8] });
+    } else {
+      map.setMinZoom(2);
+      map.setMaxBounds(WORLD_BOUNDS);
+      map.flyTo([20, 0], 2);
+    }
+  }, [map, scope]);
   return null;
 }
 
-function LockBounds() {
+/** Exposes the Leaflet map instance to the parent for Locate Me. */
+function MapBridge({ onReady }: { onReady: (m: L.Map) => void }) {
   const map = useMap();
   useEffect(() => {
-    map.setMaxBounds(PH_BOUNDS.pad(0.15));
-  }, [map]);
+    onReady(map);
+  }, [map, onReady]);
   return null;
 }
 
@@ -127,6 +150,36 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   const [selected, setSelected] = useState<string | null>(null);
   const [tileIndex, setTileIndex] = useState(0);
   const [tilesFailed, setTilesFailed] = useState(false);
+  const [scope, setScope] = useState<MapScope>('ph');
+  const [userMarker, setUserMarker] = useState<{ lat: number; lng: number } | null>(null);
+  const [locateMsg, setLocateMsg] = useState<string | null>(null);
+  const [mapObj, setMapObj] = useState<L.Map | null>(null);
+
+  // Privacy-safe locate: coordinates stay on-device, used only to pan the
+  // map — nothing is sent or stored.
+  const handleLocate = () => {
+    if (!navigator.geolocation) {
+      setLocateMsg('Location is not supported on this device.');
+      return;
+    }
+    setLocateMsg(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setUserMarker({ lat: latitude, lng: longitude });
+        mapObj?.flyTo([latitude, longitude], Math.max(mapObj.getZoom(), 9));
+        setLocateMsg('Approximate location shown — never shared or saved.');
+        window.setTimeout(() => setUserMarker(null), 15000);
+      },
+      (err) =>
+        setLocateMsg(
+          err.code === err.PERMISSION_DENIED
+            ? 'Location permission denied.'
+            : 'Could not get your location — try again.'
+        ),
+      { timeout: 8000, maximumAge: 120000 }
+    );
+  };
 
   useEffect(() => {
     let alive = true;
@@ -222,6 +275,38 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         </div>
       </div>
 
+      {/* View scope toggle — Philippines (default) | Global */}
+      <div className="flex px-4 pb-2">
+        <div
+          className="flex rounded-full border p-0.5"
+          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+          role="tablist"
+          aria-label="Map scope"
+        >
+          {(
+            [
+              { id: 'ph', label: 'Philippines', icon: MapIcon },
+              { id: 'global', label: 'Global', icon: Globe },
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={scope === id}
+              onClick={() => setScope(id)}
+              className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
+              style={{
+                background: scope === id ? 'var(--accent)' : 'transparent',
+                color: scope === id ? 'var(--accent-foreground)' : 'var(--text-secondary)',
+              }}
+            >
+              <Icon className="h-3.5 w-3.5" aria-hidden />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Dialect filter pills — full-bleed scroll, edge padding preserved */}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <button
@@ -274,13 +359,15 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
             <MapContainer
               center={PH_CENTER}
               zoom={5}
-              minZoom={5}
+              minZoom={2}
               maxZoom={11}
               zoomControl={true}
               attributionControl={true}
               className="h-full w-full"
               style={{ background: 'var(--surface)' }}
             >
+              <MapScopeController scope={scope} />
+              <MapBridge onReady={setMapObj} />
               <TileLayer
                 url={TILE_URLS[tileIndex]}
                 attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -294,8 +381,6 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                   },
                 }}
               />
-              <FitToBounds />
-              <LockBounds />
               <GeoJSON
                 key={JSON.stringify(dominant)}
                 data={geoJsonData}
@@ -324,6 +409,22 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                   />
                 );
               })}
+              {userMarker && (
+                <CircleMarker
+                  center={[userMarker.lat, userMarker.lng]}
+                  radius={8}
+                  pathOptions={{
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: '#2563eb',
+                    fillOpacity: 0.95,
+                  }}
+                >
+                  <Tooltip permanent direction="top" offset={[0, -8]}>
+                    You are here (approx.)
+                  </Tooltip>
+                </CircleMarker>
+              )}
             </MapContainer>
           )}
           {tilesFailed && !loading && (
@@ -369,6 +470,36 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
             )}
           </div>
         </div>
+
+        {/* Locate Me — privacy-safe: coordinates never leave the device */}
+        <button
+          type="button"
+          onClick={handleLocate}
+          aria-label="Locate me on the map"
+          className="absolute bottom-4 right-4 z-[500] flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold shadow-md transition-transform active:scale-95"
+          style={{
+            background: 'var(--surface)',
+            borderColor: 'var(--border)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <Crosshair className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+          Locate Me
+        </button>
+
+        {locateMsg && (
+          <div
+            className="absolute left-1/2 top-3 z-[500] -translate-x-1/2 rounded-full border px-3 py-1.5 text-[11px] shadow-sm"
+            style={{
+              background: 'var(--surface)',
+              borderColor: 'var(--border)',
+              color: 'var(--text-secondary)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {locateMsg}
+          </div>
+        )}
       </div>
 
       {/* Province detail card */}
