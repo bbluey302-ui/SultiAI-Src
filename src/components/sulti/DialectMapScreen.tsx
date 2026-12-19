@@ -12,18 +12,31 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   ArrowLeft,
+  Bus,
+  CalendarDays,
   ChevronDown,
   Crosshair,
   Globe,
+  Landmark,
   Loader2,
   Map as MapIcon,
   MapPin,
   MessageSquare,
+  PhoneCall,
+  Search,
+  Store,
+  Tag,
+  UtensilsCrossed,
   Volume2,
   X,
 } from 'lucide-react';
 import provincesGeo from '../../data/philippinesProvinces.json';
 import centroids from '../../data/philippinesCentroids.json';
+import {
+  PH_SEARCH_CATALOG,
+  type PhSearchEntry,
+  type PhSearchKind,
+} from '../../data/phSearchCatalog';
 import {
   PHILIPPINE_DIALECTS,
   UNCERTAIN_DIALECT_ID,
@@ -297,6 +310,34 @@ function MapBridge({ onReady }: { onReady: (m: L.Map) => void }) {
   return null;
 }
 
+const KIND_ICON: Record<PhSearchKind, typeof MapPin> = {
+  place: MapPin,
+  region: MapPin,
+  landmark: Landmark,
+  alias: Tag,
+  msme: Store,
+  gov: Landmark,
+  dialect: Tag,
+  food: UtensilsCrossed,
+  festival: CalendarDays,
+  transit: Bus,
+  emergency: PhoneCall,
+};
+
+const KIND_LABEL: Record<PhSearchKind, string> = {
+  place: 'Place',
+  region: 'Region',
+  landmark: 'Landmark',
+  alias: 'Local name',
+  msme: 'Shop / MSME',
+  gov: 'Government',
+  dialect: 'Dialect',
+  food: 'Food',
+  festival: 'Festival',
+  transit: 'Commute',
+  emergency: 'Emergency',
+};
+
 export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect }) => {
   const [stats, setStats] = useState<DialectMapStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -310,6 +351,9 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   const [outsidePh, setOutsidePh] = useState(false);
   const [mapObj, setMapObj] = useState<L.Map | null>(null);
   const [legendOpen, setLegendOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [osmHits, setOsmHits] = useState<PhSearchEntry[]>([]);
+  const [osmLoading, setOsmLoading] = useState(false);
 
   // Privacy-safe locate: coordinates stay on-device, used only to pan the
   // map — nothing is sent or stored.
@@ -432,6 +476,116 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
     if (bestKey) setSelected(bestKey);
   };
 
+  // ---- Philippines-focused search ------------------------------------------
+  // Local catalog + province/region names from centroids; Nominatim is only
+  // consulted on explicit submit when local results are empty.
+  const regionByProvince = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const f of geoJsonData.features) {
+      const p = f.properties as ProvinceFeatureProps | undefined;
+      if (p?.name && p.region) map[p.name] = p.region;
+    }
+    return map;
+  }, []);
+
+  const searchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [] as PhSearchEntry[];
+    const terms = q.split(/\s+/).filter(Boolean);
+    const scored: { entry: PhSearchEntry; score: number }[] = [];
+
+    for (const entry of PH_SEARCH_CATALOG) {
+      const hay = [entry.name, ...(entry.keywords || []), entry.hint || ''].join(' ').toLowerCase();
+      let score = 0;
+      if (entry.name.toLowerCase() === q) score += 10;
+      else if (entry.name.toLowerCase().startsWith(q)) score += 6;
+      else if (entry.name.toLowerCase().includes(q)) score += 4;
+      if (terms.every((t) => hay.includes(t))) score += 2;
+      else if (hay.includes(q)) score += 1;
+      if (score > 0) scored.push({ entry, score });
+    }
+
+    // Province / region matches from the centroids dataset.
+    for (const [name, [lat, lng]] of Object.entries(CENTROIDS)) {
+      const region = regionByProvince[name] || '';
+      const hay = `${name} ${region}`.toLowerCase();
+      if (!terms.every((t) => hay.includes(t))) continue;
+      scored.push({
+        entry: {
+          id: `province:${name}`,
+          name: region ? `${name} (${region})` : name,
+          kind: 'place',
+          lat,
+          lng,
+          province: name,
+          hint: 'Province / region',
+        },
+        score: 5,
+      });
+    }
+
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 8)
+      .map((s) => s.entry);
+  }, [query, regionByProvince]);
+
+  const handleSearchSelect = (entry: PhSearchEntry) => {
+    setQuery('');
+    setOsmHits([]);
+    if (entry.dialectId) setFilter(entry.dialectId);
+    // Resolve the province for the detail card: explicit field first, then
+    // nearest centroid (stays on-device; nothing is sent anywhere).
+    const prov =
+      entry.province ||
+      (entry.kind === 'place' && entry.id.startsWith('province:')
+        ? entry.id.slice('province:'.length)
+        : null) ||
+      nearestProvince(entry.lat, entry.lng, provinces)?.name;
+    if (prov) setSelected(statsKeyFor(prov, provinces));
+    setOutsidePh(false);
+    const zoom = entry.id.startsWith('province:') ? 7 : 11;
+    mapObj?.flyTo([entry.lat, entry.lng], zoom);
+  };
+
+  // Optional OSM Nominatim fallback — only on explicit submit, PH-bounded.
+  const handleSearchSubmit = async () => {
+    const q = query.trim();
+    if (q.length < 3 || searchResults.length > 0 || osmLoading) return;
+    setOsmLoading(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&countrycodes=ph&limit=5&q=${encodeURIComponent(q)}`,
+        { headers: { Accept: 'application/json' } }
+      );
+      const data = (await res.json()) as {
+        lat: string;
+        lon: string;
+        display_name: string;
+      }[];
+      setOsmHits(
+        (data || []).map((d, i) => {
+          const lat = parseFloat(d.lat);
+          const lng = parseFloat(d.lon);
+          const near = nearestProvince(lat, lng, provinces);
+          return {
+            id: `osm:${i}:${d.display_name}`,
+            name: d.display_name.split(',').slice(0, 2).join(',').trim(),
+            kind: 'place' as PhSearchKind,
+            lat,
+            lng,
+            province: near?.name,
+            hint: 'OpenStreetMap result',
+          };
+        })
+      );
+    } catch {
+      setOsmHits([]);
+    } finally {
+      setOsmLoading(false);
+    }
+  };
+
   const selectedAgg: ProvinceDialectStats | null = selected ? provinces[selected] || null : null;
   const selectedCity = selected
     ? SEED_CITIES.find((c) => cityStatsKey(c, provinces) === selected)
@@ -533,35 +687,136 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         </div>
       </div>
 
-      {/* Dialect filter pills — full-bleed scroll, edge padding preserved,
-          right-edge fade hints more content */}
-      <div className="relative -mx-4">
-        <div className="flex gap-2 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <button
-            onClick={() => handleFilterSelect(null)}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-200"
+      {/* Search engine — local PH catalog first, Nominatim on submit only */}
+      <div className="relative">
+        <div
+          className="flex items-center gap-2 rounded-2xl border px-3 py-2 transition-all duration-200"
+          style={{
+            borderColor: 'var(--border)',
+            background: 'var(--surface)',
+          }}
+        >
+          {osmLoading ? (
+            <Loader2
+              className="h-4 w-4 shrink-0 animate-spin"
+              style={{ color: 'var(--text-secondary)' }}
+            />
+          ) : (
+            <Search className="h-4 w-4 shrink-0" style={{ color: 'var(--text-secondary)' }} />
+          )}
+          <input
+            value={query}
+            onChange={(ev) => {
+              setQuery(ev.target.value);
+              setOsmHits([]);
+            }}
+            onKeyDown={(ev) => {
+              if (ev.key === 'Enter') void handleSearchSubmit();
+              if (ev.key === 'Escape') {
+                setQuery('');
+                setOsmHits([]);
+              }
+            }}
+            placeholder="Search places, dialects, food, offices…"
+            className="w-full bg-transparent text-sm outline-none"
+            style={{ color: 'var(--text-primary)' }}
+          />
+          {query && (
+            <button
+              onClick={() => {
+                setQuery('');
+                setOsmHits([]);
+              }}
+              aria-label="Clear search"
+              className="shrink-0 rounded-full p-0.5 transition-colors hover:opacity-70"
+            >
+              <X className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }} />
+            </button>
+          )}
+        </div>
+
+        {/* Results dropdown */}
+        {(searchResults.length > 0 || osmHits.length > 0) && (
+          <div
+            className="absolute inset-x-0 top-full z-[1000] mt-1.5 max-h-72 overflow-y-auto rounded-2xl border shadow-lg"
             style={{
+              background: 'var(--surface)',
               borderColor: 'var(--border)',
-              background: filter === null ? 'var(--accent, #0F5C4C)' : 'var(--surface)',
-              color:
-                filter === null ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
             }}
           >
-            All
-            <span
-              className="rounded-full px-1.5 text-[10px] font-bold"
+            {[...searchResults, ...osmHits].map((entry) => {
+              const Icon = KIND_ICON[entry.kind] || MapPin;
+              return (
+                <button
+                  key={entry.id}
+                  onClick={() => handleSearchSelect(entry)}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left transition-colors hover:opacity-80"
+                >
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full"
+                    style={{
+                      background: 'var(--surface-elevated, var(--border))',
+                      color: 'var(--accent, #0F5C4C)',
+                    }}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className="block truncate text-sm font-medium"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {entry.name}
+                    </span>
+                    <span
+                      className="block truncate text-[11px]"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      {KIND_LABEL[entry.kind]}
+                      {entry.hint ? ` · ${entry.hint}` : ''}
+                    </span>
+                  </span>
+                  {entry.dialectId && (
+                    <span
+                      className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+                      style={{
+                        background: dialectColor(entry.dialectId) + '22',
+                        color: dialectColor(entry.dialectId),
+                      }}
+                    >
+                      {dialectLabel(entry.dialectId)}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+            {searchResults.length === 0 && osmHits.length === 0 && query.trim().length >= 3 && (
+              <div className="px-3 py-2.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                {osmLoading
+                  ? 'Searching OpenStreetMap…'
+                  : 'No local matches — press Enter to search OpenStreetMap.'}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Dialect filter pills — "All" removed; tap active pill or chip to clear */}
+      <div className="relative -mx-4">
+        <div className="flex gap-2 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {filter !== null && (
+            <button
+              onClick={() => handleFilterSelect(null)}
+              className="flex shrink-0 items-center gap-1 rounded-full border border-dashed px-3 py-1 text-xs font-medium transition-all duration-200"
               style={{
-                background:
-                  filter === null
-                    ? 'rgba(255,255,255,0.22)'
-                    : 'var(--surface-elevated, var(--border))',
-                color:
-                  filter === null ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
+                borderColor: 'var(--border)',
+                color: 'var(--text-secondary)',
               }}
             >
-              {totalReports}
-            </span>
-          </button>
+              <X className="h-3 w-3" />
+              {dialectLabel(filter)}
+            </button>
+          )}
           {presentDialects.map((id) => (
             <button
               key={id}
