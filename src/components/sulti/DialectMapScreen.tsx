@@ -170,6 +170,54 @@ function statsKeyFor(geoName: string, provinces: Record<string, ProvinceDialectS
   return fuzzy || geoName;
 }
 
+/** Normalize a place name for matching baseline rows: trim, lowercase,
+ *  collapse whitespace. */
+function normalizePlaceName(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/** Friendly aliases for province keys that don't literally match a baseline
+ *  row (e.g. the Manila marker uses the 'Metro Manila' stats key). */
+const PROVINCE_ALIASES: Record<string, string> = {
+  'metro manila': 'manila',
+  'national capital region': 'manila',
+  ncr: 'manila',
+};
+
+/** Case-insensitive, trimmed lookup into the ph_province_dialects baseline. */
+function findBaselineEntry(
+  place: string | null | undefined,
+  baseline: Record<string, ProvinceBaseline>
+): ProvinceBaseline | null {
+  if (!place) return null;
+  const wanted = normalizePlaceName(place);
+  if (!wanted) return null;
+  const rows = Object.entries(baseline);
+  const exact = rows.find(([name]) => normalizePlaceName(name) === wanted);
+  if (exact) return exact[1];
+  const aliased = PROVINCE_ALIASES[wanted];
+  if (aliased) {
+    const aliasHit = rows.find(([name]) => normalizePlaceName(name) === aliased);
+    if (aliasHit) return aliasHit[1];
+  }
+  const withoutCity = wanted.replace(/\s+city$/, '');
+  if (withoutCity !== wanted) {
+    const stripHit = rows.find(([name]) => normalizePlaceName(name) === withoutCity);
+    if (stripHit) return stripHit[1];
+  }
+  return null;
+}
+
+/** GeoJSON region label for a province name, used when baseline data omits it. */
+function geoRegionFor(place: string | null | undefined): string {
+  if (!place) return '';
+  const wanted = normalizePlaceName(place);
+  const feature = geoJsonData.features.find(
+    (f) => normalizePlaceName(String(f.properties?.name || '')) === wanted
+  );
+  return String((feature?.properties as ProvinceFeatureProps | undefined)?.region || '');
+}
+
 interface Props {
   onBack?: () => void;
   onPracticeDialect?: (dialectId: string) => void;
@@ -377,30 +425,39 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   };
 
   const selectedAgg: ProvinceDialectStats | null = selected ? provinces[selected] || null : null;
-  const selectedRegion = selectedAgg?.region || '';
   const selectedCity = selected
     ? SEED_CITIES.find((c) => cityStatsKey(c, provinces) === selected)
     : undefined;
   const fallbackDialect = selectedCity?.expectedDialect || null;
-  // Layer-2 baseline lookup: exact province key first, then fuzzy match so
-  // GeoJSON names ('Davao') resolve to baseline rows ('Davao del Sur').
-  const baselineEntry: ProvinceBaseline | null = (() => {
-    if (!selected) return null;
-    if (baseline[selected]) return baseline[selected];
-    const lower = selected.toLowerCase();
-    const hit = Object.keys(baseline).find(
-      (k) =>
-        k.toLowerCase() === lower ||
-        k.toLowerCase().includes(lower) ||
-        lower.includes(k.toLowerCase())
-    );
-    return hit ? baseline[hit] : null;
-  })();
+  // Layer-2 baseline lookup from ph_province_dialects: case-insensitive and
+  // trimmed, with a city-name fallback (e.g. Manila marker → 'Manila' row).
+  const baselineEntry =
+    findBaselineEntry(selected, baseline) ?? findBaselineEntry(selectedCity?.name, baseline);
+  const liveReports = selectedAgg?.total ?? 0;
+  const hasLiveReports = liveReports > 0;
+  const selectedRegion =
+    (hasLiveReports ? selectedAgg?.region : '') ||
+    baselineEntry?.region ||
+    selectedAgg?.region ||
+    geoRegionFor(selected) ||
+    'Philippines';
   const topDialects = selectedAgg
     ? Object.entries(selectedAgg.dialects)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 3)
     : [];
+  const baselineGreeting =
+    baselineEntry?.greeting ||
+    (baselineEntry && baselineEntry.primary !== UNCERTAIN_DIALECT_ID
+      ? dialectGreetings(baselineEntry.primary)[0]
+      : '') ||
+    '';
+  const baselinePrimary =
+    baselineEntry && baselineEntry.primary !== UNCERTAIN_DIALECT_ID ? baselineEntry.primary : null;
+  const practiceDialect =
+    topDialects.length > 0 && topDialects[0][0] !== UNCERTAIN_DIALECT_ID
+      ? topDialects[0][0]
+      : (baselinePrimary ?? fallbackDialect);
 
   const styleFor = (feature?: GeoJSON.Feature) => {
     const props = feature?.properties as ProvinceFeatureProps | undefined;
@@ -575,7 +632,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
       </div>
 
       {/* Map */}
-      <div className="relative flex-1 px-4 pb-2">
+      <div className="relative min-h-0 flex-1 px-4 pb-2">
         <div
           className="relative h-full w-full overflow-hidden rounded-2xl border"
           style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
@@ -840,132 +897,53 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
       {/* Province detail card */}
       {selected && (
         <div
-          className="mx-4 mb-4 rounded-3xl border p-4 shadow-xl"
+          className="mx-4 mb-2 rounded-2xl border p-3 shadow-xl"
           style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <div className="flex items-start justify-between gap-2">
-            <div>
+            <div className="min-w-0">
               <h2
-                className="flex items-center gap-1.5 text-sm font-bold"
+                className="flex items-center gap-1.5 text-sm font-bold leading-tight"
                 style={{ color: 'var(--text-primary)' }}
               >
                 <span
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{
                     background:
-                      topDialects.length > 0 && topDialects[0][0] !== UNCERTAIN_DIALECT_ID
+                      hasLiveReports && topDialects[0]?.[0] !== UNCERTAIN_DIALECT_ID
                         ? dialectColor(topDialects[0][0])
-                        : baselineEntry?.primary && baselineEntry.primary !== 'uncertain'
-                          ? dialectColor(baselineEntry.primary)
+                        : baselinePrimary
+                          ? dialectColor(baselinePrimary)
                           : fallbackDialect
                             ? dialectColor(fallbackDialect)
                             : 'var(--border)',
                   }}
                 />
-                {selectedCity?.name ?? selected}
+                <span className="truncate">{selectedCity?.name ?? selected}</span>
               </h2>
               <p
-                className="flex items-center gap-1 text-xs"
+                className="mt-0.5 flex items-center gap-1 text-[11px]"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                <MapPin className="h-3 w-3" />
-                {selectedRegion || baselineEntry?.region || 'Philippines'} ·{' '}
-                {selectedAgg?.total ?? 0} reports
+                <MapPin className="h-3 w-3 shrink-0" />
+                <span className="truncate">
+                  {selectedRegion}
+                  {hasLiveReports ? ` · ${liveReports} report${liveReports === 1 ? '' : 's'}` : ''}
+                </span>
               </p>
             </div>
             <button
+              type="button"
               onClick={() => setSelected(null)}
-              className="text-xs font-medium"
+              className="shrink-0 text-xs font-medium"
               style={{ color: 'var(--accent)' }}
             >
               Close
             </button>
           </div>
 
-          {topDialects.length === 0 ? (
-            baselineEntry ? (
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                    {dialectLabel(baselineEntry.primary)}
-                    {baselineEntry.secondary && baselineEntry.secondary !== 'uncertain' && (
-                      <span style={{ color: 'var(--text-secondary)' }}>
-                        {' '}
-                        · also {dialectLabel(baselineEntry.secondary)}
-                      </span>
-                    )}
-                  </span>
-                  <span
-                    className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                    style={{
-                      background: 'var(--surface-elevated, var(--surface))',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    Baseline dialect (PSA/reference)
-                  </span>
-                </div>
-                {(baselineEntry.greeting ||
-                  (baselineEntry.primary !== 'uncertain' &&
-                    dialectGreetings(baselineEntry.primary)[0])) && (
-                  <button
-                    onClick={() =>
-                      void speakBisaya(
-                        baselineEntry.greeting || dialectGreetings(baselineEntry.primary)[0] || ''
-                      )
-                    }
-                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors"
-                    style={{ background: 'var(--surface-elevated, var(--surface))' }}
-                  >
-                    <Volume2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-                    <span style={{ color: 'var(--text-primary)' }}>
-                      {baselineEntry.greeting || dialectGreetings(baselineEntry.primary)[0]}
-                    </span>
-                  </button>
-                )}
-              </div>
-            ) : fallbackDialect ? (
-              <div className="mt-3 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
-                    {dialectLabel(fallbackDialect)}
-                  </span>
-                  <span
-                    className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                    style={{
-                      background: 'var(--surface-elevated, var(--surface))',
-                      color: 'var(--text-secondary)',
-                    }}
-                  >
-                    Expected dialect
-                  </span>
-                </div>
-                <div className="space-y-1">
-                  {dialectGreetings(fallbackDialect)
-                    .slice(0, 3)
-                    .map((g) => (
-                      <button
-                        key={g}
-                        onClick={() => void speakBisaya(g)}
-                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors"
-                        style={{ background: 'var(--surface-elevated, var(--surface))' }}
-                      >
-                        <Volume2
-                          className="h-3.5 w-3.5 shrink-0"
-                          style={{ color: 'var(--accent)' }}
-                        />
-                        <span style={{ color: 'var(--text-primary)' }}>{g}</span>
-                      </button>
-                    ))}
-                </div>
-              </div>
-            ) : (
-              <p className="mt-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                No dialect reports for this area yet.
-              </p>
-            )
-          ) : (
-            <div className="mt-3 space-y-2">
+          {hasLiveReports ? (
+            <div className="mt-2 space-y-2">
               {topDialects.map(([dialect, count]) => {
                 const pct = selectedAgg ? Math.round((count / selectedAgg.total) * 100) : 0;
                 const greetings = dialectGreetings(
@@ -1012,29 +990,108 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                 );
               })}
             </div>
+          ) : baselineEntry ? (
+            <div className="mt-2 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ background: dialectColor(baselineEntry.primary) }}
+                />
+                <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  {dialectLabel(baselineEntry.primary)}
+                </span>
+                {baselineEntry.secondary &&
+                  baselineEntry.secondary !== UNCERTAIN_DIALECT_ID &&
+                  baselineEntry.secondary !== baselineEntry.primary && (
+                    <span className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                      · also {dialectLabel(baselineEntry.secondary)}
+                    </span>
+                  )}
+                <span
+                  className="ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-none"
+                  style={{
+                    background: 'var(--accent-tint, var(--surface-elevated, var(--surface)))',
+                    borderColor: 'color-mix(in srgb, var(--accent) 24%, var(--border))',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  Baseline dialect (Reference)
+                </span>
+              </div>
+              {baselineGreeting && (
+                <button
+                  type="button"
+                  onClick={() => void speakBisaya(baselineGreeting)}
+                  aria-label={`Play sample greeting: ${baselineGreeting}`}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors active:opacity-80"
+                  style={{ background: 'var(--surface-elevated, var(--surface))' }}
+                >
+                  <Volume2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span className="min-w-0 truncate" style={{ color: 'var(--text-primary)' }}>
+                    “{baselineGreeting}”
+                  </span>
+                </button>
+              )}
+              <p className="text-[11px] leading-none" style={{ color: 'var(--text-secondary)' }}>
+                0 community reports yet
+              </p>
+            </div>
+          ) : fallbackDialect ? (
+            <div className="mt-2 space-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ background: dialectColor(fallbackDialect) }}
+                />
+                <span className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                  {dialectLabel(fallbackDialect)}
+                </span>
+                <span
+                  className="ml-auto shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold leading-none"
+                  style={{
+                    background: 'var(--accent-tint, var(--surface-elevated, var(--surface)))',
+                    borderColor: 'color-mix(in srgb, var(--accent) 24%, var(--border))',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  Expected dialect
+                </span>
+              </div>
+              {dialectGreetings(fallbackDialect)[0] && (
+                <button
+                  type="button"
+                  onClick={() => void speakBisaya(dialectGreetings(fallbackDialect)[0])}
+                  aria-label={`Play sample greeting: ${dialectGreetings(fallbackDialect)[0]}`}
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors active:opacity-80"
+                  style={{ background: 'var(--surface-elevated, var(--surface))' }}
+                >
+                  <Volume2 className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+                  <span className="min-w-0 truncate" style={{ color: 'var(--text-primary)' }}>
+                    “{dialectGreetings(fallbackDialect)[0]}”
+                  </span>
+                </button>
+              )}
+              <p className="text-[11px] leading-none" style={{ color: 'var(--text-secondary)' }}>
+                0 community reports yet
+              </p>
+            </div>
+          ) : (
+            <p className="mt-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              No dialect data for this area yet.
+            </p>
           )}
 
-          {(() => {
-            const baselinePractice =
-              baselineEntry && baselineEntry.primary !== 'uncertain' ? baselineEntry.primary : null;
-            const practiceDialect =
-              topDialects.length > 0 && topDialects[0][0] !== UNCERTAIN_DIALECT_ID
-                ? topDialects[0][0]
-                : (baselinePractice ?? fallbackDialect);
-            return (
-              practiceDialect &&
-              onPracticeDialect && (
-                <button
-                  onClick={() => onPracticeDialect(practiceDialect)}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-opacity active:opacity-80"
-                  style={{ background: 'var(--accent)', color: 'var(--accent-foreground)' }}
-                >
-                  <MessageSquare className="h-4 w-4" />
-                  Practice {dialectLabel(practiceDialect)} with Sulti AI
-                </button>
-              )
-            );
-          })()}
+          {practiceDialect && onPracticeDialect && (
+            <button
+              type="button"
+              onClick={() => onPracticeDialect(practiceDialect)}
+              className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold transition-opacity active:opacity-80"
+              style={{ background: 'var(--accent)', color: 'var(--accent-foreground)' }}
+            >
+              <MessageSquare className="h-4 w-4" />
+              Practice {dialectLabel(practiceDialect)} with Sulti AI
+            </button>
+          )}
         </div>
       )}
     </div>

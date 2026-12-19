@@ -290,17 +290,15 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
   };
 
   // Dialect Map → start a practice conversation in the region's dialect.
+  // Preserve the selected dialect as the conversation's target language
+  // (mapping to the language catalog id where names differ).
   const handlePracticeDialect = (dialectId: string) => {
-    const major =
-      dialectId === 'english'
-        ? 'english'
-        : dialectId === 'tagalog' || dialectId === 'filipino'
-          ? 'filipino'
-          : 'cebuano';
+    const catalogId =
+      dialectId === 'tagalog' ? 'filipino' : dialectId === 'bicolano' ? 'bikol' : dialectId;
     void handleStartNewConversation({
       title: `${dialectLabel(dialectId)} practice`,
       agentId: 'jen',
-      targetLanguage: major,
+      targetLanguage: catalogId || 'cebuano',
     });
   };
 
@@ -606,7 +604,7 @@ export const SultiScreen: React.FC<SultiScreenProps> = ({
       {/* VIEW 9: PHILIPPINE DIALECT MAP                                           */}
       {/* ======================================================================= */}
       {viewMode === 'dialect_map' && (
-        <div className="sulti-container flex h-[calc(100dvh_-_var(--nav-height)_-_env(safe-area-inset-bottom))] flex-col pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom)_+_var(--space-4))]">
+        <div className="sulti-container flex h-[calc(100dvh_-_var(--nav-height)_-_env(safe-area-inset-bottom))] flex-col pb-[calc(var(--nav-height)_+_env(safe-area-inset-bottom))]">
           <Suspense fallback={null}>
             <DialectMapScreen
               onBack={() => setViewMode('hub')}
