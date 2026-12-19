@@ -133,7 +133,10 @@ landingpage/
 /training_output/
 
 # Data pipeline
+# Raw PALITO downloads and generated exports are large and reproducible —
+# rebuild them locally. Only the small curated RAG sample in reference/ is kept.
 /data_pipeline/.venv/
+/data_pipeline/raw/
 /data_pipeline/output/
 /data_pipeline/cache/
-/data_pipeline/raw/
+/data_pipeline/__pycache__/

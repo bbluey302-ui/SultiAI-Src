@@ -10,87 +10,144 @@ SultiAI's RAG, SFT, and dialect reference data.
 |---|---|
 | `fetch_palito.py` | Downloads the 16 raw corpora (8 languages × literary + religious) straight from the PALITO GitHub repo — the HF `SEACrowd/palito` repo is script-only and `trust_remote_code` is no longer supported, so this bypasses it entirely. |
 | `raw/` | Raw `.txt` downloads (gitignored). |
-| `output/` | Clean exported JSONL (gitignored). |
+| `output/` | Clean exported JSONL (gitignored; large). |
+| `reference/dialect_corpus_samples.jsonl` | 320 short, deduplicated, curated samples (40/dialect) — small and committed so Render/CI can read it without the generated corpus. |
+| `import_to_supabase.py` | Stdlib-only curator + idempotent Supabase REST importer for `dialect_corpus_samples`. |
+| `../supabase/migrations/20261219000003_dialect_corpus_samples.sql` | New-table-only migration for the RAG reference table. |
 | `.venv/` | Python virtualenv (gitignored). |
 
-## Exported JSONL schema
+## Exported JSONL schema (verified)
 
-Per-dialect files (`palito_<code>.jsonl`):
+Per-dialect files (`palito_<code>.jsonl`) have exactly these five fields on
+every row:
 
 ```json
 {"text": "...", "dialect": "Cebuano/Bisaya", "lang_code": "ceb", "domain": "literary|religious", "source": "SEACrowd/palito (PALITO Corpus, Dita et al. 2009)"}
 ```
 
-Aggregate SFT file `palito_sft.jsonl`:
+Aggregate SFT file `palito_sft.jsonl` has exactly these seven fields:
 
 ```json
-{"instruction": "Respond naturally in Cebuano/Bisaya (Philippine dialect).", "input": "", "output": "...", "dialect": "...", "lang_code": "...", "domain": "...", "source": "..."}
+{"instruction": "Respond naturally in Cebuano/Bisaya (Philippine dialect).", "input": "", "output": "...", "dialect": "Cebuano/Bisaya", "lang_code": "ceb", "domain": "literary|religious", "source": "SEACrowd/palito (PALITO Corpus, Dita et al. 2009)"}
 ```
 
-Dialect labels match SultiAI's catalog exactly (`dialectMapData.ts`,
-`normalizeDialect` in `server/dialectMap.ts`): `Cebuano/Bisaya`, `Tagalog`,
-`Hiligaynon`, `Ilocano`, `Bicolano`, `Waray`, `Kapampangan`, `Pangasinan`.
+### Row counts from the current `output/` (match `manifest.json`)
 
-## Results (latest run)
+| File | Code | Dialect label | Rows |
+|---|---|---|---:|
+| `palito_ceb.jsonl` | `ceb` | Cebuano/Bisaya | 8,024 |
+| `palito_tgl.jsonl` | `tgl` | Tagalog | 6,128 |
+| `palito_hil.jsonl` | `hil` | Hiligaynon | 6,462 |
+| `palito_ilo.jsonl` | `ilo` | Ilocano | 8,150 |
+| `palito_bik.jsonl` | `bik` | Bicolano | 5,149 |
+| `palito_war.jsonl` | `war` | Waray | 13,962 |
+| `palito_pam.jsonl` | `pam` | Kapampangan | 18,771 |
+| `palito_pag.jsonl` | `pag` | Pangasinan | 15,655 |
+| `palito_sft.jsonl` | all | SFT aggregate | 82,301 |
 
-| File | Rows |
-|---|---|
-| palito_pam.jsonl (Kapampangan) | 18,771 |
-| palito_pag.jsonl (Pangasinan) | 15,655 |
-| palito_war.jsonl (Waray) | 13,962 |
-| palito_ilo.jsonl (Ilocano) | 8,150 |
-| palito_ceb.jsonl (Cebuano/Bisaya) | 8,024 |
-| palito_hil.jsonl (Hiligaynon) | 6,462 |
-| palito_tgl.jsonl (Tagalog) | 6,128 |
-| palito_bik.jsonl (Bicolano) | 5,149 |
-| **palito_sft.jsonl** | **82,301** |
+Total per-dialect rows: **82,301**. `manifest.json` records 51,211 dropped
+(empty / duplicate / malformed) lines. Labels match SultiAI's catalog exactly
+(`dialectMapData.ts`, `normalizeDialect` in `server/dialectMap.ts`).
 
-`manifest.json` in `output/` records per-file counts and the number of
-dropped (empty/duplicate/malformed) lines — 51,211 dropped, mostly blank
-lines and within-file duplicates.
+## Curated RAG sample
 
-## Re-running
+`import_to_supabase.py --prepare` reads the ignored `output/*.jsonl` and keeps
+only short, self-contained sentences (25–200 chars, 4–28 words, sentence
+punctuation), removes HTML/BOM/verse markers and Unicode replacement
+characters, deduplicates globally (case-insensitive), and samples 20 literary
++ 20 religious sentences per dialect with a fixed seed. Re-running produces a
+byte-identical file. Result: **320 rows, 40 per dialect**, with fields
+`id, dialect, lang_code, source, text` (`created_at` is set by Postgres).
+
+## Supabase reference import
+
+The importer writes **only** the new `public.dialect_corpus_samples` table. It
+never reads, alters, or drops `dialect_region_reports`,
+`dialect_region_stats`, or `ph_province_dialects`.
+
+1. Apply `supabase/migrations/20261219000003_dialect_corpus_samples.sql` once
+   in the Supabase SQL Editor (no Supabase CLI required).
+2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (or
+   `SUPABASE_SECRET_KEY`) in the repo `.env` — see `.env.example`.
+3. From the repo root, PowerShell:
+
+```powershell
+# Regenerate the curated lookup JSONL from output/ (optional; no network)
+.\data_pipeline\.venv\Scripts\python.exe data_pipeline\import_to_supabase.py --prepare
+
+# Preview without writing
+.\data_pipeline\.venv\Scripts\python.exe data_pipeline\import_to_supabase.py --dry-run
+
+# Import (default action): idempotent upsert into Supabase
+.\data_pipeline\.venv\Scripts\python.exe data_pipeline\import_to_supabase.py
+```
+
+Ids are deterministic UUIDv5 values derived from `lang_code` + normalized
+text, and the request uses `?on_conflict=id` with
+`Prefer: resolution=merge-duplicates`, so re-running updates the same 320 rows
+instead of duplicating or deleting data. The default import reads the committed
+`reference/` file, so it works without the large generated corpus.
+
+## Using the samples as RAG context in Sulti AI Chat / Voice Agent
+
+Quick SQL check in the Supabase SQL Editor:
+
+```sql
+select id, dialect, lang_code, text
+from public.dialect_corpus_samples
+where dialect = 'Cebuano/Bisaya'
+order by created_at desc
+limit 20;
+```
+
+Server-side grounding example (service role / `supabaseServer`; add a small
+loader in `server/rag/index.ts` `loadDynamicChunks()` if you want these rows in
+automatic retrieval — no UI or existing-table changes needed):
+
+```ts
+import { supabaseServer } from '../supabaseServer';
+import { formatRagContext, type RagHit } from './rag';
+
+const { data } = await supabaseServer!
+  .from('dialect_corpus_samples')
+  .select('id, dialect, lang_code, text')
+  .eq('dialect', 'Cebuano/Bisaya') // SultiAI label
+  .limit(20);
+
+const hits: RagHit[] = (data ?? []).map((r) => ({
+  id: r.id,
+  source: 'dataset',
+  title: `${r.dialect} reference sample`,
+  language: r.lang_code,
+  text: r.text,
+  score: 1,
+}));
+const context = formatRagContext(hits); // append to the Chat/Voice prompt
+```
+
+## Exporting SFT pairs later
+
+The curated table (or its reference JSONL) yields instruction/output pairs:
+
+```python
+{"instruction": f"Respond naturally in {row['dialect']} (Philippine dialect).",
+ "input": "", "output": row["text"]}
+```
+
+For full fine-tuning use the untouched `output/palito_sft.jsonl` (82,301
+already-formatted pairs). Keep that file local — `output/` is gitignored.
+
+## Re-running the corpus export
 
 ```powershell
 data_pipeline\.venv\Scripts\python data_pipeline\fetch_palito.py --export
 ```
 
-## Integration notes (no schema/UI/build changes required)
-
-The SultiAI loaders (`server/training/localCorpus.ts`,
-`server/rag/datasetChunks.ts`) read **explicit filenames** from
-`Trained_dataset/` — they do not auto-glob. To plug PALITO in, pick one:
-
-### Option A — drop-in files + small loader block (recommended)
-
-1. Copy the per-dialect files into `Trained_dataset/`:
-   `palito_ceb.jsonl`, `palito_tgl.jsonl`, `palito_ilo.jsonl`,
-   `palito_hil.jsonl`, `palito_bik.jsonl`, `palito_war.jsonl`,
-   `palito_pam.jsonl`, `palito_pag.jsonl`.
-2. Add one loader block to `localCorpus.ts` and `datasetChunks.ts`
-   (same pattern as the existing `psa-languages-2020.jsonl` block):
-   iterate the `palito_*.jsonl` files, read `text` + `dialect`, and emit
-   records/chunks tagged with the dialect label. ~20 lines each.
-3. Rebuild: `npm run dataset:build` picks up the new records; RAG index
-   rebuild picks up the new chunks.
-
-### Option B — SFT file for training only
-
-Append `output/palito_sft.jsonl` lines into the training JSONL produced by
-`npm run dataset:build` (it already has `instruction`/`input`/`output`),
-or convert to the record format `build-training-dataset.ts` emits.
-
-### Supabase dialect reference
-
-PALITO sentences are ideal for a future `dialect_examples` table (new
-migration only — do NOT alter `ph_province_dialects` or
-`dialect_region_reports`). A per-dialect lexicon can also be generated
-from these files for dialect-detection validation.
-
 ## Caveats
 
 - PALITO is written text (literary + religious), not conversational speech —
-  good for SFT style/language modeling, less ideal for chat-turn data.
+  good for SFT style/language modeling, less ideal for chat-turn data. The
+  curated table is reference/grounding data only, never learner-authored data.
 - License: LGPL (see PALITO repo). Attribute "PALITO Corpus, Dita et al. 2009"
   in any released artifact.
 - `seacrowd`/`datasets` were installed in the venv but the loader bypasses
