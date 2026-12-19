@@ -1,9 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CircleMarker, GeoJSON, MapContainer, TileLayer, Tooltip, useMap } from 'react-leaflet';
+import {
+  CircleMarker,
+  GeoJSON,
+  MapContainer,
+  Marker,
+  TileLayer,
+  Tooltip,
+  useMap,
+} from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import {
   ArrowLeft,
+  ChevronDown,
   Crosshair,
   Globe,
   Loader2,
@@ -11,6 +20,7 @@ import {
   MapPin,
   MessageSquare,
   Volume2,
+  X,
 } from 'lucide-react';
 import provincesGeo from '../../data/philippinesProvinces.json';
 import centroids from '../../data/philippinesCentroids.json';
@@ -172,6 +182,36 @@ interface ProvinceFeatureProps {
 
 const geoJsonData = provincesGeo as unknown as GeoJSON.FeatureCollection;
 
+/** Modern pulsing map marker (Leaflet divIcon) — dialect-colored dot with a
+ *  soft ping ring, optional report-count badge, and a selection ring. */
+function cityMarkerIcon(opts: {
+  color: string;
+  ink: string;
+  count: number;
+  selected: boolean;
+  dimmed: boolean;
+}): L.DivIcon {
+  const { color, ink, count, selected, dimmed } = opts;
+  const badge =
+    count > 0
+      ? `<span class="absolute -top-1.5 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full border border-white px-1 text-[9px] font-bold leading-none shadow" style="background:${color};color:${ink}">${count}</span>`
+      : '';
+  const ring = selected
+    ? `<span class="absolute inline-flex h-10 w-10 rounded-full border-2" style="border-color:${color};opacity:.55"></span>`
+    : '';
+  return L.divIcon({
+    className: '',
+    iconSize: [40, 40],
+    iconAnchor: [20, 20],
+    html: `<div class="relative flex h-10 w-10 items-center justify-center" style="opacity:${dimmed ? 0.35 : 1}">
+      ${ring}
+      <span class="absolute inline-flex h-8 w-8 animate-ping rounded-full" style="background:${color};opacity:.3"></span>
+      <span class="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-white shadow-md" style="background:${color};color:${ink}"></span>
+      ${badge}
+    </div>`,
+  });
+}
+
 type MapScope = 'ph' | 'global';
 
 /** Applies the active view scope: PH locks bounds/zoom to the country,
@@ -213,6 +253,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   const [locateMsg, setLocateMsg] = useState<string | null>(null);
   const [outsidePh, setOutsidePh] = useState(false);
   const [mapObj, setMapObj] = useState<L.Map | null>(null);
+  const [legendOpen, setLegendOpen] = useState(false);
 
   // Privacy-safe locate: coordinates stay on-device, used only to pan the
   // map — nothing is sent or stored.
@@ -295,6 +336,46 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
     return [...set].sort();
   }, [provinces]);
 
+  // Report count per dialect (for pill badges) and total for "All".
+  const dialectTotals = useMemo(() => {
+    const totals: Record<string, number> = {};
+    for (const agg of Object.values(provinces)) {
+      for (const [d, n] of Object.entries(agg.dialects)) {
+        totals[d] = (totals[d] || 0) + n;
+      }
+    }
+    return totals;
+  }, [provinces]);
+  const totalReports = stats?.totalReports ?? 0;
+
+  // Selecting a dialect pill zooms to the provinces where it's dominant-ish
+  // and opens the highest-report match as a preview card.
+  const handleFilterSelect = (id: string | null) => {
+    const next = filter === id ? null : id;
+    setFilter(next);
+    if (!next || !mapObj) return;
+    const pts: [number, number][] = [];
+    let bestKey: string | null = null;
+    let bestCount = -1;
+    for (const [geoName, c] of Object.entries(CENTROIDS)) {
+      const key = statsKeyFor(geoName, provinces);
+      const agg = provinces[key];
+      if (!agg?.total || !agg.dialects[next]) continue;
+      pts.push(c);
+      if (agg.dialects[next] > bestCount) {
+        bestCount = agg.dialects[next];
+        bestKey = key;
+      }
+    }
+    if (pts.length === 0) return;
+    if (pts.length === 1) {
+      mapObj.flyTo(pts[0], 7);
+    } else {
+      mapObj.flyToBounds(L.latLngBounds(pts), { padding: [40, 40] });
+    }
+    if (bestKey) setSelected(bestKey);
+  };
+
   const selectedAgg: ProvinceDialectStats | null = selected ? provinces[selected] || null : null;
   const selectedRegion = selectedAgg?.region || '';
   const selectedCity = selected
@@ -359,7 +440,10 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   return (
     <div className="flex h-full flex-col">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 pt-4 pb-2">
+      <div
+        className="flex items-center gap-2 px-4 pt-4 pb-2"
+        style={{ borderBottom: '1px solid var(--border)' }}
+      >
         {onBack && (
           <button
             onClick={onBack}
@@ -385,8 +469,11 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
       {/* View scope toggle — Philippines (default) | Global */}
       <div className="flex px-4 pb-2">
         <div
-          className="flex rounded-full border p-0.5"
-          style={{ borderColor: 'var(--border)', background: 'var(--surface)' }}
+          className="flex rounded-full border p-0.5 shadow-sm"
+          style={{
+            borderColor: scope === 'ph' ? 'var(--accent)' : 'var(--border)',
+            background: 'var(--surface)',
+          }}
           role="tablist"
           aria-label="Map scope"
         >
@@ -401,10 +488,11 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
               role="tab"
               aria-selected={scope === id}
               onClick={() => setScope(id)}
-              className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors"
+              className="flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all duration-200"
               style={{
-                background: scope === id ? 'var(--accent)' : 'transparent',
-                color: scope === id ? 'var(--accent-foreground)' : 'var(--text-secondary)',
+                background: scope === id ? 'var(--accent, #0F5C4C)' : 'transparent',
+                color: scope === id ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
+                boxShadow: scope === id ? '0 1px 4px rgba(15, 92, 76, 0.35)' : 'none',
               }}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden />
@@ -414,39 +502,76 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         </div>
       </div>
 
-      {/* Dialect filter pills — full-bleed scroll, edge padding preserved */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <button
-          onClick={() => setFilter(null)}
-          className="shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
-          style={{
-            borderColor: 'var(--border)',
-            background: filter === null ? 'var(--accent)' : 'var(--surface)',
-            color: filter === null ? 'var(--accent-foreground)' : 'var(--text-secondary)',
-          }}
-        >
-          All
-        </button>
-        {presentDialects.map((id) => (
+      {/* Dialect filter pills — full-bleed scroll, edge padding preserved,
+          right-edge fade hints more content */}
+      <div className="relative -mx-4">
+        <div className="flex gap-2 overflow-x-auto px-4 pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
-            key={id}
-            onClick={() => setFilter((cur) => (cur === id ? null : id))}
-            className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+            onClick={() => handleFilterSelect(null)}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-200"
             style={{
               borderColor: 'var(--border)',
-              background: filter === id ? dialectColor(id) : 'var(--surface)',
-              color: filter === id ? dialectInk(id) : 'var(--text-primary)',
+              background: filter === null ? 'var(--accent, #0F5C4C)' : 'var(--surface)',
+              color:
+                filter === null ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
             }}
           >
-            <span className="h-2 w-2 rounded-full" style={{ background: dialectColor(id) }} />
-            {dialectLabel(id)}
+            All
+            <span
+              className="rounded-full px-1.5 text-[10px] font-bold"
+              style={{
+                background:
+                  filter === null
+                    ? 'rgba(255,255,255,0.22)'
+                    : 'var(--surface-elevated, var(--border))',
+                color:
+                  filter === null ? 'var(--accent-foreground, #ffffff)' : 'var(--text-secondary)',
+              }}
+            >
+              {totalReports}
+            </span>
           </button>
-        ))}
-        {presentDialects.length === 0 && !loading && (
-          <span className="py-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            No dialect reports yet — use Chat, Voice, or Translator to contribute.
-          </span>
-        )}
+          {presentDialects.map((id) => (
+            <button
+              key={id}
+              onClick={() => handleFilterSelect(id)}
+              className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-all duration-200"
+              style={{
+                borderColor: filter === id ? dialectColor(id) : 'var(--border)',
+                background: filter === id ? dialectColor(id) : 'var(--surface)',
+                color: filter === id ? dialectInk(id) : 'var(--text-primary)',
+                boxShadow: filter === id ? `0 1px 4px ${dialectColor(id)}55` : 'none',
+              }}
+            >
+              <span className="h-2 w-2 rounded-full" style={{ background: dialectColor(id) }} />
+              {dialectLabel(id)}
+              {dialectTotals[id] != null && (
+                <span
+                  className="rounded-full px-1.5 text-[10px] font-bold"
+                  style={{
+                    background:
+                      filter === id ? 'rgba(0,0,0,0.12)' : 'var(--surface-elevated, var(--border))',
+                    color: filter === id ? dialectInk(id) : 'var(--text-secondary)',
+                  }}
+                >
+                  {dialectTotals[id]}
+                </span>
+              )}
+            </button>
+          ))}
+          {presentDialects.length === 0 && !loading && (
+            <span className="py-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              No dialect reports yet — use Chat, Voice, or Translator to contribute.
+            </span>
+          )}
+        </div>
+        {/* Right-edge fade — signals horizontal scrollability */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 w-10"
+          style={{
+            background: 'linear-gradient(to left, var(--background), transparent)',
+          }}
+        />
       </div>
 
       {/* Map */}
@@ -504,24 +629,33 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                 const dom = dominant[key];
                 const dialect = dom && dom !== UNCERTAIN_DIALECT_ID ? dom : city.expectedDialect;
                 const hasReports = Boolean(provinces[key]?.total);
+                const isSelected = selected === key;
+                const dimmed = Boolean(filter && dialect !== filter);
                 return (
-                  <CircleMarker
+                  <Marker
                     key={city.name}
-                    center={[city.lat, city.lng]}
-                    radius={selected === key ? 9 : 7}
-                    pathOptions={{
-                      color: '#ffffff',
-                      weight: 2,
-                      fillColor: dialectColor(dialect),
-                      fillOpacity: hasReports ? 0.95 : 0.55,
-                    }}
+                    position={[city.lat, city.lng]}
+                    icon={cityMarkerIcon({
+                      color: dialectColor(dialect),
+                      ink: dialectInk(dialect),
+                      count: provinces[key]?.total ?? 0,
+                      selected: isSelected,
+                      dimmed,
+                    })}
                     eventHandlers={{
                       click: () => {
                         setOutsidePh(false);
                         setSelected((cur) => (cur === key ? null : key));
                       },
                     }}
-                  />
+                  >
+                    <Tooltip direction="top" offset={[0, -14]}>
+                      <span className="font-semibold">{city.name}</span>
+                      <br />
+                      {dialectLabel(dialect)}
+                      {hasReports ? ` · ${provinces[key]?.total} reports` : ' · expected dialect'}
+                    </Tooltip>
+                  </Marker>
                 );
               })}
               {userMarker && (
@@ -556,34 +690,84 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
           )}
         </div>
 
-        {/* Legend */}
-        <div
-          className="pointer-events-none absolute bottom-4 left-8 rounded-xl border px-3 py-2 shadow-sm"
-          style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-        >
-          <p
-            className="mb-1 text-[10px] font-semibold uppercase tracking-wide"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            Dominant dialect
-          </p>
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
-            {PHILIPPINE_DIALECTS.filter((d) => presentDialects.includes(d.id)).map((d) => (
-              <span
-                key={d.id}
-                className="flex items-center gap-1 text-[10px]"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
-                {d.label}
+        {/* Legend — collapsible so it never crowds the map or Locate Me */}
+        <div className="absolute bottom-4 left-3 z-[400] max-w-[calc(100%-7.5rem)]">
+          {!legendOpen ? (
+            <button
+              type="button"
+              onClick={() => setLegendOpen(true)}
+              className="flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold shadow-sm transition-all duration-200 active:scale-95"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <span className="flex -space-x-1">
+                {PHILIPPINE_DIALECTS.filter((d) => presentDialects.includes(d.id))
+                  .slice(0, 4)
+                  .map((d) => (
+                    <span
+                      key={d.id}
+                      className="h-2.5 w-2.5 rounded-full border border-white"
+                      style={{ background: d.color }}
+                    />
+                  ))}
               </span>
-            ))}
-            {presentDialects.length === 0 && (
-              <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
-                {UNCERTAIN_LABEL}
-              </span>
-            )}
-          </div>
+              Legend
+              <ChevronDown className="h-3 w-3" style={{ color: 'var(--text-secondary)' }} />
+            </button>
+          ) : (
+            <div
+              className="rounded-xl border px-3 py-2 shadow-md"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            >
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <p
+                  className="text-[10px] font-semibold uppercase tracking-wide"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Dominant dialect
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setLegendOpen(false)}
+                  aria-label="Collapse legend"
+                  className="rounded-full p-0.5 transition-colors"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-x-3 gap-y-1">
+                {PHILIPPINE_DIALECTS.filter((d) => presentDialects.includes(d.id)).map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => {
+                      handleFilterSelect(d.id);
+                      setLegendOpen(false);
+                    }}
+                    className="flex items-center gap-1 text-[10px] transition-opacity hover:opacity-70"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    <span className="h-2 w-2 rounded-full" style={{ background: d.color }} />
+                    {d.label}
+                    {dialectTotals[d.id] != null && (
+                      <span style={{ color: 'var(--text-secondary)' }}>
+                        ({dialectTotals[d.id]})
+                      </span>
+                    )}
+                  </button>
+                ))}
+                {presentDialects.length === 0 && (
+                  <span className="text-[10px]" style={{ color: 'var(--text-secondary)' }}>
+                    {UNCERTAIN_LABEL}
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Locate Me — privacy-safe: coordinates never leave the device */}
@@ -604,9 +788,9 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
         {locateMsg && (
           <div
-            className="absolute bottom-24 left-1/2 z-[500] w-max max-w-[80%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-sm leading-snug"
+            className="absolute left-1/2 top-3 z-[500] w-max max-w-[80%] -translate-x-1/2 rounded-2xl border px-3 py-1.5 text-center text-[11px] shadow-md leading-snug backdrop-blur-sm"
             style={{
-              background: 'var(--surface)',
+              background: 'color-mix(in srgb, var(--surface) 88%, transparent)',
               borderColor: 'var(--border)',
               color: 'var(--text-secondary)',
             }}
@@ -656,12 +840,28 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
       {/* Province detail card */}
       {selected && (
         <div
-          className="mx-4 mb-4 rounded-2xl border p-4 shadow-lg"
+          className="mx-4 mb-4 rounded-3xl border p-4 shadow-xl"
           style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+              <h2
+                className="flex items-center gap-1.5 text-sm font-bold"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{
+                    background:
+                      topDialects.length > 0 && topDialects[0][0] !== UNCERTAIN_DIALECT_ID
+                        ? dialectColor(topDialects[0][0])
+                        : baselineEntry?.primary && baselineEntry.primary !== 'uncertain'
+                          ? dialectColor(baselineEntry.primary)
+                          : fallbackDialect
+                            ? dialectColor(fallbackDialect)
+                            : 'var(--border)',
+                  }}
+                />
                 {selectedCity?.name ?? selected}
               </h2>
               <p
