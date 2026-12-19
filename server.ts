@@ -129,8 +129,9 @@ app.use((req: Request, res: Response, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   // microphone is needed by Sulti voice/speech features; camera is needed by
-  // the on-device Scan & Translate OCR feature.
-  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=()');
+  // the on-device Scan & Translate OCR feature; geolocation powers the
+  // Dialect Map "Locate Me" (client-side only — coordinates are never stored).
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
   res.setHeader('Content-Security-Policy', SECURITY_CSP);
   // HSTS is served in production; Render terminates TLS at the edge.
   if (IS_PRODUCTION) {
