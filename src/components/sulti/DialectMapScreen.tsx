@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CircleMarker,
   GeoJSON,
@@ -15,6 +15,8 @@ import {
   Bus,
   CalendarDays,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Crosshair,
   Globe,
   Landmark,
@@ -446,7 +448,6 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
     }
     return totals;
   }, [provinces]);
-  const totalReports = stats?.totalReports ?? 0;
 
   // Selecting a dialect pill zooms to the provinces where it's dominant-ish
   // and opens the highest-report match as a preview card.
@@ -589,6 +590,26 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
   // While the search panel is open, rows 2-3 hide so results stay readable.
   const searchPanelOpen =
     searchResults.length > 0 || osmHits.length > 0 || (query.trim().length >= 3 && !osmLoading);
+
+  // Pills row scroll affordance — chevrons + edge fades track scroll position.
+  const pillsScrollRef = useRef<HTMLDivElement | null>(null);
+  const [pillsScroll, setPillsScroll] = useState({ left: false, right: false });
+  const updatePillsScroll = () => {
+    const el = pillsScrollRef.current;
+    if (!el) return;
+    setPillsScroll({
+      left: el.scrollLeft > 4,
+      right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+    });
+  };
+  useEffect(() => {
+    updatePillsScroll();
+    window.addEventListener('resize', updatePillsScroll);
+    return () => window.removeEventListener('resize', updatePillsScroll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presentDialects.length, loading]);
+  const scrollPills = (dir: -1 | 1) =>
+    pillsScrollRef.current?.scrollBy({ left: dir * 160, behavior: 'smooth' });
 
   const selectedAgg: ProvinceDialectStats | null = selected ? provinces[selected] || null : null;
   const selectedCity = selected
@@ -803,7 +824,11 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         {/* Row 2 — dialect filter pills; hidden while search results show */}
         {!searchPanelOpen && (
           <div className="pointer-events-auto relative">
-            <div className="flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              ref={pillsScrollRef}
+              onScroll={updatePillsScroll}
+              className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto scroll-smooth px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start"
+            >
               {filter !== null && (
                 <button
                   onClick={() => handleFilterSelect(null)}
@@ -860,20 +885,61 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                 </span>
               )}
             </div>
-            {/* Right-edge fade — signals horizontal scrollability */}
-            <div
-              className="pointer-events-none absolute inset-y-0 right-0 w-8"
-              style={{
-                background:
-                  'linear-gradient(to left, var(--map-ocean, var(--surface)), transparent)',
-              }}
-            />
+            {/* Edge fades + scroll chevrons — signal horizontal scrollability */}
+            {pillsScroll.left && (
+              <div
+                className="pointer-events-none absolute inset-y-0 left-0 w-8"
+                style={{
+                  background:
+                    'linear-gradient(to right, var(--map-ocean, var(--surface)), transparent)',
+                }}
+              />
+            )}
+            {pillsScroll.right && (
+              <div
+                className="pointer-events-none absolute inset-y-0 right-0 w-8"
+                style={{
+                  background:
+                    'linear-gradient(to left, var(--map-ocean, var(--surface)), transparent)',
+                }}
+              />
+            )}
+            {pillsScroll.left && (
+              <button
+                type="button"
+                aria-label="Scroll filters left"
+                onClick={() => scrollPills(-1)}
+                className="absolute left-0.5 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition-transform active:scale-90"
+                style={{
+                  background: 'color-mix(in srgb, var(--surface) 90%, transparent)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <ChevronLeft className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {pillsScroll.right && (
+              <button
+                type="button"
+                aria-label="Scroll filters right"
+                onClick={() => scrollPills(1)}
+                className="absolute right-0.5 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition-transform active:scale-90"
+                style={{
+                  background: 'color-mix(in srgb, var(--surface) 90%, transparent)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
         )}
 
-        {/* Row 3 — scope toggle + reports count; hidden while search shows */}
+        {/* Row 3 — centered scope toggle; hidden while search shows */}
         {!searchPanelOpen && (
-          <div className="pointer-events-auto flex items-center justify-center gap-1.5">
+          <div className="pointer-events-auto flex items-center justify-center">
             <div
               className="flex items-center rounded-full border p-0.5 shadow-lg backdrop-blur-md"
               style={{
@@ -907,17 +973,6 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                 </button>
               ))}
             </div>
-            {/* Reports badge — preserves the count lost with the old header */}
-            <span
-              className="whitespace-nowrap rounded-full border px-2 py-1 text-[10px] font-semibold shadow-sm backdrop-blur-md"
-              style={{
-                borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
-                background: 'color-mix(in srgb, var(--surface) 82%, transparent)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              {loading ? '…' : `${totalReports} reports`}
-            </span>
           </div>
         )}
       </div>
