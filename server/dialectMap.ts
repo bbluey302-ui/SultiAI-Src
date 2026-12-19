@@ -15,7 +15,8 @@ interface DialectRes {
 }
 
 export const CONFIDENCE_THRESHOLD = 0.65;
-export const UNCERTAIN_DIALECT = 'Uncertain / Mixed';
+// Stored/returned as the catalog id so the client can map it to a color/label.
+export const UNCERTAIN_DIALECT = 'uncertain';
 const MAX_REGION_LEN = 80;
 const VALID_SOURCES = new Set(['profile', 'chat', 'voice', 'translation']);
 // Philippine dialects only (plus English/Filipino which are legitimate
@@ -123,8 +124,13 @@ export async function getDialectMapStats(_req: DialectReq, res: DialectRes) {
     for (const row of data || []) {
       total += 1;
       const conf = Number(row.confidence) || 0;
-      const dialect =
-        conf < CONFIDENCE_THRESHOLD ? UNCERTAIN_DIALECT : String(row.detected_dialect);
+      // Rows may store display names ('Cebuano/Bisaya') — normalize to catalog ids.
+      const raw = String(row.detected_dialect || '');
+      const normalized =
+        raw.toLowerCase().includes('uncertain') || raw.toLowerCase().includes('mixed')
+          ? UNCERTAIN_DIALECT
+          : normalizeDialect(raw);
+      const dialect = conf < CONFIDENCE_THRESHOLD ? UNCERTAIN_DIALECT : normalized;
       if (dialect === UNCERTAIN_DIALECT) uncertain += 1;
       const province = String(row.province || 'Unsorted');
       const region = String(row.region || 'Unsorted');

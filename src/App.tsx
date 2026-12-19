@@ -180,7 +180,13 @@ export default function App() {
   const [showAuditModal, setShowAuditModal] = useState(false);
   const [showDialectModal, setShowDialectModal] = useState(false);
   const [sultiInitialViewMode, setSultiInitialViewMode] = useState<
-    'hub' | 'chat_hub' | 'text_translator' | 'live_translation' | 'voice_hub' | 'scanner'
+    | 'hub'
+    | 'chat_hub'
+    | 'text_translator'
+    | 'live_translation'
+    | 'voice_hub'
+    | 'scanner'
+    | 'dialect_map'
   >('hub');
   const [learnInitialTool, setLearnInitialTool] = useState<string | null>(null);
   const [sultiPrefillPrompt, setSultiPrefillPrompt] = useState<string | undefined>();
@@ -871,6 +877,11 @@ export default function App() {
                     onOpenScanner={() => {
                       setSultiPrefillPrompt(undefined);
                       setSultiInitialViewMode('scanner');
+                      navigateToTab('sulti');
+                    }}
+                    onOpenDialectMap={() => {
+                      setSultiPrefillPrompt(undefined);
+                      setSultiInitialViewMode('dialect_map');
                       navigateToTab('sulti');
                     }}
                     onGoToLearn={() => navigateToTab('learn')}

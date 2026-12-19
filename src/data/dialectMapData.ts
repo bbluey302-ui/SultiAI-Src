@@ -125,7 +125,7 @@ export function dialectColor(dialectId: string | null | undefined): string {
 }
 
 export function dialectLabel(dialectId: string | null | undefined): string {
-  if (!dialectId) return UNCERTAIN_LABEL;
+  if (!dialectId || dialectId === UNCERTAIN_DIALECT_ID) return UNCERTAIN_LABEL;
   return PHILIPPINE_DIALECTS.find((d) => d.id === dialectId)?.label || dialectId;
 }
 

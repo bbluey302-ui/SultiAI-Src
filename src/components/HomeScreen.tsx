@@ -7,7 +7,7 @@ import { LearnerActivityMonth } from '../services/activityService';
 
 // Modular Dashboard Subcomponents
 import { QuickPracticeRow } from './dashboard/QuickPracticeRow';
-import { Watch, ChevronRight, Camera } from 'lucide-react';
+import { Watch, ChevronRight, Camera, Map } from 'lucide-react';
 import { ProgressSnapshot } from './dashboard/ProgressSnapshot';
 import { LiveTranslationCard } from './dashboard/LiveTranslationCard';
 
@@ -25,6 +25,7 @@ interface HomeScreenProps {
   onOpenWearableControlCenter?: () => void;
   onOpenLiveTranslation: () => void;
   onOpenScanner?: () => void;
+  onOpenDialectMap?: () => void;
   onGoToLearn: () => void;
   onGoToProfile?: () => void;
   onUseStreakFreeze?: () => void;
@@ -42,6 +43,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenWearableControlCenter,
   onOpenLiveTranslation,
   onOpenScanner,
+  onOpenDialectMap,
   onGoToLearn,
   onGoToProfile,
 }) => {
@@ -117,6 +119,34 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </span>
             <span className="flex shrink-0 items-center gap-1 rounded-full bg-teal-600 dark:bg-teal-500 px-3.5 py-1.5 text-[11px] font-black text-on-brand shadow-sm transition-all group-hover:bg-teal-700 dark:group-hover:bg-teal-400 group-hover:shadow-md">
               Scan
+              <ChevronRight className="w-3 h-3" />
+            </span>
+          </button>
+        )}
+
+        {/* PHILIPPINE DIALECT MAP SHORTCUT */}
+        {onOpenDialectMap && (
+          <button
+            type="button"
+            onClick={() => {
+              sounds.playTap();
+              onOpenDialectMap();
+            }}
+            className="group w-full flex items-center gap-3 rounded-2xl border border-teal-200 dark:border-teal-500/30 bg-teal-50/80 dark:bg-teal-950/60 px-3.5 py-3 text-left shadow-2xs transition-all duration-150 hover:border-teal-300 dark:hover:border-teal-400/50 hover:bg-teal-50 dark:hover:bg-teal-950/60 hover:shadow-md hover:-translate-y-px active:scale-[0.98] active:bg-teal-100/70 dark:active:bg-teal-900/50 cursor-pointer"
+          >
+            <span className="w-9 h-9 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-500/40 flex items-center justify-center shrink-0">
+              <Map className="w-4 h-4" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display font-bold text-sm text-stone-900 dark:text-white leading-tight">
+                Dialect Map
+              </span>
+              <span className="block text-[11px] text-stone-500 dark:text-stone-400 font-normal mt-0.5 truncate">
+                Philippine dialects by region
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1 rounded-full bg-teal-600 dark:bg-teal-500 px-3.5 py-1.5 text-[11px] font-black text-on-brand shadow-sm transition-all group-hover:bg-teal-700 dark:group-hover:bg-teal-400 group-hover:shadow-md">
+              Explore
               <ChevronRight className="w-3 h-3" />
             </span>
           </button>

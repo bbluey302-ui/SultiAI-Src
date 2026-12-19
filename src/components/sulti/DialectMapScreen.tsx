@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { MapContainer, GeoJSON, TileLayer, useMap } from 'react-leaflet';
+import { CircleMarker, MapContainer, GeoJSON, TileLayer, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ArrowLeft, Loader2, MapPin, MessageSquare, Volume2 } from 'lucide-react';
@@ -22,6 +22,67 @@ import { speakBisaya } from '../../utils/audio';
 // Strictly lock the viewport to the Philippines.
 const PH_BOUNDS = L.latLngBounds([4.2, 114.5], [21.8, 129.0]);
 const PH_CENTER: [number, number] = [12.5, 122.5];
+
+/** Seeded key cities — pins are colored by the dominant reported dialect of
+ *  their province (first matching stats key wins; `keys` covers naming
+ *  variants like 'Metro Manila' vs 'Manila'). Falls back to the region's
+ *  expected dialect when no reports exist yet. */
+const SEED_CITIES: {
+  name: string;
+  lat: number;
+  lng: number;
+  keys: string[];
+  expectedDialect: string;
+}[] = [
+  {
+    name: 'Davao City',
+    lat: 7.07,
+    lng: 125.61,
+    keys: ['Davao', 'Davao del Sur', 'Davao City'],
+    expectedDialect: 'cebuano',
+  },
+  { name: 'Cebu City', lat: 10.32, lng: 123.9, keys: ['Cebu'], expectedDialect: 'cebuano' },
+  {
+    name: 'Manila',
+    lat: 14.6,
+    lng: 120.98,
+    keys: ['Metro Manila', 'Manila'],
+    expectedDialect: 'tagalog',
+  },
+  {
+    name: 'Quezon City',
+    lat: 14.68,
+    lng: 121.04,
+    keys: ['Quezon City', 'Metro Manila'],
+    expectedDialect: 'tagalog',
+  },
+  { name: 'Iloilo City', lat: 10.72, lng: 122.56, keys: ['Iloilo'], expectedDialect: 'hiligaynon' },
+  { name: 'Laoag', lat: 18.2, lng: 120.59, keys: ['Ilocos Norte'], expectedDialect: 'ilocano' },
+  { name: 'Legazpi', lat: 13.14, lng: 123.73, keys: ['Albay'], expectedDialect: 'bicolano' },
+  {
+    name: 'Tacloban',
+    lat: 11.24,
+    lng: 125.0,
+    keys: ['Leyte', 'Tacloban'],
+    expectedDialect: 'waray',
+  },
+  {
+    name: 'San Fernando',
+    lat: 16.62,
+    lng: 120.32,
+    keys: ['Pampanga'],
+    expectedDialect: 'kapampangan',
+  },
+];
+
+/** Resolve which stats province key a seed city maps to (prefers keys that
+ *  actually have reported data). */
+function cityStatsKey(
+  city: (typeof SEED_CITIES)[number],
+  provinces: Record<string, ProvinceDialectStats>
+) {
+  return city.keys.find((k) => provinces[k]?.total) || city.keys[0];
+}
 
 interface Props {
   onBack?: () => void;
@@ -83,6 +144,10 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
   const selectedAgg: ProvinceDialectStats | null = selected ? provinces[selected] || null : null;
   const selectedRegion = selectedAgg?.region || '';
+  const selectedCity = selected
+    ? SEED_CITIES.find((c) => cityStatsKey(c, provinces) === selected)
+    : undefined;
+  const fallbackDialect = selectedCity?.expectedDialect || null;
   const topDialects = selectedAgg
     ? Object.entries(selectedAgg.dialects)
         .sort((a, b) => b[1] - a[1])
@@ -218,6 +283,28 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
                 style={styleFor}
                 onEachFeature={onEachFeature}
               />
+              {SEED_CITIES.map((city) => {
+                const key = cityStatsKey(city, provinces);
+                const dom = dominant[key];
+                const dialect = dom && dom !== UNCERTAIN_DIALECT_ID ? dom : city.expectedDialect;
+                const hasReports = Boolean(provinces[key]?.total);
+                return (
+                  <CircleMarker
+                    key={city.name}
+                    center={[city.lat, city.lng]}
+                    radius={selected === key ? 9 : 7}
+                    pathOptions={{
+                      color: '#ffffff',
+                      weight: 2,
+                      fillColor: dialectColor(dialect),
+                      fillOpacity: hasReports ? 0.95 : 0.55,
+                    }}
+                    eventHandlers={{
+                      click: () => setSelected((cur) => (cur === key ? null : key)),
+                    }}
+                  />
+                );
+              })}
             </MapContainer>
           )}
         </div>
@@ -262,7 +349,7 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
           <div className="flex items-start justify-between gap-2">
             <div>
               <h2 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                {selected}
+                {selectedCity?.name ?? selected}
               </h2>
               <p
                 className="flex items-center gap-1 text-xs"
@@ -282,9 +369,46 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
           </div>
 
           {topDialects.length === 0 ? (
-            <p className="mt-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              No dialect reports for this area yet.
-            </p>
+            fallbackDialect ? (
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium" style={{ color: 'var(--text-primary)' }}>
+                    {dialectLabel(fallbackDialect)}
+                  </span>
+                  <span
+                    className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      background: 'var(--surface-elevated, var(--surface))',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    Expected dialect
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  {dialectGreetings(fallbackDialect)
+                    .slice(0, 3)
+                    .map((g) => (
+                      <button
+                        key={g}
+                        onClick={() => void speakBisaya(g)}
+                        className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition-colors"
+                        style={{ background: 'var(--surface-elevated, var(--surface))' }}
+                      >
+                        <Volume2
+                          className="h-3.5 w-3.5 shrink-0"
+                          style={{ color: 'var(--accent)' }}
+                        />
+                        <span style={{ color: 'var(--text-primary)' }}>{g}</span>
+                      </button>
+                    ))}
+                </div>
+              </div>
+            ) : (
+              <p className="mt-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                No dialect reports for this area yet.
+              </p>
+            )
           ) : (
             <div className="mt-3 space-y-2">
               {topDialects.map(([dialect, count]) => {
@@ -335,18 +459,25 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
             </div>
           )}
 
-          {topDialects.length > 0 &&
-            topDialects[0][0] !== UNCERTAIN_DIALECT_ID &&
-            onPracticeDialect && (
-              <button
-                onClick={() => onPracticeDialect(topDialects[0][0])}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-opacity active:opacity-80"
-                style={{ background: 'var(--accent)', color: 'var(--accent-foreground)' }}
-              >
-                <MessageSquare className="h-4 w-4" />
-                Practice {dialectLabel(topDialects[0][0])} with Sulti AI
-              </button>
-            )}
+          {(() => {
+            const practiceDialect =
+              topDialects.length > 0 && topDialects[0][0] !== UNCERTAIN_DIALECT_ID
+                ? topDialects[0][0]
+                : fallbackDialect;
+            return (
+              practiceDialect &&
+              onPracticeDialect && (
+                <button
+                  onClick={() => onPracticeDialect(practiceDialect)}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-opacity active:opacity-80"
+                  style={{ background: 'var(--accent)', color: 'var(--accent-foreground)' }}
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  Practice {dialectLabel(practiceDialect)} with Sulti AI
+                </button>
+              )
+            );
+          })()}
         </div>
       )}
     </div>
