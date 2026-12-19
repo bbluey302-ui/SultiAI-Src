@@ -149,7 +149,7 @@ def main() -> int:
 
     trainer = SFTTrainer(
         model=model,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         train_dataset=train_ds,
         eval_dataset=eval_ds,
         args=SFTConfig(
@@ -235,7 +235,7 @@ def _train_standard(args, pairs, train_pairs, eval_pairs, out_dir, norm_path) ->
 
     trainer = SFTTrainer(
         model=model,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         train_dataset=train_ds,
         eval_dataset=eval_ds,
         args=SFTConfig(
