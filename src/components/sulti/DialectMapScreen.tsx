@@ -823,117 +823,121 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
 
         {/* Row 2 — dialect filter pills; hidden while search results show */}
         {!searchPanelOpen && (
-          <div className="pointer-events-auto relative">
-            <div
-              ref={pillsScrollRef}
-              onScroll={updatePillsScroll}
-              className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto scroll-smooth px-3 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start"
+          <div className="pointer-events-auto flex items-center gap-1.5">
+            {/* Left scroll chevron — flex sibling, never covers pills */}
+            <button
+              type="button"
+              aria-label="Scroll filters left"
+              disabled={!pillsScroll.left}
+              onClick={() => scrollPills(-1)}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition-all duration-200 active:scale-90 disabled:opacity-30"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text-primary)',
+              }}
             >
-              {filter !== null && (
-                <button
-                  onClick={() => handleFilterSelect(null)}
-                  className="flex shrink-0 items-center gap-1 rounded-full border border-dashed px-3 py-1 text-xs font-medium shadow-sm backdrop-blur-md transition-all duration-200"
-                  style={{
-                    borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
-                    background: 'color-mix(in srgb, var(--surface) 82%, transparent)',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  <X className="h-3 w-3" />
-                  {dialectLabel(filter)}
-                </button>
-              )}
-              {presentDialects.map((id) => (
-                <button
-                  key={id}
-                  onClick={() => handleFilterSelect(id)}
-                  className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium shadow-sm backdrop-blur-md transition-all duration-200"
-                  style={{
-                    borderColor:
-                      filter === id
-                        ? dialectColor(id)
-                        : 'color-mix(in srgb, var(--border) 70%, transparent)',
-                    background:
-                      filter === id
-                        ? dialectColor(id)
-                        : 'color-mix(in srgb, var(--surface) 82%, transparent)',
-                    color: filter === id ? dialectInk(id) : 'var(--text-primary)',
-                    boxShadow: filter === id ? `0 1px 4px ${dialectColor(id)}55` : 'none',
-                  }}
-                >
-                  <span className="h-2 w-2 rounded-full" style={{ background: dialectColor(id) }} />
-                  {dialectLabel(id)}
-                  {dialectTotals[id] != null && (
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+
+            <div className="relative min-w-0 flex-1">
+              <div
+                ref={pillsScrollRef}
+                onScroll={updatePillsScroll}
+                className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto scroll-smooth px-0.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start"
+              >
+                {filter !== null && (
+                  <button
+                    onClick={() => handleFilterSelect(null)}
+                    className="flex shrink-0 items-center gap-1 rounded-full border border-dashed px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur-md transition-all duration-200"
+                    style={{
+                      borderColor: 'color-mix(in srgb, var(--border) 70%, transparent)',
+                      background: 'var(--surface)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <X className="h-3 w-3" />
+                    {dialectLabel(filter)}
+                  </button>
+                )}
+                {presentDialects.map((id) => (
+                  <button
+                    key={id}
+                    onClick={() => handleFilterSelect(id)}
+                    className="flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm backdrop-blur-md transition-all duration-200"
+                    style={{
+                      borderColor: filter === id ? dialectColor(id) : 'var(--border)',
+                      background: filter === id ? dialectColor(id) : 'var(--surface)',
+                      color: filter === id ? dialectInk(id) : 'var(--text-primary)',
+                      boxShadow:
+                        filter === id
+                          ? `0 2px 8px ${dialectColor(id)}66`
+                          : '0 1px 3px rgba(15, 23, 42, 0.12)',
+                    }}
+                  >
                     <span
-                      className="rounded-full px-1.5 text-[10px] font-bold"
-                      style={{
-                        background:
-                          filter === id
-                            ? 'rgba(0,0,0,0.12)'
-                            : 'var(--surface-elevated, var(--border))',
-                        color: filter === id ? dialectInk(id) : 'var(--text-secondary)',
-                      }}
-                    >
-                      {dialectTotals[id]}
-                    </span>
-                  )}
-                </button>
-              ))}
-              {presentDialects.length === 0 && !loading && (
-                <span className="py-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  No dialect reports yet — use Chat, Voice, or Translator to contribute.
-                </span>
+                      className="h-2 w-2 rounded-full"
+                      style={{ background: dialectColor(id) }}
+                    />
+                    {dialectLabel(id)}
+                    {dialectTotals[id] != null && (
+                      <span
+                        className="rounded-full px-1.5 text-[10px] font-bold"
+                        style={{
+                          background:
+                            filter === id
+                              ? 'rgba(0,0,0,0.15)'
+                              : 'var(--surface-elevated, var(--border))',
+                          color: filter === id ? dialectInk(id) : 'var(--text-secondary)',
+                        }}
+                      >
+                        {dialectTotals[id]}
+                      </span>
+                    )}
+                  </button>
+                ))}
+                {presentDialects.length === 0 && !loading && (
+                  <span className="py-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                    No dialect reports yet — use Chat, Voice, or Translator to contribute.
+                  </span>
+                )}
+              </div>
+              {/* Edge fades — clipped pills signal more items off-screen */}
+              {pillsScroll.left && (
+                <div
+                  className="pointer-events-none absolute inset-y-0 left-0 w-6"
+                  style={{
+                    background:
+                      'linear-gradient(to right, var(--map-ocean, var(--surface)), transparent)',
+                  }}
+                />
+              )}
+              {pillsScroll.right && (
+                <div
+                  className="pointer-events-none absolute inset-y-0 right-0 w-6"
+                  style={{
+                    background:
+                      'linear-gradient(to left, var(--map-ocean, var(--surface)), transparent)',
+                  }}
+                />
               )}
             </div>
-            {/* Edge fades + scroll chevrons — signal horizontal scrollability */}
-            {pillsScroll.left && (
-              <div
-                className="pointer-events-none absolute inset-y-0 left-0 w-8"
-                style={{
-                  background:
-                    'linear-gradient(to right, var(--map-ocean, var(--surface)), transparent)',
-                }}
-              />
-            )}
-            {pillsScroll.right && (
-              <div
-                className="pointer-events-none absolute inset-y-0 right-0 w-8"
-                style={{
-                  background:
-                    'linear-gradient(to left, var(--map-ocean, var(--surface)), transparent)',
-                }}
-              />
-            )}
-            {pillsScroll.left && (
-              <button
-                type="button"
-                aria-label="Scroll filters left"
-                onClick={() => scrollPills(-1)}
-                className="absolute left-0.5 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition-transform active:scale-90"
-                style={{
-                  background: 'color-mix(in srgb, var(--surface) 90%, transparent)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </button>
-            )}
-            {pillsScroll.right && (
-              <button
-                type="button"
-                aria-label="Scroll filters right"
-                onClick={() => scrollPills(1)}
-                className="absolute right-0.5 top-1/2 z-10 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition-transform active:scale-90"
-                style={{
-                  background: 'color-mix(in srgb, var(--surface) 90%, transparent)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text-primary)',
-                }}
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            )}
+
+            {/* Right scroll chevron — flex sibling, never covers pills */}
+            <button
+              type="button"
+              aria-label="Scroll filters right"
+              disabled={!pillsScroll.right}
+              onClick={() => scrollPills(1)}
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition-all duration-200 active:scale-90 disabled:opacity-30"
+              style={{
+                background: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         )}
 
