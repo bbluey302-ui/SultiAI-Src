@@ -1987,6 +1987,20 @@ app.post('/api/sulti/speaking-mission/evaluate', async (req: Request, res: Respo
 
   const coach = language === 'filipino' ? 'mika' : language === 'english' ? 'adam' : 'jen';
 
+  // Ground the rubric in corpus examples (PALITO/PSA/lessons) so suggested
+  // improvements reflect real Philippine usage, not just the LLM prior.
+  let evalRagContext = '';
+  try {
+    const hits = await retrieveKnowledge({
+      query: [situation, objective, referenceResponse, language].filter(Boolean).join(' '),
+      language,
+      topK: 3,
+    });
+    evalRagContext = formatRagContext(hits);
+  } catch {
+    evalRagContext = '';
+  }
+
   try {
     const evalPrompt = `You are SultiAI's Senior Philippine Language & Speech Evaluator.
 Language: ${language === 'cebuano' ? 'Cebuano / Bisaya' : language === 'filipino' ? 'Filipino / Tagalog' : 'English'}.
@@ -1998,6 +2012,7 @@ Learner's Spoken Utterance (transcribed by ${transcriptionModel}): "${finalTrans
 Ideal Reference Response: "${referenceResponse}"
 Expected Key Vocabulary: ${JSON.stringify(vocabularyList)}
 Expected Politeness Marker: "${politenessMarker}"
+${evalRagContext}
 
 Evaluate only what the learner actually said. Do not assume they said the reference response.
 Score each criterion from 0 to 100:
@@ -2213,6 +2228,20 @@ app.post('/api/sulti/scenario-adventure/evaluate', async (req: Request, res: Res
 
   const coach = language === 'filipino' ? 'mika' : language === 'english' ? 'adam' : 'jen';
 
+  // Ground the rubric in corpus examples so alternatives match real
+  // Philippine usage for the target language/dialect.
+  let evalRagContext = '';
+  try {
+    const hits = await retrieveKnowledge({
+      query: [sceneContext, targetObjective, referenceText, language].filter(Boolean).join(' '),
+      language,
+      topK: 3,
+    });
+    evalRagContext = formatRagContext(hits);
+  } catch {
+    evalRagContext = '';
+  }
+
   try {
     const evalPrompt = `You are SultiAI's Interactive Story Dialogue Evaluator.
 Language: ${language === 'cebuano' ? 'Cebuano / Bisaya' : language === 'filipino' ? 'Filipino / Tagalog' : 'English'}.
@@ -2225,6 +2254,7 @@ Learner's Spoken Utterance (transcribed by ${transcriptionModel}): "${finalTrans
 Ideal Reference Line: "${referenceText}"
 Expected Key Vocabulary: ${JSON.stringify(keyWords)}
 Expected Politeness Marker: "${politenessMarker}"
+${evalRagContext}
 
 Evaluate only what the learner actually said. Do not assume they said the reference line.
 Score each criterion from 0 to 100:
