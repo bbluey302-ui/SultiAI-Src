@@ -107,24 +107,34 @@ const CENTROIDS = centroids as unknown as Record<string, [number, number]>;
 const MAX_MATCH_KM = 150;
 
 /** Nearest PH province centroid to a lat/lng — stays on-device, the raw
- *  coordinates are never sent anywhere. Returns null when the fix is too
- *  far from any tracked PH region. */
+ *  coordinates are never sent anywhere. Prefers candidates that resolve to a
+ *  province with reported dialect data; falls back to the closest centroid.
+ *  Returns null when beyond tracked coverage. */
 function nearestProvince(
   lat: number,
-  lng: number
-): { name: string; region: string; km: number } | null {
-  let best: { name: string; km: number } | null = null;
-  for (const [name, [clat, clng]] of Object.entries(CENTROIDS)) {
-    const km = Math.hypot((lat - clat) * 111, (lng - clng) * 111 * Math.cos((lat * Math.PI) / 180));
-    if (!best || km < best.km) best = { name, km };
-  }
-  if (!best || best.km > MAX_MATCH_KM) return null;
+  lng: number,
+  provinces: Record<string, ProvinceDialectStats>
+): { name: string; region: string; km: number; statsKey: string } | null {
+  const candidates = Object.entries(CENTROIDS)
+    .map(([name, [clat, clng]]) => ({
+      name,
+      km: Math.hypot((lat - clat) * 111, (lng - clng) * 111 * Math.cos((lat * Math.PI) / 180)),
+    }))
+    .filter((c) => c.km <= MAX_MATCH_KM)
+    .sort((a, b) => a.km - b.km);
+  if (candidates.length === 0) return null;
+
+  const pick =
+    candidates.find((c) => provinces[statsKeyFor(c.name, provinces)]?.total) || candidates[0];
+  const statsKey = statsKeyFor(pick.name, provinces);
   const region =
     (
-      geoJsonData.features.find((f) => f.properties?.name === best!.name)?.properties as
+      geoJsonData.features.find((f) => f.properties?.name === pick.name)?.properties as
         ProvinceFeatureProps | undefined
-    )?.region || '';
-  return { name: best.name, region, km: best.km };
+    )?.region ||
+    provinces[statsKey]?.region ||
+    '';
+  return { name: pick.name, region, km: pick.km, statsKey };
 }
 
 /** Map a GeoJSON province name to the key used in the stats aggregation
@@ -219,10 +229,9 @@ export const DialectMapScreen: React.FC<Props> = ({ onBack, onPracticeDialect })
         const { latitude, longitude } = pos.coords;
         setUserMarker({ lat: latitude, lng: longitude });
         // Match to the nearest tracked PH province and open its detail card.
-        const match = nearestProvince(latitude, longitude);
+        const match = nearestProvince(latitude, longitude, provinces);
         if (match) {
-          const key = statsKeyFor(match.name, provinces);
-          setSelected(key);
+          setSelected(match.statsKey);
           setOutsidePh(false);
           const target = CENTROIDS[match.name];
           if (target && mapObj) {
