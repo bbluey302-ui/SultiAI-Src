@@ -33,7 +33,9 @@ interface LessonPlayerProps {
 export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onComplete }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [assembledWords, setAssembledWords] = useState<string[]>([]);
+  // Sentence-assembly selection is tracked by word-bank INDEX, not raw text,
+  // so duplicate tokens (e.g. "ka ... ka") are independent tiles.
+  const [assembledIdx, setAssembledIdx] = useState<number[]>([]);
   const [isFlipped, setIsFlipped] = useState(false);
   const [feedback, setFeedback] = useState<{
     isCorrect: boolean;
@@ -162,15 +164,21 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
     }
   };
 
-  // Sentence Assembly tap
-  const handleToggleWord = (word: string) => {
+  // Sentence Assembly tap — each bank tile is identified by its index in
+  // currentActivity.options, so identical words stay independent instances.
+  const assemblyOptions = currentActivity?.options ?? [];
+  const assembledWords = assembledIdx.map((i) => assemblyOptions[i]).filter(Boolean);
+
+  const handleAddTile = (bankIdx: number) => {
+    if (feedback || assembledIdx.includes(bankIdx)) return;
+    sounds.playTap();
+    setAssembledIdx([...assembledIdx, bankIdx]);
+  };
+
+  const handleRemoveTileAt = (slotIdx: number) => {
     if (feedback) return;
     sounds.playTap();
-    if (assembledWords.includes(word)) {
-      setAssembledWords(assembledWords.filter((w) => w !== word));
-    } else {
-      setAssembledWords([...assembledWords, word]);
-    }
+    setAssembledIdx(assembledIdx.filter((_, i) => i !== slotIdx));
   };
 
   const handleVerifyAssembly = () => {
@@ -328,7 +336,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
   const handleRetry = () => {
     sounds.playTap();
     setSelectedOption(null);
-    setAssembledWords([]);
+    setAssembledIdx([]);
     setIsFlipped(false);
     setFeedback(null);
     setSpeechResult(null);
@@ -345,7 +353,7 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
 
     sounds.playTap();
     setSelectedOption(null);
-    setAssembledWords([]);
+    setAssembledIdx([]);
     setIsFlipped(false);
     setFeedback(null);
     setSpeechResult(null);
@@ -750,10 +758,10 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
                   Tap words below in natural order...
                 </span>
               ) : (
-                assembledWords.map((word, i) => (
+                assembledWords.map((word, slotIdx) => (
                   <button
-                    key={i}
-                    onClick={() => handleToggleWord(word)}
+                    key={slotIdx}
+                    onClick={() => handleRemoveTileAt(slotIdx)}
                     className="px-3 py-1.5 bg-teal-600 hover:bg-teal-500 text-on-brand text-xs font-bold rounded-xl min-h-[36px] btn-3d-teal cursor-pointer"
                   >
                     {word}
@@ -764,12 +772,12 @@ export const LessonPlayer: React.FC<LessonPlayerProps> = ({ lesson, onClose, onC
 
             {/* Word Bank */}
             <div className="flex flex-wrap gap-2 pt-1">
-              {currentActivity?.options?.map((word, i) => {
-                const isUsed = assembledWords.includes(word);
+              {assemblyOptions.map((word, i) => {
+                const isUsed = assembledIdx.includes(i);
                 return (
                   <button
                     key={i}
-                    onClick={() => handleToggleWord(word)}
+                    onClick={() => handleAddTile(i)}
                     disabled={isUsed || Boolean(feedback)}
                     className={`px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all min-h-[44px] cursor-pointer ${
                       isUsed
