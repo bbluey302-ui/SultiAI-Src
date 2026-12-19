@@ -368,6 +368,29 @@ async function loadDynamicChunks(): Promise<RagChunk[]> {
     // optional source
   }
 
+  try {
+    // Curated PALITO dialect corpus samples (dialect_corpus_samples table).
+    // Table may not exist on older deployments — failure is non-fatal.
+    const { data: samples } = await supabaseServer
+      .from('dialect_corpus_samples')
+      .select('id, dialect, lang_code, text')
+      .order('created_at', { ascending: false })
+      .limit(400);
+    for (const row of samples || []) {
+      const c = makeChunk(
+        `corpus:${row.id}`,
+        'dataset',
+        `PALITO sample (${String(row.dialect || 'dialect')})`,
+        String(row.text || ''),
+        row.lang_code || undefined,
+        0.75
+      );
+      if (c) next.push(c);
+    }
+  } catch {
+    // optional source — table may not exist yet
+  }
+
   dynamicChunks = next;
   dynamicLoadedAt = now;
   return dynamicChunks;

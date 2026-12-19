@@ -11,7 +11,7 @@
  * Large files are deterministically sampled so the in-memory index stays
  * responsive; curated scenario.json is always fully included.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { RagChunk, RagSourceKind } from './index';
@@ -28,6 +28,17 @@ function datasetDir(): string | null {
     if (existsSync(dir)) return dir;
   }
   return null;
+}
+
+/** Extra corpus dirs that may hold generated datasets (e.g. the PALITO
+ *  pipeline output). Missing dirs are skipped silently. */
+function extraCorpusDirs(): string[] {
+  const candidates = [
+    path.resolve(process.cwd(), 'data_pipeline', 'output'),
+    path.resolve(HERE, '..', '..', 'data_pipeline', 'output'),
+    path.resolve(HERE, '..', 'data_pipeline', 'output'),
+  ];
+  return candidates.filter((d) => existsSync(d));
 }
 
 /** Deterministic sample so rebuilds are stable. */
@@ -119,6 +130,9 @@ const BIBLE_MAX = Infinity;
 const JSONL_MAX = Infinity;
 const CEBUANO_CSV_MAX = Infinity;
 const FILIPINO_CSV_MAX = Infinity;
+// PALITO ships ~82k sentences; cap per dialect file so the in-memory index
+// stays responsive. Deterministic sample keeps rebuilds stable.
+const PALITO_PER_FILE_MAX = 1500;
 
 export function buildDatasetChunks(): RagChunk[] {
   const dir = datasetDir();
@@ -254,6 +268,57 @@ export function buildDatasetChunks(): RagChunk[] {
         );
         if (c) chunks.push(c);
       });
+    }
+  } catch {
+    // optional source
+  }
+
+  // --- palito_*.jsonl: PALITO corpus single-language sentences --------------
+  // Lives in data_pipeline/output/ (generated, gitignored) or Trained_dataset/.
+  try {
+    const dirs = [dir, ...extraCorpusDirs()];
+    const seenFiles = new Set<string>();
+    for (const base of dirs) {
+      let files: string[] = [];
+      try {
+        files = readdirSync(base).filter(
+          (f) => f.startsWith('palito_') && f.endsWith('.jsonl') && f !== 'palito_sft.jsonl'
+        );
+      } catch {
+        continue;
+      }
+      for (const fname of files) {
+        if (seenFiles.has(fname)) continue;
+        seenFiles.add(fname);
+        const file = path.join(base, fname);
+        const rows: { text: string; dialect: string; domain: string; lang: string }[] = [];
+        for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+          if (!line.trim()) continue;
+          try {
+            const obj = JSON.parse(line);
+            const text = String(obj?.text || '').trim();
+            if (text.length < 12 || text.length > 1200) continue;
+            rows.push({
+              text,
+              dialect: String(obj?.dialect || 'Philippine dialect'),
+              domain: String(obj?.domain || ''),
+              lang: String(obj?.lang_code || ''),
+            });
+          } catch {
+            // skip malformed line
+          }
+        }
+        sample(rows, PALITO_PER_FILE_MAX).forEach((r, i) => {
+          const c = chunkify(
+            `dataset:palito:${fname}:${i}`,
+            `PALITO ${r.dialect} sentence${r.domain ? ` (${r.domain})` : ''}`,
+            [`${r.dialect}: ${r.text}`],
+            r.lang || 'philippine',
+            0.6
+          );
+          if (c) chunks.push(c);
+        });
+      }
     }
   } catch {
     // optional source
