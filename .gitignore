@@ -136,3 +136,4 @@ landingpage/
 /data_pipeline/.venv/
 /data_pipeline/output/
 /data_pipeline/cache/
+/data_pipeline/raw/
