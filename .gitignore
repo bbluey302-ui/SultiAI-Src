@@ -131,3 +131,8 @@ landingpage/
 
 # Python training run artifacts
 /training_output/
+
+# Data pipeline
+/data_pipeline/.venv/
+/data_pipeline/output/
+/data_pipeline/cache/
