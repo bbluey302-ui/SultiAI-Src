@@ -259,5 +259,39 @@ export function buildDatasetChunks(): RagChunk[] {
     // optional source
   }
 
+  // --- psa-languages-2020.jsonl: PSA 2020 Census language/dialect stats -----
+  try {
+    const file = path.join(dir, 'psa-languages-2020.jsonl');
+    if (existsSync(file)) {
+      const lines = readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean);
+      lines.forEach((line, i) => {
+        try {
+          const obj = JSON.parse(line);
+          const name = String(obj?.language || '').trim();
+          const hh = Number(obj?.households) || 0;
+          if (!name || hh <= 0) return;
+          const pct = Number(obj?.pct_of_households) || 0;
+          const rank = Number(obj?.rank) || i + 1;
+          const c = chunkify(
+            `dataset:psa:${i}`,
+            `PSA 2020 language/dialect: ${name}`,
+            [
+              `Language/dialect: ${name}`,
+              `Households speaking it at home (PSA 2020 Census): ${hh.toLocaleString('en-US')} (${pct}%)`,
+              `Rank among Philippine languages/dialects: #${rank}`,
+            ],
+            'english',
+            0.9
+          );
+          if (c) chunks.push(c);
+        } catch {
+          // skip malformed line
+        }
+      });
+    }
+  } catch {
+    // optional source
+  }
+
   return chunks;
 }

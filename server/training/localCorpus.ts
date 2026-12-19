@@ -6,6 +6,7 @@
 //   english-ceb-bible.csv      -> English -> Cebuano sentence pairs
 //   cebfilsentences.jsonl      -> Bisaya -> Filipino sentence pairs
 //   Cebuano.csv / Filipino.csv -> single-language practice sentences
+//   psa-languages-2020.jsonl    -> PSA 2020 Census language/dialect stats
 //
 // All files are optional; a missing/unreadable file contributes zero records.
 // ============================================================================
@@ -214,6 +215,37 @@ export function loadLocalCorpusRecords(): TrainingDatasetRecord[] {
     } catch {
       // optional source
     }
+  }
+
+  // --- psa-languages-2020.jsonl: PSA 2020 Census language/dialect stats -----
+  try {
+    const file = path.join(dir, 'psa-languages-2020.jsonl');
+    if (fs.existsSync(file)) {
+      for (const line of readLines(file)) {
+        if (!line.trim()) continue;
+        try {
+          const obj = JSON.parse(line);
+          const name = String(obj?.language || '').trim();
+          const hh = Number(obj?.households) || 0;
+          if (!name || hh <= 0) continue;
+          const pct = Number(obj?.pct_of_households) || 0;
+          const rank = Number(obj?.rank) || 0;
+          push(
+            record(
+              'psa-languages-2020.jsonl',
+              'Answer using PSA 2020 Census data on Philippine languages and dialects.',
+              `How many Philippine households speak ${name} at home?`,
+              `${name} is spoken at home by ${hh.toLocaleString('en-US')} households (${pct}% of all households), ranking #${rank} among Philippine languages and dialects, per the PSA 2020 Census.`,
+              { target_language: 'english' }
+            )
+          );
+        } catch {
+          // skip malformed line
+        }
+      }
+    }
+  } catch {
+    // optional source
   }
 
   return records;
