@@ -11,6 +11,19 @@ const STORAGE_KEY_CONVERSATIONS = 'sultiai_ai_conversations';
 const STORAGE_KEY_MESSAGES = 'sultiai_ai_messages_map';
 const STORAGE_KEY_VOICE_SESSIONS = 'sultiai_ai_voice_sessions';
 
+// Supabase PKs are UUID columns — client-generated ids must be real UUIDs or
+// PostgREST rejects the request with a 400. Legacy local-only ids (conv_/msg_)
+// are filtered out by isUuid() so they stay in the localStorage fallback.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (v: string | null | undefined): v is string => !!v && UUID_RE.test(v);
+const newRowId = (): string =>
+  typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+      });
+
 // ----------------------------------------------------------------------------
 // Local Storage Helpers
 // ----------------------------------------------------------------------------
@@ -123,7 +136,7 @@ export async function createConversation(data: {
     suggestedFollowUps?: string[];
   };
 }): Promise<AiConversation> {
-  const newId = 'conv_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+  const newId = newRowId();
   const now = new Date().toISOString();
   // Real authenticated user id — never a hardcoded mock identity.
   const userId = data.userId || '';
@@ -194,7 +207,7 @@ export async function createConversation(data: {
 }
 
 export async function updateConversationTitle(convoId: string, title: string): Promise<void> {
-  if (supabase) {
+  if (supabase && isUuid(convoId)) {
     try {
       await supabase
         .from('ai_conversations')
@@ -215,7 +228,7 @@ export async function updateConversationTargetLanguage(
   convoId: string,
   targetLanguage: string
 ): Promise<void> {
-  if (supabase) {
+  if (supabase && isUuid(convoId)) {
     try {
       await supabase
         .from('ai_conversations')
@@ -234,7 +247,7 @@ export async function updateConversationTargetLanguage(
 
 export async function archiveConversation(convoId: string, archive: boolean = true): Promise<void> {
   const newStatus = archive ? 'archived' : 'active';
-  if (supabase) {
+  if (supabase && isUuid(convoId)) {
     try {
       await supabase
         .from('ai_conversations')
@@ -252,7 +265,7 @@ export async function archiveConversation(convoId: string, archive: boolean = tr
 }
 
 export async function deleteConversation(convoId: string): Promise<void> {
-  if (supabase) {
+  if (supabase && isUuid(convoId)) {
     try {
       await supabase.from('ai_conversations').delete().eq('id', convoId);
       await supabase.from('ai_messages').delete().eq('conversation_id', convoId);
@@ -275,7 +288,7 @@ export async function deleteConversation(convoId: string): Promise<void> {
 // ----------------------------------------------------------------------------
 
 export async function fetchConversationMessages(convoId: string): Promise<AiChatMessage[]> {
-  if (supabase) {
+  if (supabase && isUuid(convoId)) {
     try {
       const { data, error } = await supabase
         .from('ai_messages')
@@ -307,7 +320,7 @@ export async function fetchConversationMessages(convoId: string): Promise<AiChat
 export async function saveChatMessage(
   msg: Omit<AiChatMessage, 'id' | 'createdAt'> & { userId?: string }
 ): Promise<AiChatMessage> {
-  const newMsgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+  const newMsgId = newRowId();
   const now = new Date().toISOString();
 
   const newMsg: AiChatMessage = {
@@ -328,8 +341,8 @@ export async function saveChatMessage(
     tableData: msg.tableData,
   };
 
-  // Try Supabase insert (only for a real, signed-in user)
-  if (supabase && msg.userId) {
+  // Try Supabase insert (only for a real, signed-in user + UUID conversation)
+  if (supabase && msg.userId && isUuid(msg.conversationId)) {
     try {
       await supabase.from('ai_messages').insert([
         {
@@ -395,7 +408,7 @@ export async function saveChatMessage(
 export async function recordVoiceSession(
   session: Omit<AiVoiceSession, 'id'>
 ): Promise<AiVoiceSession> {
-  const newSessionId = 'vses_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+  const newSessionId = newRowId();
   const now = new Date().toISOString();
 
   // Enforce server-side limit check (max 120s for free sessions)
