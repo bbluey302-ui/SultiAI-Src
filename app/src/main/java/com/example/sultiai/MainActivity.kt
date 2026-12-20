@@ -17,7 +17,7 @@ import androidx.core.content.ContextCompat
 
 /**
  * SultiAI Android shell — renders the live web app
- * (https://sultiai-app.onrender.com by default, or BuildConfig.API_BASE_URL)
+ * (https://sultiai-src.onrender.com by default, or BuildConfig.API_BASE_URL)
  * inside a WebView so the APK always matches the deployed web experience.
  *
  * WebView specifics handled here:
@@ -107,7 +107,7 @@ class MainActivity : ComponentActivity() {
         setContentView(webView)
 
         val startUrl = BuildConfig.API_BASE_URL.trimEnd('/')
-        webView.loadUrl(if (startUrl.startsWith("http")) startUrl else "https://sultiai-app.onrender.com")
+        webView.loadUrl(if (startUrl.startsWith("http")) startUrl else "https://sultiai-src.onrender.com")
     }
 
     private fun requestRuntimePermissions() {
